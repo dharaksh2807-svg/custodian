@@ -48,3 +48,17 @@ check: lint typecheck test-backend test-frontend build contracts-check secret-sc
 # Explicit opt-in live Gemini API smoke test (consumes real provider quota)
 live-smoke:
 	$(PYTHON) scripts/live_gemini_smoke.py
+
+migrate:
+	docker compose run --rm migrate
+
+seed:
+	docker compose run --rm simulator python -m logiflow.simulator seed
+
+test-postgres:
+	scripts/test_postgres.sh
+
+verify-source:
+	docker compose exec -T api python -m logiflow.verify
+
+check-phase02: check test-postgres

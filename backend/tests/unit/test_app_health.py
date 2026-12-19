@@ -43,8 +43,8 @@ def test_ready_reports_503_when_databases_unconfigured() -> None:
     assert payload["status"] == "degraded"
     assert payload["checks"]["metadata_db"] == "unconfigured"
     assert payload["checks"]["source_db"] == "unconfigured"
-    assert payload["checks"]["simulator"] == "not_implemented"
-    assert payload["checks"]["source_freshness"] == "not_implemented"
+    assert payload["checks"]["simulator"] == "unconfigured"
+    assert payload["checks"]["source_freshness"] == "unconfigured"
     assert payload["checks"]["provider_config"] == "ok"
     assert payload["provider_mode"] == "mock"
     assert payload["daily_request_cap"] == 12

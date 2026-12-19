@@ -22,17 +22,34 @@ router = APIRouter(prefix="/api/v1", tags=["foundation"])
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 
-def _probe_postgres(dsn: str | None) -> CheckState:
+def _probe_postgres(dsn: str | None, query: str = "SELECT 1") -> CheckState:
     """Perform a bounded read-only connectivity probe against PostgreSQL."""
     if not dsn or "replace_with_" in dsn:
         return CheckState.UNCONFIGURED
     try:
         with psycopg.connect(dsn, connect_timeout=2) as conn:
             conn.execute("SET statement_timeout = 2000")
-            conn.execute("SELECT 1")
+            conn.execute(query)
         return CheckState.OK
     except Exception:
         return CheckState.UNAVAILABLE
+
+
+def _probe_pipeline(dsn: str | None) -> tuple[CheckState, CheckState]:
+    if not dsn or "replace_with_" in dsn:
+        return CheckState.UNCONFIGURED, CheckState.UNCONFIGURED
+    try:
+        with psycopg.connect(dsn, connect_timeout=2) as conn:
+            conn.execute("SET statement_timeout = 2000")
+            conn.execute("SET TRANSACTION READ ONLY")
+            row = conn.execute("""SELECT max(finished_at),
+                max(finished_at) > clock_timestamp()-greatest(interval '90 seconds',
+                    2*max(bucket_end-bucket_start))
+                FROM observe.pipeline_runs""").fetchone()
+            state = CheckState.OK if row and row[1] else CheckState.UNAVAILABLE
+            return state, state
+    except psycopg.Error:
+        return CheckState.UNAVAILABLE, CheckState.UNAVAILABLE
 
 
 @router.get(
@@ -70,18 +87,22 @@ async def get_ready(
         else None
     )
 
-    metadata_db = _probe_postgres(meta_dsn)
+    metadata_db = _probe_postgres(meta_dsn, "SELECT monitor_id FROM app.monitor_state LIMIT 1")
     source_db = _probe_postgres(source_dsn)
-    provider_config = (
-        CheckState.OK if settings.provider_configured else CheckState.UNCONFIGURED
-    )
+    provider_config = CheckState.OK if settings.provider_configured else CheckState.UNCONFIGURED
 
+    simulator, freshness = _probe_pipeline(source_dsn)
     all_db_ok = metadata_db == CheckState.OK and source_db == CheckState.OK
-    ready = all_db_ok and provider_config == CheckState.OK
+    ready = (
+        all_db_ok
+        and provider_config == CheckState.OK
+        and simulator == CheckState.OK
+        and freshness == CheckState.OK
+    )
 
     # In Phase 01, do not report ready if metadata/source DBs are unavailable or unconfigured.
     overall = ReadyStatus.READY if ready else ReadyStatus.DEGRADED
-    if not all_db_ok:
+    if not ready:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
 
     return ReadyResponse(
@@ -89,9 +110,9 @@ async def get_ready(
         checks=ReadinessChecks(
             metadata_db=metadata_db,
             source_db=source_db,
-            source_freshness=CheckState.NOT_IMPLEMENTED,
+            source_freshness=freshness,
             provider_config=provider_config,
-            simulator=CheckState.NOT_IMPLEMENTED,
+            simulator=simulator,
         ),
         provider_mode=ProviderMode(settings.provider_mode),
         provider_model=settings.gemini_model,
@@ -103,10 +124,10 @@ async def get_ready(
             "api_v1_contracts",
             "provider_interface_and_mock",
             "structured_logging_and_errors",
-        ],
-        pending_features=[
             "logiflow_database_migrations_phase_02",
             "synthetic_event_simulator_phase_02",
+        ],
+        pending_features=[
             "anomaly_detector_and_tools_phase_03",
             "autonomous_investigation_agent_phase_04",
             "evidence_verifier_and_confidence_phase_05",

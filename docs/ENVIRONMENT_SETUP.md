@@ -1,4 +1,4 @@
-# Environment Setup Guide (Phase 01)
+# Environment Setup Guide
 
 ## Verified Local Machine Profile
 
@@ -31,7 +31,9 @@
 | `custodian_meta` | `custodian` | App-owned metadata read/write | Phase 02 |
 | `independent_eval` | external | Held-out evaluation boundary | Phase 08 |
 
-Phase 01 creates the bootstrap database creation SQL (`backend/migrations/000_bootstrap_roles.sql`) and environment boundaries only. Read-only SQL privilege enforcement is **pending Phase 02** and is not claimed as proven in Phase 01.
+Phase 02 upgrades fresh and existing PostgreSQL volumes using `make migrate`. Set all role passwords and corresponding DSNs before startup. Each service receives only its own credentials. `make seed` initializes repeatable prehistory, and `make up` starts the continuous simulator with automatic initial history. No live Gemini key is required for Phase 02 verification. Existing local placeholder runtime credentials were replaced with generated local passwords, stored only in the ignored mode-0600 `.env`.
+
+Run `make check-phase02` for static, regression and isolated real PostgreSQL tests. See `SIMULATOR_RUNBOOK.md` for controls, reviewer export and explicit stopped-run reset. Retention uses backpressure to preserve evidence. No Docker volume deletion is part of setup.
 
 ## Provider Budget Configuration
 

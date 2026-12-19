@@ -66,7 +66,7 @@ export function App() {
           <div>
             <h1 className="text-xl font-semibold tracking-tight">CUSTODIAN</h1>
             <p className="text-xs text-slate-400">
-              Phase 01 Technical Foundation — Read-only incident investigation platform
+              Phase 02 Data Platform — Read-only incident investigation platform
             </p>
           </div>
           <Button
@@ -85,7 +85,7 @@ export function App() {
             {state.kind === "loading" && <Badge tone="neutral">Loading</Badge>}
             {state.kind === "connected" && (
               <Badge tone={state.ready.status === "ready" ? "ok" : "warn"}>
-                {state.ready.status === "ready" ? "Ready" : "Degraded (Phase 01)"}
+                {state.ready.status === "ready" ? "Ready" : "Degraded"}
               </Badge>
             )}
             {state.kind === "unavailable" && <Badge tone="error">Unavailable</Badge>}
@@ -167,7 +167,7 @@ export function App() {
         {state.kind === "connected" && (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Card>
-              <h2 className="text-sm font-medium">Implemented (Phase 01)</h2>
+              <h2 className="text-sm font-medium">Implemented (Phases 01–02)</h2>
               <ul className="mt-3 space-y-1.5 text-xs text-slate-300">
                 {state.ready.implemented_features.map((item) => (
                   <li key={item} className="font-mono">
@@ -177,7 +177,7 @@ export function App() {
               </ul>
             </Card>
             <Card>
-              <h2 className="text-sm font-medium">Pending (Phase 02+)</h2>
+              <h2 className="text-sm font-medium">Pending (Phase 03+)</h2>
               <ul className="mt-3 space-y-1.5 text-xs text-slate-400">
                 {state.ready.pending_features.map((item) => (
                   <li key={item} className="font-mono">

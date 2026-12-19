@@ -1,0 +1,133 @@
+"""Offline owner migrations. Runtime services never import credentials from here."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+from typing import Any
+
+import psycopg
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
+
+MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
+ROLES = {
+    "logiflow_writer": "LOGIFLOW_WRITER_PASSWORD",
+    "custodian_reader": "CUSTODIAN_READER_PASSWORD",
+    "custodian_meta": "CUSTODIAN_META_PASSWORD",
+}
+
+
+def apply(conn: psycopg.Connection[tuple[Any, ...]], directory: Path) -> None:
+    """Serialize and atomically apply a contiguous, immutable migration history."""
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(281702)")
+        conn.execute("CREATE SCHEMA IF NOT EXISTS migration")
+        conn.execute("REVOKE ALL ON SCHEMA migration FROM PUBLIC")
+        conn.execute("""CREATE TABLE IF NOT EXISTS migration.schema_migrations (
+            version text PRIMARY KEY, checksum char(64) NOT NULL,
+            applied_at timestamptz NOT NULL DEFAULT clock_timestamp())""")
+        files = sorted(directory.glob("*.sql"))
+        applied = conn.execute(
+            "SELECT version,checksum FROM migration.schema_migrations ORDER BY version"
+        ).fetchall()
+        if [r[0] for r in applied] != [p.name for p in files[: len(applied)]]:
+            raise ValueError("inconsistent migration history")
+        for index, path in enumerate(files):
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if index < len(applied):
+                if digest != applied[index][1]:
+                    raise ValueError("applied migration checksum changed")
+                continue
+            conn.execute(path.read_text())
+            conn.execute(
+                "INSERT INTO migration.schema_migrations(version,checksum) VALUES(%s,%s)",
+                (path.name, digest),
+            )
+
+
+def main() -> None:
+    admin = make_conninfo(
+        host="db",
+        user="bootstrap_owner",
+        dbname="postgres",
+        password=os.environ["POSTGRES_BOOTSTRAP_PASSWORD"],
+    )
+    with psycopg.connect(admin, autocommit=True) as conn:
+        # Session lock also serializes role/database creation across invocations.
+        conn.execute("SELECT pg_advisory_lock(281701)")
+        for role, variable in ROLES.items():
+            password = os.environ[variable]
+            if not password or password.startswith("replace_with_"):
+                raise ValueError("runtime role password must be configured")
+            if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (role,)).fetchone():
+                conn.execute(sql.SQL("CREATE ROLE {} LOGIN").format(sql.Identifier(role)))
+            conn.execute(
+                sql.SQL(
+                    "ALTER ROLE {} WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                    "NOINHERIT NOREPLICATION NOBYPASSRLS PASSWORD {}"
+                ).format(sql.Identifier(role), sql.Literal(password))
+            )
+            if conn.execute(
+                "SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member "
+                "WHERE r.rolname=%s",
+                (role,),
+            ).fetchone():
+                raise ValueError("runtime role has unexpected memberships")
+            conn.execute(
+                sql.SQL("ALTER ROLE {} SET search_path = pg_catalog").format(sql.Identifier(role))
+            )
+            conn.execute(
+                sql.SQL("ALTER ROLE {} SET statement_timeout = '2s'").format(sql.Identifier(role))
+            )
+            conn.execute(
+                sql.SQL("ALTER ROLE {} SET lock_timeout = '500ms'").format(sql.Identifier(role))
+            )
+            conn.execute(sql.SQL("ALTER ROLE {} SET work_mem = '4MB'").format(sql.Identifier(role)))
+            conn.execute(
+                sql.SQL("ALTER ROLE {} SET idle_in_transaction_session_timeout = '5s'").format(
+                    sql.Identifier(role)
+                )
+            )
+        # This dedicated local cluster also has the default administrative databases.
+        # PUBLIC CONNECT there would otherwise bypass per-runtime database isolation.
+        for administrative_db in ("postgres", "template1"):
+            conn.execute(
+                sql.SQL("REVOKE CONNECT, TEMPORARY ON DATABASE {} FROM PUBLIC").format(
+                    sql.Identifier(administrative_db)
+                )
+            )
+        for database in ("logiflow", "custodian"):
+            if not conn.execute(
+                "SELECT 1 FROM pg_database WHERE datname=%s", (database,)
+            ).fetchone():
+                conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
+            conn.execute(
+                sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(sql.Identifier(database))
+            )
+            for role in ROLES:
+                conn.execute(
+                    sql.SQL("REVOKE ALL ON DATABASE {} FROM {}").format(
+                        sql.Identifier(database), sql.Identifier(role)
+                    )
+                )
+            permitted = (
+                ("logiflow_writer", "custodian_reader")
+                if database == "logiflow"
+                else ("custodian_meta",)
+            )
+            for role in permitted:
+                conn.execute(
+                    sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+                        sql.Identifier(database), sql.Identifier(role)
+                    )
+                )
+            with psycopg.connect(make_conninfo(admin, dbname=database)) as target:
+                apply(target, MIGRATIONS / database)
+        conn.execute("SELECT pg_advisory_unlock(281701)")
+    print("Migrations verified for logiflow and custodian")
+
+
+if __name__ == "__main__":
+    main()

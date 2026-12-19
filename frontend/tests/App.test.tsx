@@ -56,7 +56,7 @@ describe("CUSTODIAN Foundation App", () => {
 
     render(<App />);
     await waitFor(() => {
-      expect(screen.getByText(/Degraded \(Phase 01\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/Degraded/i)).toBeInTheDocument();
     });
     expect(screen.getByText(/Mock provider mode is active/i)).toBeInTheDocument();
     expect(screen.getByText("metadata_db")).toBeInTheDocument();

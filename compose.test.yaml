@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: bootstrap_owner
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:?Test password required}
+    tmpfs: [/var/lib/postgresql]
+    healthcheck:
+      test: [CMD, pg_isready, -U, bootstrap_owner, -d, postgres]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+    mem_limit: 512m
+  verify:
+    build: .
+    command: [python, -m, pytest, -c, /app/tests/../pyproject.toml, /app/tests/integration, -v, -p, no:cacheprovider]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_BOOTSTRAP_PASSWORD: ${TEST_DB_PASSWORD}
+      LOGIFLOW_WRITER_PASSWORD: ${TEST_DB_PASSWORD}
+      CUSTODIAN_READER_PASSWORD: ${TEST_DB_PASSWORD}
+      CUSTODIAN_META_PASSWORD: ${TEST_DB_PASSWORD}
+    volumes:
+      - ./backend/tests:/app/tests:ro
+      - ./backend/pyproject.toml:/app/pyproject.toml:ro
+    mem_limit: 256m

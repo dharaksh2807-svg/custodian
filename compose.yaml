@@ -1,7 +1,7 @@
-# CUSTODIAN — Local-First Docker Compose Stack (Phase 01 Foundation)
+# CUSTODIAN — Local-First Docker Compose Stack (Phase 02)
 # PostgreSQL is kept on an internal network only (no published host port).
 # Services receive only their own role-specific environment variables.
-# Simulator service is a Phase 02 boundary placeholder (opt-in profile).
+# Offline migration owner is isolated from both runtime services.
 
 services:
   db:
@@ -29,8 +29,8 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       APP_ENV: ${APP_ENV:-local}
       APP_HOST: 0.0.0.0
@@ -68,22 +68,46 @@ services:
       - internal
     mem_limit: 512m
 
-  # Phase 02 boundary placeholder: LogiFlow simulator runs with writer DSN only.
-  simulator:
-    profiles: ["phase-02-simulator"]
-    image: python:3.12-slim
-    command: ["sh", "-c", "echo 'LogiFlow simulator is scheduled for Phase 02'; sleep 3600"]
+  migrate:
+    build: .
+    command: ["python", "-m", "logiflow.migrate"]
+    restart: "no"
     depends_on:
       db:
         condition: service_healthy
     environment:
-      LOGIFLOW_WRITER_DSN: ${LOGIFLOW_WRITER_DSN:-}
+      POSTGRES_BOOTSTRAP_PASSWORD: ${POSTGRES_BOOTSTRAP_PASSWORD:?Set bootstrap password}
+      LOGIFLOW_WRITER_PASSWORD: ${LOGIFLOW_WRITER_PASSWORD:?Set writer password}
+      CUSTODIAN_READER_PASSWORD: ${CUSTODIAN_READER_PASSWORD:?Set reader password}
+      CUSTODIAN_META_PASSWORD: ${CUSTODIAN_META_PASSWORD:?Set metadata password}
+    networks: [internal]
+    mem_limit: 256m
+
+  simulator:
+    build: .
+    command: ["python", "-m", "logiflow.simulator", "run"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      LOGIFLOW_WRITER_DSN: ${LOGIFLOW_WRITER_DSN:?Set writer DSN}
       SIM_SEED: ${SIM_SEED:-20261219}
       SIM_ANCHOR_UTC: ${SIM_ANCHOR_UTC:-2026-12-19T00:00:00Z}
       SIM_TICK_SEC: ${SIM_TICK_SEC:-5}
       SIM_BATCH_SEC: ${SIM_BATCH_SEC:-30}
-    networks:
-      - internal
+      SOURCE_RETENTION_HOURS: ${SOURCE_RETENTION_HOURS:-24}
+      SOURCE_MAX_ROWS: ${SOURCE_MAX_ROWS:-100000}
+      SIM_CONTROL_PATH: /state/control.json
+    volumes:
+      - simulator_state:/state
+    healthcheck:
+      test: ["CMD", "python", "-m", "logiflow.health"]
+      interval: 10s
+      timeout: 4s
+      start_period: 40s
+      retries: 3
+    networks: [internal]
     mem_limit: 256m
 
 networks:
@@ -92,3 +116,4 @@ networks:
 
 volumes:
   pgdata:
+  simulator_state:

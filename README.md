@@ -2,7 +2,7 @@
 
 Evidence-verified, read-only agentic incident investigation platform being developed for the **IIT Madras × FedEx SMART Center Shaastra Hackathon 2027**.
 
-> **Current status:** Phase 01 (Project Initialization and Technical Foundation) — **local foundation complete, external gates pending** (live Gemini API key smoke test, Docker daemon startup check, registration confirmation, and private GitHub repository creation approval).
+> **Current status:** Phase 02 local database and live synthetic platform implemented. Acceptance evidence is in [`docs/PHASE_02_ACCEPTANCE_REPORT.md`](docs/PHASE_02_ACCEPTANCE_REPORT.md).
 > **Synthetic data disclosure:** The monitored LogiFlow platform (Phase 02+) uses entirely synthetic logistics telemetry. No real customer data or proprietary FedEx records are used.
 
 ## Scope & Architecture
@@ -23,13 +23,20 @@ Authoritative specification: [`docs/PHASE_00_MASTER_TECHNICAL_BLUEPRINT.md`](doc
 - Frozen API v1 Pydantic contracts (`docs/openapi_v1.json`) with strict unknown-field rejection, UTC RFC3339 timestamps, UUIDs, explicit enums, and contract drift checking.
 - Minimal provider interface (`LLMProvider`), deterministic test provider (`MockProvider`), and live Gemini adapter (`GeminiLiveProvider`) with explicit opt-in smoke script.
 - Minimal React + TypeScript + Vite foundation screen displaying real backend connectivity and Phase 01 vs Phase 02+ status.
-- Docker Compose configuration with internal PostgreSQL network, role separation boundary plan, and `phase-02-simulator` profile placeholder.
+- Docker Compose configuration with internal PostgreSQL network, role separation boundary plan, and isolated service environment boundaries.
 - GitHub Actions CI workflow (`.github/workflows/ci.yml`) with zero live API calls.
 
-## Not Implemented Yet (Phase 02+)
+## Implemented in Phase 02
 
-- LogiFlow database schemas, `observe` views, role grants, and privilege-denial tests (Phase 02).
-- Synthetic event simulator and pipeline execution (Phase 02).
+- Checksummed migrations for both databases and restricted PostgreSQL roles.
+- Continuous persisted logistics intake, transactional processing, fourteen curated observation views and independently reconciled metrics.
+- Operator-only transformation/schema sample faults, recovery, volume control, retention backpressure and safe per-run reset.
+- Real PostgreSQL integration/security CI and a sanitized read-only evidence export.
+
+See [`docs/SIMULATOR_RUNBOOK.md`](docs/SIMULATOR_RUNBOOK.md), [`docs/LOGIFLOW_DATA_PLATFORM.md`](docs/LOGIFLOW_DATA_PLATFORM.md) and [`docs/DATABASE_SECURITY.md`](docs/DATABASE_SECURITY.md).
+
+## Pending Phase 03+
+
 - Anomaly detector and read-only SQL query tools (Phase 03).
 - Autonomous Gemini investigation loop (Phase 04).
 - Evidence verifier and heuristic confidence engine (Phase 05).
@@ -41,6 +48,7 @@ Authoritative specification: [`docs/PHASE_00_MASTER_TECHNICAL_BLUEPRINT.md`](doc
 
 ```bash
 make setup            # Create backend venv + install locked frontend deps
+make check-phase02    # Foundation checks plus real isolated PostgreSQL acceptance
 make check            # Run lint, mypy, backend/frontend tests, build, contract & secret scans
 make live-smoke       # Explicit opt-in live Gemini API smoke test (requires GEMINI_API_KEY)
 make up               # Start Docker Compose stack (requires running Docker daemon + .env)

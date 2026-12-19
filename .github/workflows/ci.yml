@@ -96,6 +96,10 @@ jobs:
           POSTGRES_BOOTSTRAP_PASSWORD: ci_placeholder_bootstrap_password
           LOGIFLOW_READER_DSN: postgresql://custodian_reader:ci_placeholder@db:5432/logiflow
           CUSTODIAN_META_DSN: postgresql://custodian_meta:ci_placeholder@db:5432/custodian
+          LOGIFLOW_WRITER_DSN: postgresql://logiflow_writer:ci_placeholder@db:5432/logiflow
+          LOGIFLOW_WRITER_PASSWORD: ci_placeholder_writer
+          CUSTODIAN_READER_PASSWORD: ci_placeholder_reader
+          CUSTODIAN_META_PASSWORD: ci_placeholder_meta
         run: docker compose config -q
 
   e2e-smoke:
@@ -148,3 +152,12 @@ jobs:
             sleep 0.5
           done
           npm --prefix e2e run test:e2e
+
+  postgres-integration:
+    name: PostgreSQL 18 migrations, pipeline and role security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Isolated PostgreSQL acceptance (no Gemini or owner credentials)
+        run: scripts/test_postgres.sh

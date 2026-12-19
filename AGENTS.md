@@ -34,5 +34,6 @@ This file governs all AI coding agents and automated contributors working in thi
 
 ## Current Phase Status
 
-- **Phase 01** (Project initialization and technical foundation): health/readiness endpoints, typed config, versioned API contracts, provider interface + deterministic mock + opt-in live Gemini smoke script, minimal React foundation UI, Docker Compose boundaries, CI workflow, docs, and tests.
-- Phase 02+ features (LogiFlow migrations, synthetic event generation, anomaly detection, autonomous investigation loop, evidence verification engine, full dashboard) are **not implemented** in Phase 01.
+- Phase 01 technical foundation accepted at `phase-01-pass`. Owner confirmed team registration.
+- Phase 02 is the currently authorized implementation scope. Database migrations, role enforcement, continuous synthetic intake, actual pipeline processing, two sample fault mechanisms and independent verification are implemented. See `docs/PHASE_02_ACCEPTANCE_REPORT.md` for gate evidence.
+- Phase 03 and subsequent implementation require separate authorization. Detector, investigation tools/loop, verifier, full dashboard and Level 2 functionality remain deferred.

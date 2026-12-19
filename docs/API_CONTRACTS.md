@@ -31,3 +31,7 @@ All schemas below are defined in `backend/custodian/api/schemas.py` with `extra=
 - `RetryInvestigationRequest` / `RetryInvestigationResponse`
 
 Unimplemented endpoints (`GET /api/v1/incidents`, etc.) return structured `404 not_found` responses and never emit fabricated data.
+
+## Phase 02 compatible readiness behavior
+
+The frozen OpenAPI schemas and endpoint summaries remain unchanged. Health retains its frozen `phase-01` contract literal. Readiness now queries actual metadata structures and source pipeline history. Simulator and freshness checks report unconfigured, unavailable or ok. Pipeline age is bounded by the greater of ninety seconds or twice its observed bucket duration. Missing views, failed database access and stale processing produce HTTP 503. Provider configuration also contributes to degraded HTTP status. The feature lists now include the implemented Phase 02 database and simulator capabilities. The frontend displays the current implementation phase separately.
