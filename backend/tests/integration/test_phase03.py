@@ -559,3 +559,15 @@ def test_event_text_is_redacted_without_source_mutation(sim: Simulator) -> None:
     assert "private-sample-value" not in response.model_dump_json()
     assert "person@example.com" not in response.model_dump_json()
     assert rows("SELECT * FROM observe.source_events ORDER BY intake_id") == before
+
+
+def test_reset_preserves_detector_references(sim: Simulator) -> None:
+    from logiflow.reset import reset
+
+    ticks(sim, 7)
+    poll(settings())
+    sim.stop()
+    sim.close()
+    with pytest.raises(ValueError, match="retained application evidence"):
+        reset(sim.run, sim.run)
+    assert len(rows("SELECT * FROM observe.source_events")) == 105

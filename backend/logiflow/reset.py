@@ -43,9 +43,15 @@ def reset(run: UUID, confirmation: UUID) -> None:
             raise ValueError("stop the simulator before reset")
         # Lock metadata against concurrent incident creation during the reset.
         with psycopg.connect(make_conninfo(admin, dbname="custodian")) as meta:
-            meta.execute("LOCK TABLE app.signals IN SHARE MODE")
+            meta.execute("SELECT pg_advisory_xact_lock(281704)")
+            meta.execute(
+                "LOCK TABLE app.signals,app.monitor_state,app.detector_windows IN SHARE MODE"
+            )
             if meta.execute(
-                "SELECT 1 FROM app.signals WHERE source_run_id=%s LIMIT 1", (run,)
+                """SELECT 1 FROM app.signals WHERE source_run_id=%s
+                UNION ALL SELECT 1 FROM app.monitor_state WHERE run_id=%s
+                UNION ALL SELECT 1 FROM app.detector_windows WHERE source_run_id=%s LIMIT 1""",
+                (run, run, run),
             ).fetchone():
                 raise ValueError("run is referenced by retained application evidence")
             state = conn.execute(
