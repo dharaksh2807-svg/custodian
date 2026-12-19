@@ -178,6 +178,7 @@ class QualityFact(Contract):
     pipeline_run_id: UUID
     group: str
     rule_code: Literal["contract", "duplicate", "sequence"]
+    component_id: Component | None = None
     total: int
     violations: int
     ratio: float | None

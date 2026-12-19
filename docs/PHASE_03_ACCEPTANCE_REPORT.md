@@ -71,24 +71,24 @@ This is a public deterministic negative control. A held-out population false-pos
 
 ## F. Tool registry and actual captures
 
-Probe investigation `e724eefd-f442-466e-ab48-f6a58876f4ad` used source scope 00:59:00–01:00:30 UTC and immutable cutoff `2026-12-19T18:42:43.481874Z`. Every response validates the canonical version-1 envelope and strict discriminated fact schemas. Replay is excluded as P1.
+Probe investigation `f3c345f8-d7a4-4327-bd94-da36dee0578e` used source scope 00:59:00–01:00:30 UTC and immutable cutoff `2026-12-19T18:48:36.342705Z`. Every response validates the canonical version-1 envelope and strict discriminated fact schemas. Replay is excluded as P1.
 
 | Tool | Status | Returned facts | Actual evidence UUID |
 |---|---|---|---|
-| get_metrics | ok | 6 | `cf197466-35ec-4209-a68c-81c17e09b6d7` |
-| get_pipeline_runs | ok | 3 | `cd6170e1-4005-45db-b3d9-b8189ff53041` |
-| compare_counts | ok | 3 | `e805e8c8-921d-495d-b81f-2dd41a127be2` |
-| get_quality | ok | 9 | `77204c52-a3f7-4372-ae59-b7cf964d6427` |
-| get_logs | ok | 3 | `996624c1-c85d-4f4a-9472-1dd72d618b59` |
-| get_source_requests | ok | 1 | `5080a01d-6fb9-4433-9f20-34be08547f30` |
-| get_changes | ok | 1 | `381272bd-beaf-4937-9d31-f54897d73433` |
-| get_dependencies | ok | 1 | `9eee96c1-780c-477d-b564-18fcc01489a3` |
-| get_event_samples | partial | 3 | `2a4de0fa-cd71-42ae-8650-f03cbde6f813` |
-| get_evidence | ok | 6 | `a89bb8a7-c3dc-46cb-bd0b-9c6cb782330d` |
+| get_metrics | ok | 6 | `6659026a-ec40-48f3-b2ce-521227d72eed` |
+| get_pipeline_runs | ok | 3 | `2f281868-de88-4980-a2b3-6e8297d17560` |
+| compare_counts | ok | 3 | `38c1edc8-14e7-4e46-87c7-23d85cf5b1f8` |
+| get_quality | ok | 3 | `6e60d5be-c4a6-40cb-a92d-d1631dafa82d` |
+| get_logs | ok | 3 | `b808acbc-d80e-4ade-8d22-e3c515ab3991` |
+| get_source_requests | ok | 1 | `e678984f-2b56-40dc-b0d5-817edd801438` |
+| get_changes | ok | 1 | `a2ac2bb4-5e11-4989-a898-76e538006540` |
+| get_dependencies | ok | 1 | `a8a42879-01e9-4c0e-a0b9-bc941986760d` |
+| get_event_samples | partial | 3 | `100e808f-801b-4643-8f76-5df7df596388` |
+| get_evidence | ok | 6 | `6a244b71-5e27-47f4-852f-67ca78d79319` |
 
 The event sample deliberately requests three rows from a larger actual result. Its truncation and partial completeness are explicit. `get_evidence` reproduces previously issued sanitized facts and scope within the same investigation. Tests cover raw, normalized and historical mart sample projections, known/unknown references, all argument schemas, filters, graph direction/depth, empty and partial results, immutable cutoff, source outage, SQL timeout and large output caps.
 
-Source references retain actual pipeline/run/stat/event/log/change/edge keys or exact bounded aggregate predicates. Derived metric IDs are reproducible pipeline/catalog calculation identities. Stored evidence contains the sanitized response, canonical schema and SHA-256 of sorted-key canonical JSON. Final captures use template version v2. Initial development v1 captures retain their original deterministic model-serialization digests and remain immutable. Source groups survive evidence retrieval, allowing later verification to distinguish independent observations from repeated citations.
+Source references retain actual pipeline/run/stat/event/log/change/edge keys or exact bounded aggregate predicates. Derived metric IDs are reproducible pipeline/catalog calculation identities. Stored evidence contains the sanitized response, canonical schema and SHA-256 of sorted-key canonical JSON. Final captures use template version v2 and quality template v3. Initial development v1 captures retain their original deterministic model-serialization digests and remain immutable. Source groups survive evidence retrieval, allowing later verification to distinguish independent observations from repeated citations.
 
 ## G. Security and SQL access proof
 
@@ -98,7 +98,7 @@ Source queries use fixed templates and parameter binding in repeatable-read read
 
 The quiescent persistent probe hashed every row from all fourteen observation views before and after ten tools. Both digests were exactly
 
-`ae2c86f7ae1284465447553ab5898caa9de917cd13ef7e8bc441c0b7ae967d2a`.
+`bc6a871127afc6b99e5282709d54dd9f62f82d6a0dd50b98f86694743ec59bb3`.
 
 Malicious log tests retain instruction-like strings as explicitly untrusted data, redact secrets and email addresses, reject unauthorized tool dispatch and preserve source records. No Gemini call or prompt-selection script participates. Actual API/simulator credentials remain service-specific, database ports stay unpublished and API exposure stays `127.0.0.1:8000`.
 
@@ -132,18 +132,20 @@ Parameters are bound run/pipeline UUIDs and actual window timestamps. Tool templ
 
 | Command | Actual result |
 |---|---|
-| `make check-phase03` | Exit 0, Ruff, strict mypy, 56 backend unit/security tests, four Vitest tests, TypeScript, production build, OpenAPI drift check, secrets and ninety actual PostgreSQL cases |
-| `make test-e2e` | Exit 0, one Chromium test, 690 ms total |
+| `make check-phase03` | Exit 0, Ruff, strict mypy, 57 backend unit/security tests, four Vitest tests, TypeScript, production build, OpenAPI drift check, secrets and 92 actual PostgreSQL cases |
+| `make test-e2e` | Exit 0, one Chromium test, 697 ms total |
 | `docker compose build` and repeated migration startup | Exit 0, preserved existing volume and historical migration checksums |
 | `docker compose config -q` | Exit 0 |
 | `python -m logiflow.verify` inside API | Exit 0, 137 reconciled windows |
 | Ten-tool persistent probe | Actual evidence UUIDs, bounded schemas and identical source checksums |
 
-PostgreSQL test count increased from 45 to 90 while retaining the earlier cases. Existing fixture assertions now include the additive table/migration counts, use explicit signal columns and isolate app metadata between throwaway source runs. Deterministic unit inputs and incomplete-observation fixtures are explicitly labelled. Actual simulator/SQL execution supplies primary acceptance evidence.
+PostgreSQL test count increased from 45 to 92 while retaining the earlier cases. Existing fixture assertions now include the additive table/migration counts, use explicit signal columns and isolate app metadata between throwaway source runs. Deterministic unit inputs and incomplete-observation fixtures are explicitly labelled. Actual simulator/SQL execution supplies primary acceptance evidence.
 
 One post-recovery sample measured PostgreSQL 28 MB with 137 pipeline windows, processing min/mean/max 7/63.788/142 ms. Container CPU/memory snapshot was simulator 0% / 31.12 MiB, API 1.13% / 50.68 MiB and PostgreSQL 3.85% / 225.1 MiB, within existing limits. These are point-in-time observations. Query and storage limits remain enforced independently of those measurements.
 
 ## J. Corrections, limitations and decisions
+
+Final review tightened quality retrieval to each rule's registered component and added actual status/component grouping. Quality template v3 rejects cross-component requests. Earlier captures retain their original predicates and a nullable per-rule component field for schema compatibility. The final gateway sanitizes every serialized fact and source reference centrally, including source event text and graph relations. Additional real PostgreSQL regressions prove quality scoping/grouping and event-field redaction without source mutation.
 
 Development tests exposed a missing-observation persistence reset, an output-cap status-length edge, insufficient queue drainage and a clean-dedup intake-volume false positive. Each was corrected and the full suite rerun. API pagination assertions were corrected to compare real signals without assuming metric sort order. Dependency source references were updated when its typed payload became a graph summary.
 
@@ -177,14 +179,14 @@ Organizer acceptance of synthetic telemetry, hidden evaluation format and privat
 | G03-18 untrusted logs/truth/secrets isolation | PASS | Injection/redaction, curated views and secret scans |
 | G03-19 Phase 01/02 regressions/API compatibility | PASS | Retained earlier cases, frontend/e2e and additive OpenAPI |
 | G03-20 docs/Makefile/CI integration | PASS | Exact implementation file set and phase target |
-| G03-21 local full suite/runtime resources | PASS | 56 backend, ninety PostgreSQL, four frontend, one Playwright |
+| G03-21 local full suite/runtime resources | PASS | 57 backend, 92 PostgreSQL, four frontend, one Playwright |
 | G03-22 authorized push/final CI/tag | PENDING | Close after remote CI success |
 | G03-23 Phase 04 technical interface readiness | PASS | Generic tool declarations, evidence and persisted signals available |
 | G03-24 Phase 04 start authorization | DEFERRED | Separate owner authorization required |
 
 ## L. Repository closure
 
-The staged diff and secrets are reviewed before the authorized direct main commit using the requested message. CI evidence and final release resolution will be recorded here at closure. The final tag must follow successful mandatory G03 checks and CI. Phase 03 ends at that tag.
+Implementation commit `b3eabe29531d1aea3a77411d9138ca5bedec6fcb` used the requested commit message and passed all five jobs in [CI run 50525245802](https://github.com/dharaksh2807-svg/custodian/actions/runs/50525245802). Final review then tightened quality component scope and centralized text sanitation. The updated local suite passes 57 backend and 92 PostgreSQL cases. Its correction commit requires successful CI before final closure. The final tag must follow successful mandatory G03 checks and CI. Phase 03 ends at that tag.
 
 ### Exact staged file set
 

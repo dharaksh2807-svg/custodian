@@ -114,7 +114,7 @@ class ToolGateway:
                 truncated=False,
                 as_of=job["cutoff_at"],
             )
-            template = f"{name}/v2"
+            template = f"{name}/v3" if name == "get_quality" else f"{name}/v2"
             source_group = {
                 "get_source_requests": "upstream",
                 "get_pipeline_runs": "run_quality",
@@ -206,6 +206,11 @@ class ToolGateway:
                             )
                         ]
                 response.evidence_ids = [uuid4()]
+                payload = response.model_dump(mode="json")
+                sanitized = sanitize(payload)
+                if sanitized != payload:
+                    response = ToolResponse.model_validate(sanitized)
+                    response.truncated = True
                 response.row_count = len(response.facts)
                 if response.truncated:
                     response.status = "partial"
@@ -356,7 +361,68 @@ class ToolGateway:
                 ),
             ).fetchall()
             return [RunFact(**r) for r in rows], ["observe.pipeline_runs"], False
-        if isinstance(args, (MetricsArgs, CountsArgs, QualityArgs)):
+        if isinstance(args, QualityArgs):
+            allowed = {
+                "contract_validate": {"contract"},
+                "raw_ingest": {"duplicate"},
+                "tracking_mart": {"sequence"},
+                "normalize_transform": {"contract", "duplicate", "sequence"},
+            }
+            requested = set(args.rule_codes)
+            supported = allowed.get(args.component_id, set())
+            if not supported or (
+                requested != {"contract", "duplicate", "sequence"} and not requested <= supported
+            ):
+                raise ScopeError("quality_component_mismatch")
+            quality = []
+            components = {
+                "contract": "contract_validate",
+                "duplicate": "raw_ingest",
+                "sequence": "tracking_mart",
+            }
+            templates = {
+                "contract": sql.QUALITY_CONTRACT,
+                "duplicate": sql.QUALITY_DUPLICATE,
+                "sequence": sql.QUALITY_SEQUENCE,
+            }
+            for rule in args.rule_codes:
+                if rule not in supported:
+                    continue
+                parameters: tuple[Any, ...] = (
+                    args.group_by,
+                    run,
+                    args.start_at,
+                    args.end_at,
+                    cutoff,
+                    args.limit + 1,
+                )
+                if rule == "sequence":
+                    parameters = (run, cutoff, *parameters)
+                rows = conn.execute(templates[rule], parameters).fetchall()
+                for row in rows:
+                    quality.append(
+                        QualityFact.model_validate(
+                            row
+                            | {
+                                "rule_code": rule,
+                                "component_id": components[rule],
+                                "ratio": row["violations"] / row["total"] if row["total"] else None,
+                                "sample_ids": row.get("sample_ids") or [],
+                                "detail_codes": row.get("detail_codes") or [],
+                            }
+                        )
+                    )
+            return (
+                quality,
+                [
+                    "observe.validation_results",
+                    "observe.normalized_events",
+                    "observe.source_events",
+                    "observe.pipeline_runs",
+                ],
+                False,
+            )
+        if isinstance(args, (MetricsArgs, CountsArgs)):
             rows = windows(conn, run, args.start_at, args.end_at, cutoff)
             complete = len(rows) * 30 == (args.end_at - args.start_at).total_seconds()
             if isinstance(args, MetricsArgs):
@@ -396,44 +462,6 @@ class ToolGateway:
                     ],
                     not complete,
                 )
-            assert isinstance(args, QualityArgs)
-            quality = []
-            for row in rows:
-                for rule, total, bad in (
-                    ("contract", row["raw_count"], row["rejected"]),
-                    ("duplicate", row["raw_count"], row["raw_count"] - row["raw_distinct"]),
-                    ("sequence", row["inspected"], row["invalid_shipments"]),
-                ):
-                    if rule in args.rule_codes:
-                        quality.append(
-                            QualityFact(
-                                pipeline_run_id=row["pipeline_run_id"],
-                                group=rule
-                                if args.group_by == "rule"
-                                else args.component_id
-                                if args.group_by == "component"
-                                else "violated"
-                                if bad
-                                else "passed",
-                                rule_code=rule,
-                                total=total,
-                                violations=bad,
-                                ratio=bad / total if total else None,
-                                sample_ids=(row["reject_ids"] or []) if rule == "contract" else [],
-                                detail_codes=(row["reject_details"] or [])
-                                if rule == "contract"
-                                else [],
-                            )
-                        )
-            return (
-                quality,
-                [
-                    "observe.validation_results",
-                    "observe.normalized_events",
-                    "observe.source_events",
-                ],
-                not complete or any(q.ratio is None for q in quality),
-            )
         if isinstance(args, LogsArgs):
             rows = conn.execute(
                 sql.LOGS,

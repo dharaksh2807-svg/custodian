@@ -111,3 +111,47 @@ RUNS = """SELECT pipeline_run_id,component_id,artifact_id,bucket_start,bucket_en
  AND bucket_end<=%s AND finished_at<=%s AND status<>'running'
  AND (%s::text IS NULL OR status=%s)
  ORDER BY bucket_start,pipeline_run_id LIMIT %s"""
+
+QUALITY_CONTRACT = """SELECT p.pipeline_run_id,
+ CASE %s WHEN 'status' THEN coalesce(r.claimed_status,'unavailable')
+ WHEN 'component' THEN 'contract_validate' ELSE 'contract' END AS "group",
+ count(DISTINCT r.intake_id) AS total,
+ count(DISTINCT r.intake_id) FILTER(WHERE v.outcome='reject') AS violations,
+ (array_agg(DISTINCT v.intake_id) FILTER(WHERE v.outcome='reject'))[1:3] AS sample_ids,
+ array_agg(DISTINCT v.detail_code) FILTER(WHERE v.detail_code IS NOT NULL) AS detail_codes
+ FROM observe.pipeline_runs p JOIN observe.validation_results v USING(run_id,pipeline_run_id)
+ JOIN observe.source_events r USING(run_id,intake_id)
+ WHERE p.run_id=%s AND p.component_id='normalize_transform' AND p.bucket_start>=%s
+ AND p.bucket_end<=%s AND p.finished_at<=%s AND p.status<>'running'
+ GROUP BY p.pipeline_run_id,p.bucket_start,2
+ ORDER BY p.bucket_start,2,p.pipeline_run_id LIMIT %s"""
+QUALITY_DUPLICATE = """SELECT p.pipeline_run_id,
+ CASE %s WHEN 'status' THEN coalesce(r.claimed_status,'unavailable')
+ WHEN 'component' THEN 'raw_ingest' ELSE 'duplicate' END AS "group",
+ count(*) AS total,count(*)-count(DISTINCT r.event_id) AS violations
+ FROM observe.pipeline_runs p JOIN observe.source_events r ON r.run_id=p.run_id
+ AND r.ingested_at>=p.bucket_start AND r.ingested_at<p.bucket_end
+ WHERE p.run_id=%s AND p.component_id='normalize_transform' AND p.bucket_start>=%s
+ AND p.bucket_end<=%s AND p.finished_at<=%s AND p.status<>'running'
+ GROUP BY p.pipeline_run_id,p.bucket_start,2
+ ORDER BY p.bucket_start,2,p.pipeline_run_id LIMIT %s"""
+QUALITY_SEQUENCE = """WITH ordered AS (
+ SELECT n.pipeline_run_id,n.shipment_id,n.normalized_status,
+ array_position(ARRAY['created','picked_up','in_transit','at_hub','out_for_delivery',
+ 'delivered'],n.normalized_status) AS rank,
+ lag(array_position(ARRAY['created','picked_up','in_transit','at_hub','out_for_delivery',
+ 'delivered'],n.normalized_status)) OVER
+ (PARTITION BY n.shipment_id ORDER BY n.event_at,r.source_sequence,n.normalized_id) AS prior
+ FROM observe.normalized_events n JOIN observe.source_events r USING(run_id,intake_id)
+ WHERE n.run_id=%s AND n.processed_at<=%s)
+ SELECT p.pipeline_run_id,
+ CASE %s WHEN 'status' THEN o.normalized_status
+ WHEN 'component' THEN 'tracking_mart' ELSE 'sequence' END AS "group",
+ count(DISTINCT shipment_id) AS total,
+ count(DISTINCT shipment_id) FILTER(WHERE rank<prior) AS violations,
+ (array_agg(DISTINCT shipment_id) FILTER(WHERE rank<prior))[1:3] AS sample_ids
+ FROM ordered o JOIN observe.pipeline_runs p USING(pipeline_run_id)
+ WHERE p.run_id=%s AND p.bucket_start>=%s AND p.bucket_end<=%s
+ AND p.finished_at<=%s AND p.status<>'running'
+ GROUP BY p.pipeline_run_id,p.bucket_start,2
+ ORDER BY p.bucket_start,2,p.pipeline_run_id LIMIT %s"""

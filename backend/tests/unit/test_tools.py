@@ -91,3 +91,22 @@ def test_rfc3339_rejects_epoch_and_loose_dates(timestamp: object) -> None:
                 "metric_names": ["output_count"],
             }
         )
+
+
+def test_legacy_quality_fact_retains_unknown_component() -> None:
+    from uuid import uuid4
+
+    from custodian.agent.tool_contracts import QualityFact
+
+    # Older captured schema omitted per-rule component identity.
+    fact = QualityFact.model_validate(
+        {
+            "pipeline_run_id": uuid4(),
+            "group": "contract",
+            "rule_code": "contract",
+            "total": 90,
+            "violations": 0,
+            "ratio": 0,
+        }
+    )
+    assert fact.component_id is None

@@ -514,3 +514,48 @@ def test_incomplete_window_fixture_is_unknown_and_excluded(sim: Simulator) -> No
             "SELECT state FROM app.monitor_state WHERE run_id=%s", (sim.run,)
         ).fetchone()["state"]
         assert len(state["history"]["output_count"]) == 2
+
+
+def test_quality_component_scope_and_real_status_grouping(sim: Simulator) -> None:
+    ticks(sim, 7)
+    investigation = job(sim.run)
+    status = gateway().call(
+        investigation, "get_quality", args(sim, "contract_validate") | {"group_by": "status"}
+    )
+    assert status.status == "ok"
+    assert {q.group for q in status.facts} == {"created", "picked_up", "delivered"}
+    assert all(
+        q.total == 30 and q.violations == 0 and q.component_id == "contract_validate"
+        for q in status.facts
+    )
+    component = gateway().call(
+        investigation, "get_quality", args(sim, "raw_ingest") | {"group_by": "component"}
+    )
+    assert component.status == "ok" and component.facts[0].rule_code == "duplicate"
+    assert component.facts[0].group == "raw_ingest" and component.facts[0].total == 90
+    sequence = gateway().call(investigation, "get_quality", args(sim, "tracking_mart"))
+    assert sequence.status == "ok" and sequence.facts[0].rule_code == "sequence"
+    assert sequence.facts[0].total == 30 and sequence.facts[0].violations == 0
+    for component, extra in [
+        ("source_api", {}),
+        ("contract_validate", {"rule_codes": ["sequence"]}),
+    ]:
+        response = gateway().call(investigation, "get_quality", args(sim, component) | extra)
+        assert response.error.code == "quality_component_mismatch"
+
+
+def test_event_text_is_redacted_without_source_mutation(sim: Simulator) -> None:
+    ticks(sim, 7)
+    with psycopg.connect(dsn(), autocommit=True) as conn:
+        conn.execute(
+            "UPDATE data.raw_tracking_events SET claimed_shipment_ref=%s WHERE source_sequence=0",
+            ("password=private-sample-value person@example.com",),
+        )
+    before = rows("SELECT * FROM observe.source_events ORDER BY intake_id")
+    response = gateway().call(
+        job(sim.run), "get_event_samples", args(sim, "raw_ingest") | {"stage": "raw", "limit": 3}
+    )
+    assert response.status == "partial" and response.truncated
+    assert "private-sample-value" not in response.model_dump_json()
+    assert "person@example.com" not in response.model_dump_json()
+    assert rows("SELECT * FROM observe.source_events ORDER BY intake_id") == before
