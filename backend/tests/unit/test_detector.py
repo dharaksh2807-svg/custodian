@@ -120,6 +120,7 @@ def test_severe_immediate_and_minimum_denominator() -> None:
     state = baseline()
     result = decide(points(12, pipeline_error_rate=1, invalid_sequence_rate=0.5), state, 90)
     assert next(d for d in result if d.metric == "pipeline_error_rate").severity == "high"
+    assert next(d for d in result if d.metric == "pipeline_error_rate").reason == "severe_immediate"
     assert next(d for d in result if d.metric == "invalid_sequence_rate").emit
     state = baseline()
     small = [

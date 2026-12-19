@@ -74,256 +74,276 @@ class ToolGateway:
         started = datetime.now(UTC)
         clock = time.monotonic()
         call_id = uuid4()
-        with psycopg.connect(self._metadata_dsn, row_factory=dict_row, connect_timeout=2) as meta:
-            # Lock the job for atomic call sequence/budget/evidence. No model call here.
-            job = meta.execute(
-                """SELECT j.*,i.source_run_id FROM app.investigations j
-                JOIN app.incidents i USING(incident_id) WHERE investigation_id=%s
-                FOR UPDATE OF j""",
-                (investigation_id,),
-            ).fetchone()
-            if not job:
-                return ToolResponse(
+        try:
+            with psycopg.connect(
+                self._metadata_dsn, row_factory=dict_row, connect_timeout=2
+            ) as meta:
+                # Lock the job for atomic call sequence/budget/evidence. No model call here.
+                job = meta.execute(
+                    """SELECT j.*,i.source_run_id FROM app.investigations j
+                    JOIN app.incidents i USING(incident_id) WHERE investigation_id=%s
+                    FOR UPDATE OF j""",
+                    (investigation_id,),
+                ).fetchone()
+                if not job:
+                    return ToolResponse(
+                        call_id=call_id,
+                        status="error",
+                        evidence_ids=[],
+                        facts=[],
+                        source_refs=[],
+                        row_count=0,
+                        truncated=False,
+                        as_of=started,
+                        error=ToolError(
+                            code="unknown_investigation",
+                            message="Unknown investigation",
+                            retryable=False,
+                        ),
+                    )
+                seq = meta.execute(
+                    "SELECT coalesce(max(seq),0)+1 AS seq FROM app.tool_calls "
+                    "WHERE investigation_id=%s",
+                    (investigation_id,),
+                ).fetchone()
+                assert seq
+                response = ToolResponse(
                     call_id=call_id,
-                    status="error",
+                    status="empty",
                     evidence_ids=[],
                     facts=[],
                     source_refs=[],
                     row_count=0,
                     truncated=False,
-                    as_of=started,
-                    error=ToolError(
-                        code="unknown_investigation",
-                        message="Unknown investigation",
+                    as_of=job["cutoff_at"],
+                )
+                template = f"{name}/v3" if name == "get_quality" else f"{name}/v2"
+                source_group = {
+                    "get_source_requests": "upstream",
+                    "get_pipeline_runs": "run_quality",
+                    "get_logs": "run_quality",
+                    "get_quality": "run_quality",
+                    "get_changes": "changes",
+                    "get_dependencies": "dependency",
+                    "compare_counts": "count_reconciliation",
+                }.get(name, "downstream")
+                valid_args: dict[str, Any] = {}
+                try:
+                    if job["state"] not in ("queued", "running") or seq["seq"] > 12:
+                        raise ScopeError("inactive_job_or_tool_budget")
+                    if name not in ARGUMENTS:
+                        raise ScopeError("unknown_tool")
+                    args = ARGUMENTS[name].model_validate(arguments)
+                    valid_args = sanitize(args.model_dump(mode="json"))
+                    if isinstance(args, EvidenceArgs):
+                        stored = meta.execute(
+                            """SELECT facts,source_group FROM app.evidence
+                            WHERE evidence_id=%s AND investigation_id=%s""",
+                            (args.evidence_id, investigation_id),
+                        ).fetchone()
+                        if not stored:
+                            raise ScopeError("unknown_evidence")
+                        captured = ToolResponse.model_validate(stored["facts"])
+                        source_group = stored["source_group"]
+                        response.facts = captured.facts
+                        response.source_refs = captured.source_refs
+                        response.status = captured.status
+                        response.truncated = captured.truncated
+                    else:
+                        assert isinstance(args, WindowArgs)
+                        if isinstance(args, (MetricsArgs, SamplesArgs)) and args.component_id in (
+                            "source_api",
+                            "raw_ingest",
+                        ):
+                            source_group = "upstream"
+                        if args.end_at > job["cutoff_at"]:
+                            raise ScopeError("future_cutoff")
+                        with connect(self._reader_dsn) as source:
+                            bounds = source.execute(
+                                """SELECT min(bucket_start) AS first,
+                                max(bucket_end) AS last FROM observe.pipeline_runs WHERE run_id=%s
+                                AND finished_at<=%s""",
+                                (job["source_run_id"], job["cutoff_at"]),
+                            ).fetchone()
+                            if not bounds or not bounds["first"]:
+                                raise ScopeError("unknown_run")
+                            if args.start_at < bounds["first"] or args.end_at > bounds["last"]:
+                                raise ScopeError("outside_run")
+                            exists = source.execute(
+                                "SELECT 1 FROM observe.components WHERE component_id=%s AND active",
+                                (args.component_id,),
+                            ).fetchone()
+                            if not exists:
+                                raise ScopeError("unknown_component")
+                            facts, views, partial = self._execute(source, job, args, name)
+                            response.facts = facts
+                            response.status = "partial" if partial else "ok" if facts else "empty"
+                            response.truncated = len(facts) > args.limit or any(
+                                getattr(f, "truncated", False) for f in facts
+                            )
+                            response.facts = facts[: args.limit]
+                            refs = []
+                            for fact in response.facts:
+                                for key, value in fact.model_dump().items():
+                                    if key in (
+                                        "pipeline_run_id",
+                                        "log_id",
+                                        "change_id",
+                                        "edge_id",
+                                        "record_id",
+                                    ):
+                                        refs.append(value)
+                                    if key == "edges":
+                                        refs.extend(edge["edge_id"] for edge in value)
+                            response.source_refs = [
+                                SourceRef(
+                                    views=views,
+                                    query_template_id=template,
+                                    run_id=job["source_run_id"],
+                                    component_id=args.component_id,
+                                    start_at=args.start_at,
+                                    end_at=args.end_at,
+                                    cutoff_at=job["cutoff_at"],
+                                    record_ids=list(dict.fromkeys(refs))[:20],
+                                    predicates=valid_args,
+                                )
+                            ]
+                    response.evidence_ids = [uuid4()]
+                    payload = response.model_dump(mode="json")
+                    sanitized = sanitize(payload)
+                    if sanitized != payload:
+                        response = ToolResponse.model_validate(sanitized)
+                        response.truncated = True
+                    response.row_count = len(response.facts)
+                    if response.truncated:
+                        response.status = "partial"
+                    # Cap structured output and total retrieved free text independently.
+                    while response.facts and (
+                        len(response.model_dump_json().encode()) > MAX_BYTES
+                        or sum(
+                            len(f.sanitized_message)
+                            for f in response.facts
+                            if hasattr(f, "sanitized_message")
+                        )
+                        > 2000
+                    ):
+                        response.facts.pop()
+                        response.status = "partial"
+                        response.truncated = True
+                        response.row_count = len(response.facts)
+                    if response.truncated:
+                        response.status = "partial"
+                except (ValidationError, ScopeError) as error:
+                    response.status = "error"
+                    response.error = ToolError(
+                        code=str(error) if isinstance(error, ScopeError) else "invalid_arguments",
+                        message="Tool policy rejected the request",
                         retryable=False,
+                    )
+                except psycopg.Error as error:
+                    response.status = "error"
+                    response.error = ToolError(
+                        code="query_timeout"
+                        if isinstance(error, psycopg.errors.QueryCanceled)
+                        else "source_unavailable",
+                        message="Observation query unavailable",
+                        retryable=True,
+                    )
+                elapsed = int((time.monotonic() - clock) * 1000)
+                digest = hashlib.sha256(
+                    canonical(response.model_dump(mode="json")).encode()
+                ).hexdigest()
+                meta.execute(
+                    """INSERT INTO app.tool_calls VALUES
+                    (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (
+                        call_id,
+                        investigation_id,
+                        seq["seq"],
+                        name if name in ARGUMENTS else "unregistered",
+                        Jsonb(valid_args),
+                        started,
+                        datetime.now(UTC),
+                        "timeout"
+                        if response.error and response.error.code == "query_timeout"
+                        else "error"
+                        if response.status == "error"
+                        else "ok",
+                        response.error.code if response.error else None,
+                        response.row_count,
+                        elapsed,
+                        template if name in ARGUMENTS else "unregistered/v1",
+                        digest,
                     ),
                 )
-            seq = meta.execute(
-                "SELECT coalesce(max(seq),0)+1 AS seq FROM app.tool_calls "
-                "WHERE investigation_id=%s",
-                (investigation_id,),
-            ).fetchone()
-            assert seq
-            response = ToolResponse(
+                if response.evidence_ids:
+                    meta.execute(
+                        """INSERT INTO app.evidence VALUES
+                        (%s,%s,%s,%s,'LogiFlow',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL,%s)""",
+                        (
+                            response.evidence_ids[0],
+                            investigation_id,
+                            call_id,
+                            name,
+                            job["source_run_id"],
+                            valid_args.get("component_id"),
+                            valid_args.get("start_at"),
+                            valid_args.get("end_at"),
+                            datetime.now(UTC),
+                            job["cutoff_at"],
+                            Jsonb(response.model_dump(mode="json")["source_refs"]),
+                            Jsonb(response.model_dump(mode="json")),
+                            digest,
+                            source_group,
+                            "partial" if response.status != "ok" else "valid",
+                            "complete"
+                            if response.status == "ok"
+                            else "partial"
+                            if response.status == "partial"
+                            else "unavailable",
+                            response.truncated,
+                        ),
+                    )
+                meta.execute(
+                    "UPDATE app.investigations SET tool_count=tool_count+1 "
+                    "WHERE investigation_id=%s",
+                    (investigation_id,),
+                )
+                meta.execute(
+                    """INSERT INTO app.audit_events
+                    (occurred_at,action,actor_type,investigation_id,target,outcome,details)
+                    VALUES(%s,'tool_call','system',%s,%s,%s,%s)""",
+                    (
+                        datetime.now(UTC),
+                        investigation_id,
+                        str(call_id),
+                        response.status,
+                        Jsonb(
+                            {
+                                "template": template if name in ARGUMENTS else "unregistered",
+                                "elapsed_ms": elapsed,
+                                "row_count": response.row_count,
+                            }
+                        ),
+                    ),
+                )
+            return response
+        except psycopg.Error:
+            return ToolResponse(
                 call_id=call_id,
-                status="empty",
+                status="error",
                 evidence_ids=[],
                 facts=[],
                 source_refs=[],
                 row_count=0,
                 truncated=False,
-                as_of=job["cutoff_at"],
-            )
-            template = f"{name}/v3" if name == "get_quality" else f"{name}/v2"
-            source_group = {
-                "get_source_requests": "upstream",
-                "get_pipeline_runs": "run_quality",
-                "get_logs": "run_quality",
-                "get_quality": "run_quality",
-                "get_changes": "changes",
-                "get_dependencies": "dependency",
-                "compare_counts": "count_reconciliation",
-            }.get(name, "downstream")
-            valid_args: dict[str, Any] = {}
-            try:
-                if job["state"] not in ("queued", "running") or seq["seq"] > 12:
-                    raise ScopeError("inactive_job_or_tool_budget")
-                if name not in ARGUMENTS:
-                    raise ScopeError("unknown_tool")
-                args = ARGUMENTS[name].model_validate(arguments)
-                valid_args = sanitize(args.model_dump(mode="json"))
-                if isinstance(args, EvidenceArgs):
-                    stored = meta.execute(
-                        """SELECT facts,source_group FROM app.evidence
-                        WHERE evidence_id=%s AND investigation_id=%s""",
-                        (args.evidence_id, investigation_id),
-                    ).fetchone()
-                    if not stored:
-                        raise ScopeError("unknown_evidence")
-                    captured = ToolResponse.model_validate(stored["facts"])
-                    source_group = stored["source_group"]
-                    response.facts = captured.facts
-                    response.source_refs = captured.source_refs
-                    response.status = captured.status
-                    response.truncated = captured.truncated
-                else:
-                    assert isinstance(args, WindowArgs)
-                    if isinstance(args, (MetricsArgs, SamplesArgs)) and args.component_id in (
-                        "source_api",
-                        "raw_ingest",
-                    ):
-                        source_group = "upstream"
-                    if args.end_at > job["cutoff_at"]:
-                        raise ScopeError("future_cutoff")
-                    with connect(self._reader_dsn) as source:
-                        bounds = source.execute(
-                            """SELECT min(bucket_start) AS first,
-                            max(bucket_end) AS last FROM observe.pipeline_runs WHERE run_id=%s
-                            AND finished_at<=%s""",
-                            (job["source_run_id"], job["cutoff_at"]),
-                        ).fetchone()
-                        if not bounds or not bounds["first"]:
-                            raise ScopeError("unknown_run")
-                        if args.start_at < bounds["first"] or args.end_at > bounds["last"]:
-                            raise ScopeError("outside_run")
-                        exists = source.execute(
-                            "SELECT 1 FROM observe.components WHERE component_id=%s AND active",
-                            (args.component_id,),
-                        ).fetchone()
-                        if not exists:
-                            raise ScopeError("unknown_component")
-                        facts, views, partial = self._execute(source, job, args, name)
-                        response.facts = facts
-                        response.status = "partial" if partial else "ok" if facts else "empty"
-                        response.truncated = len(facts) > args.limit or any(
-                            getattr(f, "truncated", False) for f in facts
-                        )
-                        response.facts = facts[: args.limit]
-                        refs = []
-                        for fact in response.facts:
-                            for key, value in fact.model_dump().items():
-                                if key in (
-                                    "pipeline_run_id",
-                                    "log_id",
-                                    "change_id",
-                                    "edge_id",
-                                    "record_id",
-                                ):
-                                    refs.append(value)
-                                if key == "edges":
-                                    refs.extend(edge["edge_id"] for edge in value)
-                        response.source_refs = [
-                            SourceRef(
-                                views=views,
-                                query_template_id=template,
-                                run_id=job["source_run_id"],
-                                component_id=args.component_id,
-                                start_at=args.start_at,
-                                end_at=args.end_at,
-                                cutoff_at=job["cutoff_at"],
-                                record_ids=list(dict.fromkeys(refs))[:20],
-                                predicates=valid_args,
-                            )
-                        ]
-                response.evidence_ids = [uuid4()]
-                payload = response.model_dump(mode="json")
-                sanitized = sanitize(payload)
-                if sanitized != payload:
-                    response = ToolResponse.model_validate(sanitized)
-                    response.truncated = True
-                response.row_count = len(response.facts)
-                if response.truncated:
-                    response.status = "partial"
-                # Cap structured output and total retrieved free text independently.
-                while response.facts and (
-                    len(response.model_dump_json().encode()) > MAX_BYTES
-                    or sum(
-                        len(f.sanitized_message)
-                        for f in response.facts
-                        if hasattr(f, "sanitized_message")
-                    )
-                    > 2000
-                ):
-                    response.facts.pop()
-                    response.status = "partial"
-                    response.truncated = True
-                    response.row_count = len(response.facts)
-                if response.truncated:
-                    response.status = "partial"
-            except (ValidationError, ScopeError) as error:
-                response.status = "error"
-                response.error = ToolError(
-                    code=str(error) if isinstance(error, ScopeError) else "invalid_arguments",
-                    message="Tool policy rejected the request",
-                    retryable=False,
-                )
-            except psycopg.Error as error:
-                response.status = "error"
-                response.error = ToolError(
-                    code="query_timeout"
-                    if isinstance(error, psycopg.errors.QueryCanceled)
-                    else "source_unavailable",
-                    message="Observation query unavailable",
+                as_of=started,
+                error=ToolError(
+                    code="metadata_unavailable",
+                    message="Evidence storage unavailable",
                     retryable=True,
-                )
-            elapsed = int((time.monotonic() - clock) * 1000)
-            digest = hashlib.sha256(
-                canonical(response.model_dump(mode="json")).encode()
-            ).hexdigest()
-            meta.execute(
-                """INSERT INTO app.tool_calls VALUES
-                (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                (
-                    call_id,
-                    investigation_id,
-                    seq["seq"],
-                    name if name in ARGUMENTS else "unregistered",
-                    Jsonb(valid_args),
-                    started,
-                    datetime.now(UTC),
-                    "timeout"
-                    if response.error and response.error.code == "query_timeout"
-                    else "error"
-                    if response.status == "error"
-                    else "ok",
-                    response.error.code if response.error else None,
-                    response.row_count,
-                    elapsed,
-                    template if name in ARGUMENTS else "unregistered/v1",
-                    digest,
                 ),
             )
-            if response.evidence_ids:
-                meta.execute(
-                    """INSERT INTO app.evidence VALUES
-                    (%s,%s,%s,%s,'LogiFlow',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL,%s)""",
-                    (
-                        response.evidence_ids[0],
-                        investigation_id,
-                        call_id,
-                        name,
-                        job["source_run_id"],
-                        valid_args.get("component_id"),
-                        valid_args.get("start_at"),
-                        valid_args.get("end_at"),
-                        datetime.now(UTC),
-                        job["cutoff_at"],
-                        Jsonb(response.model_dump(mode="json")["source_refs"]),
-                        Jsonb(response.model_dump(mode="json")),
-                        digest,
-                        source_group,
-                        "partial" if response.status != "ok" else "valid",
-                        "complete"
-                        if response.status == "ok"
-                        else "partial"
-                        if response.status == "partial"
-                        else "unavailable",
-                        response.truncated,
-                    ),
-                )
-            meta.execute(
-                "UPDATE app.investigations SET tool_count=tool_count+1 WHERE investigation_id=%s",
-                (investigation_id,),
-            )
-            meta.execute(
-                """INSERT INTO app.audit_events
-                (occurred_at,action,actor_type,investigation_id,target,outcome,details)
-                VALUES(%s,'tool_call','system',%s,%s,%s,%s)""",
-                (
-                    datetime.now(UTC),
-                    investigation_id,
-                    str(call_id),
-                    response.status,
-                    Jsonb(
-                        {
-                            "template": template if name in ARGUMENTS else "unregistered",
-                            "elapsed_ms": elapsed,
-                            "row_count": response.row_count,
-                        }
-                    ),
-                ),
-            )
-        return response
 
     def _execute(
         self,

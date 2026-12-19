@@ -131,7 +131,15 @@ def decide(
             streak[name] = streak.get(name, 0) + 1 if candidate else 0
             sustained_429 = name == "source_429_rate" and material and streak[name] >= 2
             if exceptional or sustained_429 or (candidate and streak[name] >= 2):
-                d.classification, d.severity, d.reason = "real_incident", "medium", "persistent"
+                d.classification, d.severity, d.reason = (
+                    "real_incident",
+                    "medium",
+                    "severe_immediate"
+                    if exceptional
+                    else "sustained_429"
+                    if sustained_429
+                    else "persistent",
+                )
                 if name == "pipeline_error_rate" or (name == "completeness_ratio" and value < 0.5):
                     d.severity = "high"
                 if name == "output_count" and value == 0 and input_count >= 20:

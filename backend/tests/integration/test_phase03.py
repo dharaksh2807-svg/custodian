@@ -274,7 +274,10 @@ def test_additional_real_mechanisms(sim: Simulator, revision: str) -> None:
         assert len(denied) == 19 * 4 - 8
         assert denied[-1]["backlog_count"] >= 180
         assert denied[-1]["returned_count"] == 0
-        assert any(s["metric_name"] == "source_429_rate" for s in signals)
+        assert any(
+            s["metric_name"] == "source_429_rate" and s["reason_code"] == "sustained_429"
+            for s in signals
+        )
         assert actual[-2]["input_count"] == 30
         # Restoring capacity genuinely drains the queued batches, preserving event identities.
         mechanism(sim)
@@ -299,7 +302,10 @@ def test_additional_real_mechanisms(sim: Simulator, revision: str) -> None:
     elif revision == "v4":
         assert actual[-2]["status"] == "succeeded" and actual[-2]["output_count"] == 90
         assert any(
-            s["metric_name"] == "invalid_sequence_rate" and s["observed"] == 1 for s in signals
+            s["metric_name"] == "invalid_sequence_rate"
+            and s["observed"] == 1
+            and s["reason_code"] == "severe_immediate"
+            for s in signals
         )
         outputs = rows(
             "SELECT normalized_status FROM observe.normalized_events "
@@ -571,3 +577,35 @@ def test_reset_preserves_detector_references(sim: Simulator) -> None:
     with pytest.raises(ValueError, match="retained application evidence"):
         reset(sim.run, sim.run)
     assert len(rows("SELECT * FROM observe.source_events")) == 105
+
+
+def test_detector_advances_across_gap_longer_than_query_range(sim: Simulator) -> None:
+    ticks(sim, 7)
+    # An explicitly processed empty window supplies real later finalization evidence.
+    sim.process(sim.settings.sim_anchor_utc + timedelta(minutes=31))
+    poll(settings())
+    poll(settings())
+    with psycopg.connect(dsn("custodian_meta", "custodian"), row_factory=dict_row) as conn:
+        state = conn.execute(
+            "SELECT * FROM app.monitor_state WHERE run_id=%s", (sim.run,)
+        ).fetchone()
+        assert state["cursor_at"] == sim.settings.sim_anchor_utc + timedelta(minutes=31, seconds=30)
+        gaps = conn.execute(
+            "SELECT count(*) AS n FROM app.detector_windows WHERE "
+            "source_run_id=%s AND metrics='[]'::jsonb",
+            (sim.run,),
+        ).fetchone()["n"]
+        assert gaps == 61
+
+
+def test_metadata_outage_returns_bounded_error(sim: Simulator) -> None:
+    from psycopg.conninfo import make_conninfo
+
+    ticks(sim, 7)
+    offline = ToolGateway(
+        dsn("custodian_reader"), make_conninfo(dsn("custodian_meta", "custodian"), port=1)
+    )
+    response = offline.call(uuid4(), "get_pipeline_runs", args(sim))
+    assert response.status == "error" and response.error.code == "metadata_unavailable"
+    assert response.error.retryable and not response.facts and not response.evidence_ids
+    assert response.row_count == 0 and not response.source_refs

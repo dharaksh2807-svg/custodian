@@ -38,7 +38,7 @@ def poll(settings: Settings) -> dict[str, Any]:
         with connect(settings.logiflow_reader_dsn.get_secret_value()) as source:
             runs = source.execute(
                 """SELECT run_id,min(bucket_start) AS first,
-                max(finished_at) AS latest FROM observe.pipeline_runs
+                max(finished_at) AS latest,max(bucket_end) AS last_window FROM observe.pipeline_runs
                 WHERE finished_at<=%s GROUP BY run_id ORDER BY run_id LIMIT 100""",
                 (now,),
             ).fetchall()
@@ -55,32 +55,44 @@ def poll(settings: Settings) -> dict[str, Any]:
                 state["config"] = config
                 start = saved["cursor_at"] if saved else run["first"]
                 # One bounded chunk per run/poll, continue at the persisted cursor.
-                end = min(start + timedelta(minutes=30), now)
+                end = min(start + timedelta(minutes=30), now, run["last_window"])
+
+                def record_missing(
+                    gap_start: datetime,
+                    gap_end: datetime,
+                    *,
+                    run_id: UUID = run["run_id"],
+                    run_config: dict[str, Any] = config,
+                    run_state: dict[str, Any] = state,
+                ) -> None:
+                    missing = {
+                        "classification": "unknown",
+                        "reason": "missing_finalized_window",
+                        "observed": None,
+                        "start": gap_start.isoformat(),
+                        "end": gap_end.isoformat(),
+                    }
+                    meta.execute(
+                        """INSERT INTO app.detector_windows VALUES
+                        (%s,%s,%s,%s,%s,'[]',%s,%s) ON CONFLICT DO NOTHING""",
+                        (
+                            run_id,
+                            gap_start,
+                            gap_end,
+                            VERSION,
+                            Jsonb(run_config),
+                            Jsonb([missing]),
+                            now,
+                        ),
+                    )
+                    run_state.setdefault("missing_windows", []).append(missing)
+                    run_state["missing_windows"] = run_state["missing_windows"][-60:]
+                    run_state["last_decisions"] = [missing]
+
                 for row in windows(source, run["run_id"], start, end, now):
                     while start < row["bucket_start"]:
                         gap_end = min(start + timedelta(seconds=30), row["bucket_start"])
-                        missing = {
-                            "classification": "unknown",
-                            "reason": "missing_finalized_window",
-                            "observed": None,
-                            "start": start.isoformat(),
-                            "end": gap_end.isoformat(),
-                        }
-                        meta.execute(
-                            """INSERT INTO app.detector_windows VALUES
-                            (%s,%s,%s,%s,%s,'[]',%s,%s) ON CONFLICT DO NOTHING""",
-                            (
-                                run["run_id"],
-                                start,
-                                gap_end,
-                                VERSION,
-                                Jsonb(config),
-                                Jsonb([missing]),
-                                now,
-                            ),
-                        )
-                        state.setdefault("missing_windows", []).append(missing)
-                        state["missing_windows"] = state["missing_windows"][-60:]
+                        record_missing(start, gap_end)
                         start = gap_end
                     points = metrics(row)
                     decisions = decide(
@@ -209,6 +221,11 @@ def poll(settings: Settings) -> dict[str, Any]:
                         state["cluster"]["end"] = row["bucket_end"].isoformat()
                     start = row["bucket_end"]
                     count += 1
+                # Progress over an entirely missing chunk when later finalized evidence exists.
+                while start < end:
+                    gap_end = min(start + timedelta(seconds=30), end)
+                    record_missing(start, gap_end)
+                    start = gap_end
                 state["source_status"] = (
                     "stale" if now - run["latest"] > timedelta(seconds=90) else "live"
                 )
