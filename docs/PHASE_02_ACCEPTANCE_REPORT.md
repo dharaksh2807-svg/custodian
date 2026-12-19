@@ -1,10 +1,10 @@
 # Phase 02 acceptance report
 
-Date of local verification 19 December 2026 UTC. Owner Dharaksh Kataria. Entirely synthetic local telemetry. This report records actual local execution. Repository release verification is recorded separately below after the authorized push.
+Date of local verification 19 December 2026 UTC. Owner Dharaksh Kataria. Entirely synthetic local telemetry. This report records actual local execution and the successful implementation CI run. The acceptance tag identifies the final verified release commit.
 
 ## A. Executive verdict
 
-Local technical gate PASS. Repository/CI gate pending the authorized push at the time of this initial report. Phase 03 requires a separate authorization. Organizer acceptance of synthetic data, hidden evaluation format and private judge access remain unconfirmed. Team registration was confirmed by the owner.
+PASS. All twenty G02 gates pass for the implementation commit and its successful GitHub Actions run. Phase 03 requires a separate authorization. Organizer acceptance of synthetic data, hidden evaluation format and private judge access remain unconfirmed. Team registration was confirmed by the owner.
 
 ## B. Implementation summary
 
@@ -79,7 +79,7 @@ A sanitized package is prepared under ignored `.local/review` with JSON reader e
 
 The integration suite covers fresh/repeated migrations, edited/missing history, schema/index existence, seed/clock identity, idempotent history initialization, real repeated windows, doubled volume, distinct sample faults/recovery, restart, empty windows, rollback/retry, duplicate accounting, terminal status guards, row/age backpressure, stale readiness, reset/pinning, unknown references and role denial.
 
-During implementation, initial assertions expected twelve app tables and seven change rows. Inspection confirmed eleven P0 app tables plus the separate ledger, and six actual revision changes. These new assertions were corrected to the blueprint and executed behavior. Lint line-length/import issues were corrected. Existing test coverage is preserved, with expected UI labels and readiness states updated for Phase 02.
+During implementation, initial assertions expected twelve app tables and seven change rows. Inspection confirmed eleven P0 app tables plus the separate ledger, and six actual revision changes. These new assertions were corrected to the blueprint and executed behavior. Lint line-length/import issues were corrected. Staged review found a missing artifact hash projection, which was restored in additive migration 003 and regression-checked. Existing test coverage is preserved, with expected UI labels and readiness states updated for Phase 02.
 
 ## J. Runtime resource measurements
 
@@ -91,13 +91,48 @@ Three successive `docker stats --no-stream` samples during normal operation meas
 | API | 0.17–16.90% | 47.35–47.44 MiB of 512 MiB |
 | PostgreSQL | 1.49–2.07% | 78.73–79.19 MiB of 512 MiB |
 
-Startup from stopped API/simulator to both container health checks passing took 6.836 seconds with images already built and existing history. Database size and batch-duration measurements appear in section H. Default source production is measured as fifteen committed rows per five-second tick, with 90 rows per thirty-second window. Tests verify pausing at a thirty-row cap and at an aged-record retention limit without deleting evidence. This is bounded backpressure, with explicit reset required to reclaim retained source capacity. Long-duration capacity benchmarks and automatic evidence pruning are deferred.
+Startup from stopped API/simulator to both container health checks passing took 6.836 seconds with images already built and existing history. Database size and batch-duration measurements appear in section H. Default source production is measured as fifteen committed rows per five-second tick, with 90 rows per thirty-second window. Tests verify pausing at a thirty-row cap and at an aged-record retention limit without deleting evidence. This is bounded backpressure, with explicit reset required to reclaim retained source capacity. Long-duration capacity benchmarks and automatic evidence pruning are deferred. GitHub reports non-blocking runtime deprecation warnings for the existing action versions.
 
 ## K. Repository and CI evidence
 
 Preflight matched `main`, clean tree, commit `9d5d96160e7184ca79d35ea52c9d52c3ca012c27` and annotated `phase-01-pass`. GitHub visibility was PRIVATE. Phase 01 CI run `50515782933` was independently checked as successful at that same SHA. Docker 29.8.1 and the existing PostgreSQL 18.7 volume were available. Both logical databases existed without source platform tables. No existing volume was deleted.
 
-The staged implementation file list is presented to the owner before the authorized commit. Commit/push and resulting CI are pending at initial report generation. Acceptance tag creation is conditional on the entire mandatory gate passing.
+The staged implementation file list is presented to the owner before the authorized commit. Implementation commit `e047c9e0a339a21b636d4ebb9e2775c29832b3b5` was pushed directly to private main. All five jobs in [GitHub Actions run 50521070709](https://github.com/dharaksh2807-svg/custodian/actions/runs/50521070709) completed successfully, including actual PostgreSQL role-security tests and Playwright. No CI remediation was required. The subsequent acceptance closure updates this report only and is checked by its own CI before the `phase-02-pass` tag is pushed. Resolve the final release SHA using `git rev-parse phase-02-pass^{commit}`.
+
+The implementation changed exactly these files.
+
+```text
+.env.example
+.github/workflows/ci.yml
+AGENTS.md
+Dockerfile
+Makefile
+README.md
+backend/custodian/api/routes.py
+backend/logiflow/health.py
+backend/logiflow/migrate.py
+backend/logiflow/reset.py
+backend/logiflow/simulator.py
+backend/logiflow/verify.py
+backend/migrations/custodian/001_metadata.sql
+backend/migrations/logiflow/001_platform.sql
+backend/migrations/logiflow/002_source_status.sql
+backend/migrations/logiflow/003_artifact_hash.sql
+backend/tests/integration/test_platform.py
+backend/tests/unit/test_app_health.py
+compose.test.yaml
+compose.yaml
+docs/API_CONTRACTS.md
+docs/DATABASE_SECURITY.md
+docs/ENVIRONMENT_SETUP.md
+docs/LOGIFLOW_DATA_PLATFORM.md
+docs/PHASE_02_ACCEPTANCE_REPORT.md
+docs/SIMULATOR_RUNBOOK.md
+e2e/foundation.spec.ts
+frontend/src/app/App.tsx
+frontend/tests/App.test.tsx
+scripts/test_postgres.sh
+```
 
 ## L. G02 gate matrix
 
@@ -122,7 +157,7 @@ The staged implementation file list is presented to the owner before the authori
 | G02-17 Docker/health | PASS | DB/API/simulator healthy, readiness ok, local-only API |
 | G02-18 secrets | PASS | Secret scan, ignored mode-0600 environment, precommit staged review |
 | G02-19 documentation | PASS | Platform, security, runbook, setup, README and report |
-| G02-20 push/CI | BLOCKED | Pending authorized commit/push and observed successful CI |
+| G02-20 push/CI | PASS | Private main pushed, all five jobs successful in run 50521070709 |
 
 ## M. Risks, limitations and decisions
 
@@ -134,4 +169,4 @@ Backpressure preserves retained evidence instead of automatically deleting old r
 
 ## N. Phase 03 boundary
 
-Source observation contracts, component topology, change/artifact history, finalized metric windows, validation/output traceability and app persistence are available for the next phase. Phase 03 may be considered technically ready only after G02-20 passes. Beginning it still requires separate explicit owner authorization.
+Source observation contracts, component topology, change/artifact history, finalized metric windows, validation/output traceability and app persistence are available for the next phase. Phase 03 is technically ready at the G02 integration boundary. Beginning it requires separate explicit owner authorization.
