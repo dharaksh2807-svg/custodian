@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from uuid import uuid4
 
@@ -15,8 +16,10 @@ from fastapi.staticfiles import StaticFiles
 
 from custodian.api.errors import register_exception_handlers
 from custodian.api.routes import router as api_v1_router
+from custodian.api.signals import router as signals_router
 from custodian.config import Settings, get_settings
 from custodian.logging_utils import configure_logging, correlation_id_var
+from custodian.monitor.service import poll
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +38,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             resolved.provider_mode,
             resolved.config_hash()[:12],
         )
-        yield
+        stopped = asyncio.Event()
+
+        async def monitor() -> None:
+            while not stopped.is_set():
+                try:
+                    await asyncio.to_thread(poll, resolved)
+                except Exception:
+                    logger.warning("Detector poll unavailable")
+                with suppress(TimeoutError):
+                    await asyncio.wait_for(stopped.wait(), timeout=resolved.detect_poll_sec)
+
+        task = None
+        if (
+            resolved.app_env in {"local", "demo"}
+            and resolved.logiflow_reader_dsn
+            and resolved.custodian_meta_dsn
+        ):
+            task = asyncio.create_task(monitor())
+        try:
+            yield
+        finally:
+            stopped.set()
+            if task:
+                await task
         logger.info("Shutting down CUSTODIAN backend")
 
     app = FastAPI(
@@ -78,6 +104,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(api_v1_router)
+    app.include_router(signals_router)
 
     # Serve compiled frontend SPA when present (single-process production/local container).
     dist_dir = Path(__file__).resolve().parents[2] / "frontend" / "dist"

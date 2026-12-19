@@ -1,0 +1,113 @@
+"""Static SQL templates and typed projections. No caller-provided SQL or identifiers."""
+
+from __future__ import annotations
+
+from typing import Any
+
+LOGS = """SELECT l.log_id,l.occurred_at,l.component_id,l.level,l.event_code,
+ l.message AS sanitized_message FROM observe.logs l
+ LEFT JOIN observe.pipeline_runs p USING(run_id,pipeline_run_id)
+ WHERE l.run_id=%s AND l.component_id=%s AND l.occurred_at<=%s
+ AND coalesce(p.bucket_start,l.occurred_at)>=%s
+ AND coalesce(p.bucket_end,l.occurred_at)<=%s
+ AND (%s::text[]='{}' OR l.level=ANY(%s))
+ AND (%s::text[]='{}' OR l.event_code=ANY(%s))
+ ORDER BY l.occurred_at,l.log_id LIMIT %s"""
+REQUESTS = """WITH scoped AS (
+ SELECT * FROM observe.source_requests WHERE run_id=%s AND component_id=%s
+ AND occurred_at>=%s AND occurred_at<%s AND occurred_at<=%s
+ AND (%s::text IS NULL OR
+ (%s='success' AND status_code BETWEEN 200 AND 299) OR
+ (%s='4xx' AND status_code BETWEEN 400 AND 499) OR
+ (%s='429' AND status_code=429) OR (%s='5xx' AND status_code>=500)))
+ SELECT count(*) AS total,
+ (SELECT jsonb_object_agg(status_code,n) FROM
+  (SELECT status_code,count(*) n FROM scoped GROUP BY status_code) s) AS statuses,
+ count(*) FILTER(WHERE status_code=429)::float/nullif(count(*),0) AS rate_429,
+ count(*) FILTER(WHERE retry_no>0) AS retries,avg(latency_ms)::float AS latency_ms,
+ ARRAY(SELECT request_id FROM scoped ORDER BY occurred_at,request_id LIMIT %s)
+ AS sample_request_ids FROM scoped"""
+CHANGES = """SELECT c.change_id,c.effective_at,c.component_id,c.previous_artifact_id,
+ c.artifact_id,a.version,a.sha256,a.sanitized_diff FROM observe.changes c
+ JOIN observe.artifacts a USING(artifact_id)
+ WHERE c.run_id=%s AND c.component_id=%s AND c.effective_at>=%s AND c.effective_at<%s
+ AND c.effective_at<=%s AND (%s::text IS NULL OR a.artifact_kind=%s)
+ ORDER BY c.effective_at,c.change_id LIMIT %s"""
+EDGES = """SELECT edge_id,upstream_id,downstream_id,valid_from,valid_to,relation
+ FROM observe.edges WHERE valid_from<=%s AND (valid_to IS NULL OR valid_to>%s)
+ ORDER BY upstream_id,downstream_id,edge_id LIMIT 201"""
+SAMPLES_RAW = """SELECT r.intake_id AS record_id,r.intake_id,r.event_id,
+ r.claimed_shipment_ref AS shipment_ref,r.event_at,r.ingested_at,
+ r.claimed_status AS status,r.source_version,r.status_data_type,r.contract_data_type
+ FROM observe.source_events r
+ WHERE r.run_id=%s AND r.ingested_at>=%s AND r.ingested_at<%s AND r.ingested_at<=%s
+ AND (%s::text IS NULL OR r.claimed_shipment_ref=%s)
+ ORDER BY r.ingested_at,r.source_sequence,r.intake_id LIMIT %s"""
+SAMPLES_NORMALIZED = """SELECT n.normalized_id AS record_id,r.intake_id,r.event_id,
+ n.shipment_id::text AS shipment_ref,n.event_at,r.ingested_at,
+ n.normalized_status AS status,r.source_version,r.status_data_type,r.contract_data_type
+ FROM observe.normalized_events n
+ JOIN observe.source_events r USING(run_id,intake_id)
+ JOIN observe.pipeline_runs p USING(run_id,pipeline_run_id)
+ WHERE n.run_id=%s AND p.bucket_start>=%s AND p.bucket_end<=%s AND p.finished_at<=%s
+ AND (%s::text IS NULL OR n.shipment_id::text=%s)
+ ORDER BY n.event_at,r.source_sequence,n.normalized_id LIMIT %s"""
+SAMPLES_MART = """WITH parameters AS (
+ SELECT %s::uuid AS run_id,%s::timestamptz AS start_at,%s::timestamptz AS end_at,
+ %s::timestamptz AS cutoff_at,%s::text AS shipment_filter,%s::text AS shipment_filter_again),
+ affected AS (
+ SELECT DISTINCT n.shipment_id FROM observe.normalized_events n
+ JOIN observe.pipeline_runs p USING(run_id,pipeline_run_id) CROSS JOIN parameters scope
+ WHERE n.run_id=scope.run_id AND p.bucket_start>=scope.start_at
+ AND p.bucket_end<=scope.end_at AND p.finished_at<=scope.cutoff_at
+ AND (scope.shipment_filter IS NULL OR n.shipment_id::text=scope.shipment_filter_again)),
+ scoped AS (
+ SELECT n.normalized_id AS record_id,r.intake_id,r.event_id,
+ n.shipment_id::text AS shipment_ref,n.event_at,r.ingested_at,
+ n.normalized_status AS status,r.source_version,r.status_data_type,r.contract_data_type,
+ n.processed_at,r.source_sequence
+ FROM observe.normalized_events n JOIN affected USING(shipment_id)
+ JOIN observe.source_events r USING(run_id,intake_id)
+ JOIN observe.pipeline_runs p USING(run_id,pipeline_run_id) CROSS JOIN parameters scope
+ WHERE n.run_id=scope.run_id AND p.bucket_end<=scope.end_at AND p.finished_at<=scope.cutoff_at)
+ SELECT DISTINCT ON (shipment_ref) record_id,intake_id,event_id,shipment_ref,event_at,
+ ingested_at,status,source_version,status_data_type,contract_data_type FROM scoped
+ ORDER BY shipment_ref,(status='delivered') DESC,
+ CASE WHEN status='delivered' THEN processed_at END ASC,
+ CASE WHEN status='delivered' THEN source_sequence END ASC,
+ event_at DESC,source_sequence DESC,record_id DESC LIMIT %s
+"""
+
+
+def counts(row: dict[str, Any], stage_a: str, stage_b: str) -> dict[str, Any]:
+    stages = {
+        "raw": row["raw_count"],
+        "accepted": row["accepted"],
+        "eligible": row["eligible"],
+        "normalized": row["output_distinct"],
+        "shipments": row["shipments"],
+    }
+    return {
+        "kind": "count",
+        "pipeline_run_id": row["pipeline_run_id"],
+        "upstream_count": stages[stage_a],
+        "downstream_count": stages[stage_b],
+        "distinct_count": row["output_distinct"],
+        "rejected_count": row["rejected"],
+        "duplicate_count": row["raw_count"] - row["raw_distinct"],
+        "backlog_count": max(row["backlog_count"], row["raw_count"] - row["validation_count"]),
+        "accepted_count": row["accepted"],
+        "filtered_or_unemitted_count": row["eligible"] - row["output_distinct"],
+        "delta": stages[stage_b] - stages[stage_a],
+        "expected_reconciliation": row["raw_count"] == row["accepted"] + row["rejected"]
+        and row["reported_window_output"] == row["emitted"],
+        "reported_window_output": row["reported_window_output"],
+    }
+
+
+RUNS = """SELECT pipeline_run_id,component_id,artifact_id,bucket_start,bucket_end,status,
+ input_count,output_count,rejected_count,duplicate_count,backlog_count,duration_ms
+ FROM observe.pipeline_runs WHERE run_id=%s AND component_id=%s AND bucket_start>=%s
+ AND bucket_end<=%s AND finished_at<=%s AND status<>'running'
+ AND (%s::text IS NULL OR status=%s)
+ ORDER BY bucket_start,pipeline_run_id LIMIT %s"""

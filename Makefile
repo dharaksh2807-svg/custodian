@@ -62,3 +62,9 @@ verify-source:
 	docker compose exec -T api python -m logiflow.verify
 
 check-phase02: check test-postgres
+
+# Phase 03 has deterministic detection and read-only evidence, without provider calls.
+check-phase03: check test-postgres
+
+verify-detector:
+	docker compose exec -T api python -m custodian.monitor.service

@@ -1240,6 +1240,19 @@
           "title": "CheckState",
           "type": "string"
         },
+        "HTTPValidationError": {
+          "properties": {
+            "detail": {
+              "items": {
+                "$ref": "#/components/schemas/ValidationError"
+              },
+              "title": "Detail",
+              "type": "array"
+            }
+          },
+          "title": "HTTPValidationError",
+          "type": "object"
+        },
         "HealthResponse": {
           "additionalProperties": false,
           "properties": {
@@ -1275,6 +1288,40 @@
             "version"
           ],
           "title": "HealthResponse",
+          "type": "object"
+        },
+        "Page_SignalSummary_": {
+          "additionalProperties": false,
+          "properties": {
+            "as_of": {
+              "format": "date-time",
+              "title": "As Of",
+              "type": "string"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/SignalSummary"
+              },
+              "title": "Items",
+              "type": "array"
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Next Cursor"
+            }
+          },
+          "required": [
+            "items",
+            "as_of"
+          ],
+          "title": "Page[SignalSummary]",
           "type": "object"
         },
         "ProviderMode": {
@@ -1375,6 +1422,139 @@
           ],
           "title": "ReadyStatus",
           "type": "string"
+        },
+        "Severity": {
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "SignalClassification": {
+          "enum": [
+            "candidate",
+            "real_incident",
+            "false_alarm",
+            "unknown"
+          ],
+          "title": "SignalClassification",
+          "type": "string"
+        },
+        "SignalSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "baseline": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Baseline"
+            },
+            "classification": {
+              "$ref": "#/components/schemas/SignalClassification"
+            },
+            "component_id": {
+              "title": "Component Id",
+              "type": "string"
+            },
+            "metric_name": {
+              "title": "Metric Name",
+              "type": "string"
+            },
+            "observed": {
+              "title": "Observed",
+              "type": "number"
+            },
+            "reason_code": {
+              "title": "Reason Code",
+              "type": "string"
+            },
+            "severity": {
+              "$ref": "#/components/schemas/Severity"
+            },
+            "signal_id": {
+              "format": "uuid",
+              "title": "Signal Id",
+              "type": "string"
+            },
+            "source_run_id": {
+              "format": "uuid",
+              "title": "Source Run Id",
+              "type": "string"
+            },
+            "window_end": {
+              "format": "date-time",
+              "title": "Window End",
+              "type": "string"
+            },
+            "window_start": {
+              "format": "date-time",
+              "title": "Window Start",
+              "type": "string"
+            }
+          },
+          "required": [
+            "signal_id",
+            "source_run_id",
+            "component_id",
+            "metric_name",
+            "window_start",
+            "window_end",
+            "observed",
+            "classification",
+            "severity",
+            "reason_code"
+          ],
+          "title": "SignalSummary",
+          "type": "object"
+        },
+        "ValidationError": {
+          "properties": {
+            "ctx": {
+              "title": "Context",
+              "type": "object"
+            },
+            "input": {
+              "title": "Input"
+            },
+            "loc": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "title": "Location",
+              "type": "array"
+            },
+            "msg": {
+              "title": "Message",
+              "type": "string"
+            },
+            "type": {
+              "title": "Error Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "loc",
+            "msg",
+            "type"
+          ],
+          "title": "ValidationError",
+          "type": "object"
         }
       }
     },
@@ -1426,6 +1606,117 @@
           "summary": "Dependency readiness check (reports honest Phase 01 state)",
           "tags": [
             "foundation"
+          ]
+        }
+      },
+      "/api/v1/signals": {
+        "get": {
+          "operationId": "get_signals_api_v1_signals_get",
+          "parameters": [
+            {
+              "in": "query",
+              "name": "classification",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SignalClassification"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Classification"
+              }
+            },
+            {
+              "in": "query",
+              "name": "severity",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Severity"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Severity"
+              }
+            },
+            {
+              "in": "query",
+              "name": "run_id",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Run Id"
+              }
+            },
+            {
+              "in": "query",
+              "name": "cursor",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Cursor"
+              }
+            },
+            {
+              "in": "query",
+              "name": "limit",
+              "required": false,
+              "schema": {
+                "default": 25,
+                "maximum": 100,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Page_SignalSummary_"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Get Signals",
+          "tags": [
+            "monitoring"
           ]
         }
       }

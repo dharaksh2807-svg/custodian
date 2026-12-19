@@ -108,3 +108,29 @@ docker compose exec -T db psql -U bootstrap_owner -d logiflow \
 The PostgreSQL test target creates and removes only the fixed `custodian-phase02-tests` project. It uses random disposable credentials, a tmpfs database and no published ports. Do not concurrently run two copies of that test target. Owner database volumes remain intact.
 
 At capacity/age limits, inspect `source_backpressure` logs. Existing evidence is preserved and ingestion pauses. Export/reset explicitly to resume. A stale pipeline becomes unavailable in readiness and container health. Storage and CPU measurements are point-in-time observations, rather than capacity guarantees.
+
+## Phase 03 controls and inspection
+
+These are public operational samples. Each control changes execution through the isolated simulator. Restore controls after a sample and allow two complete healthy windows to rearm the detector.
+
+```sh
+# Enforce two successful source requests per thirty-second window.
+docker compose exec -T simulator python -m logiflow.simulator control --capacity 2
+# Repeated identities with effective sink deduplication.
+docker compose exec -T simulator python -m logiflow.simulator control --duplicates
+# Repeated identities with an actual aggregate join defect.
+docker compose exec -T simulator python -m logiflow.simulator control --duplicates --transform v3
+# Actual normalized-status mapping regression.
+docker compose exec -T simulator python -m logiflow.simulator control --transform v4
+# Recover and drain queued source batches.
+docker compose exec -T simulator python -m logiflow.simulator control
+make verify-detector
+curl -s 'http://127.0.0.1:8000/api/v1/signals?limit=25'
+make check-phase03
+```
+
+The normal API process polls finalized observations every five seconds when both runtime database DSNs are configured. Test/CI applications use explicit polling. Signals expose pre-investigation classifications. Tool declarations are available to a subsequently authorized Phase 04 caller through `custodian.agent.tools.declarations()`. `ToolGateway.call` accepts a host investigation UUID, registered tool name and validated arguments. It loads the source run and cutoff from metadata and persists sanitized evidence. The Phase 03 tests demonstrate metadata-only probe investigations with zero provider requests.
+
+`make test-postgres` retains the fixed `custodian-phase02-tests` disposable project name for compatibility. Its current suite includes Phase 03 coverage. It removes only that tmpfs test project. The owner's persistent database and source history remain intact.
+
+For version v3, the Phase 02 strict reconciliation command intentionally detects disagreement between historical aggregate output and unique sink output. The Phase 03 `compare_counts` response preserves both counts and `expected_reconciliation=false`, allowing the defect to be investigated without discarding the evidence.

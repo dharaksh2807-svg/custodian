@@ -23,7 +23,11 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 STATUSES = ("created", "picked_up", "in_transit", "at_hub", "out_for_delivery", "delivered")
-TRANSFORMS = {"v1": "TRUE", "v2": "r.payload->>'status' <> 'delivered'"}
+TRANSFORMS = {"v1": "TRUE", "v2": "r.payload->>'status' <> 'delivered'", "v3": "TRUE", "v4": "TRUE"}
+AGGREGATE_JOIN = """SELECT count(*) AS n FROM data.normalized_events n
+ JOIN data.raw_tracking_events r USING(run_id,event_id)
+ WHERE n.pipeline_run_id=%s AND r.ingested_at>=%s AND r.ingested_at<%s"""
+STATUS_MAPPING = {"created": "delivered", "delivered": "created"}
 COMPONENTS = (
     "source_api",
     "raw_ingest",
@@ -147,7 +151,14 @@ class Simulator:
                 kind = "source" if index == 0 else "store" if index == 4 else "pipeline"
                 self.conn.execute(
                     "INSERT INTO data.components VALUES(%s,%s,%s,%s,true) ON CONFLICT DO NOTHING",
-                    (component, "logistics", component, kind),
+                    (
+                        component,
+                        ("source", "ingestion", "contract", "transformation", "data_quality")[
+                            index
+                        ],
+                        component,
+                        kind,
+                    ),
                 )
             for upstream, downstream in pairwise(COMPONENTS):
                 self.conn.execute(
@@ -161,14 +172,23 @@ class Simulator:
                     ),
                 )
             for version, expression in TRANSFORMS.items():
+                implementation = (
+                    AGGREGATE_JOIN
+                    if version == "v3"
+                    else json.dumps(STATUS_MAPPING, sort_keys=True)
+                    if version == "v4"
+                    else f"WHERE {expression}"
+                )
                 self.conn.execute(
                     """INSERT INTO data.artifacts VALUES(%s,'normalize_transform',
                     'transform',%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
                     (
                         ident("transform", version),
                         version,
-                        hashlib.sha256(expression.encode()).hexdigest(),
-                        f"WHERE {expression}",
+                        hashlib.sha256(
+                            (expression if version in ("v1", "v2") else implementation).encode()
+                        ).hexdigest(),
+                        implementation,
                         version,
                         datetime(2020, 1, 1, tzinfo=UTC),
                     ),
@@ -201,7 +221,9 @@ class Simulator:
 
     def next_tick(self) -> int:
         row = self.conn.execute(
-            "SELECT count(*) AS n FROM data.source_requests WHERE run_id=%s", (self.run,)
+            """SELECT coalesce(max(extract(epoch FROM (occurred_at-%s))/%s)::bigint+1,0) AS n
+            FROM data.source_requests WHERE run_id=%s""",
+            (self.settings.sim_anchor_utc, self.settings.sim_tick_sec, self.run),
         ).fetchone()
         assert row is not None
         return int(row["n"])
@@ -209,12 +231,22 @@ class Simulator:
     def control(self) -> dict[str, Any]:
         path = self.settings.sim_control_path
         if not path.exists():
-            return {"transform": "v1", "contract": "1", "volume": 1}
+            return {
+                "transform": "v1",
+                "contract": "1",
+                "volume": 1,
+                "capacity": 0,
+                "duplicates": False,
+            }
         value = json.loads(path.read_text())
         if value.get("transform") not in TRANSFORMS or value.get("contract") not in ("1", "2"):
             raise ValueError("invalid operator configuration")
         if value.get("volume") not in (1, 2):
             raise ValueError("volume must be 1 or 2")
+        if value.get("capacity", 0) not in (0, 2):
+            raise ValueError("capacity must be 0 or 2")
+        if not isinstance(value.get("duplicates", False), bool):
+            raise ValueError("duplicates must be boolean")
         return dict(value)
 
     def change(self, component: str, artifact: UUID, at: datetime) -> None:
@@ -248,7 +280,11 @@ class Simulator:
             usage = self.conn.execute("""SELECT count(*) AS n,min(ingested_at) AS oldest
                 FROM data.raw_tracking_events""").fetchone()
             assert usage is not None
-            if usage["n"] + len(events) > self.settings.source_max_rows:
+            pending_usage = self.conn.execute("""SELECT coalesce(sum(event_count),0) AS n
+                FROM data.source_pending_batches WHERE delivered_at IS NULL""").fetchone()
+            assert pending_usage
+            projected = len(events) * (2 if control.get("duplicates", False) else 1)
+            if usage["n"] + pending_usage["n"] + projected > self.settings.source_max_rows:
                 return False
             if usage["oldest"] and at - usage["oldest"] >= timedelta(
                 hours=self.settings.source_retention_hours
@@ -268,58 +304,138 @@ class Simulator:
             ).fetchone()
             assert source_revision is not None
             for event in events:
-                created = event["ingested_at"] - timedelta(hours=2, seconds=1)
-                self.conn.execute(
-                    """INSERT INTO data.shipments VALUES(%s,%s,%s,%s,%s,%s,%s,%s)
-                    ON CONFLICT DO NOTHING""",
-                    (
-                        event["shipment_id"],
-                        self.run,
-                        event["origin"],
-                        event["destination"],
-                        created,
-                        created + timedelta(hours=3 if event["service_level"] == "express" else 6),
-                        event["service_level"],
-                        f"{event['origin']}/{event['destination']}",
-                    ),
-                )
-                payload = event["payload"].copy()
+                event["source_version"] = source_revision["version"]
                 if source_revision["version"] == "2":
-                    payload = {"status": {"code": payload["status"]}, "contract_version": "2"}
+                    event["payload"] = {
+                        "status": {"code": event["payload"]["status"]},
+                        "contract_version": "2",
+                    }
+            if control.get("duplicates", False):
+                repeated = []
+                for event in events:
+                    duplicate = event.copy()
+                    duplicate["intake_id"] = ident(self.run, "repeat", event["sequence"])
+                    duplicate["sequence"] += 500
+                    repeated.append(duplicate)
+                events.extend(repeated)
+            self.conn.execute(
+                """INSERT INTO data.source_pending_batches VALUES
+                (%s,%s,%s,%s,%s,%s,NULL)""",
+                (
+                    ident(self.run, "pending", tick),
+                    self.run,
+                    tick,
+                    at,
+                    Jsonb(json.loads(json.dumps(events, default=str))),
+                    len(events),
+                ),
+            )
+            queued = self.conn.execute(
+                """SELECT sum(event_count) AS n
+                FROM data.source_pending_batches WHERE run_id=%s AND delivered_at IS NULL""",
+                (self.run,),
+            ).fetchone()
+            assert queued
+            attempts = 4 if control.get("capacity", 0) or queued["n"] > len(events) else 1
+            for retry in range(attempts):
+                used = self.conn.execute(
+                    """SELECT count(*) AS n FROM data.source_requests
+                    WHERE run_id=%s AND occurred_at>=%s AND occurred_at<%s AND status_code=200""",
+                    (self.run, bucket, bucket + timedelta(seconds=self.settings.sim_batch_sec)),
+                ).fetchone()
+                assert used
+                allowed = not control.get("capacity", 0) or used["n"] < control["capacity"]
+                pending = self.conn.execute(
+                    """SELECT * FROM data.source_pending_batches
+                    WHERE run_id=%s AND delivered_at IS NULL ORDER BY tick LIMIT 1""",
+                    (self.run,),
+                ).fetchone()
+                returned = 0
+                if allowed and pending:
+                    self._deliver(pending["events"], at)
+                    returned = pending["event_count"]
+                    self.conn.execute(
+                        """UPDATE data.source_pending_batches
+                        SET delivered_at=%s,events='[]' WHERE batch_id=%s""",
+                        (at, pending["batch_id"]),
+                    )
+                backlog = self.conn.execute(
+                    """SELECT coalesce(sum(event_count),0) AS n
+                    FROM data.source_pending_batches WHERE run_id=%s AND delivered_at IS NULL""",
+                    (self.run,),
+                ).fetchone()
+                assert backlog
+                latency = max(0, int((time.perf_counter() - start) * 1000))
+                request = (
+                    ident(self.run, "request", tick)
+                    if retry == 0
+                    else ident(self.run, "request", tick, retry)
+                )
                 self.conn.execute(
-                    """INSERT INTO data.raw_tracking_events VALUES
-                    (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    """INSERT INTO data.source_requests
+                    (request_id,run_id,component_id,occurred_at,status_code,latency_ms,
+                    attempted_count,returned_count,retry_no,error_code,backlog_count)
+                    VALUES(%s,%s,'source_api',%s,%s,%s,%s,%s,%s,%s,%s)""",
                     (
-                        event["intake_id"],
+                        request,
                         self.run,
-                        event["event_id"],
-                        str(event["shipment_id"]),
-                        event["destination"],
-                        event["event_at"],
-                        event["ingested_at"],
-                        source_revision["version"],
-                        Jsonb(payload),
-                        event["sequence"],
+                        at,
+                        200 if allowed else 429,
+                        latency,
+                        pending["event_count"] if pending else 0,
+                        returned,
+                        retry,
+                        None if allowed else "rate_limited",
+                        backlog["n"],
                     ),
                 )
-            latency = max(0, int((time.perf_counter() - start) * 1000))
-            self.conn.execute(
-                """INSERT INTO data.source_requests VALUES
-                (%s,%s,'source_api',%s,200,%s,%s,%s,0,NULL)""",
-                (ident(self.run, "request", tick), self.run, at, latency, len(events), len(events)),
-            )
         self.finalize(at + timedelta(seconds=self.settings.sim_tick_sec))
         return True
+
+    def _deliver(self, events: list[dict[str, Any]], at: datetime) -> None:
+        for event in events:
+            event_at = datetime.fromisoformat(event["event_at"])
+            ingested_at = at + timedelta(seconds=1)
+            created = datetime.fromisoformat(event["ingested_at"]) - timedelta(hours=2, seconds=1)
+            self.conn.execute(
+                """INSERT INTO data.shipments VALUES(%s,%s,%s,%s,%s,%s,%s,%s)
+                ON CONFLICT DO NOTHING""",
+                (
+                    UUID(event["shipment_id"]),
+                    self.run,
+                    event["origin"],
+                    event["destination"],
+                    created,
+                    created + timedelta(hours=3 if event["service_level"] == "express" else 6),
+                    event["service_level"],
+                    f"{event['origin']}/{event['destination']}",
+                ),
+            )
+            self.conn.execute(
+                """INSERT INTO data.raw_tracking_events VALUES
+                (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (
+                    UUID(event["intake_id"]),
+                    self.run,
+                    UUID(event["event_id"]),
+                    event["shipment_id"],
+                    event["destination"],
+                    event_at,
+                    ingested_at,
+                    event["source_version"],
+                    Jsonb(event["payload"]),
+                    event["sequence"],
+                ),
+            )
 
     def finalize(self, cutoff: datetime) -> None:
         """Finalize all persisted ingestion buckets past the five-second watermark."""
         with self.conn.transaction():
             buckets = self.conn.execute(
-                """SELECT DISTINCT
-                to_timestamp(floor(extract(epoch FROM r.ingested_at)/%s)*%s) AS bucket
-                FROM data.raw_tracking_events r WHERE r.run_id=%s
-                AND NOT EXISTS (SELECT 1 FROM data.pipeline_runs p WHERE p.run_id=r.run_id
-                    AND p.bucket_start=to_timestamp(floor(extract(epoch FROM r.ingested_at)/%s)*%s))
+                """SELECT DISTINCT to_timestamp(floor(extract(epoch FROM r.occurred_at)/%s)*%s)
+                AS bucket FROM data.source_requests r WHERE r.run_id=%s AND NOT EXISTS
+                (SELECT 1 FROM data.pipeline_runs p WHERE p.run_id=r.run_id AND
+                 p.bucket_start=to_timestamp(floor(extract(epoch FROM r.occurred_at)/%s)*%s))
                 ORDER BY bucket""",
                 (
                     self.settings.sim_batch_sec,
@@ -441,14 +557,20 @@ class Simulator:
                         row["claimed_hub_ref"],
                         pipeline,
                         row["event_at"],
-                        row["payload"]["status"],
+                        STATUS_MAPPING.get(row["payload"]["status"], row["payload"]["status"])
+                        if artifact["version"] == "v4"
+                        else row["payload"]["status"],
                         now,
                     ),
                 ).fetchone()
                 if not result:
                     duplicates += 1
                     continue
-                status = row["payload"]["status"]
+                status = (
+                    STATUS_MAPPING.get(row["payload"]["status"], row["payload"]["status"])
+                    if artifact["version"] == "v4"
+                    else row["payload"]["status"]
+                )
                 self.conn.execute(
                     """INSERT INTO data.mart_shipment_status VALUES
                     (%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(shipment_id) DO UPDATE SET
@@ -519,6 +641,11 @@ class Simulator:
                 (self.run, pipeline),
             ).fetchone()
             assert sequence_check is not None
+            aggregate_output = output
+            if artifact["version"] == "v3":
+                joined = self.conn.execute(AGGREGATE_JOIN, (pipeline, bucket, end)).fetchone()
+                assert joined
+                aggregate_output = joined["n"]
             self.conn.execute(
                 """INSERT INTO data.mart_window_stats VALUES
                 (%s,%s,%s,'tracking_mart',%s,%s,%s,%s,%s,%s)""",
@@ -527,7 +654,7 @@ class Simulator:
                     self.run,
                     pipeline,
                     bucket,
-                    output,
+                    aggregate_output,
                     summary["n"],
                     sequence_check["n"],
                     len(rows) - rejected - duplicates,
@@ -614,6 +741,8 @@ def main() -> None:
     parser.add_argument("--ticks", type=int, default=1)
     parser.add_argument("--transform", choices=tuple(TRANSFORMS), default="v1")
     parser.add_argument("--contract", choices=("1", "2"), default="1")
+    parser.add_argument("--capacity", type=int, choices=(0, 2), default=0)
+    parser.add_argument("--duplicates", action="store_true")
     parser.add_argument("--volume", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     settings = SimulatorSettings()
@@ -623,7 +752,13 @@ def main() -> None:
         temporary = path.with_suffix(".tmp")
         temporary.write_text(
             json.dumps(
-                {"transform": args.transform, "contract": args.contract, "volume": args.volume}
+                {
+                    "transform": args.transform,
+                    "contract": args.contract,
+                    "volume": args.volume,
+                    "capacity": args.capacity,
+                    "duplicates": args.duplicates,
+                }
             )
         )
         os.replace(temporary, path)

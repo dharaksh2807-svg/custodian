@@ -36,6 +36,8 @@ def migrated() -> None:
 
 @pytest.fixture
 def sim(tmp_path: Path) -> Any:
+    with psycopg.connect(dsn(database="custodian"), autocommit=True) as meta:
+        meta.execute("TRUNCATE app.signals, app.monitor_state, app.detector_windows CASCADE")
     with psycopg.connect(dsn(), autocommit=True) as conn:
         conn.execute("TRUNCATE data.simulation_runs CASCADE")
     settings = SimulatorSettings(
@@ -68,10 +70,10 @@ def rows(query: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
 
 def test_fresh_schema_and_repeat_migration() -> None:
     with psycopg.connect(dsn()) as conn:
-        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (3,)
+        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (4,)
         assert conn.execute(
             "SELECT count(*) FROM pg_tables WHERE schemaname='data'"
-        ).fetchone() == (16,)
+        ).fetchone() == (17,)
         assert conn.execute(
             "SELECT count(*) FROM pg_views WHERE schemaname='observe'"
         ).fetchone() == (14,)
@@ -79,9 +81,9 @@ def test_fresh_schema_and_repeat_migration() -> None:
         assert indexes and indexes[0] >= 40
     with psycopg.connect(dsn(database="custodian")) as conn:
         assert conn.execute("SELECT count(*) FROM pg_tables WHERE schemaname='app'").fetchone() == (
-            11,
+            12,
         )
-        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (1,)
+        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (2,)
 
 
 def test_checksum_and_inconsistent_history(tmp_path: Path) -> None:
@@ -378,7 +380,10 @@ def test_reset_scope_and_pin_guard(sim: Simulator) -> None:
     sim.close()
     with psycopg.connect(dsn(database="custodian"), autocommit=True) as conn:
         conn.execute(
-            """INSERT INTO app.signals VALUES(%s,%s,'tracking_mart','output_count',
+            """INSERT INTO app.signals
+            (signal_id,source_run_id,component_id,metric_name,window_start,window_end,
+            observed,baseline,threshold,classification,severity,reason_code,metric_source_ids,
+            dedup_key,created_at) VALUES(%s,%s,'tracking_mart','output_count',
             now(),now()+interval '30 seconds',1,NULL,NULL,
             'candidate','info','test','[]','test',now())""",
             (ident("test-signal"), sim.run),

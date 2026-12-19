@@ -35,5 +35,6 @@ This file governs all AI coding agents and automated contributors working in thi
 ## Current Phase Status
 
 - Phase 01 technical foundation accepted at `phase-01-pass`. Owner confirmed team registration.
-- Phase 02 is the currently authorized implementation scope. Database migrations, role enforcement, continuous synthetic intake, actual pipeline processing, two sample fault mechanisms and independent verification are implemented. See `docs/PHASE_02_ACCEPTANCE_REPORT.md` for gate evidence.
-- Phase 03 and subsequent implementation require separate authorization. Detector, investigation tools/loop, verifier, full dashboard and Level 2 functionality remain deferred.
+- Phase 02 is accepted at `phase-02-pass`. Database migrations, role enforcement, continuous synthetic intake, actual pipeline processing, two sample fault mechanisms and independent verification are implemented. See `docs/PHASE_02_ACCEPTANCE_REPORT.md` for gate evidence.
+- Phase 03 is authorized by the owner request in this session. Deterministic detection, bounded investigation tools and five real fault mechanisms are implemented. See `docs/PHASE_03_ACCEPTANCE_REPORT.md` for verification and gate status.
+- Phase 04 and subsequent implementation require separate authorization. Autonomous investigation, verifier/confidence engine, full dashboard, replay and Level 2 functionality remain deferred.

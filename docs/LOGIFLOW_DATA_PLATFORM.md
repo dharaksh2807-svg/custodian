@@ -65,3 +65,48 @@ At the global raw row limit or logical age limit, ingestion pauses with a backpr
 ## Phase 03 boundary
 
 Stable run IDs, bucket boundaries, artifact/change history, component edges, source/validation/output records and finalized metric windows are available through `observe`. API runtime credentials remain reader-only for the source. Metadata tables are ready for future detector/tool persistence. Phase 03 requires separate owner authorization.
+
+## Phase 03 observations and mechanisms
+
+Migration `004_source_queue.sql` adds a simulator-only pending-batch queue and an observed backlog snapshot on source requests. Delivered queue payloads are cleared after intake commits. Pending batches survive restarts and source retention limits include their event counts. The source enforces a per-window request capacity when configured. Four bounded attempts per tick produce actual 429 outcomes after capacity is consumed. Recovery serves up to four pending batches per tick until the queue drains. Resume position comes from the largest persisted logical request time, preserving Phase 02 runs with one request per tick.
+
+The existing source-event projection now includes JSON type names for status and contract version. Payloads remain within the writer boundary. Component domains use source, ingestion, contract, transformation and data_quality. Existing source migrations remain checksummed and unchanged.
+
+Duplicate intake repeats event identities under distinct intake IDs and sequences. Version v1 deduplicates successfully. Version v3 actually executes a join between normalized output and intake by event identity for the historical aggregate. Repeated intake inflates that aggregate while the normalized sink remains unique. `compare_counts` exposes the discrepancy between aggregate output and independently counted normalized output.
+
+Version v4 actually maps created to delivered and delivered to created. Validation accepts the structurally valid source data and the pipeline succeeds. Event-time ordering then reveals shipment progression violations. Artifact hashes describe the executed fixed aggregate SQL or mapping.
+
+### G2 metric definitions
+
+All metrics are derived from finalized thirty-second windows through fixed SQL in `custodian/db/source_reader.py`. Complete observations can describe degraded processing. A partial pipeline status therefore differs from incomplete evidence. Derived metric UUIDs identify the pipeline-run/catalog calculation and can be resolved through the detector ledger. Source references identify actual view records and aggregate predicates.
+
+| Metric | Calculation and grain |
+|---|---|
+| source_attempt_count | Recorded source requests, including bounded retries |
+| source_success_count | Recorded requests with a 2xx outcome |
+| source_429_rate | Requests returning 429 divided by all recorded requests |
+| ingestion_count | Actual raw intake rows, including repeated event identities |
+| backlog_count | Maximum of unvalidated raw intake and recorded pipeline backlog, plus the last source-queue snapshot in the window |
+| pipeline_error_rate | Failed finalized component runs divided by attempted finalized component runs in the processing window |
+| rejection_rate | Distinct rejected intake IDs divided by raw intake IDs |
+| duplicate_rate | Raw intake rows minus distinct event IDs, divided by raw intake rows within the window |
+| output_count | Actual historical emitted aggregate row count, computed by the running implementation and persisted in window_stats |
+| distinct_shipments | Distinct shipment IDs in the normalized sink for that window |
+| completeness_ratio | Distinct normalized event identities divided by distinct accepted event identities eligible for new output, excluding identities already normalized before this run attempt |
+| freshness_lag_s | Logical bucket end minus latest successfully processed event time known by finalization, including preceding windows |
+| invalid_sequence_rate | Shipments with a decreasing status rank in event-time/ingestion order divided by inspected shipments |
+| latency_ms | Mean measured source-request execution latency in milliseconds |
+
+`compare_counts` retains normalized sink counts separately from emitted aggregate counts. It also exposes accepts, rejects, raw duplicates, unprocessed backlog and accepted-but-unemitted identities. The Phase 02 output/raw `completeness` and reject/raw `error_rate` observations retain their original definitions.
+
+Zero denominators produce null values with `undefined_denominator`. Absent request observations produce unavailable source metrics. Missing finalized windows have empty metric lists and explicit unknown decisions. Count zero is returned only for an observed scope with no matching records. Event and shipment grains are separated by tool contracts.
+
+### Deterministic decisions
+
+`g2-v1` uses the preceding twelve eligible complete windows, median and MAD. The scale floor is 0.02 for rates, max(3, 0.1 × median) for counts, 5 seconds for freshness and 5000 milliseconds for source latency. Threshold z is 4 with two consecutive windows and materiality. The detector records its full configuration, preceding metric IDs, observed value, scale, z, candidate metrics, component domain and source IDs.
+
+Material thresholds are completeness below 0.90 with twenty eligible events, rejection/duplicates/429 above 0.10 with twenty observations and a rise over baseline exceeding 0.05, freshness above sixty seconds and shipment progression violations above 0.05 with twenty inspected shipments. Failed runs with nonzero input and material progression violations trigger immediately. Sustained actual 429 outcomes can trigger during warm-up. Missing readings break persistence.
+
+A sustained completeness ratio below 0.5 or failed processing is high severity. Zero downstream output with twenty eligible events in two windows is critical. Other material persistent degradation is medium, candidates are low and supported false alarms are info. Warm-up and insufficient history remain unknown. Positive volume deviations require corroborating health before dismissal as demand surge. Fully effective deduplication is separately recorded as a false alarm. Abnormal windows stay outside every baseline series.
+
+The monitor persists cursor, history, active episodes, recovery and missing-window states atomically with decisions and signals. An advisory lock serializes polls. Two healthy windows rearm a metric. Actual dependency edges and overlapping time clusters correlate related signals into an incident. Incident state stays open for later investigation lifecycle handling. Phase 03 creates no provider jobs automatically.

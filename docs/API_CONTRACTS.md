@@ -35,3 +35,9 @@ Unimplemented endpoints (`GET /api/v1/incidents`, etc.) return structured `404 n
 ## Phase 02 compatible readiness behavior
 
 The frozen OpenAPI schemas and endpoint summaries remain unchanged. Health retains its frozen `phase-01` contract literal. Readiness now queries actual metadata structures and source pipeline history. Simulator and freshness checks report unconfigured, unavailable or ok. Pipeline age is bounded by the greater of ninety seconds or twice its observed bucket duration. Missing views, failed database access and stale processing produce HTTP 503. Provider configuration also contributes to degraded HTTP status. The feature lists now include the implemented Phase 02 database and simulator capabilities. The frontend displays the current implementation phase separately.
+
+## Phase 03 compatible additions
+
+`GET /api/v1/signals` implements `Page<SignalSummary>`. It accepts classification, severity and source run filters, a stable opaque cursor and limit 1–100. Rows sort by creation time and signal UUID descending. Invalid cursors return 400, schema violations 422 and unavailable metadata 503. The route is read-only. Existing health/readiness structures and literals remain compatible. The generated OpenAPI snapshot includes this additive endpoint.
+
+The reusable Python tool schemas and canonical typed response envelope are in `backend/custodian/agent/tool_contracts.py`. They remain distinct from the later report/verifier and investigation execution endpoints.

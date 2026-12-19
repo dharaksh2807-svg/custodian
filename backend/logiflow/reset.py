@@ -20,6 +20,7 @@ TABLES = (
     "normalized_events",
     "pipeline_runs",
     "source_requests",
+    "source_pending_batches",
     "changes",
     "raw_tracking_events",
     "shipments",
