@@ -1,0 +1,1434 @@
+{
+  "contract_version": "1",
+  "frozen_v1_schemas": {
+    "DiagnosisReport": {
+      "$defs": {
+        "AlternativeHypothesis": {
+          "additionalProperties": false,
+          "properties": {
+            "contradiction_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Contradiction Ids",
+              "type": "array"
+            },
+            "hypothesis_id": {
+              "format": "uuid",
+              "title": "Hypothesis Id",
+              "type": "string"
+            },
+            "statement": {
+              "title": "Statement",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/HypothesisStatus"
+            },
+            "support_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Support Ids",
+              "type": "array"
+            }
+          },
+          "required": [
+            "hypothesis_id",
+            "statement",
+            "status",
+            "support_ids",
+            "contradiction_ids"
+          ],
+          "title": "AlternativeHypothesis",
+          "type": "object"
+        },
+        "CausalChainStep": {
+          "additionalProperties": false,
+          "properties": {
+            "claim_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Claim Ids",
+              "type": "array"
+            },
+            "from_component": {
+              "title": "From Component",
+              "type": "string"
+            },
+            "relation": {
+              "$ref": "#/$defs/CausalRelation"
+            },
+            "status": {
+              "$ref": "#/$defs/CausalStepStatus"
+            },
+            "to_component": {
+              "title": "To Component",
+              "type": "string"
+            }
+          },
+          "required": [
+            "from_component",
+            "to_component",
+            "relation",
+            "claim_ids",
+            "status"
+          ],
+          "title": "CausalChainStep",
+          "type": "object"
+        },
+        "CausalRelation": {
+          "enum": [
+            "precedes",
+            "depends_on",
+            "observed_effect"
+          ],
+          "title": "CausalRelation",
+          "type": "string"
+        },
+        "CausalStepStatus": {
+          "enum": [
+            "verified_observation",
+            "inferred"
+          ],
+          "title": "CausalStepStatus",
+          "type": "string"
+        },
+        "ConfidenceBand": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "ConfidenceBand",
+          "type": "string"
+        },
+        "ConfidenceSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "band": {
+              "$ref": "#/$defs/ConfidenceBand"
+            },
+            "breakdown": {
+              "additionalProperties": true,
+              "title": "Breakdown",
+              "type": "object"
+            },
+            "explanation": {
+              "title": "Explanation",
+              "type": "string"
+            },
+            "kind": {
+              "const": "heuristic",
+              "default": "heuristic",
+              "title": "Kind",
+              "type": "string"
+            },
+            "score": {
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Score",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "score",
+            "band",
+            "explanation"
+          ],
+          "title": "ConfidenceSummary",
+          "type": "object"
+        },
+        "DiagnosisOutcome": {
+          "enum": [
+            "diagnosed",
+            "inconclusive",
+            "false_alarm",
+            "technical_failure"
+          ],
+          "title": "DiagnosisOutcome",
+          "type": "string"
+        },
+        "FailureDomain": {
+          "enum": [
+            "source",
+            "ingestion",
+            "contract",
+            "transformation",
+            "data_quality",
+            "dependency",
+            "infrastructure",
+            "unknown"
+          ],
+          "title": "FailureDomain",
+          "type": "string"
+        },
+        "HypothesisStatus": {
+          "enum": [
+            "candidate",
+            "supported",
+            "contradicted",
+            "insufficient"
+          ],
+          "title": "HypothesisStatus",
+          "type": "string"
+        },
+        "ObservedFactRef": {
+          "additionalProperties": false,
+          "properties": {
+            "claim_id": {
+              "format": "uuid",
+              "title": "Claim Id",
+              "type": "string"
+            },
+            "evidence_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Evidence Ids",
+              "type": "array"
+            }
+          },
+          "required": [
+            "claim_id",
+            "evidence_ids"
+          ],
+          "title": "ObservedFactRef",
+          "type": "object"
+        },
+        "ProviderMode": {
+          "enum": [
+            "live",
+            "mock"
+          ],
+          "title": "ProviderMode",
+          "type": "string"
+        },
+        "RootCauseClaim": {
+          "additionalProperties": false,
+          "properties": {
+            "claim_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Claim Ids",
+              "type": "array"
+            },
+            "component_id": {
+              "title": "Component Id",
+              "type": "string"
+            },
+            "mechanism_code": {
+              "title": "Mechanism Code",
+              "type": "string"
+            },
+            "statement": {
+              "title": "Statement",
+              "type": "string"
+            }
+          },
+          "required": [
+            "component_id",
+            "mechanism_code",
+            "statement",
+            "claim_ids"
+          ],
+          "title": "RootCauseClaim",
+          "type": "object"
+        },
+        "Severity": {
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "UsageSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "input_tokens": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Input Tokens"
+            },
+            "model_id": {
+              "title": "Model Id",
+              "type": "string"
+            },
+            "output_tokens": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Output Tokens"
+            },
+            "prompt_version": {
+              "title": "Prompt Version",
+              "type": "string"
+            },
+            "provider_mode": {
+              "$ref": "#/$defs/ProviderMode"
+            },
+            "requests": {
+              "minimum": 0,
+              "title": "Requests",
+              "type": "integer"
+            },
+            "time_ms": {
+              "minimum": 0,
+              "title": "Time Ms",
+              "type": "integer"
+            },
+            "tool_calls": {
+              "minimum": 0,
+              "title": "Tool Calls",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "provider_mode",
+            "model_id",
+            "prompt_version",
+            "requests",
+            "tool_calls",
+            "time_ms"
+          ],
+          "title": "UsageSummary",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Host-produced validated final investigation report (Blueprint \u00a7G5).",
+      "properties": {
+        "alternatives": {
+          "items": {
+            "$ref": "#/$defs/AlternativeHypothesis"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "causal_chain": {
+          "items": {
+            "$ref": "#/$defs/CausalChainStep"
+          },
+          "title": "Causal Chain",
+          "type": "array"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceSummary"
+        },
+        "domain": {
+          "$ref": "#/$defs/FailureDomain"
+        },
+        "investigation_id": {
+          "format": "uuid",
+          "title": "Investigation Id",
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "missing_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Evidence",
+          "type": "array"
+        },
+        "observed_facts": {
+          "items": {
+            "$ref": "#/$defs/ObservedFactRef"
+          },
+          "title": "Observed Facts",
+          "type": "array"
+        },
+        "outcome": {
+          "$ref": "#/$defs/DiagnosisOutcome"
+        },
+        "root_cause": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RootCauseClaim"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "signal_id": {
+          "format": "uuid",
+          "title": "Signal Id",
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/UsageSummary"
+        }
+      },
+      "required": [
+        "investigation_id",
+        "signal_id",
+        "outcome",
+        "domain",
+        "severity",
+        "confidence",
+        "usage"
+      ],
+      "title": "DiagnosisReport",
+      "type": "object"
+    },
+    "EvidenceSummary": {
+      "$defs": {
+        "EvidenceValidity": {
+          "enum": [
+            "valid",
+            "stale",
+            "invalid",
+            "partial"
+          ],
+          "title": "EvidenceValidity",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "as_of": {
+          "format": "date-time",
+          "title": "As Of",
+          "type": "string"
+        },
+        "call_id": {
+          "format": "uuid",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "component_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Component Id"
+        },
+        "evidence_id": {
+          "format": "uuid",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "fact_kind": {
+          "title": "Fact Kind",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "source_group": {
+          "title": "Source Group",
+          "type": "string"
+        },
+        "source_run_id": {
+          "format": "uuid",
+          "title": "Source Run Id",
+          "type": "string"
+        },
+        "source_system": {
+          "title": "Source System",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "validity": {
+          "$ref": "#/$defs/EvidenceValidity"
+        },
+        "window_end": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Window End"
+        },
+        "window_start": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Window Start"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "call_id",
+        "fact_kind",
+        "source_system",
+        "source_run_id",
+        "retrieved_at",
+        "as_of",
+        "complete",
+        "validity",
+        "source_group",
+        "summary",
+        "sha256",
+        "truncated"
+      ],
+      "title": "EvidenceSummary",
+      "type": "object"
+    },
+    "IncidentSummary": {
+      "$defs": {
+        "IncidentState": {
+          "enum": [
+            "open",
+            "investigating",
+            "resolved_diagnosis",
+            "inconclusive",
+            "dismissed",
+            "interrupted"
+          ],
+          "title": "IncidentState",
+          "type": "string"
+        },
+        "Severity": {
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "SignalClassification": {
+          "enum": [
+            "candidate",
+            "real_incident",
+            "false_alarm",
+            "unknown"
+          ],
+          "title": "SignalClassification",
+          "type": "string"
+        },
+        "SignalSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "baseline": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Baseline"
+            },
+            "classification": {
+              "$ref": "#/$defs/SignalClassification"
+            },
+            "component_id": {
+              "title": "Component Id",
+              "type": "string"
+            },
+            "metric_name": {
+              "title": "Metric Name",
+              "type": "string"
+            },
+            "observed": {
+              "title": "Observed",
+              "type": "number"
+            },
+            "reason_code": {
+              "title": "Reason Code",
+              "type": "string"
+            },
+            "severity": {
+              "$ref": "#/$defs/Severity"
+            },
+            "signal_id": {
+              "format": "uuid",
+              "title": "Signal Id",
+              "type": "string"
+            },
+            "source_run_id": {
+              "format": "uuid",
+              "title": "Source Run Id",
+              "type": "string"
+            },
+            "window_end": {
+              "format": "date-time",
+              "title": "Window End",
+              "type": "string"
+            },
+            "window_start": {
+              "format": "date-time",
+              "title": "Window Start",
+              "type": "string"
+            }
+          },
+          "required": [
+            "signal_id",
+            "source_run_id",
+            "component_id",
+            "metric_name",
+            "window_start",
+            "window_end",
+            "observed",
+            "classification",
+            "severity",
+            "reason_code"
+          ],
+          "title": "SignalSummary",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "incident_id": {
+          "format": "uuid",
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "latest_investigation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latest Investigation Id"
+        },
+        "opened_at": {
+          "format": "date-time",
+          "title": "Opened At",
+          "type": "string"
+        },
+        "signal": {
+          "$ref": "#/$defs/SignalSummary"
+        },
+        "state": {
+          "$ref": "#/$defs/IncidentState"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "incident_id",
+        "signal",
+        "title",
+        "state",
+        "opened_at",
+        "updated_at"
+      ],
+      "title": "IncidentSummary",
+      "type": "object"
+    },
+    "InvestigationSummary": {
+      "$defs": {
+        "InvestigationState": {
+          "enum": [
+            "queued",
+            "running",
+            "diagnosed",
+            "inconclusive",
+            "dismissed",
+            "failed",
+            "interrupted"
+          ],
+          "title": "InvestigationState",
+          "type": "string"
+        },
+        "ProviderMode": {
+          "enum": [
+            "live",
+            "mock"
+          ],
+          "title": "ProviderMode",
+          "type": "string"
+        },
+        "UsageSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "input_tokens": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Input Tokens"
+            },
+            "model_id": {
+              "title": "Model Id",
+              "type": "string"
+            },
+            "output_tokens": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Output Tokens"
+            },
+            "prompt_version": {
+              "title": "Prompt Version",
+              "type": "string"
+            },
+            "provider_mode": {
+              "$ref": "#/$defs/ProviderMode"
+            },
+            "requests": {
+              "minimum": 0,
+              "title": "Requests",
+              "type": "integer"
+            },
+            "time_ms": {
+              "minimum": 0,
+              "title": "Time Ms",
+              "type": "integer"
+            },
+            "tool_calls": {
+              "minimum": 0,
+              "title": "Tool Calls",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "provider_mode",
+            "model_id",
+            "prompt_version",
+            "requests",
+            "tool_calls",
+            "time_ms"
+          ],
+          "title": "UsageSummary",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "minimum": 1,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ended At"
+        },
+        "incident_id": {
+          "format": "uuid",
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "investigation_id": {
+          "format": "uuid",
+          "title": "Investigation Id",
+          "type": "string"
+        },
+        "provider_mode": {
+          "$ref": "#/$defs/ProviderMode"
+        },
+        "queued_at": {
+          "format": "date-time",
+          "title": "Queued At",
+          "type": "string"
+        },
+        "report_available": {
+          "title": "Report Available",
+          "type": "boolean"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "state": {
+          "$ref": "#/$defs/InvestigationState"
+        },
+        "termination_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Termination Code"
+        },
+        "usage": {
+          "$ref": "#/$defs/UsageSummary"
+        }
+      },
+      "required": [
+        "investigation_id",
+        "incident_id",
+        "attempt",
+        "state",
+        "queued_at",
+        "provider_mode",
+        "usage",
+        "report_available"
+      ],
+      "title": "InvestigationSummary",
+      "type": "object"
+    },
+    "PlatformStatusResponse": {
+      "$defs": {
+        "ComponentStatus": {
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "$ref": "#/$defs/FailureDomain"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/PlatformHealthStatus"
+            }
+          },
+          "required": [
+            "id",
+            "domain",
+            "status"
+          ],
+          "title": "ComponentStatus",
+          "type": "object"
+        },
+        "FailureDomain": {
+          "enum": [
+            "source",
+            "ingestion",
+            "contract",
+            "transformation",
+            "data_quality",
+            "dependency",
+            "infrastructure",
+            "unknown"
+          ],
+          "title": "FailureDomain",
+          "type": "string"
+        },
+        "PlatformHealthStatus": {
+          "enum": [
+            "warming",
+            "healthy",
+            "degraded",
+            "stale",
+            "offline"
+          ],
+          "title": "PlatformHealthStatus",
+          "type": "string"
+        },
+        "QuotaSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "active_jobs": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Active Jobs",
+              "type": "integer"
+            },
+            "configured": {
+              "title": "Configured",
+              "type": "boolean"
+            },
+            "queued_jobs": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Queued Jobs",
+              "type": "integer"
+            },
+            "requests_remaining": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Requests Remaining"
+            }
+          },
+          "required": [
+            "configured"
+          ],
+          "title": "QuotaSummary",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "items": {
+            "$ref": "#/$defs/ComponentStatus"
+          },
+          "title": "Components",
+          "type": "array"
+        },
+        "lag_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lag Seconds"
+        },
+        "last_window_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Window At"
+        },
+        "quota": {
+          "$ref": "#/$defs/QuotaSummary"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        },
+        "source": {
+          "const": "LogiFlow",
+          "default": "LogiFlow",
+          "title": "Source",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/PlatformHealthStatus"
+        },
+        "synthetic": {
+          "const": true,
+          "default": true,
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "quota"
+      ],
+      "title": "PlatformStatusResponse",
+      "type": "object"
+    },
+    "RetryInvestigationRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "const": "operator_retry",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "RetryInvestigationRequest",
+      "type": "object"
+    },
+    "RetryInvestigationResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "investigation_id": {
+          "format": "uuid",
+          "title": "Investigation Id",
+          "type": "string"
+        },
+        "state": {
+          "const": "queued",
+          "default": "queued",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "investigation_id"
+      ],
+      "title": "RetryInvestigationResponse",
+      "type": "object"
+    },
+    "SignalSummary": {
+      "$defs": {
+        "Severity": {
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "SignalClassification": {
+          "enum": [
+            "candidate",
+            "real_incident",
+            "false_alarm",
+            "unknown"
+          ],
+          "title": "SignalClassification",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "baseline": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Baseline"
+        },
+        "classification": {
+          "$ref": "#/$defs/SignalClassification"
+        },
+        "component_id": {
+          "title": "Component Id",
+          "type": "string"
+        },
+        "metric_name": {
+          "title": "Metric Name",
+          "type": "string"
+        },
+        "observed": {
+          "title": "Observed",
+          "type": "number"
+        },
+        "reason_code": {
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "signal_id": {
+          "format": "uuid",
+          "title": "Signal Id",
+          "type": "string"
+        },
+        "source_run_id": {
+          "format": "uuid",
+          "title": "Source Run Id",
+          "type": "string"
+        },
+        "window_end": {
+          "format": "date-time",
+          "title": "Window End",
+          "type": "string"
+        },
+        "window_start": {
+          "format": "date-time",
+          "title": "Window Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "signal_id",
+        "source_run_id",
+        "component_id",
+        "metric_name",
+        "window_start",
+        "window_end",
+        "observed",
+        "classification",
+        "severity",
+        "reason_code"
+      ],
+      "title": "SignalSummary",
+      "type": "object"
+    },
+    "TraceEvent": {
+      "$defs": {
+        "TraceEventType": {
+          "enum": [
+            "started",
+            "tool_requested",
+            "tool_ok",
+            "tool_error",
+            "hypothesis_update",
+            "verification",
+            "budget_stop",
+            "terminal"
+          ],
+          "title": "TraceEventType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "event_type": {
+          "$ref": "#/$defs/TraceEventType"
+        },
+        "occurred_at": {
+          "format": "date-time",
+          "title": "Occurred At",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seq",
+        "occurred_at",
+        "event_type"
+      ],
+      "title": "TraceEvent",
+      "type": "object"
+    }
+  },
+  "openapi": {
+    "components": {
+      "schemas": {
+        "CheckState": {
+          "enum": [
+            "ok",
+            "unavailable",
+            "unconfigured",
+            "not_implemented",
+            "unknown"
+          ],
+          "title": "CheckState",
+          "type": "string"
+        },
+        "HealthResponse": {
+          "additionalProperties": false,
+          "properties": {
+            "commit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Commit"
+            },
+            "phase": {
+              "const": "phase-01",
+              "default": "phase-01",
+              "title": "Phase",
+              "type": "string"
+            },
+            "status": {
+              "const": "ok",
+              "default": "ok",
+              "title": "Status",
+              "type": "string"
+            },
+            "version": {
+              "title": "Version",
+              "type": "string"
+            }
+          },
+          "required": [
+            "version"
+          ],
+          "title": "HealthResponse",
+          "type": "object"
+        },
+        "ProviderMode": {
+          "enum": [
+            "live",
+            "mock"
+          ],
+          "title": "ProviderMode",
+          "type": "string"
+        },
+        "ReadinessChecks": {
+          "additionalProperties": false,
+          "properties": {
+            "metadata_db": {
+              "$ref": "#/components/schemas/CheckState"
+            },
+            "provider_config": {
+              "$ref": "#/components/schemas/CheckState"
+            },
+            "simulator": {
+              "$ref": "#/components/schemas/CheckState"
+            },
+            "source_db": {
+              "$ref": "#/components/schemas/CheckState"
+            },
+            "source_freshness": {
+              "$ref": "#/components/schemas/CheckState"
+            }
+          },
+          "required": [
+            "metadata_db",
+            "source_db",
+            "source_freshness",
+            "provider_config",
+            "simulator"
+          ],
+          "title": "ReadinessChecks",
+          "type": "object"
+        },
+        "ReadyResponse": {
+          "additionalProperties": false,
+          "properties": {
+            "as_of": {
+              "format": "date-time",
+              "title": "As Of",
+              "type": "string"
+            },
+            "checks": {
+              "$ref": "#/components/schemas/ReadinessChecks"
+            },
+            "daily_request_cap": {
+              "minimum": 1.0,
+              "title": "Daily Request Cap",
+              "type": "integer"
+            },
+            "implemented_features": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Implemented Features",
+              "type": "array"
+            },
+            "pending_features": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Pending Features",
+              "type": "array"
+            },
+            "provider_mode": {
+              "$ref": "#/components/schemas/ProviderMode"
+            },
+            "provider_model": {
+              "title": "Provider Model",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/components/schemas/ReadyStatus"
+            }
+          },
+          "required": [
+            "status",
+            "checks",
+            "provider_mode",
+            "provider_model",
+            "daily_request_cap",
+            "implemented_features",
+            "pending_features",
+            "as_of"
+          ],
+          "title": "ReadyResponse",
+          "type": "object"
+        },
+        "ReadyStatus": {
+          "enum": [
+            "ready",
+            "degraded"
+          ],
+          "title": "ReadyStatus",
+          "type": "string"
+        }
+      }
+    },
+    "info": {
+      "description": "Evidence-verified, read-only agentic incident investigation platform. Phase 01 implements health, readiness, configuration validation, and frozen v1 contract definitions only.",
+      "title": "CUSTODIAN API",
+      "version": "0.1.0"
+    },
+    "openapi": "3.1.0",
+    "paths": {
+      "/api/v1/health": {
+        "get": {
+          "description": "Return process liveness only. Never calls the LLM provider.",
+          "operationId": "get_health_api_v1_health_get",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HealthResponse"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          },
+          "summary": "Process liveness check (no external calls)",
+          "tags": [
+            "foundation"
+          ]
+        }
+      },
+      "/api/v1/ready": {
+        "get": {
+          "description": "Report actual dependency readiness without faking unimplemented features.",
+          "operationId": "get_ready_api_v1_ready_get",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ReadyResponse"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          },
+          "summary": "Dependency readiness check (reports honest Phase 01 state)",
+          "tags": [
+            "foundation"
+          ]
+        }
+      }
+    }
+  }
+}

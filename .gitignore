@@ -1,0 +1,50 @@
+# Secrets and local environments
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*secret*
+!scripts/secret_scan.py
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+backend/.venv/
+backend/dist/
+backend/build/
+
+# Node / Frontend / E2E
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+playwright-report/
+test-results/
+
+# Local data / volumes / caches
+*.db
+*.sqlite
+*.sqlite3
+pgdata/
+.local/
+tmp/
+*.log
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo

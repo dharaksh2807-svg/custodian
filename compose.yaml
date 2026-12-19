@@ -1,0 +1,94 @@
+# CUSTODIAN — Local-First Docker Compose Stack (Phase 01 Foundation)
+# PostgreSQL is kept on an internal network only (no published host port).
+# Services receive only their own role-specific environment variables.
+# Simulator service is a Phase 02 boundary placeholder (opt-in profile).
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:18-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      POSTGRES_USER: ${POSTGRES_USER:-bootstrap_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_BOOTSTRAP_PASSWORD:?Set POSTGRES_BOOTSTRAP_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./backend/migrations/000_bootstrap_roles.sql:/docker-entrypoint-initdb.d/000_bootstrap_roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bootstrap_owner} -d ${POSTGRES_DB:-postgres}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - internal
+    mem_limit: 512m
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://127.0.0.1:5173,http://localhost:5173}
+      # API receives ONLY reader + metadata DSNs (NEVER writer or bootstrap credentials)
+      LOGIFLOW_READER_DSN: ${LOGIFLOW_READER_DSN:?Set LOGIFLOW_READER_DSN in .env}
+      CUSTODIAN_META_DSN: ${CUSTODIAN_META_DSN:?Set CUSTODIAN_META_DSN in .env}
+      PROVIDER_MODE: ${PROVIDER_MODE:-mock}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-helium}
+      PROMPT_VERSION: ${PROMPT_VERSION:-v1}
+      GEMINI_RPM_CAP: ${GEMINI_RPM_CAP:-5}
+      GEMINI_TPM_CAP: ${GEMINI_TPM_CAP:-50000}
+      GEMINI_DAILY_CAP: ${GEMINI_DAILY_CAP:-12}
+      MAX_CONTEXT_TOKENS: ${MAX_CONTEXT_TOKENS:-10000}
+      MAX_OUTPUT_TOKENS: ${MAX_OUTPUT_TOKENS:-2000}
+      JOB_TIMEOUT_SEC: ${JOB_TIMEOUT_SEC:-90}
+      JOB_MAX_REQUESTS: ${JOB_MAX_REQUESTS:-8}
+      JOB_MAX_TOOLS: ${JOB_MAX_TOOLS:-12}
+      JOB_MAX_CONCURRENT: 1
+      JOB_MAX_QUEUE: ${JOB_MAX_QUEUE:-3}
+      PROVIDER_REQUEST_TIMEOUT_SEC: ${PROVIDER_REQUEST_TIMEOUT_SEC:-20}
+      PROVIDER_MAX_RETRIES: ${PROVIDER_MAX_RETRIES:-1}
+      REPLAY_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - internal
+    mem_limit: 512m
+
+  # Phase 02 boundary placeholder: LogiFlow simulator runs with writer DSN only.
+  simulator:
+    profiles: ["phase-02-simulator"]
+    image: python:3.12-slim
+    command: ["sh", "-c", "echo 'LogiFlow simulator is scheduled for Phase 02'; sleep 3600"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      LOGIFLOW_WRITER_DSN: ${LOGIFLOW_WRITER_DSN:-}
+      SIM_SEED: ${SIM_SEED:-20261219}
+      SIM_ANCHOR_UTC: ${SIM_ANCHOR_UTC:-2026-12-19T00:00:00Z}
+      SIM_TICK_SEC: ${SIM_TICK_SEC:-5}
+      SIM_BATCH_SEC: ${SIM_BATCH_SEC:-30}
+    networks:
+      - internal
+    mem_limit: 256m
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  pgdata:
