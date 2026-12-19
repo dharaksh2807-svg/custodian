@@ -4,7 +4,7 @@ Verified 19 December 2026 UTC. Owner Dharaksh Kataria. Entirely synthetic local 
 
 ## A. Executive verdict
 
-Local G03 PASS. All mandatory detector, tool, security and mechanism checks pass. Remote CI closure is pending the authorized implementation push. The final annotated acceptance tag is gated on successful CI. Phase 04 requires separate owner authorization.
+PASS. All mandatory G03 detector, tool, security and mechanism checks pass locally and in all five jobs of implementation CI run 50527030609. The documentation closure is verified by its own CI before the annotated acceptance tag is created. Phase 04 requires separate owner authorization.
 
 The implementation provides deterministic detection and reusable evidence retrieval. Provider usage for this phase is zero. The persisted probe is an explicitly labelled metadata-only tool-contract verification, with provider mode mock and an unused model identifier. Its terminal state is interrupted with `phase03_tool_verification_complete`. It represents ten actual PostgreSQL tool calls.
 
@@ -12,11 +12,13 @@ The implementation provides deterministic detection and reusable evidence retrie
 
 Verified clean main at `8820ff1d4d9effad44dd58980d8be8eddf9040ce`, annotated `phase-02-pass`, matching private remote `dharaksh2807-svg/custodian`. The preceding CI run `50521294754` was successful. Existing DB/API/simulator containers were healthy. Existing persistent data and migration history were preserved.
 
+Tracker coverage is L07, L14, L16 and the detector portion of L08.
+
 Added a fixed observation reader, fourteen-metric catalog, median/MAD detector, durable decision/cursor/signal/incident persistence, five-second API monitor, paginated signal endpoint, ten-tool schemas/templates/gateway, immutable evidence/cutoff protections, source queue throttling, duplicate aggregation and status-mapping mechanisms, unit/integration/security coverage, compatible OpenAPI additions, phase target, CI scope label and documentation.
 
 Source migration `004_source_queue.sql` adds one operational writer-only table, backlog snapshots, safe field-type projections and component domains. Metadata migration `002_detector_evidence.sql` adds one decision table, signal basis/version/correlation, immutable investigation scope and append-only evidence/tool-call grants. Counts are seventeen source tables, twelve application tables and fourteen existing observation views. Prior migrations, dependencies, credentials, local networking and Phase 01/02 API structures remain preserved.
 
-The exact staged file list appears below. The controlling blueprint remains unchanged.
+The exact staged file list appears below. The authoritative blueprint was checked against the starting release.
 
 ## C. Metrics, baseline and configuration
 
@@ -132,18 +134,20 @@ Parameters are bound run/pipeline UUIDs and actual window timestamps. Tool templ
 
 | Command | Actual result |
 |---|---|
-| `make check-phase03` | Exit 0, Ruff, strict mypy, 57 backend unit/security tests, four Vitest tests, TypeScript, production build, OpenAPI drift check, secrets and 92 actual PostgreSQL cases |
+| `make check-phase03` | Exit 0, Ruff, strict mypy, 57 backend unit/security tests, four Vitest tests, TypeScript, production build, OpenAPI drift check, secrets and 95 actual PostgreSQL cases |
 | `make test-e2e` | Exit 0, one Chromium test, 697 ms total |
 | `docker compose build` and repeated migration startup | Exit 0, preserved existing volume and historical migration checksums |
 | `docker compose config -q` | Exit 0 |
 | `python -m logiflow.verify` inside API | Exit 0, 137 reconciled windows |
 | Ten-tool persistent probe | Actual evidence UUIDs, bounded schemas and identical source checksums |
 
-PostgreSQL test count increased from 45 to 92 while retaining the earlier cases. Existing fixture assertions now include the additive table/migration counts, use explicit signal columns and isolate app metadata between throwaway source runs. Deterministic unit inputs and incomplete-observation fixtures are explicitly labelled. Actual simulator/SQL execution supplies primary acceptance evidence.
+PostgreSQL test count increased from 45 to 95 while retaining the earlier cases. Existing fixture assertions now include the additive table/migration counts, use explicit signal columns and isolate app metadata between throwaway source runs. Deterministic unit inputs and incomplete-observation fixtures are explicitly labelled. Actual simulator/SQL execution supplies primary acceptance evidence.
 
 One post-recovery sample measured PostgreSQL 28 MB with 137 pipeline windows, processing min/mean/max 7/63.788/142 ms. Container CPU/memory snapshot was simulator 0% / 31.12 MiB, API 1.13% / 50.68 MiB and PostgreSQL 3.85% / 225.1 MiB, within existing limits. These are point-in-time observations. Query and storage limits remain enforced independently of those measurements.
 
 ## J. Corrections, limitations and decisions
+
+The final reset guard serializes with detector polling and preserves source runs referenced by monitor cursors or decision evidence. Missing ranges longer than thirty minutes advance in bounded chunks while recording unknown buckets. Metadata connection and transaction failures return canonical error envelopes. Immediate severe failures and sustained throttling retain distinct auditable reason codes. These boundary regressions pass in real PostgreSQL. The open reproducible Phase 03 defect count after final verification is zero.
 
 Final review tightened quality retrieval to each rule's registered component and added actual status/component grouping. Quality template v3 rejects cross-component requests. Earlier captures retain their original predicates and a nullable per-rule component field for schema compatibility. The final gateway sanitizes every serialized fact and source reference centrally, including source event text and graph relations. Additional real PostgreSQL regressions prove quality scoping/grouping and event-field redaction without source mutation.
 
@@ -153,7 +157,7 @@ An earlier development-only freshness signal `79cb1d58-b133-421d-abf4-7be3c076ad
 
 Implementation choices within scope include the writer-only persistent source queue, separate unique-sink versus emitted-aggregate counts, reconstructed historical mart samples from immutable normalized records, stable opaque signal cursors and an 8 KiB structured-response cap with a separate 2 KiB log budget. Threshold values follow the blueprint defaults. Legacy Phase 02 metric semantics remain intact.
 
-Organizer acceptance of synthetic telemetry, hidden evaluation format and private judge access remain external uncertainties. Independent teammate review, second-machine install and held-out diagnosis evaluation are later-phase work. The coarse synthetic thresholds and tiny negative-control sample do not establish production detection accuracy. SDK/HTTP status deprecation warnings remain non-blocking. Autonomous Gemini investigation, confidence verification, full dashboard, replay and Level 2 remain gated by their separate authorizations.
+Organizer acceptance of synthetic telemetry, hidden evaluation format and private judge access remain external uncertainties. Independent teammate review, second-machine install and held-out diagnosis evaluation are later-phase work. Production detection accuracy remains unevaluated beyond the disclosed public synthetic cases. SDK/HTTP status deprecation warnings remain non-blocking. Autonomous Gemini investigation, confidence verification, full dashboard, replay and Level 2 remain gated by their separate authorizations.
 
 ## K. G03 gate matrix
 
@@ -179,14 +183,18 @@ Organizer acceptance of synthetic telemetry, hidden evaluation format and privat
 | G03-18 untrusted logs/truth/secrets isolation | PASS | Injection/redaction, curated views and secret scans |
 | G03-19 Phase 01/02 regressions/API compatibility | PASS | Retained earlier cases, frontend/e2e and additive OpenAPI |
 | G03-20 docs/Makefile/CI integration | PASS | Exact implementation file set and phase target |
-| G03-21 local full suite/runtime resources | PASS | 57 backend, 92 PostgreSQL, four frontend, one Playwright |
-| G03-22 authorized push/final CI/tag | PENDING | Close after remote CI success |
+| G03-21 local full suite/runtime resources | PASS | 57 backend, 95 PostgreSQL, four frontend, one Playwright |
+| G03-22 authorized push/final CI/tag | PASS | Private main, all five implementation CI jobs pass, acceptance tag gated on closure CI |
 | G03-23 Phase 04 technical interface readiness | PASS | Generic tool declarations, evidence and persisted signals available |
 | G03-24 Phase 04 start authorization | DEFERRED | Separate owner authorization required |
 
 ## L. Repository closure
 
-Implementation commit `b3eabe29531d1aea3a77411d9138ca5bedec6fcb` used the requested commit message and passed all five jobs in [CI run 50525245802](https://github.com/dharaksh2807-svg/custodian/actions/runs/50525245802). Final review then tightened quality component scope and centralized text sanitation. The updated local suite passes 57 backend and 92 PostgreSQL cases. Its correction commit requires successful CI before final closure. The final tag must follow successful mandatory G03 checks and CI. Phase 03 ends at that tag.
+The initial implementation commit `b3eabe29531d1aea3a77411d9138ca5bedec6fcb` used the requested message and passed [CI run 50525245802](https://github.com/dharaksh2807-svg/custodian/actions/runs/50525245802). Quality-scope and sanitization corrections in `a5427ebf38322ddffa9b9e167fe0a19f422cd7b1` passed [CI run 50525919676](https://github.com/dharaksh2807-svg/custodian/actions/runs/50525919676). Source-reset pinning in `a9b69036db69dc2a4a02ac16e4cf890491897f18` passed [CI run 50526266448](https://github.com/dharaksh2807-svg/custodian/actions/runs/50526266448).
+
+Final implementation commit `a92d0c8e9696c3251396ec03c9ec4d5d4b057b08` passed all five jobs in [CI run 50527030609](https://github.com/dharaksh2807-svg/custodian/actions/runs/50527030609). It includes the bounded long-gap cursor, typed metadata-outage response and immediate-failure reason codes. The final local gate passed 57 backend tests, 95 PostgreSQL cases, four frontend tests and one Playwright case. Actual credential-key inspection confirmed API/writer separation. Source services were rebuilt, migrations reverified and all three containers were healthy.
+
+The documentation-only closure changes this report. Its own CI must pass before `phase-03-pass` is created and pushed. The annotated tag records the final CI run and exact release commit. Resolve the release with `git rev-parse phase-03-pass^{commit}`. The complete Phase 03 file set follows. Phase 04 awaits separate owner authorization.
 
 ### Exact staged file set
 
