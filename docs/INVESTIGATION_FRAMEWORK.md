@@ -158,10 +158,12 @@ Its PostgreSQL job reached the existing ten-minute execution limit before the su
 finished. Completed test output contained no failed test. The retained cancelled run is
 `50830746436` at commit `ef235563c3e747735db0ebf3df7f440789e740ad`.
 
-The same PostgreSQL collection is partitioned into two isolated CI jobs, retaining the
-ten-minute limit for each. Collection checks prove that the platform partition has
-ninety-nine cases and the investigation partition has ninety-three, with no overlap or
-omission across all 192 cases. The ordinary local command still selects the complete
+The second run passed all 192 PostgreSQL cases, but its investigation job reached the
+ten-minute limit during container cleanup after reporting 93 passed. The quota cases
+now have a separate isolated job, retaining the ten-minute limit for each job.
+Collection checks prove that the platform partition has ninety-nine cases, the
+investigation partition has sixty-six and the quota partition has twenty-seven, with
+no overlap or omission across all 192 cases. The ordinary local command selects the complete
 suite by default. Application code, investigation limits, source isolation and quota
-controls retain their qualified values. The release requires success of both partitions
+controls retain their qualified values. The release requires success of all three partitions
 and every other exact-commit check before tagging.

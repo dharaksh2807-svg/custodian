@@ -164,7 +164,9 @@ jobs:
           - group: platform
             pytest-options: '-k "test_platform or test_phase03"'
           - group: investigations
-            pytest-options: '-k "not (test_platform or test_phase03)"'
+            pytest-options: '-k "not (test_platform or test_phase03 or test_quota_separation)"'
+          - group: quota
+            pytest-options: '-k "test_quota_separation"'
     env:
       POSTGRES_TEST_OPTIONS: ${{ matrix.pytest-options }}
     steps:
