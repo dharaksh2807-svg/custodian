@@ -154,9 +154,19 @@ jobs:
           npm --prefix e2e run test:e2e
 
   postgres-integration:
-    name: PostgreSQL 18 pipeline, investigation mocks and role security
+    name: PostgreSQL 18 ${{ matrix.group }} and role security
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: platform
+            pytest-options: '-k "test_platform or test_phase03"'
+          - group: investigations
+            pytest-options: '-k "not (test_platform or test_phase03)"'
+    env:
+      POSTGRES_TEST_OPTIONS: ${{ matrix.pytest-options }}
     steps:
       - uses: actions/checkout@v4
       - name: Isolated PostgreSQL acceptance (no Gemini or owner credentials)

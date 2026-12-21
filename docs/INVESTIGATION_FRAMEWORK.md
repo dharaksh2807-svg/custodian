@@ -150,3 +150,18 @@ G04 release uses the explicit Phase 04 manifest, owner commit/push on main, succ
 exact-commit CI and annotated `phase-04-pass` tag. The manifest excludes all five Phase
 05 files. After verified release, the existing Phase 05 plan resumes sequentially at
 Task 2. The existing continuation remains paused throughout this execution.
+
+### Release CI execution
+
+The first exact-commit CI run completed backend, frontend, Compose and Playwright checks.
+Its PostgreSQL job reached the existing ten-minute execution limit before the suite
+finished. Completed test output contained no failed test. The retained cancelled run is
+`50830746436` at commit `ef235563c3e747735db0ebf3df7f440789e740ad`.
+
+The same PostgreSQL collection is partitioned into two isolated CI jobs, retaining the
+ten-minute limit for each. Collection checks prove that the platform partition has
+ninety-nine cases and the investigation partition has ninety-three, with no overlap or
+omission across all 192 cases. The ordinary local command still selects the complete
+suite by default. Application code, investigation limits, source isolation and quota
+controls retain their qualified values. The release requires success of both partitions
+and every other exact-commit check before tagging.

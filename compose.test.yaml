@@ -18,6 +18,7 @@ services:
       db:
         condition: service_healthy
     environment:
+      PYTEST_ADDOPTS: ${POSTGRES_TEST_OPTIONS:-}
       POSTGRES_BOOTSTRAP_PASSWORD: ${TEST_DB_PASSWORD}
       LOGIFLOW_WRITER_PASSWORD: ${TEST_DB_PASSWORD}
       CUSTODIAN_READER_PASSWORD: ${TEST_DB_PASSWORD}
