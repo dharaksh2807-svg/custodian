@@ -1,5 +1,15 @@
 # Phase 04 acceptance report
 
+Release verification, 21 December 2026. The remote annotated `phase-04-pass` tag
+resolves to `cd59c28eb47ca09cacdb291ae2ee16726b1b88ba`. Exact-commit workflow
+`50836144087` passed all seven jobs. Its annotation object is
+`f8901bcfcaada1a78bd9defeb3950cb8697d8341`. All five original Phase 05 paths are
+excluded from that release. The original 192 PostgreSQL cases were partitioned into
+99 platform, 66 investigation and 27 quota cases while retaining the ten-minute
+per-job limit. The later Phase 05 evidence engine preserves both original accepted
+investigations and records its independent assessments separately.
+
+
 Owner Dharaksh Kataria. Updated 21 December 2026 UTC and IST after the
 owner-approved hybrid framework, genuine T01 acceptance and offline qualification.
 All monitored telemetry is synthetic. Provider responses identified

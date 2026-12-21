@@ -386,6 +386,13 @@ class DiagnosisReport(StrictModel):
     usage: UsageSummary
 
 
+class VerificationDetail(StrictModel):
+    investigation_id: UUID
+    verification_state: Literal["unverified", "evaluated"]
+    verification_id: UUID | None = None
+    result: dict[str, Any] | None = None
+
+
 class TraceEvent(StrictModel):
     seq: int = Field(ge=0)
     occurred_at: datetime

@@ -1,5 +1,8 @@
 .git
 .github
+.local
+.superpowers
+offline
 .env
 .env.*
 !.env.example

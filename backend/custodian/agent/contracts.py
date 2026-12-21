@@ -15,6 +15,14 @@ Text = Annotated[str, Field(min_length=1, max_length=600)]
 Refs = Annotated[list[UUID], Field(min_length=1, max_length=6)]
 
 
+class ObservationOperand(Contract):
+    model_config = ConfigDict(allow_inf_nan=False)
+
+    record_id: UUID
+    field: Annotated[str, Field(min_length=1, max_length=80)]
+    value: str | float | bool | None
+
+
 class ClaimObject(Contract):
     model_config = ConfigDict(allow_inf_nan=False)
 
@@ -22,6 +30,7 @@ class ClaimObject(Contract):
     value: str | float | bool | None
     comparison_value: str | float | bool | None = None
     record_id: UUID | None = None
+    operands: list[ObservationOperand] | None = Field(default=None, min_length=2, max_length=2)
 
 
 class Claim(Contract):
@@ -74,7 +83,7 @@ class CausalEdge(Contract):
 
 
 class Draft(Contract):
-    schema_version: Literal["draft-1"] = "draft-1"
+    schema_version: Literal["draft-1", "draft-2"] = "draft-2"
     outcome: Literal["candidate", "inconclusive"]
     summary: Text
     candidates: list[Candidate] = Field(max_length=3)
@@ -84,6 +93,12 @@ class Draft(Contract):
 
     @model_validator(mode="after")
     def structure(self) -> Draft:
+        if self.schema_version == "draft-1" and any(
+            claim.object.operands is not None
+            for candidate in self.candidates
+            for claim in candidate.claims
+        ):
+            raise ValueError("operand_version")
         keys = [c.candidate_key for c in self.candidates]
         if len(keys) != len(set(keys)):
             raise ValueError("duplicate_candidate_key")
@@ -114,6 +129,7 @@ class Draft(Contract):
 
 # These host-owned rules complement the JSON schema and drive safe repair feedback.
 RULES = {
+    "operand_version": "Explicit observation operands require schema_version draft-2.",
     "duplicate_candidate_key": "candidates must have unique candidate_key values.",
     "leading_and_alternative_required": (
         "candidate outcome needs at least two candidates. First status must be candidate."
@@ -181,7 +197,7 @@ def expected_constraint(path: list[str | int]) -> str:
 
 def schema_issues(error: ValidationError) -> list[dict[str, Any]]:
     fields = set(Draft.model_fields)
-    for model in (Candidate, Claim, ClaimObject, CausalEdge):
+    for model in (Candidate, Claim, ClaimObject, ObservationOperand, CausalEdge):
         fields.update(model.model_fields)
     result = []
     for detail in error.errors(include_input=False, include_url=False)[:16]:

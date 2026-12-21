@@ -3,23 +3,71 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
+from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from custodian.api.schemas import (
     CheckState,
+    DiagnosisReport,
     HealthResponse,
     ProviderMode,
     ReadinessChecks,
     ReadyResponse,
     ReadyStatus,
+    VerificationDetail,
 )
 from custodian.config import Settings, get_settings
+from custodian.db.metadata import InvestigationError, Metadata
+from custodian.evidence.ledger import digest
 
 router = APIRouter(prefix="/api/v1", tags=["foundation"])
 SettingsDep = Annotated[Settings, Depends(get_settings)]
+
+
+def investigation_export(job: UUID, settings: Settings) -> dict[str, Any]:
+    try:
+        return Metadata(settings).export(job)
+    except InvestigationError as error:
+        raise HTTPException(
+            404 if str(error) == "unknown_investigation" else 503, "Investigation unavailable"
+        ) from error
+    except psycopg.Error as error:
+        raise HTTPException(503, "Metadata unavailable") from error
+
+
+@router.get("/investigations/{investigation_id}/export")
+def export_investigation(investigation_id: UUID, settings: SettingsDep) -> dict[str, Any]:
+    return investigation_export(investigation_id, settings)
+
+
+@router.get("/investigations/{investigation_id}/verification", response_model=VerificationDetail)
+def get_verification(investigation_id: UUID, settings: SettingsDep) -> VerificationDetail:
+    exported = investigation_export(investigation_id, settings)
+    records = exported["verification"]
+    if not records:
+        return VerificationDetail(
+            investigation_id=investigation_id, verification_state="unverified"
+        )
+    record = records[-1]
+    if digest(record["result"]) != record["result_sha256"]:
+        raise HTTPException(503, "Verification integrity unavailable")
+    return VerificationDetail(
+        investigation_id=investigation_id,
+        verification_state="evaluated",
+        verification_id=record["verification_id"],
+        result=record["result"],
+    )
+
+
+@router.get("/investigations/{investigation_id}/report", response_model=DiagnosisReport)
+def get_investigation_report(investigation_id: UUID, settings: SettingsDep) -> DiagnosisReport:
+    detail = get_verification(investigation_id, settings)
+    if detail.result is None:
+        raise HTTPException(409, "No host verification result")
+    return DiagnosisReport.model_validate(detail.result["report"])
 
 
 def _probe_postgres(dsn: str | None, query: str = "SELECT 1") -> CheckState:
@@ -128,9 +176,9 @@ async def get_ready(
             "synthetic_event_simulator_phase_02",
             "anomaly_detector_and_tools_phase_03",
             "autonomous_investigation_agent_phase_04",
+            "evidence_verifier_and_confidence_phase_05",
         ],
         pending_features=[
-            "evidence_verifier_and_confidence_phase_05",
             "investigation_dashboard_phase_06",
         ],
         as_of=datetime.now(UTC),

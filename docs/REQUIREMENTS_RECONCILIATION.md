@@ -150,3 +150,26 @@ At the review start, approximately 88 hours remain to the December 24 18:00 IST 
 ## Explicit stop and review boundary
 
 This task implements only the retention amendment and its tests/configuration. It preserves existing scoring work and live acceptance scheduling. The matrix, proposed budget and additional framework/adapter work require owner review. Any unapproved scope or budget change is a blocker for that dependent work. T01 remains assigned to the existing continuation. Phase 06 and Level 2 remain outside the current implementation authorization.
+
+
+## Implementation update after hybrid G04 and original G05 qualification
+
+21 December 2026. This dated update supersedes implementation status in the earlier
+retention checkpoint. The original requirements, provenance distinctions and Q1–Q8
+organizer questions remain the planning authority.
+
+| Area | Current evidence | Remaining scope |
+|---|---|---|
+| Reusable framework and class extension, M18 | G04 hybrid-v1 supplies nine class playbooks, generic fallback, deterministic collection, targeted retrieval and host readiness. Its annotated release and exact-commit CI are verified | Broad nine-class scenario acceptance requires additional source interfaces and independent cases |
+| RCA, confidence and uncertainty, M20–M22 | Original Phase 05 implements canonical integrity, typed observations, causal qualification, controls/rivals, deterministic confidence and immutable report APIs | Retained v1 claims with missing operands or IDs abstain. New v12/draft-2 generation has deterministic qualification |
+| Evidence and history | Migration 010 adds append-only results. Historical T01/T02, source rows, captures, accounting and prior migration records remain preserved | Additional adapters require owner-approved provenance, scope and privacy contracts |
+| Output | Structured v1 report and additive verification/export detail are available through read-only APIs | The human-readable dashboard remains separately gated Phase 06 work |
+| Operational controls | Source 2,000,000 rows, decimal 4,000,000,000-byte admission, 64 MiB reserve and 168 logical hours remain enforced. Investigation 300/60 and all other budgets remain enforced | Retention admission, WAL, metadata and host storage require continuing operating measurements |
+
+The Phase 05 acceptance report contains actual tests and preserved-live assessments.
+G05 release acceptance is tied to the annotated `phase-05-pass` target and its
+successful exact-commit CI. Additional bundle/repository/configuration readers,
+past-incident retrieval, impact/SLA evidence, injection flags and all-class proof need
+an owner-reviewed gap-closure decision. The supplied statement's level split and
+organizer interfaces remain unresolved. Phase 06 and Level 2 require their own
+implementation authorizations.

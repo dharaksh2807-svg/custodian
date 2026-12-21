@@ -1,8 +1,8 @@
-"""Durable Phase 04 queue, lifecycle, append-only operational trace and drafts."""
+"""Durable queue, original drafts, append-only verification and operational trace."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -19,6 +19,7 @@ from custodian.agent.prompts import VERSION
 from custodian.agent.tools import sanitize
 from custodian.config import Settings
 from custodian.db.source_reader import connect
+from custodian.evidence.report import VerificationResult, verification_policy
 from custodian.monitor.catalog import CATALOG
 from custodian.monitor.service import safe_json
 
@@ -188,6 +189,7 @@ class Metadata:
                     "cutoff_at": now.isoformat(),
                     "synthetic": True,
                     "investigation_policy": policy_snapshot(),
+                    "verification_policy": verification_policy(),
                 }
             )
             job = uuid4()
@@ -283,8 +285,8 @@ class Metadata:
                 )
                 return None
             row = conn.execute(
-                """UPDATE app.investigations SET state='running',start_at=clock_timestamp(),
-                deadline_at=clock_timestamp()+timeout_seconds*interval '1 second'
+                """UPDATE app.investigations SET state='running',start_at=statement_timestamp(),
+                deadline_at=statement_timestamp()+timeout_seconds*interval '1 second'
                 WHERE investigation_id=%s RETURNING *""",
                 (job,),
             ).fetchone()
@@ -334,6 +336,7 @@ class Metadata:
         code: str,
         draft: dict[str, Any] | None,
         claims: list[dict[str, Any]],
+        verification: VerificationResult | None = None,
     ) -> None:
         from custodian.agent.contracts import inconclusive
 
@@ -346,9 +349,14 @@ class Metadata:
         conn.execute(
             """INSERT INTO app.investigation_drafts
             (investigation_id,schema_version,technical_status,draft,claim_refs)
-            VALUES(%s,'draft-1',%s,%s,%s)""",
-            (job, code, Jsonb(result), Jsonb(claims)),
+            VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+            (job, result.get("schema_version", "draft-1"), code, Jsonb(result), Jsonb(claims)),
         )
+        if verification is not None:
+            if row["cancel_requested"]:
+                state, code, verification = "interrupted", "cancelled", None
+            else:
+                self._insert_verification(conn, job, verification)
         conn.execute(
             """UPDATE app.investigations SET state=%s,termination_code=%s,end_at=clock_timestamp(),
             wall_ms=CASE WHEN start_at IS NULL THEN 0 ELSE
@@ -358,13 +366,24 @@ class Metadata:
         )
         conn.execute(
             "UPDATE app.incidents SET state=%s,updated_at=clock_timestamp() WHERE incident_id=%s",
-            ("interrupted" if state == "interrupted" else "inconclusive", row["incident_id"]),
+            (
+                "resolved_diagnosis"
+                if state == "diagnosed"
+                else "interrupted"
+                if state in ("interrupted", "failed")
+                else "inconclusive",
+                row["incident_id"],
+            ),
         )
         self.event(
             conn,
             job,
             "terminal",
-            {"state": state, "technical_status": code, "verification_state": "unverified"},
+            {
+                "state": state,
+                "technical_status": code,
+                "verification_state": "evaluated" if verification is not None else "unverified",
+            },
         )
         conn.execute(
             (
@@ -384,18 +403,146 @@ class Metadata:
         code: str,
         draft: dict[str, Any] | None = None,
         claims: list[dict[str, Any]] | None = None,
+        *,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> None:
+        from custodian.agent.contracts import Draft, inconclusive
+        from custodian.evidence.ledger import load_snapshot
+        from custodian.evidence.report import VerificationExpired, verify_draft
+
+        current = self.status(job)
+        policy = current["context"].get("verification_policy")
+        verification = None
+        if (
+            policy is not None
+            and current["state"] in ("queued", "running")
+            and state not in ("interrupted", "failed")
+        ):
+            self.store_draft(
+                job, code, draft or inconclusive(code).model_dump(mode="json"), claims or []
+            )
+            try:
+                with self.connect() as conn:
+                    snapshot = load_snapshot(job, conn)
+                original = snapshot.data["draft"]["draft"]
+                original_deadline = current.get("deadline_at")
+                verification = verify_draft(
+                    Draft.model_validate(original),
+                    snapshot,
+                    deadline_at=original_deadline - timedelta(seconds=5)
+                    if original_deadline is not None
+                    else None,
+                    cancelled=cancelled,
+                )
+                state = (
+                    "diagnosed" if verification.report.outcome == "diagnosed" else "inconclusive"
+                )
+                code = "evidence_verified" if state == "diagnosed" else "verification_inconclusive"
+            except VerificationExpired:
+                state, code = "inconclusive", "verification_deadline_or_cancelled"
+            except Exception:
+                state, code = "failed", "verification_failed"
+        with self.connect() as conn:
+            self._finish(conn, job, state, code, draft, claims or [], verification)
+
+    def store_draft(
+        self, job: UUID, code: str, draft: dict[str, Any], claims: list[dict[str, Any]]
     ) -> None:
         with self.connect() as conn:
-            self._finish(conn, job, state, code, draft, claims or [])
+            row = conn.execute(
+                "SELECT state FROM app.investigations WHERE investigation_id=%s FOR UPDATE", (job,)
+            ).fetchone()
+            if not row or row["state"] not in ("queued", "running"):
+                return
+            conn.execute(
+                """INSERT INTO app.investigation_drafts
+                (investigation_id,schema_version,technical_status,draft,claim_refs)
+                VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+                (job, draft["schema_version"], code, Jsonb(draft), Jsonb(claims)),
+            )
+
+    @staticmethod
+    def _insert_verification(
+        conn: psycopg.Connection[dict[str, Any]], job: UUID, verification: VerificationResult
+    ) -> str:
+        from custodian.evidence.ledger import digest
+
+        value = verification.data
+        identifier = uuid4()
+        row = conn.execute(
+            """INSERT INTO app.verification_results
+            (verification_id,investigation_id,schema_version,policy_version,policy_sha256,
+             snapshot_sha256,result_sha256,result) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)
+            ON CONFLICT DO NOTHING RETURNING verification_id""",
+            (
+                identifier,
+                job,
+                value["schema_version"],
+                value["policy"]["version"],
+                value["policy_sha256"],
+                value["snapshot_sha256"],
+                digest(value),
+                Jsonb(value),
+            ),
+        ).fetchone()
+        if row:
+            return str(row["verification_id"])
+        existing = conn.execute(
+            """SELECT verification_id FROM app.verification_results
+            WHERE investigation_id=%s AND policy_sha256=%s AND snapshot_sha256=%s""",
+            (job, value["policy_sha256"], value["snapshot_sha256"]),
+        ).fetchone()
+        assert existing
+        return str(existing["verification_id"])
+
+    def reverify(self, job: UUID) -> str:
+        """Explicit offline append over retained terminal evidence, without rerunning a job."""
+        from custodian.agent.contracts import Draft
+        from custodian.evidence.ledger import load_snapshot
+        from custodian.evidence.report import verification_policy as current_verification_policy
+        from custodian.evidence.report import verify_draft
+
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT state FROM app.investigations WHERE investigation_id=%s FOR UPDATE", (job,)
+            ).fetchone()
+            if not row or row["state"] in ("queued", "running"):
+                raise InvestigationError("terminal_investigation_required")
+            existing = conn.execute(
+                """SELECT verification_id FROM app.verification_results
+                WHERE investigation_id=%s AND policy_sha256=%s ORDER BY created_at DESC LIMIT 1""",
+                (job, current_verification_policy()["sha256"]),
+            ).fetchone()
+            if existing:
+                return str(existing["verification_id"])
+            snapshot = load_snapshot(job, conn)
+            if snapshot.data["draft"] is None:
+                raise InvestigationError("original_draft_required")
+            result = verify_draft(
+                Draft.model_validate(snapshot.data["draft"]["draft"]), snapshot, retrospective=True
+            )
+            return self._insert_verification(conn, job, result)
 
     def export(self, job: UUID) -> dict[str, Any]:
-        job_status = self.status(job)
-        job_status.pop("credential_revision", None)
-        result = {"investigation": safe_json(job_status)}
+        from custodian.evidence.ledger import digest
+
         with self.connect() as conn:
+            conn.read_only = True
+            conn.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
+            job_status = conn.execute(
+                "SELECT * FROM app.investigations WHERE investigation_id=%s", (job,)
+            ).fetchone()
+            if not job_status:
+                raise InvestigationError("unknown_investigation")
+            job_status.pop("credential_revision", None)
+            result = {"investigation": safe_json(job_status)}
             # Fixed tables only; provider raw text/thoughts/signatures are deliberately not stored.
             for name, query in {
                 "draft": "SELECT * FROM app.investigation_drafts WHERE investigation_id=%s",
+                "verification": (
+                    "SELECT * FROM app.verification_results WHERE investigation_id=%s "
+                    "ORDER BY created_at,verification_id"
+                ),
                 ("trace"): (
                     "SELECT * FROM app.investigation_events WHERE investigation_id=%s ORDER BY seq"
                 ),
@@ -410,4 +557,10 @@ class Metadata:
                     ORDER BY requested_at""",
             }.items():
                 result[name] = safe_json(conn.execute(query, (job,)).fetchall())
+        for record in result["verification"]:
+            if (
+                record["investigation_id"] != str(job)
+                or digest(record["result"]) != record["result_sha256"]
+            ):
+                raise InvestigationError("verification_integrity")
         return result

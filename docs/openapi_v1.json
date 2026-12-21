@@ -1229,6 +1229,101 @@
   "openapi": {
     "components": {
       "schemas": {
+        "AlternativeHypothesis": {
+          "additionalProperties": false,
+          "properties": {
+            "contradiction_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Contradiction Ids",
+              "type": "array"
+            },
+            "hypothesis_id": {
+              "format": "uuid",
+              "title": "Hypothesis Id",
+              "type": "string"
+            },
+            "statement": {
+              "title": "Statement",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/components/schemas/HypothesisStatus"
+            },
+            "support_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Support Ids",
+              "type": "array"
+            }
+          },
+          "required": [
+            "hypothesis_id",
+            "statement",
+            "status",
+            "support_ids",
+            "contradiction_ids"
+          ],
+          "title": "AlternativeHypothesis",
+          "type": "object"
+        },
+        "CausalChainStep": {
+          "additionalProperties": false,
+          "properties": {
+            "claim_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Claim Ids",
+              "type": "array"
+            },
+            "from_component": {
+              "title": "From Component",
+              "type": "string"
+            },
+            "relation": {
+              "$ref": "#/components/schemas/CausalRelation"
+            },
+            "status": {
+              "$ref": "#/components/schemas/CausalStepStatus"
+            },
+            "to_component": {
+              "title": "To Component",
+              "type": "string"
+            }
+          },
+          "required": [
+            "from_component",
+            "to_component",
+            "relation",
+            "claim_ids",
+            "status"
+          ],
+          "title": "CausalChainStep",
+          "type": "object"
+        },
+        "CausalRelation": {
+          "enum": [
+            "precedes",
+            "depends_on",
+            "observed_effect"
+          ],
+          "title": "CausalRelation",
+          "type": "string"
+        },
+        "CausalStepStatus": {
+          "enum": [
+            "verified_observation",
+            "inferred"
+          ],
+          "title": "CausalStepStatus",
+          "type": "string"
+        },
         "CheckState": {
           "enum": [
             "ok",
@@ -1238,6 +1333,168 @@
             "unknown"
           ],
           "title": "CheckState",
+          "type": "string"
+        },
+        "ConfidenceBand": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "ConfidenceBand",
+          "type": "string"
+        },
+        "ConfidenceSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "band": {
+              "$ref": "#/components/schemas/ConfidenceBand"
+            },
+            "breakdown": {
+              "additionalProperties": true,
+              "title": "Breakdown",
+              "type": "object"
+            },
+            "explanation": {
+              "title": "Explanation",
+              "type": "string"
+            },
+            "kind": {
+              "const": "heuristic",
+              "default": "heuristic",
+              "title": "Kind",
+              "type": "string"
+            },
+            "score": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "title": "Score",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "score",
+            "band",
+            "explanation"
+          ],
+          "title": "ConfidenceSummary",
+          "type": "object"
+        },
+        "DiagnosisOutcome": {
+          "enum": [
+            "diagnosed",
+            "inconclusive",
+            "false_alarm",
+            "technical_failure"
+          ],
+          "title": "DiagnosisOutcome",
+          "type": "string"
+        },
+        "DiagnosisReport": {
+          "additionalProperties": false,
+          "description": "Host-produced validated final investigation report (Blueprint \u00a7G5).",
+          "properties": {
+            "alternatives": {
+              "items": {
+                "$ref": "#/components/schemas/AlternativeHypothesis"
+              },
+              "title": "Alternatives",
+              "type": "array"
+            },
+            "causal_chain": {
+              "items": {
+                "$ref": "#/components/schemas/CausalChainStep"
+              },
+              "title": "Causal Chain",
+              "type": "array"
+            },
+            "confidence": {
+              "$ref": "#/components/schemas/ConfidenceSummary"
+            },
+            "domain": {
+              "$ref": "#/components/schemas/FailureDomain"
+            },
+            "investigation_id": {
+              "format": "uuid",
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "missing_evidence": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Missing Evidence",
+              "type": "array"
+            },
+            "observed_facts": {
+              "items": {
+                "$ref": "#/components/schemas/ObservedFactRef"
+              },
+              "title": "Observed Facts",
+              "type": "array"
+            },
+            "outcome": {
+              "$ref": "#/components/schemas/DiagnosisOutcome"
+            },
+            "root_cause": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RootCauseClaim"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "schema_version": {
+              "const": "1",
+              "default": "1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "severity": {
+              "$ref": "#/components/schemas/Severity"
+            },
+            "signal_id": {
+              "format": "uuid",
+              "title": "Signal Id",
+              "type": "string"
+            },
+            "usage": {
+              "$ref": "#/components/schemas/UsageSummary"
+            }
+          },
+          "required": [
+            "investigation_id",
+            "signal_id",
+            "outcome",
+            "domain",
+            "severity",
+            "confidence",
+            "usage"
+          ],
+          "title": "DiagnosisReport",
+          "type": "object"
+        },
+        "FailureDomain": {
+          "enum": [
+            "source",
+            "ingestion",
+            "contract",
+            "transformation",
+            "data_quality",
+            "dependency",
+            "infrastructure",
+            "unknown"
+          ],
+          "title": "FailureDomain",
           "type": "string"
         },
         "HTTPValidationError": {
@@ -1288,6 +1545,41 @@
             "version"
           ],
           "title": "HealthResponse",
+          "type": "object"
+        },
+        "HypothesisStatus": {
+          "enum": [
+            "candidate",
+            "supported",
+            "contradicted",
+            "insufficient"
+          ],
+          "title": "HypothesisStatus",
+          "type": "string"
+        },
+        "ObservedFactRef": {
+          "additionalProperties": false,
+          "properties": {
+            "claim_id": {
+              "format": "uuid",
+              "title": "Claim Id",
+              "type": "string"
+            },
+            "evidence_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Evidence Ids",
+              "type": "array"
+            }
+          },
+          "required": [
+            "claim_id",
+            "evidence_ids"
+          ],
+          "title": "ObservedFactRef",
           "type": "object"
         },
         "Page_SignalSummary_": {
@@ -1423,6 +1715,40 @@
           "title": "ReadyStatus",
           "type": "string"
         },
+        "RootCauseClaim": {
+          "additionalProperties": false,
+          "properties": {
+            "claim_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Claim Ids",
+              "type": "array"
+            },
+            "component_id": {
+              "title": "Component Id",
+              "type": "string"
+            },
+            "mechanism_code": {
+              "title": "Mechanism Code",
+              "type": "string"
+            },
+            "statement": {
+              "title": "Statement",
+              "type": "string"
+            }
+          },
+          "required": [
+            "component_id",
+            "mechanism_code",
+            "statement",
+            "claim_ids"
+          ],
+          "title": "RootCauseClaim",
+          "type": "object"
+        },
         "Severity": {
           "enum": [
             "info",
@@ -1516,6 +1842,71 @@
           "title": "SignalSummary",
           "type": "object"
         },
+        "UsageSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "input_tokens": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Input Tokens"
+            },
+            "model_id": {
+              "title": "Model Id",
+              "type": "string"
+            },
+            "output_tokens": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Output Tokens"
+            },
+            "prompt_version": {
+              "title": "Prompt Version",
+              "type": "string"
+            },
+            "provider_mode": {
+              "$ref": "#/components/schemas/ProviderMode"
+            },
+            "requests": {
+              "minimum": 0.0,
+              "title": "Requests",
+              "type": "integer"
+            },
+            "time_ms": {
+              "minimum": 0.0,
+              "title": "Time Ms",
+              "type": "integer"
+            },
+            "tool_calls": {
+              "minimum": 0.0,
+              "title": "Tool Calls",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "provider_mode",
+            "model_id",
+            "prompt_version",
+            "requests",
+            "tool_calls",
+            "time_ms"
+          ],
+          "title": "UsageSummary",
+          "type": "object"
+        },
         "ValidationError": {
           "properties": {
             "ctx": {
@@ -1555,6 +1946,54 @@
           ],
           "title": "ValidationError",
           "type": "object"
+        },
+        "VerificationDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "investigation_id": {
+              "format": "uuid",
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "result": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Result"
+            },
+            "verification_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verification Id"
+            },
+            "verification_state": {
+              "enum": [
+                "unverified",
+                "evaluated"
+              ],
+              "title": "Verification State",
+              "type": "string"
+            }
+          },
+          "required": [
+            "investigation_id",
+            "verification_state"
+          ],
+          "title": "VerificationDetail",
+          "type": "object"
         }
       }
     },
@@ -1582,6 +2021,137 @@
             }
           },
           "summary": "Process liveness check (no external calls)",
+          "tags": [
+            "foundation"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/export": {
+        "get": {
+          "operationId": "export_investigation_api_v1_investigations__investigation_id__export_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Export Investigation Api V1 Investigations  Investigation Id  Export Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Export Investigation",
+          "tags": [
+            "foundation"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/report": {
+        "get": {
+          "operationId": "get_investigation_report_api_v1_investigations__investigation_id__report_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/DiagnosisReport"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Get Investigation Report",
+          "tags": [
+            "foundation"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/verification": {
+        "get": {
+          "operationId": "get_verification_api_v1_investigations__investigation_id__verification_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/VerificationDetail"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Get Verification",
           "tags": [
             "foundation"
           ]

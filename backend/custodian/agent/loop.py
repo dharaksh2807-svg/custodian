@@ -1,10 +1,11 @@
-"""Bounded manual model/tool loop; all conclusions remain unverified drafts."""
+"""Bounded investigation loop with host collection and canonical verification."""
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
 import json
+import threading
 import time
 from collections import Counter
 from collections.abc import Awaitable
@@ -245,6 +246,22 @@ class InvestigationLoop:
         except asyncio.CancelledError:
             gateway.cancel()
             # Source statements/connects are bounded; drain cancellation, no orphan workers.
+            await task
+            raise
+
+    async def complete(
+        self, job: UUID, state: str, code: str, draft: dict[str, Any], claims: list[dict[str, Any]]
+    ) -> None:
+        stopped = threading.Event()
+        task = asyncio.create_task(
+            asyncio.to_thread(
+                self.meta.finish, job, state, code, draft, claims, cancelled=stopped.is_set
+            )
+        )
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            stopped.set()
             await task
             raise
 
@@ -792,8 +809,12 @@ class InvestigationLoop:
                     # Do not repeat arbitrary provider output or validation input in prompts/audit.
                     continue
                 state = "draft_complete" if draft.outcome == "candidate" else "inconclusive"
-                self.meta.finish(
-                    identity, state, "draft_validated", draft.model_dump(mode="json"), claims
+                await self.guarded(
+                    self.complete(
+                        identity, state, "draft_validated", draft.model_dump(mode="json"), claims
+                    ),
+                    identity,
+                    deadline,
                 )
                 return
         except asyncio.CancelledError:

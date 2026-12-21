@@ -31,6 +31,7 @@ def prepared(sim: Any, monkeypatch: pytest.MonkeyPatch) -> tuple[Settings, UUID]
     # These original turn-by-turn fixtures exercise historical manual jobs.
     # New hybrid tests restore the real snapshot before ordinary enqueue.
     monkeypatch.setattr("custodian.db.metadata.policy_snapshot", lambda: None)
+    monkeypatch.setattr("custodian.db.metadata.verification_policy", lambda: None)
     with psycopg.connect(dsn(database="custodian"), autocommit=True) as conn:
         conn.execute("TRUNCATE app.provider_requests CASCADE")
     sim.seed_history()

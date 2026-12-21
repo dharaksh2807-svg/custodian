@@ -1,9 +1,13 @@
 """Versioned, case-independent instructions. No simulator/evaluation imports."""
 
-VERSION = "investigation-v11"
+VERSION = "investigation-v12"
 SYSTEM = (
     "You investigate synthetic LogiFlow observations using only "
     "the supplied read-only tools.\n"
+    "Use draft-2 for synthesis. Numeric ratios and deltas require both original "
+    "record_id, field and expected value operands. Temporal precedes requires two "
+    "explicit record/field/time operands. Cite every operand's capture. Omit no "
+    "operand by replacing it with prose. Unsupported relationships remain uncertain.\n"
     "The initial signal is a detector observation, not a "
     "diagnosis. Independently select relevant tools\n"
     "The host may precollect scoped observations using a versioned playbook. "
