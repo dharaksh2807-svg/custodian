@@ -13,10 +13,13 @@ from __future__ import annotations
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import Any, Literal
+from dataclasses import dataclass, field
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from custodian.agent.credentials import selected_credential
+from custodian.agent.execution import Execution
 from custodian.config import Settings
 
 
@@ -30,12 +33,14 @@ class ProviderError(Exception):
         *,
         retryable: bool = False,
         status_code: int | None = None,
+        retry_after: float | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.retryable = retryable
         self.status_code = status_code
+        self.retry_after = retry_after
 
 
 class SmokeMetricRequest(BaseModel):
@@ -197,14 +202,33 @@ class MockProvider(LLMProvider):
 class GeminiLiveProvider(LLMProvider):
     """Live Gemini Developer API adapter using the official `google-genai` SDK."""
 
-    def __init__(self, settings: Settings) -> None:
-        if settings.gemini_api_key is None or not settings.provider_configured:
+    def __init__(self, settings: Settings, execution: Execution | None = None) -> None:
+        self.execution = execution
+        if execution is not None:
+            from custodian.db.metadata import Metadata
+
+            execution.authorize(Metadata(settings))
+        try:
+            profile = selected_credential(
+                settings, execution.credential_profile if execution else "default"
+            )
+        except ValueError as error:
+            raise ProviderError(
+                "unconfigured", "Selected Gemini credential is unavailable"
+            ) from error
+        secret = profile.api_key
+        if (
+            secret is None
+            or not secret.get_secret_value().strip()
+            or secret.get_secret_value().startswith("replace_with_")
+        ):
             raise ProviderError(
                 code="unconfigured",
                 message="GEMINI_API_KEY is not configured for live provider requests",
                 retryable=False,
             )
-        self._api_key = settings.gemini_api_key.get_secret_value()
+        self._api_key = secret.get_secret_value()
+        self._settings = settings
         self.model_id = settings.gemini_model
         self._default_timeout = settings.provider_request_timeout_sec
 
@@ -215,20 +239,54 @@ class GeminiLiveProvider(LLMProvider):
         timeout_ms = max(1000, int(timeout_sec * 1000))
         client = genai.Client(
             api_key=self._api_key,
-            http_options=types.HttpOptions(timeout=timeout_ms),
+            http_options=types.HttpOptions(
+                timeout=timeout_ms, retry_options=types.HttpRetryOptions(attempts=1)
+            ),
         )
         sdk_version = getattr(genai, "__version__", "unknown")
         return client, types, sdk_version
 
     def list_available_models(self, timeout_sec: float | None = None) -> list[str]:
-        """Discover available Gemini model identifiers for the configured API project."""
+        """Bounded, accounted verification of the already configured model only."""
+        from custodian.agent.budget import Budget
+
+        budget = Budget(self._settings, self.execution)
+        request = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
         client, _types, _sdk_version = self._build_client(timeout_sec or self._default_timeout)
-        models: list[str] = []
-        for model in client.models.list():
-            name = getattr(model, "name", None)
-            if isinstance(name, str) and name:
-                models.append(name)
-        return models
+        try:
+            with client:
+                model = client.models.get(model=self.model_id)
+            budget.verified(request, model.name, list(model.supported_actions or []))
+            budget.result(request, "ok", payload={"model_name": model.name})
+            return [str(model.name)]
+        except Exception as exc:
+            budget.result(request, "error", error="model_verification_failed")
+            raise ProviderError(
+                "model_verification_failed", "Configured model unavailable"
+            ) from exc
+
+    def _smoke_generate(self, client: Any, **kwargs: Any) -> Any:
+        from custodian.agent.budget import Budget
+
+        budget = Budget(self._settings, self.execution)
+        request = budget.reserve(None, 1000, purpose="smoke")
+        try:
+            response = client.models.generate_content(**kwargs)
+        except Exception:
+            budget.result(request, "error", error="smoke_request_failed")
+            raise
+        usage = response.usage_metadata
+        budget.result(
+            request,
+            "ok",
+            usage={
+                "input_tokens": getattr(usage, "prompt_token_count", None),
+                "output_tokens": getattr(usage, "candidates_token_count", None),
+                "thinking_tokens": getattr(usage, "thoughts_token_count", None),
+                "total_tokens": getattr(usage, "total_token_count", None),
+            },
+        )
+        return response
 
     def run_smoke_function_call(
         self,
@@ -255,11 +313,13 @@ class GeminiLiveProvider(LLMProvider):
         )
 
         try:
-            first_response = client.models.generate_content(
+            first_response = self._smoke_generate(
+                client,
                 model=self.model_id,
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     tools=[tool_decl],
+                    automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                     temperature=0.0,
                     max_output_tokens=512,
                 ),
@@ -289,6 +349,8 @@ class GeminiLiveProvider(LLMProvider):
             name=call_name,
             response={"result": tool_output},
         )
+        if fn_response_part.function_response:
+            fn_response_part.function_response.id = getattr(call, "id", None)
 
         response_schema = {
             k: v
@@ -296,7 +358,8 @@ class GeminiLiveProvider(LLMProvider):
             if k != "additionalProperties"
         }
         try:
-            second_response = client.models.generate_content(
+            second_response = self._smoke_generate(
+                client,
                 model=self.model_id,
                 contents=[
                     types.Content(role="user", parts=[types.Part.from_text(text=prompt)]),
@@ -312,12 +375,9 @@ class GeminiLiveProvider(LLMProvider):
             )
         except Exception as exc:
             status_code = getattr(exc, "code", None)
-            err_msg = str(getattr(exc, "message", "") or type(exc).__name__)[:200]
             raise ProviderError(
                 code="provider_followup_failed",
-                message=(
-                    f"Gemini follow-up structured request failed ({type(exc).__name__}): {err_msg}"
-                ),
+                message="Gemini follow-up structured request failed",
                 retryable=status_code in {429, 500, 502, 503, 504},
                 status_code=int(status_code) if isinstance(status_code, int) else None,
             ) from exc
@@ -363,3 +423,261 @@ def build_provider(settings: Settings) -> LLMProvider:
     if settings.provider_mode == "mock":
         return MockProvider()
     return GeminiLiveProvider(settings)
+
+
+# Phase 04 manual turn interface. Opaque provider Content stays in memory only so
+# function IDs and provider signatures survive without exporting private thoughts.
+
+
+@dataclass
+class FunctionRequest:
+    name: str
+    arguments: dict[str, Any]
+    provider_call_id: str | None = None
+
+
+@dataclass
+class ProviderTurn:
+    content: Any
+    calls: list[FunctionRequest] = field(default_factory=list)
+    text: str = ""
+    usage: dict[str, int | None] = field(default_factory=dict)
+    finish_reason: str = ""
+
+
+class InvestigationProvider(Protocol):
+    mode: str
+
+    async def generate(
+        self, contents: list[Any], system: str, *, final: bool, timeout: float, output_tokens: int
+    ) -> ProviderTurn: ...
+
+    def user(self, text: str) -> Any: ...
+
+    def results(self, calls: list[FunctionRequest], results: list[dict[str, Any]]) -> Any: ...
+
+
+def investigation_config(system: str, *, final: bool, output_tokens: int) -> Any:
+    """One config source for estimation, complete-request counting and generation."""
+    from google.genai import types
+
+    from custodian.agent.prompts import TOOL_DESCRIPTIONS
+    from custodian.agent.tools import declarations
+
+    config: dict[str, Any] = {
+        "system_instruction": system,
+        "temperature": 0.0,
+        "max_output_tokens": output_tokens,
+        "automatic_function_calling": types.AutomaticFunctionCallingConfig(disable=True),
+        "thinking_config": types.ThinkingConfig(include_thoughts=False),
+    }
+    if final:
+        config["thinking_config"] = types.ThinkingConfig(
+            include_thoughts=False, thinking_level=types.ThinkingLevel.MINIMAL
+        )
+        # The full draft schema is in the synthesis packet and enforced by the host.
+        # Provider constrained decoding rejects its nested candidate/claim bounds.
+        config["response_mime_type"] = "application/json"
+    else:
+        config["tools"] = [
+            types.Tool(
+                function_declarations=[
+                    types.FunctionDeclaration(
+                        name=d["name"],
+                        description=TOOL_DESCRIPTIONS[d["name"]],
+                        parameters_json_schema=d["parameters"],
+                    )
+                    for d in declarations()
+                ]
+            )
+        ]
+    return types.GenerateContentConfig(**config)
+
+
+def investigation_request(
+    contents: list[Any], system: str, *, final: bool, output_tokens: int = 2000
+) -> dict[str, Any]:
+    """Serialize through the pinned SDK converter, verified against its HTTP body."""
+    from google.genai import _common, models, types
+
+    config = investigation_config(system, final=final, output_tokens=output_tokens)
+    if not all(isinstance(content, types.Content) for content in contents):
+        # Deterministic fixture providers have their own text-only envelope.
+        return {"contents": contents, "config": config.model_dump(mode="json", exclude_none=True)}
+    parameters = types._GenerateContentParameters(contents=contents, config=config)
+    wire = models._GenerateContentParameters_to_mldev(
+        None,  # type: ignore[arg-type]
+        parameters,
+        None,
+        parameters,
+    )
+    wire.pop("config", None)
+    return dict(_common.encode_unserializable_types(_common.convert_to_dict(wire)))
+
+
+class GeminiInvestigationProvider:
+    mode = "live"
+
+    def __init__(self, settings: Settings, execution: Execution | None = None):
+        self.settings = settings
+        self.legacy = GeminiLiveProvider(settings, execution)
+
+    def user(self, text: str) -> Any:
+        from google.genai import types
+
+        return types.Content(role="user", parts=[types.Part.from_text(text=text)])
+
+    def results(self, calls: list[FunctionRequest], results: list[dict[str, Any]]) -> Any:
+        from google.genai import types
+
+        return types.Content(
+            role="user",
+            parts=[
+                types.Part(
+                    function_response=types.FunctionResponse(
+                        id=call.provider_call_id, name=call.name, response=result
+                    )
+                )
+                for call, result in zip(calls, results, strict=True)
+            ],
+        )
+
+    async def count_tokens(
+        self, contents: list[Any], system: str, *, final: bool, timeout: float, output_tokens: int
+    ) -> int:
+        """Count the complete REST request through the SDK's supported extra body option.
+
+        The pinned SDK's ordinary CountTokensConfig rejects system/tools on Developer
+        API. The documented REST generateContentRequest includes both. No contents-only
+        count is treated as complete. The caller reserves this external operation first.
+        """
+        import asyncio
+
+        from google import genai
+        from google.genai import types
+
+        body = investigation_request(contents, system, final=final, output_tokens=output_tokens)
+        body["model"] = "models/" + self.settings.gemini_model
+        try:
+            async with genai.Client(
+                api_key=self.legacy._api_key,
+                http_options=types.HttpOptions(
+                    timeout=max(1, int(timeout * 1000)),
+                    retry_options=types.HttpRetryOptions(attempts=1),
+                ),
+            ).aio as client:
+                async with asyncio.timeout(timeout):
+                    response = await client.models.count_tokens(
+                        model=self.settings.gemini_model,
+                        contents="Complete generation request supplied below.",
+                        config=types.CountTokensConfig(
+                            http_options=types.HttpOptions(
+                                extra_body={"generateContentRequest": body}
+                            )
+                        ),
+                    )
+            count = response.total_tokens
+            if not isinstance(count, int) or count <= 0:
+                raise ValueError("missing_complete_count")
+            return count
+        except Exception as exc:
+            from custodian.logging_utils import redact_text
+
+            detail = redact_text(
+                str(getattr(exc, "message", type(exc).__name__)).replace(
+                    self.legacy._api_key, "[REDACTED]"
+                )
+            )[:240]
+            status = getattr(exc, "code", None)
+            raise ProviderError(
+                "token_count_unavailable",
+                detail,
+                status_code=status if isinstance(status, int) else None,
+            ) from exc
+
+    async def generate(
+        self, contents: list[Any], system: str, *, final: bool, timeout: float, output_tokens: int
+    ) -> ProviderTurn:
+        import asyncio
+
+        import httpx
+        from google import genai
+        from google.genai import types
+
+        if final and (
+            len(contents) != 1
+            or not isinstance(contents[0], types.Content)
+            or contents[0].role != "user"
+            or not contents[0].parts
+            or any(
+                set(part.model_dump(exclude_none=True)) != {"text"} for part in contents[0].parts
+            )
+        ):
+            raise ProviderError(
+                "invalid_synthesis_context", "Synthesis requires one fresh text-only user message"
+            )
+        config = investigation_config(system, final=final, output_tokens=output_tokens)
+        try:
+            async with genai.Client(
+                api_key=self.legacy._api_key,
+                http_options=types.HttpOptions(
+                    timeout=max(1, int(timeout * 1000)),
+                    retry_options=types.HttpRetryOptions(attempts=1),
+                ),
+            ).aio as client:
+                async with asyncio.timeout(timeout):
+                    response = await client.models.generate_content(
+                        model=self.settings.gemini_model,
+                        contents=contents,
+                        config=config,
+                    )
+        except (TimeoutError, httpx.TimeoutException) as exc:
+            raise ProviderError(
+                "provider_timeout", "Provider request timed out", retryable=True
+            ) from exc
+        except Exception as exc:
+            status = getattr(exc, "code", None)
+            from custodian.logging_utils import redact_text
+
+            detail = redact_text(
+                str(getattr(exc, "message", type(exc).__name__)).replace(
+                    self.legacy._api_key, "[REDACTED]"
+                )
+            )[:240]
+            headers = getattr(getattr(exc, "response", None), "headers", {})
+            retry_header = str(headers.get("Retry-After", ""))
+            retry_after = float(retry_header) if retry_header.isdigit() else None
+            raise ProviderError(
+                "provider_error",
+                detail,
+                retryable=status in {429, 500, 502, 503, 504},
+                status_code=status if isinstance(status, int) else None,
+                retry_after=retry_after,
+            ) from exc
+        if not response.candidates:
+            raise ProviderError("empty_provider_response", "Provider returned no candidate")
+        content = response.candidates[0].content or types.Content(role="model", parts=[])
+        calls = []
+        texts = []
+        for part in content.parts or []:
+            if part.function_call:
+                call = part.function_call
+                calls.append(FunctionRequest(call.name or "", dict(call.args or {}), call.id))
+            elif part.text and not part.thought:
+                texts.append(part.text)
+        usage = response.usage_metadata
+        return ProviderTurn(
+            content=content,
+            calls=calls,
+            text="".join(texts),
+            finish_reason=str(response.candidates[0].finish_reason or ""),
+            usage={
+                key: getattr(usage, attribute, None)
+                for key, attribute in {
+                    "input_tokens": "prompt_token_count",
+                    "output_tokens": "candidates_token_count",
+                    "thinking_tokens": "thoughts_token_count",
+                    "total_tokens": "total_token_count",
+                }.items()
+            },
+        )

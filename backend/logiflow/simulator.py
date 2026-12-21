@@ -35,6 +35,11 @@ COMPONENTS = (
     "normalize_transform",
     "tracking_mart",
 )
+STORAGE_RESERVE_BYTES = 64 * 1024 * 1024
+
+
+class StorageBackpressure(RuntimeError):
+    """Preserve queued work when storage admission closes."""
 
 
 class SimulatorSettings(BaseSettings):
@@ -44,8 +49,11 @@ class SimulatorSettings(BaseSettings):
     sim_anchor_utc: datetime = Field(default_factory=lambda: datetime.now(UTC))
     sim_tick_sec: int = Field(default=5, ge=1, le=30)
     sim_batch_sec: int = Field(default=30, ge=5, le=300)
-    source_retention_hours: int = Field(default=24, ge=1, le=168)
-    source_max_rows: int = Field(default=100000, ge=1, le=100000)
+    source_retention_hours: int = Field(default=168, ge=1, le=168)
+    source_max_rows: int = Field(default=2_000_000, ge=1, le=2_000_000)
+    source_max_storage_bytes: int = Field(
+        default=4_000_000_000, gt=STORAGE_RESERVE_BYTES, le=4_000_000_000
+    )
     sim_control_path: Path = Path("/state/control.json")
 
     def validate_clock(self) -> None:
@@ -125,6 +133,8 @@ class Simulator:
         self.conn.close()
 
     def seed(self) -> None:
+        if not self.storage_available():
+            raise StorageBackpressure("source_storage_backpressure")
         with self.conn.transaction():
             self.conn.execute(
                 """INSERT INTO data.simulation_runs VALUES (%s,%s,%s,%s,NULL,%s,'running')
@@ -270,7 +280,37 @@ class Simulator:
             ),
         )
 
+    def storage_available(self) -> bool:
+        """Fail closed on probe errors and reserve allocation space before every writer stage."""
+        row = self.conn.execute(
+            "SELECT pg_database_size(current_database()) AS storage_bytes"
+        ).fetchone()
+        if row is None:
+            raise StorageBackpressure("storage_probe_unavailable")
+        used = int(row["storage_bytes"])
+        limit = self.settings.source_max_storage_bytes
+        allowed = used + STORAGE_RESERVE_BYTES < limit
+        if used * 100 >= limit * 80 or not allowed:
+            print(
+                json.dumps(
+                    {
+                        "event": "source_capacity_warning" if allowed else "source_backpressure",
+                        "reason": "storage_bytes",
+                        "level": "critical"
+                        if used * 100 >= limit * 90 or not allowed
+                        else "warning",
+                        "used_bytes": used,
+                        "limit_bytes": limit,
+                        "reserve_bytes": STORAGE_RESERVE_BYTES,
+                    }
+                ),
+                flush=True,
+            )
+        return allowed
+
     def tick(self) -> bool:
+        if not self.storage_available():
+            return False
         tick = self.next_tick()
         at = self.settings.sim_anchor_utc + timedelta(seconds=tick * self.settings.sim_tick_sec)
         control = self.control()
@@ -284,7 +324,23 @@ class Simulator:
                 FROM data.source_pending_batches WHERE delivered_at IS NULL""").fetchone()
             assert pending_usage
             projected = len(events) * (2 if control.get("duplicates", False) else 1)
-            if usage["n"] + pending_usage["n"] + projected > self.settings.source_max_rows:
+            projected_rows = usage["n"] + pending_usage["n"] + projected
+            if projected_rows * 100 >= self.settings.source_max_rows * 80:
+                print(
+                    json.dumps(
+                        {
+                            "event": "source_capacity_warning",
+                            "reason": "source_rows",
+                            "level": "critical"
+                            if projected_rows * 100 >= self.settings.source_max_rows * 90
+                            else "warning",
+                            "projected_rows": projected_rows,
+                            "limit_rows": self.settings.source_max_rows,
+                        }
+                    ),
+                    flush=True,
+                )
+            if projected_rows > self.settings.source_max_rows:
                 return False
             if usage["oldest"] and at - usage["oldest"] >= timedelta(
                 hours=self.settings.source_retention_hours
@@ -470,6 +526,8 @@ class Simulator:
 
     def _process(self, bucket: datetime) -> None:
         """A whole window commits together. A process crash rolls back all its effects."""
+        if not self.storage_available():
+            raise StorageBackpressure("source_storage_backpressure")
         start = time.perf_counter()
         end = bucket + timedelta(seconds=self.settings.sim_batch_sec)
         pipeline = ident(self.run, "pipeline", bucket)
@@ -780,7 +838,10 @@ def main() -> None:
             simulator.seed_history()
             while not halted.is_set():
                 started = time.monotonic()
-                ingested = simulator.tick()
+                try:
+                    ingested = simulator.tick()
+                except StorageBackpressure:
+                    ingested = False
                 print(
                     json.dumps({"event": "tick_completed" if ingested else "source_backpressure"}),
                     flush=True,

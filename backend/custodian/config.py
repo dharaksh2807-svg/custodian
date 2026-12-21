@@ -10,6 +10,8 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from custodian.agent.credentials import GeminiCredential
+
 
 class Settings(BaseSettings):
     """Runtime configuration loaded from environment variables."""
@@ -19,6 +21,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
+        hide_input_in_errors=True,
     )
 
     # Application
@@ -37,6 +40,9 @@ class Settings(BaseSettings):
     # Provider configuration (Gemini Developer API)
     provider_mode: Literal["live", "mock"] = "mock"
     gemini_api_key: SecretStr | None = None
+    # Loaded only by an explicit local owner credential selection. Never mapped to API Compose.
+    gemini_alternative_api_key: SecretStr | None = None
+    gemini_credential_profiles: list[GeminiCredential] = Field(default_factory=list, max_length=64)
     gemini_model: str = "gemini-helium"
     prompt_version: str = "v1"
 
@@ -45,15 +51,19 @@ class Settings(BaseSettings):
     gemini_tpm_cap: int = Field(default=50000, ge=1000, le=2000000)
     # Conservative 12-request daily default until account-specific quota is confirmed.
     gemini_daily_cap: int = Field(default=12, ge=1, le=10000)
-    max_context_tokens: int = Field(default=10000, ge=500, le=128000)
-    max_output_tokens: int = Field(default=2000, ge=128, le=8192)
-    job_timeout_sec: int = Field(default=90, ge=10, le=300)
-    job_max_requests: int = Field(default=8, ge=1, le=20)
-    job_max_tools: int = Field(default=12, ge=1, le=30)
+    max_context_tokens: int = Field(default=24000, ge=500, le=24000)
+    max_output_tokens: int = Field(default=2000, ge=128, le=2000)
+    synthesis_max_output_tokens: int = Field(default=4096, ge=128, le=4096)
+    job_timeout_sec: int = Field(default=300, ge=10, le=300)
+    job_max_requests: int = Field(default=8, ge=1, le=8)
+    job_max_tools: int = Field(default=12, ge=1, le=12)
     job_max_concurrent: int = Field(default=1, ge=1, le=1)
-    job_max_queue: int = Field(default=3, ge=1, le=20)
-    provider_request_timeout_sec: float = Field(default=20.0, ge=1.0, le=60.0)
-    provider_max_retries: int = Field(default=1, ge=0, le=3)
+    job_max_queue: int = Field(default=3, ge=1, le=3)
+    provider_request_timeout_sec: float = Field(default=60.0, ge=1.0, le=60.0)
+    provider_max_retries: int = Field(default=1, ge=0, le=1)
+    investigation_enabled: bool = False
+    # Unknown quotas never authorize increasing the conservative caps.
+    gemini_demo_reserve: int = Field(default=3, ge=1, le=12)
 
     # Tool & query limits (for Phase 03+)
     tool_sql_timeout_ms: int = Field(default=2000, ge=100, le=10000)
@@ -81,6 +91,15 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_safety_invariants(self) -> Settings:
+        names = [profile.name for profile in self.gemini_credential_profiles]
+        if len(names) != len(set(names)) or set(names) & {"default", "alternative"}:
+            raise ValueError("duplicate_or_reserved_credential_profile")
+        if self.gemini_daily_cap > 12 or self.gemini_rpm_cap > 5 or self.gemini_tpm_cap > 50000:
+            raise ValueError("Unverified quotas cannot exceed conservative application caps")
+        if self.gemini_demo_reserve >= self.gemini_daily_cap:
+            raise ValueError("Demo reserve must leave an investigation allowance")
+        if self.investigation_enabled and self.provider_mode != "live":
+            raise ValueError("Automatic investigations require an explicitly enabled live provider")
         if self.provider_request_timeout_sec > self.job_timeout_sec:
             raise ValueError("provider_request_timeout_sec cannot exceed job_timeout_sec")
         if self.app_env == "demo" and self.provider_mode == "mock":
@@ -112,8 +131,12 @@ class Settings(BaseSettings):
             "gemini_rpm_cap": self.gemini_rpm_cap,
             "gemini_tpm_cap": self.gemini_tpm_cap,
             "gemini_daily_cap": self.gemini_daily_cap,
+            "gemini_demo_reserve": self.gemini_demo_reserve,
+            "investigation_enabled": self.investigation_enabled,
             "max_context_tokens": self.max_context_tokens,
             "max_output_tokens": self.max_output_tokens,
+            "synthesis_max_output_tokens": self.synthesis_max_output_tokens,
+            "provider_request_timeout_sec": self.provider_request_timeout_sec,
             "job_timeout_sec": self.job_timeout_sec,
             "job_max_requests": self.job_max_requests,
             "job_max_tools": self.job_max_tools,

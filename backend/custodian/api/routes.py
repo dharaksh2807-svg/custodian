@@ -127,9 +127,9 @@ async def get_ready(
             "logiflow_database_migrations_phase_02",
             "synthetic_event_simulator_phase_02",
             "anomaly_detector_and_tools_phase_03",
+            "autonomous_investigation_agent_phase_04",
         ],
         pending_features=[
-            "autonomous_investigation_agent_phase_04",
             "evidence_verifier_and_confidence_phase_05",
             "investigation_dashboard_phase_06",
         ],

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
+import threading
 import time
 from datetime import UTC, datetime
 from typing import Any
@@ -15,6 +17,7 @@ from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
 from custodian.agent import tool_queries as sql
+from custodian.agent.selection import bound_metrics
 from custodian.agent.tool_contracts import (
     ARGUMENTS,
     ChangesArgs,
@@ -69,6 +72,20 @@ class ToolGateway:
     def __init__(self, reader_dsn: str, metadata_dsn: str):
         self._reader_dsn = reader_dsn
         self._metadata_dsn = metadata_dsn
+        self._stop = threading.Event()
+        self._source: psycopg.Connection[dict[str, Any]] | None = None
+
+    def cancel(self) -> None:
+        """Stop the bounded worker and cancel an in-flight read. Never detach it."""
+        self._stop.set()
+        source = self._source
+        if source is not None and not source.closed:
+            with contextlib.suppress(psycopg.Error):
+                source.cancel_safe(timeout=0.5)
+
+    def _check_abort(self) -> None:
+        if self._stop.is_set():
+            raise ScopeError("cancelled")
 
     def call(self, investigation_id: UUID, name: str, arguments: dict[str, Any]) -> ToolResponse:
         started = datetime.now(UTC)
@@ -117,7 +134,7 @@ class ToolGateway:
                     truncated=False,
                     as_of=job["cutoff_at"],
                 )
-                template = f"{name}/v3" if name == "get_quality" else f"{name}/v2"
+                template = f"{name}/v3" if name in ("get_quality", "get_metrics") else f"{name}/v2"
                 source_group = {
                     "get_source_requests": "upstream",
                     "get_pipeline_runs": "run_quality",
@@ -128,9 +145,32 @@ class ToolGateway:
                     "compare_counts": "count_reconciliation",
                 }.get(name, "downstream")
                 valid_args: dict[str, Any] = {}
+                if job["state"] not in ("queued", "running") or seq["seq"] > min(
+                    12, job.get("tool_limit", 12)
+                ):
+                    response.status = "error"
+                    response.error = ToolError(
+                        code="inactive_job_or_tool_budget",
+                        message="Tool execution denied by the host budget",
+                        retryable=False,
+                    )
+                    meta.execute(
+                        """INSERT INTO app.audit_events
+                        (occurred_at,action,actor_type,investigation_id,target,outcome,details)
+                        VALUES(%s,'tool_rejected','system',%s,'gateway','denied','{}')""",
+                        (started, investigation_id),
+                    )
+                    return response
                 try:
+                    self._check_abort()
                     if job["state"] not in ("queued", "running") or seq["seq"] > 12:
                         raise ScopeError("inactive_job_or_tool_budget")
+                    if seq["seq"] > job.get("tool_limit", 12):
+                        raise ScopeError("tool_budget")
+                    if job.get("cancel_requested"):
+                        raise ScopeError("cancelled")
+                    if job.get("deadline_at") and datetime.now(UTC) >= job["deadline_at"]:
+                        raise ScopeError("deadline")
                     if name not in ARGUMENTS:
                         raise ScopeError("unknown_tool")
                     args = ARGUMENTS[name].model_validate(arguments)
@@ -149,6 +189,7 @@ class ToolGateway:
                         response.source_refs = captured.source_refs
                         response.status = captured.status
                         response.truncated = captured.truncated
+                        response.coverage = captured.coverage
                     else:
                         assert isinstance(args, WindowArgs)
                         if isinstance(args, (MetricsArgs, SamplesArgs)) and args.component_id in (
@@ -158,7 +199,15 @@ class ToolGateway:
                             source_group = "upstream"
                         if args.end_at > job["cutoff_at"]:
                             raise ScopeError("future_cutoff")
+                        context = job.get("context") or {}
+                        if context and (
+                            args.start_at < datetime.fromisoformat(context["allowed_start"])
+                            or args.end_at > datetime.fromisoformat(context["allowed_end"])
+                        ):
+                            raise ScopeError("outside_investigation_window")
                         with connect(self._reader_dsn) as source:
+                            self._source = source
+                            self._check_abort()
                             bounds = source.execute(
                                 """SELECT min(bucket_start) AS first,
                                 max(bucket_end) AS last FROM observe.pipeline_runs WHERE run_id=%s
@@ -181,7 +230,11 @@ class ToolGateway:
                             response.truncated = len(facts) > args.limit or any(
                                 getattr(f, "truncated", False) for f in facts
                             )
-                            response.facts = facts[: args.limit]
+                            # Metrics are admitted after provenance and sanitization so both
+                            # row and byte limits use the same incident-aware priority.
+                            response.facts = (
+                                facts if isinstance(args, MetricsArgs) else facts[: args.limit]
+                            )
                             refs = []
                             for fact in response.facts:
                                 for key, value in fact.model_dump().items():
@@ -217,6 +270,12 @@ class ToolGateway:
                     response.row_count = len(response.facts)
                     if response.truncated:
                         response.status = "partial"
+                    if isinstance(args, MetricsArgs):
+                        bound_metrics(
+                            response, args, (job.get("context") or {}).get("signal", {}), MAX_BYTES
+                        )
+                        # The helper accounts for the evidence UUID, references and coverage
+                        # metadata in the existing byte ceiling. No second lossy model pack.
                     # Cap structured output and total retrieved free text independently.
                     while response.facts and (
                         len(response.model_dump_json().encode()) > MAX_BYTES
@@ -365,6 +424,7 @@ class ToolGateway:
         )
 
         assert isinstance(args, WindowArgs)
+        self._check_abort()
         run, cutoff = job["source_run_id"], job["cutoff_at"]
         if isinstance(args, RunsArgs):
             rows = conn.execute(
@@ -406,6 +466,7 @@ class ToolGateway:
                 "sequence": sql.QUALITY_SEQUENCE,
             }
             for rule in args.rule_codes:
+                self._check_abort()
                 if rule not in supported:
                     continue
                 parameters: tuple[Any, ...] = (

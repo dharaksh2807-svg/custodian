@@ -46,3 +46,37 @@ Quality template v3 scopes contract checks to contract_validate, duplicate check
 The owner reset also serializes with the detector advisory lock and checks retained monitor state and decision windows alongside signals. This prevents a normal run from being deleted while its baseline cursor remains attached to the same run namespace. Removing retained application references requires a separate explicit owner cleanup after export.
 
 Detector polling advances across missing chunks up to its thirty-minute query bound when later finalized evidence exists. Every missing bucket remains unknown in the immutable ledger, including outages longer than one query range. Metadata connection or transaction failures produce a bounded metadata_unavailable tool envelope with no facts or evidence authority.
+
+## Phase 04 investigation boundary
+
+Metadata migration `003_investigation_loop.sql` adds append-only provider reservations,
+provider results, model verifications and unverified drafts. It protects job context,
+budgets, model configuration, terminal state and idempotency identifiers. A unique index
+allows one running investigation globally, with a session advisory lock protecting worker
+ownership across processes. Provider calls run outside metadata transactions.
+
+The investigator uses the existing ten functions. Function IDs are copied into corresponding
+provider responses. Model context receives a lossless column-and-row representation of
+returned facts while the original canonical envelopes remain in immutable evidence storage.
+Strict host validation rejects draft schema errors and unavailable or cross-job citations.
+Final semantic verification and confidence remain Phase 05 work.
+
+The shared observation query uses scoped source-record lookups and disables query JIT to
+avoid compilation and repeated whole-run joins at the source row cap. Its two-second
+statement limit and read-only grants remain enforced. Detector polls use a nonblocking
+transaction advisory lock, returning `busy` if another poll owns the cursor. The incident
+CLI reads persisted metadata independently of polling.
+
+Metadata migration `004_execution_quotas.sql` separates production, owner development and
+protected demo execution. Earlier records receive the compatibility classification
+`legacy_shared` and continue charging the previous production allowance. Original values,
+timestamps and results remain immutable. The offline migration login enrolls the owner OS
+UID. The runtime metadata role can only read that authority. The local owner CLI verifies
+its effective UID before selecting privileged execution or alternative credentials.
+
+Execution class, credential profile and provider scope are immutable on jobs and requests.
+All classes share provider request/token accounting and reserve protection. Project bindings
+and quota snapshots are append-only owner attestations. Unverified keys share conservative
+accounting. The owner CLI Compose profile publishes no ports and receives no writer or
+bootstrap credential. The ordinary API receives no alternative key or owner enrollment
+setting. Full operator instructions are in `OWNER_DEVELOPMENT.md`.

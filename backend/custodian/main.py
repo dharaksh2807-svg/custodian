@@ -19,6 +19,7 @@ from custodian.api.routes import router as api_v1_router
 from custodian.api.signals import router as signals_router
 from custodian.config import Settings, get_settings
 from custodian.logging_utils import configure_logging, correlation_id_var
+from custodian.monitor.coordinator import coordinate
 from custodian.monitor.service import poll
 
 logger = logging.getLogger(__name__)
@@ -50,16 +51,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     await asyncio.wait_for(stopped.wait(), timeout=resolved.detect_poll_sec)
 
         task = None
+        investigation_task = None
         if (
             resolved.app_env in {"local", "demo"}
             and resolved.logiflow_reader_dsn
             and resolved.custodian_meta_dsn
         ):
             task = asyncio.create_task(monitor())
+            if resolved.investigation_enabled:
+                investigation_task = asyncio.create_task(coordinate(resolved, stopped))
         try:
             yield
         finally:
             stopped.set()
+            if investigation_task:
+                investigation_task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await investigation_task
             if task:
                 await task
         logger.info("Shutting down CUSTODIAN backend")

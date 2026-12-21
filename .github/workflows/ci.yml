@@ -154,7 +154,7 @@ jobs:
           npm --prefix e2e run test:e2e
 
   postgres-integration:
-    name: PostgreSQL 18 pipeline, detector, tools and role security
+    name: PostgreSQL 18 pipeline, investigation mocks and role security
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

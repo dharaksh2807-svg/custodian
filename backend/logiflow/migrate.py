@@ -125,6 +125,19 @@ def main() -> None:
                 )
             with psycopg.connect(make_conninfo(admin, dbname=database)) as target:
                 apply(target, MIGRATIONS / database)
+                owner_uid = os.environ.get("CUSTODIAN_OWNER_UID", "")
+                if database == "custodian" and owner_uid:
+                    uid = int(owner_uid)
+                    if uid < 0:
+                        raise ValueError("owner UID must be nonnegative")
+                    target.execute(
+                        "INSERT INTO app.local_owner(singleton,owner_uid) VALUES(true,%s) "
+                        "ON CONFLICT DO NOTHING",
+                        (uid,),
+                    )
+                    enrolled = target.execute("SELECT owner_uid FROM app.local_owner").fetchone()
+                    if not enrolled or enrolled[0] != uid:
+                        raise ValueError("owner enrollment differs from the existing authority")
         conn.execute("SELECT pg_advisory_unlock(281701)")
     print("Migrations verified for logiflow and custodian")
 

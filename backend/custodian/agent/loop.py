@@ -1,0 +1,814 @@
+"""Bounded manual model/tool loop; all conclusions remain unverified drafts."""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import json
+import time
+from collections import Counter
+from collections.abc import Awaitable
+from datetime import UTC, datetime
+from typing import Any, TypeVar
+from uuid import UUID
+
+from custodian.agent.budget import Budget, BudgetStop
+from custodian.agent.contracts import (
+    RULES,
+    Draft,
+    DraftRejected,
+    inconclusive,
+    issue,
+    validate_draft,
+)
+from custodian.agent.execution import Execution
+from custodian.agent.framework import (
+    collection_context,
+    initial_requests,
+    next_requests,
+    playbook,
+    readiness,
+    request_key,
+    validate_policy,
+)
+from custodian.agent.prompts import synthesis_prompt, system_prompt
+from custodian.agent.provider import (
+    FunctionRequest,
+    InvestigationProvider,
+    ProviderError,
+    ProviderTurn,
+    investigation_request,
+)
+from custodian.agent.tool_contracts import ToolResponse
+from custodian.agent.tools import ToolGateway, canonical
+from custodian.config import Settings
+from custodian.db.metadata import Metadata
+from custodian.logging_utils import redact_text
+
+T = TypeVar("T")
+
+
+def context_estimate(
+    contents: list[Any], system: str, *, with_tools: bool = True, output_tokens: int = 2000
+) -> int:
+    wire = investigation_request(
+        contents, system, final=not with_tools, output_tokens=output_tokens
+    )
+    # Empirical fallback, not a tokenizer or mathematical bound. One UTF-8 byte
+    # per estimated token plus 1,024 protocol tokens is deliberately conservative
+    # for these bounded text/JSON requests, including opaque signature bytes.
+    return len(canonical(wire).encode()) + 1024
+
+
+def model_evidence(response: ToolResponse) -> dict[str, Any]:
+    """Pack repeated field names once while preserving every returned value and row."""
+    payload = response.model_dump(mode="json")
+    compact = {
+        k: payload[k]
+        for k in (
+            "schema_version",
+            "call_id",
+            "status",
+            "evidence_ids",
+            "source_refs",
+            "row_count",
+            "truncated",
+            "coverage",
+            "as_of",
+            "error",
+        )
+    }
+    tables: dict[str, dict[str, Any]] = {}
+    for fact in payload["facts"]:
+        kind = fact["kind"]
+        if kind not in tables:
+            tables[kind] = {"kind": kind, "columns": list(fact), "rows": []}
+        table = tables[kind]
+        table["rows"].append([fact[column] for column in table["columns"]])
+    for table in tables.values():
+        columns, rows = table["columns"], table["rows"]
+        constants = {
+            column: rows[0][index]
+            for index, column in enumerate(columns)
+            if all(canonical(row[index]) == canonical(rows[0][index]) for row in rows)
+        }
+        variable = [index for index, column in enumerate(columns) if column not in constants]
+        table["constant_columns"] = constants
+        table["columns"] = [columns[index] for index in variable]
+        table["rows"] = [[row[index] for index in variable] for row in rows]
+    compact["fact_tables"] = list(tables.values())
+    return compact
+
+
+def compact_context(value: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    """Intern repeated value strings losslessly, escaping literal @ prefixes."""
+    counts: Counter[str] = Counter()
+
+    def collect(node: Any) -> None:
+        if isinstance(node, str):
+            counts[node] += 1
+        elif isinstance(node, dict):
+            for item in node.values():
+                collect(item)
+        elif isinstance(node, list):
+            for item in node:
+                collect(item)
+
+    collect(value)
+    aliases = {
+        text: f"@{index}"
+        for index, text in enumerate(
+            text for text, count in counts.items() if count > 1 and len(text) >= 12
+        )
+    }
+
+    def encode(node: Any) -> Any:
+        if isinstance(node, str):
+            return aliases.get(node, "@" + node if node.startswith("@") else node)
+        if isinstance(node, dict):
+            return {key: encode(item) for key, item in node.items()}
+        if isinstance(node, list):
+            return [encode(item) for item in node]
+        return node
+
+    return encode(value), {alias: text for text, alias in aliases.items()}
+
+
+def synthesis_packet(
+    context: dict[str, Any],
+    responses: list[ToolResponse],
+    hypotheses: str,
+    *,
+    repair_required: bool,
+    repair_errors: list[dict[str, Any]] | None = None,
+) -> str:
+    # Responses are already sanitized at the gateway. Keep every fact, ID and provenance ref.
+    captures = {capture.call_id: capture for capture in responses}
+    observations, strings = compact_context(
+        {
+            "incident_context": context,
+            "evidence": [model_evidence(capture) for capture in captures.values()],
+        }
+    )
+    schema = Draft.model_json_schema()
+    # Generated display titles add tokens but carry no validation constraints.
+    for model_schema in [schema, *schema.get("$defs", {}).values()]:
+        model_schema.pop("title", None)
+        for field in model_schema.get("properties", {}).values():
+            field.pop("title", None)
+    return canonical(
+        {
+            **observations,
+            "string_values": strings,
+            "hypotheses": redact_text(hypotheses),
+            "repair_required": repair_required,
+            "repair_errors": repair_errors or [],
+            "eligible_evidence_ids": sorted(
+                {
+                    str(ref)
+                    for response in captures.values()
+                    if response.status in ("ok", "partial") and response.facts
+                    for ref in response.evidence_ids
+                }
+            ),
+            "output_contract": {"schema": schema, "rules": RULES},
+        }
+    )
+
+
+def synthesis_reason(
+    *,
+    ready: bool,
+    remaining_requests: int,
+    gathering_cost: int,
+    final_reserve: int,
+    remaining_tools: int,
+    remaining_seconds: float,
+    provider_timeout: float,
+    query_seconds: float,
+    context_fits: bool,
+) -> str | None:
+    if ready:
+        return "model_ready"
+    if remaining_requests < gathering_cost + final_reserve:
+        return "reserve_final_and_repair"
+    if remaining_tools <= 0:
+        return "tool_limit"
+    if remaining_seconds <= 2 * provider_timeout + query_seconds:
+        return "time_reserve"
+    if not context_fits:
+        return "context_bound"
+    return None
+
+
+class InvestigationLoop:
+    def __init__(
+        self,
+        settings: Settings,
+        provider: InvestigationProvider,
+        *,
+        execution: Execution | None = None,
+    ):
+        self.settings = settings
+        self.provider = provider
+        self.meta = Metadata(settings)
+        self.budget = Budget(settings, execution)
+
+    async def guarded(self, awaitable: Awaitable[T], job: UUID, deadline: float) -> T:
+        task = asyncio.ensure_future(awaitable)
+        try:
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise BudgetStop("deadline")
+                done, _ = await asyncio.wait({task}, timeout=min(0.2, remaining))
+                if done:
+                    return task.result()
+                status = self.meta.status(job)
+                if status["cancel_requested"] or status["state"] != "running":
+                    raise BudgetStop("cancelled")
+        finally:
+            if not task.done():
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+
+    async def tool(self, job: UUID, name: str, arguments: dict[str, Any]) -> ToolResponse:
+        assert self.settings.logiflow_reader_dsn and self.settings.custodian_meta_dsn
+        gateway = ToolGateway(
+            self.settings.logiflow_reader_dsn.get_secret_value(),
+            self.settings.custodian_meta_dsn.get_secret_value(),
+        )
+        task = asyncio.create_task(asyncio.to_thread(gateway.call, job, name, arguments))
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            gateway.cancel()
+            # Source statements/connects are bounded; drain cancellation, no orphan workers.
+            await task
+            raise
+
+    async def retrieve(
+        self,
+        identity: UUID,
+        call: FunctionRequest,
+        deadline: float,
+        captures: list[ToolResponse],
+        evidence: dict[UUID, ToolResponse],
+        *,
+        origin: str,
+    ) -> ToolResponse:
+        current = self.meta.status(identity)
+        if current["tool_count"] >= current["tool_limit"]:
+            raise BudgetStop("tool_budget")
+        self.meta.trace(
+            identity,
+            "tool_requested",
+            {
+                "name": call.name,
+                "provider_call_id": call.provider_call_id,
+                "arguments": call.arguments,
+                "origin": origin,
+            },
+        )
+        response = await self.guarded(
+            self.tool(identity, call.name, call.arguments), identity, deadline
+        )
+        self.meta.trace(
+            identity,
+            "tool_result",
+            {
+                "provider_call_id": call.provider_call_id,
+                "call_id": response.call_id,
+                "status": response.status,
+                "evidence_ids": response.evidence_ids,
+                "error_code": response.error.code if response.error else None,
+            },
+        )
+        if response.error and response.error.code == "metadata_unavailable":
+            raise BudgetStop("metadata_unavailable")
+        captures.append(response)
+        for evidence_id in response.evidence_ids:
+            evidence[evidence_id] = response
+        return response
+
+    async def reserve(
+        self,
+        job: UUID,
+        estimate: int,
+        deadline: float,
+        *,
+        operation: str = "generate",
+        counted: bool = False,
+        synthesis: bool = False,
+    ) -> UUID:
+        """Wait for rolling RPM/TPM expiry within the original monotonic deadline."""
+        while True:
+            if time.monotonic() >= deadline:
+                raise BudgetStop("deadline")
+            try:
+                return self.budget.reserve(
+                    job, estimate, operation=operation, counted=counted, synthesis=synthesis
+                )
+            except BudgetStop as error:
+                if error.code not in ("tpm_budget", "rpm_budget") or error.retry_after_sec is None:
+                    raise
+                # The failed transaction has closed. Each wake rechecks every
+                # quota and the job state under the existing reservation lock.
+                delay = max(0.05, error.retry_after_sec + 0.01)
+                remaining = deadline - time.monotonic()
+                payload = {
+                    "reason": error.code,
+                    "operation": operation,
+                    "wait_sec": delay,
+                    "remaining_sec": max(0, remaining),
+                }
+                if delay >= remaining:
+                    self.meta.trace(job, "provider_capacity_wait_refused", payload)
+                    raise BudgetStop("deadline") from error
+                self.meta.trace(job, "provider_capacity_wait", payload)
+                await self.guarded(asyncio.sleep(delay), job, deadline)
+
+    async def run(self, job: dict[str, Any]) -> None:
+        identity = UUID(str(job["investigation_id"]))
+        provider_timeout = min(
+            self.settings.provider_request_timeout_sec,
+            job.get("provider_timeout_seconds") or 30.0,
+        )
+        # Reserve five seconds for query cancellation and durable terminal persistence.
+        deadline = time.monotonic() + max(
+            0, (job["deadline_at"] - datetime.now(UTC)).total_seconds() - 5
+        )
+        evidence: dict[UUID, ToolResponse] = {}
+        captures: list[ToolResponse] = []
+        contents = [
+            self.provider.user(
+                canonical(
+                    job["context"]
+                    | {
+                        "budget": {
+                            "provider_requests": job["request_limit"],
+                            "tool_calls": job["tool_limit"],
+                        },
+                    }
+                )
+            )
+        ]
+        system = system_prompt()
+        final_system = synthesis_prompt(self.settings.synthesis_max_output_tokens)
+        synthesizing = False
+        hypotheses = ""
+        retry_used = repair_used = False
+        repair_errors: list[dict[str, Any]] = []
+        requested_ids: set[str] = set()
+        gathering_restarted = False
+        policy = job["context"].get("investigation_policy")
+        host_queries: set[str] = set()
+        counter = (
+            getattr(self.provider, "count_tokens", None) if self.provider.mode == "live" else None
+        )
+        construction_limit = (
+            min(2 * self.settings.max_context_tokens, self.settings.gemini_tpm_cap)
+            if counter
+            else self.settings.max_context_tokens
+        )
+        try:
+            if self.provider.mode != job["provider_mode"]:
+                raise BudgetStop("provider_mode_mismatch")
+            if policy is not None:
+                try:
+                    validate_policy(policy)
+                except ValueError as error:
+                    raise BudgetStop("framework_policy_mismatch") from error
+                self.meta.trace(
+                    identity,
+                    "framework_selected",
+                    {
+                        "version": policy["version"],
+                        "digest": policy["digest"],
+                        "playbook": playbook(job["context"]),
+                    },
+                )
+                pending = initial_requests(job["context"])
+                host_limit = min(
+                    job["tool_limit"], policy["initial_call_limit"] + policy["targeted_call_limit"]
+                )
+                while (
+                    len(host_queries) < host_limit and not readiness(job["context"], captures).ready
+                ):
+                    if deadline - time.monotonic() <= 2 * provider_timeout:
+                        break
+                    if not pending:
+                        pending = next_requests(job["context"], captures, host_queries)
+                    if not pending:
+                        break
+                    call = pending.pop(0)
+                    host_queries.add(request_key(call))
+                    await self.retrieve(identity, call, deadline, captures, evidence, origin="host")
+                    if call.name != "get_metrics":
+                        pending = []
+                decision = readiness(job["context"], captures)
+                self.meta.trace(
+                    identity,
+                    "framework_readiness",
+                    {
+                        "ready": decision.ready,
+                        "missing": decision.missing,
+                        "limitations": decision.limitations,
+                        "playbook": playbook(job["context"], captures),
+                        "host_queries": len(host_queries),
+                    },
+                )
+                packet = json.loads(
+                    synthesis_packet(
+                        collection_context(job["context"], captures),
+                        captures,
+                        "",
+                        repair_required=False,
+                    )
+                )
+                packet.pop("output_contract")
+                context = packet.pop("incident_context")
+                contents = [self.provider.user(canonical(context | packet))]
+            while True:
+                if time.monotonic() >= deadline:
+                    raise BudgetStop("deadline")
+                current = self.meta.status(identity)
+                capacity = self.budget.summary() if self.provider.mode == "live" else None
+                if (
+                    capacity is not None
+                    and current["request_count"] == 0
+                    and (capacity["available"] < 3 or current["request_limit"] < 3)
+                ):
+                    raise BudgetStop("insufficient_provider_capacity")
+                synthesis_input = self.provider.user(
+                    synthesis_packet(
+                        collection_context(job["context"], captures),
+                        captures,
+                        hypotheses,
+                        repair_required=repair_used,
+                        repair_errors=repair_errors,
+                    )
+                )
+                if (
+                    not synthesizing
+                    and captures
+                    and context_estimate(
+                        contents, system, output_tokens=self.settings.max_output_tokens
+                    )
+                    > self.settings.max_context_tokens
+                ):
+                    # This boundary follows complete call/result exchanges. Start a
+                    # new stateless request with every captured fact and provenance
+                    # reference. Opaque signatures stay untouched within exchanges.
+                    packet = json.loads(
+                        synthesis_packet(
+                            collection_context(job["context"], captures),
+                            captures,
+                            hypotheses,
+                            repair_required=False,
+                        )
+                    )
+                    packet.pop("output_contract")
+                    context = packet.pop("incident_context")
+                    restarted = [self.provider.user(canonical(context | packet))]
+                    if (
+                        context_estimate(
+                            restarted, system, output_tokens=self.settings.max_output_tokens
+                        )
+                        <= construction_limit
+                    ):
+                        self.meta.trace(
+                            identity,
+                            "gathering_context_restarted",
+                            {
+                                "reason": "serialized_context_expansion",
+                                "completed_protocol_messages": len(contents),
+                                "evidence_ids": sorted(str(ref) for ref in evidence),
+                                "omitted_evidence_ids": [],
+                            },
+                        )
+                        contents = restarted
+                        gathering_restarted = True
+                gathering_estimate = context_estimate(
+                    contents, system, output_tokens=self.settings.max_output_tokens
+                )
+                remaining_requests = current["request_limit"] - current["request_count"]
+                if capacity is not None:
+                    remaining_requests = min(remaining_requests, capacity["available"])
+                # Required counts consume external requests. Preserve counted final
+                # synthesis and its counted repair when a counter is available.
+                final_reserve = 4 if counter else 2
+                reason = synthesis_reason(
+                    ready=readiness(job["context"], captures).ready
+                    if policy is not None
+                    else synthesizing,
+                    remaining_requests=remaining_requests,
+                    gathering_cost=2
+                    if counter and gathering_estimate > self.settings.max_context_tokens
+                    else 1,
+                    final_reserve=final_reserve,
+                    remaining_tools=current["tool_limit"] - current["tool_count"],
+                    remaining_seconds=deadline - time.monotonic(),
+                    provider_timeout=provider_timeout,
+                    query_seconds=self.settings.tool_sql_timeout_ms / 1000,
+                    context_fits=gathering_estimate <= construction_limit,
+                )
+                if policy is not None:
+                    decision = readiness(job["context"], captures)
+                    self.meta.trace(
+                        identity,
+                        "framework_readiness",
+                        {
+                            "ready": decision.ready,
+                            "missing": decision.missing,
+                            "limitations": decision.limitations,
+                            "playbook": playbook(job["context"], captures),
+                        },
+                    )
+                    if reason and not decision.ready:
+                        raise BudgetStop("framework_evidence_incomplete")
+                    if decision.ready:
+                        reason = "host_coverage_ready"
+                final = reason is not None
+                self.meta.trace(
+                    identity,
+                    "stage_selected",
+                    {
+                        "stage": "synthesis" if final else "gathering",
+                        "reason": reason or "gathering_resources_available",
+                        "remaining_requests": remaining_requests,
+                        "final_repair_reserve": final_reserve,
+                    },
+                )
+                synthesizing = final
+                request_contents = contents
+                request_system = system
+                if final:
+                    request_contents = [synthesis_input]
+                    request_system = final_system
+                output_tokens = (
+                    self.settings.synthesis_max_output_tokens
+                    if final
+                    else self.settings.max_output_tokens
+                )
+                local_estimate = context_estimate(
+                    request_contents,
+                    request_system,
+                    with_tools=not final,
+                    output_tokens=output_tokens,
+                )
+                estimate = local_estimate
+                # Reject oversized construction before any external request. Do not
+                # select rows or drop contradictory evidence to make a packet fit.
+                if estimate > construction_limit:
+                    raise BudgetStop("context_budget")
+                stage = "synthesis" if final else "gathering"
+                self.meta.trace(
+                    identity,
+                    "context_prepared",
+                    {
+                        "stage": stage,
+                        "method": "serialized_utf8_bytes_plus_1024",
+                        "estimated_tokens": estimate,
+                        "evidence_ids": sorted(str(ref) for ref in evidence),
+                        "omitted_evidence_ids": [],
+                        "evidence_selection": "all_captures_lossless_tables",
+                        "history_selection": "fresh_synthesis"
+                        if final
+                        else (
+                            "fresh_gathering_protocol"
+                            if gathering_restarted
+                            else "complete_protocol"
+                        ),
+                    },
+                )
+                required_count = estimate > self.settings.max_context_tokens
+                counted_input = False
+                # Near the ceiling, verify the entire body using provider tokenization.
+                # Smaller packets use the conservative empirical fallback without a
+                # second HTTP operation. Counting has its own quota/deadline reservation.
+                if (
+                    self.provider.mode == "live"
+                    and counter
+                    and (
+                        required_count
+                        or (
+                            estimate > 0.85 * (self.settings.max_context_tokens)
+                            and current["request_count"]
+                            < current["request_limit"] - (2 if final else final_reserve + 1)
+                            and (
+                                capacity is not None
+                                and capacity["available"] >= (3 if final else 5)
+                                and capacity["rpm_cap"] - capacity["rpm"] >= (3 if final else 5)
+                                and capacity["tpm"] + 2 * self.settings.max_context_tokens
+                                <= capacity["tpm_cap"]
+                            )
+                        )
+                    )
+                ):
+                    if current["request_count"] + 2 > current["request_limit"]:
+                        raise BudgetStop("request_budget")
+                    count_request = await self.reserve(
+                        identity,
+                        min(estimate, self.settings.max_context_tokens),
+                        deadline,
+                        operation="count_tokens",
+                    )
+                    try:
+                        counted = await self.guarded(
+                            counter(
+                                request_contents,
+                                request_system,
+                                final=final,
+                                timeout=min(5, max(0, deadline - time.monotonic())),
+                                output_tokens=output_tokens,
+                            ),
+                            identity,
+                            deadline,
+                        )
+                    except ProviderError as error:
+                        self.budget.result(
+                            count_request,
+                            "error",
+                            error=error.code,
+                            payload={
+                                "status_code": error.status_code,
+                                "message": error.message,
+                            },
+                        )
+                        if required_count:
+                            raise BudgetStop(error.code) from error
+                        # A bounded fallback packet can still use the byte estimate.
+                    except BaseException:
+                        self.budget.result(
+                            count_request, "interrupted", error="cancelled_or_deadline"
+                        )
+                        raise
+                    else:
+                        self.budget.result(
+                            count_request,
+                            "ok",
+                            payload={
+                                "counted_input_tokens": counted,
+                                "complete_request": True,
+                            },
+                        )
+                        estimate = (counted * 11 + 9) // 10 + 512
+                        counted_input = True
+                        if estimate > self.settings.max_context_tokens:
+                            raise BudgetStop("context_budget")
+                request = await self.reserve(
+                    identity, estimate, deadline, counted=counted_input, synthesis=final
+                )
+                try:
+                    turn: ProviderTurn = await self.guarded(
+                        self.provider.generate(
+                            request_contents,
+                            request_system,
+                            final=final,
+                            timeout=min(
+                                provider_timeout,
+                                deadline - time.monotonic(),
+                            ),
+                            output_tokens=output_tokens,
+                        ),
+                        identity,
+                        deadline,
+                    )
+                except ProviderError as error:
+                    self.budget.result(
+                        request,
+                        "error",
+                        error=error.code,
+                        payload={
+                            "stage": "synthesis" if final else "gathering",
+                            "status_code": error.status_code,
+                            "message": error.message,
+                        },
+                    )
+                    if error.retryable and not retry_used and self.settings.provider_max_retries:
+                        retry_used = True
+                        delay = max(1, error.retry_after or 1)
+                        if delay > 3 or delay >= deadline - time.monotonic():
+                            raise BudgetStop("provider_retry_after_exceeds_budget") from error
+                        self.meta.trace(identity, "provider_retry", {"error_code": error.code})
+                        await self.guarded(asyncio.sleep(delay), identity, deadline)
+                        continue
+                    raise BudgetStop(error.code) from error
+                except BaseException:
+                    self.budget.result(request, "interrupted", error="cancelled_or_deadline")
+                    raise
+                self.budget.result(
+                    request,
+                    "ok",
+                    usage=turn.usage,
+                    payload={
+                        "stage": "synthesis" if final else "gathering",
+                        "finish_reason": turn.finish_reason,
+                        "function_calls": [
+                            {
+                                "name": c.name,
+                                "provider_call_id": c.provider_call_id,
+                                "arguments": c.arguments,
+                            }
+                            for c in turn.calls
+                        ],
+                        "text_received": bool(turn.text),
+                    },
+                )
+                if (turn.usage.get("input_tokens") or 0) > self.settings.max_context_tokens:
+                    raise BudgetStop("reported_context_budget")
+                if (turn.usage.get("output_tokens") or 0) + (
+                    turn.usage.get("thinking_tokens") or 0
+                ) > output_tokens:
+                    raise BudgetStop("reported_output_budget")
+                if not final:
+                    contents.append(turn.content)
+                    if turn.text:
+                        hypotheses += "\n" + turn.text
+                if turn.calls:
+                    if final:
+                        raise BudgetStop("unexpected_final_function_call")
+                    current = self.meta.status(identity)
+                    if len(turn.calls) > current["tool_limit"] - current["tool_count"]:
+                        raise BudgetStop("tool_budget")
+                    responses = []
+                    for call in turn.calls:
+                        if call.provider_call_id:
+                            if call.provider_call_id in requested_ids:
+                                raise BudgetStop("duplicate_function_id")
+                            requested_ids.add(call.provider_call_id)
+                        if len(call.name) > 128 or len(canonical(call.arguments).encode()) > 16384:
+                            raise BudgetStop("malformed_function_call")
+                        if policy is not None and request_key(call) in host_queries:
+                            raise BudgetStop("repeated_tool_request")
+                        host_queries.add(request_key(call))
+                        response = await self.retrieve(
+                            identity, call, deadline, captures, evidence, origin="model"
+                        )
+                        responses.append(model_evidence(response))
+                    contents.append(self.provider.results(turn.calls, responses))
+                    continue
+                if not final:
+                    if turn.finish_reason.endswith("MAX_TOKENS"):
+                        raise BudgetStop("gathering_truncated")
+                    if policy is not None:
+                        raise BudgetStop("framework_evidence_incomplete")
+                    # Readiness/hypotheses are untrusted text, never a final diagnosis.
+                    synthesizing = True
+                    continue
+                try:
+                    if turn.finish_reason.endswith("MAX_TOKENS"):
+                        raise DraftRejected(
+                            [
+                                issue(
+                                    "invalid_json",
+                                    "truncated_draft",
+                                    [],
+                                    "Return shorter complete JSON within the total output ceiling.",
+                                )
+                            ]
+                        )
+                    draft, claims = validate_draft(
+                        turn.text,
+                        evidence,
+                        foreign_evidence=lambda refs: self.meta.foreign_evidence(identity, refs),
+                    )
+                except DraftRejected as error:
+                    repair_errors = error.issues
+                    self.meta.trace(
+                        identity,
+                        "draft_rejected",
+                        {
+                            "request_id": request,
+                            "errors": repair_errors,
+                            "repair_attempt": repair_used,
+                        },
+                    )
+                    if repair_used:
+                        raise BudgetStop("invalid_draft") from None
+                    repair_used = True
+                    # Do not repeat arbitrary provider output or validation input in prompts/audit.
+                    continue
+                state = "draft_complete" if draft.outcome == "candidate" else "inconclusive"
+                self.meta.finish(
+                    identity, state, "draft_validated", draft.model_dump(mode="json"), claims
+                )
+                return
+        except asyncio.CancelledError:
+            self.meta.finish(identity, "interrupted", "cancelled")
+            raise
+        except BudgetStop as error:
+            self.meta.trace(identity, "budget_or_provider_stop", {"code": error.code})
+            terminal_draft = None
+            if policy is not None:
+                terminal_draft = inconclusive(error.code).model_dump(mode="json")
+                terminal_draft["missing_evidence"].extend(
+                    "Host collection missing " + item
+                    for item in readiness(job["context"], captures).missing
+                )
+            self.meta.finish(identity, "inconclusive", error.code, terminal_draft)
+        except Exception:
+            self.meta.finish(identity, "interrupted", "implementation_or_storage_error")
+            raise

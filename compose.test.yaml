@@ -26,3 +26,8 @@ services:
       - ./backend/tests:/app/tests:ro
       - ./backend/pyproject.toml:/app/pyproject.toml:ro
     mem_limit: 256m
+
+# Runtime verification can reach only the disposable PostgreSQL service.
+networks:
+  default:
+    internal: true

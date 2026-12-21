@@ -41,7 +41,7 @@ Defaults enforced by `backend/custodian/config.py`:
 
 - `JOB_MAX_REQUESTS=8`
 - `JOB_MAX_TOOLS=12`
-- `JOB_TIMEOUT_SEC=90`
+- `JOB_TIMEOUT_SEC=300`
 - `JOB_MAX_CONCURRENT=1`
 - `JOB_MAX_QUEUE=3`
 - `MAX_CONTEXT_TOKENS=10000`
@@ -57,3 +57,7 @@ make live-smoke
 ```
 
 This command makes real API calls against Google AI Studio, discovers available models, executes one deterministic local function-call round trip (`get_smoke_test_metric`), and validates the structured JSON response. It is excluded from `make check` and CI.
+
+## Owner-approved investigation timeout amendment
+
+New Phase 04 investigations use a 300-second maximum/default deadline and `PROVIDER_REQUEST_TIMEOUT_SEC=60`, clipped to remaining job time. Migration 009 preserves historical job limits and records immutable new-job timeout policy. Five seconds remain reserved for cancellation and terminal persistence. All request, tool, context, output, quota and demo limits are preserved. The scheduled live continuation requires complete offline qualification and actual owner runtime checks. See `INVESTIGATION_BUDGET_QUALIFICATION.md`.

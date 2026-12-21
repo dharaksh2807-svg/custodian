@@ -43,7 +43,11 @@ CROSS JOIN LATERAL (
  count(DISTINCT r.event_id) FILTER(WHERE outcome='accept' AND NOT EXISTS (
   SELECT 1 FROM observe.normalized_events prior WHERE prior.run_id=p.run_id
   AND prior.event_id=r.event_id AND prior.processed_at<p.started_at)) AS eligible
- FROM observe.validation_results v JOIN observe.source_events r USING(run_id,intake_id)
+ FROM observe.validation_results v
+ JOIN LATERAL (
+  SELECT intake_id,event_id FROM observe.source_events r
+  WHERE r.run_id=p.run_id AND r.intake_id=v.intake_id OFFSET 0
+ ) r ON true
  WHERE v.run_id=p.run_id AND v.pipeline_run_id=p.pipeline_run_id
 ) v
 CROSS JOIN LATERAL (
@@ -60,10 +64,17 @@ CROSS JOIN LATERAL (
  lag(array_position(ARRAY['created','picked_up','in_transit','at_hub',
  'out_for_delivery','delivered'],n.normalized_status)) OVER
  (PARTITION BY n.shipment_id ORDER BY n.event_at,r.source_sequence,n.normalized_id) AS prior
- FROM observe.normalized_events n JOIN observe.source_events r USING(run_id,intake_id)
- WHERE n.run_id=p.run_id AND n.processed_at<=p.finished_at
- AND n.shipment_id IN (SELECT shipment_id FROM observe.normalized_events affected
- WHERE affected.run_id=p.run_id AND affected.pipeline_run_id=p.pipeline_run_id))
+ FROM (SELECT DISTINCT shipment_id FROM observe.normalized_events affected
+  WHERE affected.run_id=p.run_id AND affected.pipeline_run_id=p.pipeline_run_id) affected
+ JOIN LATERAL (
+  SELECT * FROM observe.normalized_events n
+  WHERE n.run_id=p.run_id AND n.shipment_id=affected.shipment_id
+  AND n.processed_at<=p.finished_at OFFSET 0
+ ) n ON true
+ JOIN LATERAL (
+  SELECT source_sequence FROM observe.source_events r
+  WHERE r.run_id=p.run_id AND r.intake_id=n.intake_id OFFSET 0
+ ) r ON true)
  SELECT count(DISTINCT shipment_id) AS inspected,
  count(DISTINCT shipment_id) FILTER(WHERE rank<prior) AS invalid_shipments
  FROM ordered WHERE pipeline_run_id=p.pipeline_run_id
@@ -90,7 +101,7 @@ def connect(dsn: str) -> psycopg.Connection[dict[str, Any]]:
         dsn,
         row_factory=dict_row,
         connect_timeout=2,
-        options="-c statement_timeout=2000 -c lock_timeout=500 -c work_mem=4MB",
+        options="-c statement_timeout=2000 -c lock_timeout=500 -c work_mem=4MB -c jit=off",
     )
     conn.read_only = True
     conn.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ

@@ -2,7 +2,7 @@
 
 Evidence-verified, read-only agentic incident investigation platform being developed for the **IIT Madras × FedEx SMART Center Shaastra Hackathon 2027**.
 
-> **Current status:** Phase 03 deterministic detection and secure investigation tools implemented. Acceptance evidence is in [`docs/PHASE_03_ACCEPTANCE_REPORT.md`](docs/PHASE_03_ACCEPTANCE_REPORT.md).
+> Phase 04 G04 remains PARTIAL with T02 accepted. The owner-approved 4,096-token synthesis/repair ceiling passed 141 unit/security tests, 169 PostgreSQL tests, four frontend tests and Playwright. T01 awaits sufficient fresh verified quota on the selected `alternative_3`. The post-reset continuation is scheduled for 21 December 2026 at 13:45 IST. See the [complete acceptance report](docs/PHASE_04_ACCEPTANCE_REPORT.md).
 > **Synthetic data disclosure:** The monitored LogiFlow platform (Phase 02+) uses entirely synthetic logistics telemetry. No real customer data or proprietary FedEx records are used.
 
 ## Scope & Architecture
@@ -42,9 +42,48 @@ See [`docs/SIMULATOR_RUNBOOK.md`](docs/SIMULATOR_RUNBOOK.md), [`docs/LOGIFLOW_DA
 - Actual source throttling/queue recovery, duplicate intake with clean and broken aggregation paths, and status-mapping corruption.
 - Five-second background detector and paginated `GET /api/v1/signals`. The operator can also run `make verify-detector`.
 
-## Pending Phase 04+
+## Phase 04 investigation controls
 
-- Autonomous Gemini investigation loop (Phase 04).
+The owner-approved input ceiling is 24,000 tokens per request, with a 60-second provider
+timeout inside the 300-second investigation deadline. Gathering has a 2,000-token combined
+output/thinking ceiling, with 4,096 for synthesis and its single repair. Complete-request packing, counting
+policy and quota accounting are documented in `docs/OWNER_DEVELOPMENT.md`.
+
+The local CLI accepts incident and investigation UUIDs. Each live request is reserved in
+PostgreSQL before dispatch. Production retains its twelve-request daily configuration and
+three-request reserve. Owner development uses a separate local OS-owner execution path
+and shares provider capacity accounting and safeguards. Quota usage survives restarts.
+See [`docs/OWNER_DEVELOPMENT.md`](docs/OWNER_DEVELOPMENT.md) for enrollment, verified
+provider capacity, protected demo execution and manual credential selection.
+
+```sh
+docker compose exec -T api python -m custodian.cli quota
+docker compose exec -T api python -m custodian.cli incidents
+# Explicit detector poll when required. A competing poll returns status=busy.
+docker compose exec -T api python -m custodian.monitor.service
+# Verify the existing configured model through the provider. Consumes one request.
+docker compose exec -T api python -m custodian.cli verify-model --live
+# Replace the placeholder with a real detector-created incident UUID.
+docker compose exec -T api python -m custodian.cli run --live --incident INCIDENT_UUID
+docker compose exec -T api python -m custodian.cli show --job INVESTIGATION_UUID
+docker compose exec -T api python -m custodian.cli cancel --job INVESTIGATION_UUID
+make check-phase04
+```
+
+`incidents` reads persisted metadata and can run during detector polling. `enqueue --live`
+accepts the same incident and an optional `--idempotency-key` UUID. `run --live --job`
+executes an existing queued job. `--max-requests` can lower the per-job maximum of eight.
+Source observations must be fresh and within the immutable job window. Expired observations
+produce a bounded error. A retry creates a new attempt and retains prior attempts.
+
+Set `PROVIDER_MODE=live` and `INVESTIGATION_ENABLED=true` to opt into the background
+coordinator, after verifying the model and reviewing available quota. The coordinator runs
+one investigation globally with at most three queued jobs. The default requires an explicit
+CLI live trigger. Drafts retain unverified claim status pending Phase 05.
+
+## Pending Phase 05+
+
+- T01 live diagnosis and final Phase 04 closure remain pending. T02 has passed independent source review.
 - Evidence verifier and heuristic confidence engine (Phase 05).
 - Full investigation dashboard (Phase 06).
 - DuckDB Time Machine replay (optional P1, disabled by default).

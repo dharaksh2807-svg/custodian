@@ -81,9 +81,9 @@ def test_fresh_schema_and_repeat_migration() -> None:
         assert indexes and indexes[0] >= 40
     with psycopg.connect(dsn(database="custodian")) as conn:
         assert conn.execute("SELECT count(*) FROM pg_tables WHERE schemaname='app'").fetchone() == (
-            12,
+            19,
         )
-        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (2,)
+        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (9,)
 
 
 def test_checksum_and_inconsistent_history(tmp_path: Path) -> None:
@@ -245,15 +245,35 @@ def test_row_limit_backpressure(sim: Simulator) -> None:
     assert len(rows("SELECT * FROM observe.source_events")) == 30
 
 
-def test_retention_backpressure(sim: Simulator) -> None:
+def test_storage_limit_backpressure_preserves_progress(sim: Simulator) -> None:
+    ticks(sim, 2)
+    before = rows("SELECT * FROM observe.source_events ORDER BY intake_id")
+    size = sim.conn.execute("SELECT pg_database_size(current_database()) AS bytes").fetchone()[
+        "bytes"
+    ]
+    sim.settings.source_max_storage_bytes = size + 64 * 1024 * 1024
+    assert not sim.tick()
+    assert sim.next_tick() == 2
+    assert rows("SELECT * FROM observe.source_events ORDER BY intake_id") == before
+
+
+@pytest.mark.parametrize(
+    "age_seconds,blocked",
+    [(25 * 3600, False), (168 * 3600 - 5, False), (168 * 3600 - 4, True), (169 * 3600, True)],
+)
+def test_retention_backpressure(sim: Simulator, age_seconds: int, blocked: bool) -> None:
     ticks(sim, 1)
     with psycopg.connect(dsn(), autocommit=True) as conn:
         conn.execute(
-            "UPDATE data.raw_tracking_events SET ingested_at=ingested_at-interval '25 hours',"
-            "event_at=event_at-interval '25 hours'"
+            "UPDATE data.raw_tracking_events SET ingested_at=ingested_at-%s*interval '1 second',"
+            "event_at=event_at-%s*interval '1 second'",
+            (age_seconds, age_seconds),
         )
-    assert not sim.tick()
-    assert sim.next_tick() == 1
+    before = rows("SELECT * FROM observe.source_events ORDER BY intake_id")
+    assert sim.tick() is not blocked
+    assert sim.next_tick() == (1 if blocked else 2)
+    if blocked:
+        assert rows("SELECT * FROM observe.source_events ORDER BY intake_id") == before
 
 
 @pytest.mark.parametrize(

@@ -283,6 +283,16 @@ class ToolError(Contract):
     retryable: bool
 
 
+class MetricCoverage(Contract):
+    strategy: Literal["affected_preceding_spread_v1"] = "affected_preceding_spread_v1"
+    matched_facts: int = Field(ge=0)
+    omitted_facts: int = Field(ge=0)
+    affected_complete: bool
+    preceding_complete: bool
+    # Coverage describes returned requested series only. Omitted/partial data proves no absence.
+    recovery: Literal["narrow_time_and_metric_names"] = "narrow_time_and_metric_names"
+
+
 class ToolResponse(Contract):
     schema_version: Literal["1"] = "1"
     call_id: UUID
@@ -294,3 +304,4 @@ class ToolResponse(Contract):
     truncated: bool
     as_of: datetime
     error: ToolError | None = None
+    coverage: MetricCoverage | None = None

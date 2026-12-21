@@ -8,14 +8,15 @@ from pydantic import SecretStr, ValidationError
 
 
 @pytest.mark.unit
-def test_default_safety_budgets_match_blueprint() -> None:
+def test_default_safety_budgets_match_owner_amended_blueprint() -> None:
     settings = Settings(app_env="test")
     assert settings.job_max_requests == 8
     assert settings.job_max_tools == 12
-    assert settings.job_timeout_sec == 90
+    assert settings.job_timeout_sec == 300
+    assert settings.provider_request_timeout_sec == 60
     assert settings.job_max_concurrent == 1
     assert settings.job_max_queue == 3
-    assert settings.max_context_tokens == 10000
+    assert settings.max_context_tokens == 24000
     assert settings.max_output_tokens == 2000
     assert settings.gemini_daily_cap == 12
     assert settings.replay_enabled is False
@@ -31,6 +32,12 @@ def test_demo_env_rejects_mock_provider() -> None:
 def test_request_timeout_cannot_exceed_job_timeout() -> None:
     with pytest.raises(ValidationError):
         Settings(app_env="test", job_timeout_sec=15, provider_request_timeout_sec=20.0)
+
+
+@pytest.mark.parametrize("values", [{"job_timeout_sec": 301}, {"provider_request_timeout_sec": 61}])
+def test_owner_deadline_policy_bounds(values: dict) -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, **values)
 
 
 @pytest.mark.unit
@@ -56,3 +63,15 @@ def test_config_hash_is_deterministic() -> None:
     s2 = Settings(app_env="test", provider_mode="mock")
     assert s1.config_hash() == s2.config_hash()
     assert len(s1.config_hash()) == 64
+
+
+def test_synthesis_budget_is_separate_and_bounded():
+    settings = Settings(_env_file=None)
+    assert settings.max_output_tokens == 2000
+    assert settings.synthesis_max_output_tokens == 4096
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, synthesis_max_output_tokens=4097)
+    assert (
+        settings.config_hash()
+        != Settings(_env_file=None, synthesis_max_output_tokens=2000).config_hash()
+    )

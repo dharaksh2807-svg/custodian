@@ -34,7 +34,9 @@ def poll(settings: Settings) -> dict[str, Any]:
         settings.custodian_meta_dsn.get_secret_value(), row_factory=dict_row, connect_timeout=2
     ) as meta:
         # Serialize cursor, decisions, dedup and incident updates across retries/processes.
-        meta.execute("SELECT pg_advisory_xact_lock(281704)")
+        lock = meta.execute("SELECT pg_try_advisory_xact_lock(281704) AS acquired").fetchone()
+        if not lock or not lock["acquired"]:
+            return {"windows": 0, "signals": 0, "status": "busy", "as_of": now.isoformat()}
         with connect(settings.logiflow_reader_dsn.get_secret_value()) as source:
             runs = source.execute(
                 """SELECT run_id,min(bucket_start) AS first,
