@@ -44,6 +44,8 @@ async def test_host_collects_mechanism_before_first_generation(hybrid: Any) -> N
     assert result["investigation"]["state"] == "draft_complete"
     assert result["investigation"]["request_count"] == 1
     assert provider.requests[0]["final"]
+    assert "object.operands" in provider.requests[0]["system"]
+    assert "count_ratio cannot bind a metric fact" in provider.requests[0]["system"]
     packet = json.loads(provider.requests[0]["contents"][0]["user"])
     assert packet["incident_context"]["host_collection"]["ready_for_draft"]
     assert result["investigation"]["tool_count"] == 6
