@@ -1,5 +1,22 @@
 # Hybrid investigation framework
 
+## Post-G05 producer-revision coverage amendment
+
+New jobs use immutable `hybrid-v2`, readiness `observed-categories-v2` and prompt
+`investigation-v13`. Contract investigations search revisions at observed connected
+components in the declared contract and source domains. A completed local validator
+search leaves the producer search outstanding. Both readiness and query planning use
+`contract_revision_domains`, included in the immutable snapshot and digest.
+Initial six plus targeted two host calls, twelve total tools and every existing budget
+remain enforced. Historical job snapshots retain their original policy.
+
+The bounded producer search is qualified offline after a genuine T02 omitted the
+upstream source revision. Its original captures and 49-point abstention remain preserved.
+Collection coverage permits a proposed draft. Source-origin causal proof and fresh T02
+live acceptance remain unqualified. See `FINAL_INTEGRATED_V13_QUALIFICATION_REPORT.md`.
+
+The following sections preserve the historical G04 hybrid-v1 implementation and acceptance.
+
 ## Owner authorization and runtime
 
 The owner authorized implementation of deterministic initial collection, reusable

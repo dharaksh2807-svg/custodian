@@ -17,7 +17,7 @@ from custodian.evidence.confidence import (
     select_candidate,
 )
 from custodian.evidence.ledger import EvidenceSnapshot, Observation, digest, utc
-from custodian.evidence.validator import ClaimVerification, component, verify_claim
+from custodian.evidence.validator import ClaimVerification, component, identity, verify_claim
 
 MECHANISMS = {
     "filtering": (
@@ -364,14 +364,12 @@ def assess_candidate(
             o
             for o in observations
             if o.key in proof
-            and str(o.fact.get("change_id", o.fact.get("metric_id", o.fact.get("pipeline_run_id"))))
-            == str(operands[0].record_id)
+            and identity(o) == str(operands[0].record_id)
         ]
         right = [
             o
             for o in affected
-            if str(o.fact.get("pipeline_run_id", o.fact.get("metric_id")))
-            == str(operands[1].record_id)
+            if identity(o) == str(operands[1].record_id)
         ]
         temporal = temporal or bool(
             left

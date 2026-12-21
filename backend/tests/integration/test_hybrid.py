@@ -37,7 +37,7 @@ async def test_host_collects_mechanism_before_first_generation(hybrid: Any) -> N
     settings, incident = hybrid
     meta = Metadata(settings)
     job = meta.enqueue(incident, uuid4())
-    assert meta.status(job)["context"]["investigation_policy"]["version"] == "hybrid-v1"
+    assert meta.status(job)["context"]["investigation_policy"]["version"] == "hybrid-v2"
     provider = Scripted()
     await run_once(settings, job, provider)
     result = meta.export(job)
@@ -150,6 +150,10 @@ async def test_contract_observations_select_neighboring_revision_query(
     result = meta.export(job)
     assert any(
         q["tool_name"] == "get_changes" and q["arguments"]["component_id"] == "contract_validate"
+        for q in result["tools"]
+    )
+    assert any(
+        q["tool_name"] == "get_changes" and q["arguments"]["component_id"] == "source_api"
         for q in result["tools"]
     )
     assert result["investigation"]["state"] == "draft_complete", {

@@ -467,3 +467,26 @@ def test_candidate_roster_and_policy_replay_are_deterministic() -> None:
     assert assess_draft(draft, snapshot) == ambiguous
     assert first.selection.selected_key is not None
     assert UUID(snapshot.scope.investigation_id)
+
+
+@pytest.mark.parametrize("metric_identity", [True, False])
+def test_temporal_effect_uses_fact_identity_instead_of_related_run_id(
+    metric_identity: bool,
+) -> None:
+    draft, snapshot = causal_case()
+    metric = next(o for o in snapshot.observations if o.fact["kind"] == "metric")
+    temporal = next(c for c in draft.candidates[0].claims if c.predicate == "precedes")
+    assert metric.fact["metric_id"] != metric.fact["pipeline_run_id"]
+    assert temporal.object.operands is not None
+    temporal.object.operands[1].record_id = UUID(
+        metric.fact["metric_id"] if metric_identity else metric.fact["pipeline_run_id"]
+    )
+    temporal.object.operands[1].field = "end"
+    temporal.object.operands[1].value = metric.fact["end"]
+    temporal.object.comparison_value = metric.fact["end"]
+    temporal.evidence_ids = [temporal.evidence_ids[0], UUID(metric.evidence_ids[0])]
+
+    result = assess_draft(draft, snapshot)
+    leading = result.candidates[0]
+    assert leading.assessment.temporal is metric_identity
+    assert (result.selection.selected_key is not None) is metric_identity

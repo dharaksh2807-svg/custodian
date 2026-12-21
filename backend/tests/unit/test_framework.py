@@ -154,7 +154,9 @@ def test_policy_snapshot_is_reproducible_and_rejects_tampering() -> None:
 def test_policy_snapshot_cannot_mutate_the_active_registry() -> None:
     snapshot = policy_snapshot()
     snapshot["domain_aliases"]["source"] = "access"
+    snapshot["contract_revision_domains"].clear()
     assert policy_snapshot()["domain_aliases"]["source"] == "dependency_api"
+    assert policy_snapshot()["contract_revision_domains"] == ["contract", "source"]
 
 
 @pytest.mark.parametrize("future_edge", [False, True])

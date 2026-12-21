@@ -157,8 +157,8 @@ async def test_supported_draft2_normal_entry_point_reaches_host_diagnosis(verifi
                     "effective_at",
                     change["effective_at"],
                     change["change_id"],
-                    [change_id, run_id],
-                    comparison_value=run["bucket_end"],
+                    [change_id, metric_id],
+                    comparison_value=metric["end"],
                     operands=[
                         dict(
                             record_id=change["change_id"],
@@ -166,9 +166,9 @@ async def test_supported_draft2_normal_entry_point_reaches_host_diagnosis(verifi
                             value=change["effective_at"],
                         ),
                         dict(
-                            record_id=run["pipeline_run_id"],
-                            field="bucket_end",
-                            value=run["bucket_end"],
+                            record_id=metric["metric_id"],
+                            field="end",
+                            value=metric["end"],
                         ),
                     ],
                 ),

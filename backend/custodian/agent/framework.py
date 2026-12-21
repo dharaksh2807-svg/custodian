@@ -35,16 +35,18 @@ PLAYBOOKS = {
     "generic": ("get_pipeline_runs", "compare_counts", "get_quality", "get_logs"),
 }
 DOMAINS = {"source": "dependency_api", "ingestion": "pipeline"}
+CONTRACT_REVISION_DOMAINS = ("contract", "source")
 
 
 def policy_snapshot() -> dict[str, Any]:
     policy = {
-        "version": "hybrid-v1",
+        "version": "hybrid-v2",
         "initial_call_limit": 6,
         "targeted_call_limit": 2,
-        "readiness_policy": "observed-categories-v1",
+        "readiness_policy": "observed-categories-v2",
         "playbooks": {key: list(value) for key, value in PLAYBOOKS.items()},
         "domain_aliases": DOMAINS.copy(),
+        "contract_revision_domains": list(CONTRACT_REVISION_DOMAINS),
     }
     return policy | {"digest": hashlib.sha256(canonical(policy).encode()).hexdigest()}
 
@@ -187,7 +189,7 @@ def readiness(context: dict[str, Any], captures: list[ToolResponse]) -> Readines
         revision_targets = {
             c["component_id"]
             for c in context["components"]
-            if c["domain"] == "contract" and c["component_id"] in connected
+            if c["domain"] in CONTRACT_REVISION_DOMAINS and c["component_id"] in connected
         }
     revision_queries = {
         ref.component_id
@@ -289,7 +291,7 @@ def next_requests(
             revision_targets = [
                 c["component_id"]
                 for c in context["components"]
-                if c["domain"] == "contract" and c["component_id"] in connected
+                if c["domain"] in CONTRACT_REVISION_DOMAINS and c["component_id"] in connected
             ]
         core["get_changes"] = [
             query(context, "get_changes", c, wide=True) for c in revision_targets
