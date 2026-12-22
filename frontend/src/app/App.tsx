@@ -214,9 +214,9 @@ export function App() {
             : "Unavailable";
 
   return (
-    <div className="min-h-screen bg-[#F5F7F9] text-[#17212B] lg:flex">
-      {/* Desktop Deep-Graphite Sidebar */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[228px] lg:shrink-0 lg:flex-col lg:bg-[#111820] lg:text-[#F1F5F9]">
+    <div className="min-h-screen bg-[#F5F7F9] text-[#17212B]">
+      {/* Desktop Deep-Graphite Sidebar — fixed to viewport so it never scrolls with page content */}
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-[228px] lg:flex-col lg:bg-[#111820] lg:text-[#F1F5F9]">
         <div className="flex h-[56px] items-center gap-2.5 border-b border-[#1E2A36] px-4">
           {Icons.brand}
           <div className="min-w-0 leading-tight">
@@ -329,7 +329,7 @@ export function App() {
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col bg-[#F5F7F9]">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col bg-[#F5F7F9] lg:pl-[228px]">
         {/* Crisp Sticky Top Bar */}
         <header className="sticky top-0 z-30 border-b border-[#DDE3EA] bg-white/95 backdrop-blur-sm">
           <div className="flex h-[52px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-7">

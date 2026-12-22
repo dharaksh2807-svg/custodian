@@ -89,7 +89,7 @@
       sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -97,7 +97,7 @@
     color: var(--text-primary);
     font-size: 13.5px;
     line-height: 1.5;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   code,
