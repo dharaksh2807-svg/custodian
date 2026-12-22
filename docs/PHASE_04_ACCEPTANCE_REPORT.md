@@ -1,5 +1,27 @@
 # Phase 04 acceptance report
 
+## Diagnostic closure checkpoint, 22 December 2026
+
+**PARTIAL integrated technical acceptance.** Historical G04 acceptance and tags remain
+preserved. Genuine Groq T02 `7e0d63aa-9d81-41a7-af5b-5f4b697e462e` used eight tools and
+two requests in 61.087 seconds. Its first response failed the leading-candidate/rival
+contract. The repair received HTTP 413, requesting 8,093 TPM against 8,000. The stored
+host result is inconclusive at 0/100. Usage is 5,978 measured input and 2,081 output
+tokens, with unknown repair usage conservatively reserved. Earlier T02's 25/100 and
+accepted T01's separate 100/100 result remain intact.
+
+The retained v15 changes clarify typed operands, changed-owner attribution, affected
+output, timing and rivals. Final packets omit tool-selection catalogs, preserving
+all captured observations and provenance. Targeted qualification passes 106 tests,
+lint, types and the actual desktop/mobile report projection. JSON, readable report
+and export agree. Fifteen source-view checksums and historical exports match.
+The final packet reduction and strengthened candidate instructions have offline
+qualification only. Six of eight aggregate operations are used. Two remain below
+the existing three-request admission floor, so further live execution is gated.
+All three demos and the paused continuation remain preserved. Named Member 2 L09,
+Member 3 L12 and owner L13 reviews remain outstanding. Exact-commit release CI is
+required for this correction commit. No integrated PASS is claimed.
+
 Release verification, 21 December 2026. The remote annotated `phase-04-pass` tag
 resolves to `cd59c28eb47ca09cacdb291ae2ee16726b1b88ba`. Exact-commit workflow
 `50836144087` passed all seven jobs. Its annotation object is

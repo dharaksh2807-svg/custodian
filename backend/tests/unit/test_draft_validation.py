@@ -211,6 +211,54 @@ def test_repair_has_actionable_feedback_without_rejected_output(case):
     assert validate_draft(json.dumps(draft), evidence)[0].outcome == "candidate"
 
 
+def test_nullable_record_uuid_repair_identifies_fact_operand_constraint(case):
+    draft, evidence = case
+    draft["candidates"][0]["claims"][0]["object"]["record_id"] = "@0"
+    with pytest.raises(DraftRejected) as rejected:
+        validate_draft(json.dumps(draft), evidence)
+    diagnostic = rejected.value.issues[0]
+    assert diagnostic["path"][-1] == "record_id"
+    assert "uuid" in diagnostic["expected"]
+    assert "null" in diagnostic["expected"]
+    assert "@0" not in json.dumps(diagnostic)
+
+
+def test_final_packet_omits_tool_catalogs_without_losing_observations(case):
+    from custodian.agent.loop import model_evidence
+
+    _, evidence = case
+    context = {
+        "signal": {"component_id": "contract_validate", "observed": 1},
+        "metric_catalog": {"rejection_rate": ["contract_validate", "ratio"]},
+        "recorded_pipeline_components": [{"component_id": "normalize_transform"}],
+        "components": [{"component_id": "contract_validate", "domain": "contract"}],
+    }
+    captures = list(evidence.values())
+    gathering = json.loads(synthesis_packet(context, captures, "", repair_required=False))
+    final = json.loads(
+        synthesis_packet(
+            context, captures, "", repair_required=True, include_tool_catalog=False
+        )
+    )
+
+    def restore(value, strings):
+        if isinstance(value, str):
+            return value[1:] if value.startswith("@@") else strings.get(value, value)
+        if isinstance(value, list):
+            return [restore(item, strings) for item in value]
+        if isinstance(value, dict):
+            return {key: restore(item, strings) for key, item in value.items()}
+        return value
+
+    restored = restore(final, final["string_values"])
+    assert restored["incident_context"] == {"signal": context["signal"]}
+    assert restored["evidence"] == [model_evidence(capture) for capture in captures]
+    assert "metric_catalog" in gathering["incident_context"]
+    assert "recorded_pipeline_components" in gathering["incident_context"]
+    assert "components" in gathering["incident_context"]
+    assert "metric_catalog" in context and "recorded_pipeline_components" in context
+
+
 def test_string_packing_preserves_conflicts_provenance_and_literal_references(case):
     from custodian.agent.loop import compact_context
 

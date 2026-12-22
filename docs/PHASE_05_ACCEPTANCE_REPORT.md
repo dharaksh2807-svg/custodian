@@ -1,5 +1,28 @@
 # Phase 05 integrated acceptance report
 
+## Diagnostic closure checkpoint, 22 December 2026
+
+**PARTIAL integrated technical acceptance.** Original functional acceptance and tags
+remain preserved. The latest genuine Groq T02
+`7e0d63aa-9d81-41a7-af5b-5f4b697e462e` ended inconclusive at 0/100 after a candidate/rival
+contract failure and a repair HTTP 413. The earlier genuine 25/100 assessment is
+unchanged. Accepted T01 remains independently selected at 100/100.
+
+The original uncommitted nullable-UUID feedback regression and v15 instruction work
+are retained. Typed binding, producer/validator ownership, output scope, mechanism-bound
+timing and complete rival controls are explicit. Final-only catalog omission preserves
+every observation and provenance reference. The verifier, scoring policy and thresholds
+are unchanged. A deterministic replay over retained evidence supports 100/100, while
+five defective variants abstain. This is offline readiness evidence. The final changes
+have no subsequent genuine acceptance. Qualification passes 106 targeted tests, lint,
+types and the actual desktop/mobile projection. API JSON, readable report and immutable
+export agree. Historical exports and fifteen source-view checksums match.
+
+Six of eight aggregate requests are used, leaving two below the three-request admission
+floor. All three demos, the paused continuation and the gap proposal remain preserved.
+Genuine selected T02 and independent Member 3 L15 review remain mandatory. Exact-commit
+release CI is required for this correction commit. No full G05 PASS is claimed.
+
 21 December 2026 UTC. Owner Dharaksh Kataria. All monitored telemetry is synthetic.
 The implementation uses deterministic host verification. Retained Gemini outputs and
 deterministic provider fixtures are identified separately.

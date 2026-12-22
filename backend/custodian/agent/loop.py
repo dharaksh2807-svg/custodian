@@ -161,6 +161,7 @@ def synthesis_packet(
     *,
     repair_required: bool,
     repair_errors: list[dict[str, Any]] | None = None,
+    include_tool_catalog: bool = True,
 ) -> str:
     # Responses are already sanitized at the gateway. Keep every fact, ID and provenance ref.
     # Omit host-only immutable policy blobs/hashes from outbound prompts; they remain intact
@@ -170,6 +171,12 @@ def synthesis_packet(
         for k, v in context.items()
         if k not in ("verification_policy", "investigation_policy")
     }
+    if not include_tool_catalog:
+        # Final synthesis has no tools. Their catalogs stay in gathering and the
+        # immutable job context. Every captured fact and source reference stays.
+        prompt_context.pop("metric_catalog", None)
+        prompt_context.pop("recorded_pipeline_components", None)
+        prompt_context.pop("components", None)
     captures = {capture.call_id: capture for capture in responses}
     observations, strings = compact_context(
         {
@@ -533,6 +540,7 @@ class InvestigationLoop:
                         hypotheses,
                         repair_required=repair_used,
                         repair_errors=repair_errors,
+                        include_tool_catalog=False,
                     )
                 )
                 if (

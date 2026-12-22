@@ -28,3 +28,19 @@ def test_synthesis_contract_fits_released_instruction_footprint() -> None:
     # prose pushed the normal fixture beyond its unchanged conservative limit.
     for output_tokens in (2000, 4096):
         assert len(synthesis_prompt(output_tokens).encode()) <= 2118
+
+
+@pytest.mark.parametrize(
+    "prompt", [system_prompt(), synthesis_prompt()], ids=["gathering", "synthesis"]
+)
+def test_claim_bindings_cover_origin_effect_timing_and_controls(prompt: str) -> None:
+    for requirement in (
+        "operands are required",
+        "rule_violation_observed",
+        "producer_manifest",
+        "validator_id",
+        "count_equal",
+        "signal window",
+        "complete control",
+    ):
+        assert requirement in prompt

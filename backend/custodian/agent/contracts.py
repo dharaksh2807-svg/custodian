@@ -186,6 +186,7 @@ def expected_constraint(path: list[str | int]) -> str:
             "maxLength",
             "minItems",
             "maxItems",
+            "anyOf",
         )
         if k in node
     }
