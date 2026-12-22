@@ -155,7 +155,7 @@ export function DemoLabSection({
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       <PageTitle
         title="Demo Lab"
         description="Structured evaluation guide separated from operational monitoring. Inspecting retained records consumes zero model quota."

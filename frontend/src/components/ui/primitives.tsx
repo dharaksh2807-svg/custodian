@@ -8,7 +8,7 @@ export function cn(...inputs: Array<string | undefined | false | null>): string 
 
 export type Tone = "ok" | "warn" | "error" | "accent" | "neutral";
 
-/** Elevated white surface panel sitting cleanly on the #F5F7F9 canvas. */
+/** Calm elevated white surface sitting softly on the #F6F8F9 canvas. */
 export function Panel({
   children,
   className,
@@ -19,7 +19,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        "rounded-lg border border-[#DDE3EA] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
+        "rounded-[10px] border border-[#E0E6EC] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)]",
         className,
       )}
     >
@@ -28,7 +28,7 @@ export function Panel({
   );
 }
 
-/** Semantic status text with geometric marker (never relies on color alone). */
+/** Semantic status indicator with dot + crisp ink (never relies on color alone). */
 export function StatusMark({
   tone = "neutral",
   children,
@@ -52,21 +52,21 @@ export function StatusMark({
     warn: "text-[#8A4B08]",
     error: "text-[#9E1C36]",
     accent: "text-[#0F6A6E]",
-    neutral: "text-[#455464]",
+    neutral: "text-[#3F4E5E]",
   };
   const tagBg: Record<Tone, string> = {
-    ok: "border-[#BCE3CC] bg-[#F1FAF5]",
-    warn: "border-[#F2D29B] bg-[#FFF9EE]",
-    error: "border-[#F5C2CA] bg-[#FFF3F4]",
+    ok: "border-[#C2E5D0] bg-[#F1FAF5]",
+    warn: "border-[#F2D5A3] bg-[#FFF9EE]",
+    error: "border-[#F5C6CE] bg-[#FFF4F5]",
     accent: "border-[#B4D6D8] bg-[#ECF6F6]",
-    neutral: "border-[#D7DFE7] bg-[#F2F5F8]",
+    neutral: "border-[#D9E1E8] bg-[#F2F5F8]",
   };
 
   if (variant === "tag") {
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-medium leading-4 whitespace-nowrap",
+          "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-medium leading-4 whitespace-nowrap",
           tagBg[tone],
           inkColor[tone],
           className,
@@ -84,7 +84,7 @@ export function StatusMark({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 text-[12.5px] font-medium whitespace-nowrap",
         inkColor[tone],
         className,
       )}
@@ -98,12 +98,12 @@ export function StatusMark({
   );
 }
 
-/** Severity marker using distinct geometric shape + label for non-color clarity. */
+/** Severity marker using distinct geometric shape + readable label. */
 export function SeverityMark({ severity }: { severity: string }) {
   const s = severity.toLowerCase();
   if (s === "critical" || s === "high") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#9E1C36] whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#9E1C36] whitespace-nowrap">
         <svg className="h-2.5 w-2.5 shrink-0" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
           <polygon points="5,1 9,8.5 1,8.5" />
         </svg>
@@ -113,7 +113,7 @@ export function SeverityMark({ severity }: { severity: string }) {
   }
   if (s === "medium") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#8A4B08] whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#8A4B08] whitespace-nowrap">
         <svg className="h-2.5 w-2.5 shrink-0" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
           <rect x="2" y="2" width="6" height="6" transform="rotate(45 5 5)" />
         </svg>
@@ -122,7 +122,7 @@ export function SeverityMark({ severity }: { severity: string }) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#455464] whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#3F4E5E] whitespace-nowrap">
       <svg className="h-2.5 w-2.5 shrink-0" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
         <circle cx="5" cy="5" r="3" />
       </svg>
@@ -131,6 +131,7 @@ export function SeverityMark({ severity }: { severity: string }) {
   );
 }
 
+/** Quiet neutral metadata tag — never fights status pills for attention. */
 export function Tag({
   children,
   className,
@@ -141,7 +142,7 @@ export function Tag({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded border border-[#DDE3EA] bg-[#F4F6F8] px-1.5 py-0.5 text-[11px] font-medium leading-4 text-[#455464] whitespace-nowrap",
+        "inline-flex items-center rounded bg-[#EEF2F4] px-2 py-0.5 text-[12px] font-medium leading-4 text-[#3F4E5E] whitespace-nowrap",
         className,
       )}
     >
@@ -177,7 +178,7 @@ export function ConfidenceMeter({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={clamped}
-      className="grid grid-cols-10 gap-1"
+      className="grid max-w-[168px] grid-cols-10 gap-1"
     >
       {Array.from({ length: 10 }, (_, idx) => (
         <span
@@ -216,17 +217,17 @@ export function Button({
 }) {
   const variants = {
     default:
-      "border border-[#C9D2DC] bg-white text-[#17212B] hover:bg-[#F5F7F9] hover:border-[#A8B4C2] shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
+      "border border-[#CFD7E0] bg-white text-[#141E26] hover:bg-[#F6F8F9] hover:border-[#AEBAC6]",
     primary:
-      "border border-[#0F6A6E] bg-[#0F6A6E] text-white hover:bg-[#0B5356] shadow-[0_1px_2px_rgba(15,106,110,0.22)]",
+      "border border-[#0F6A6E] bg-[#0F6A6E] text-white hover:bg-[#0B5356]",
     ghost:
-      "border border-transparent bg-transparent text-[#455464] hover:bg-[#EAEFF4] hover:text-[#17212B]",
+      "border border-transparent bg-transparent text-[#3F4E5E] hover:bg-[#ECF0F3] hover:text-[#141E26]",
     link:
       "border border-transparent bg-transparent p-0 text-[#0F6A6E] hover:text-[#0B5356] hover:underline",
   };
   const sizes = {
-    sm: variant === "link" ? "text-xs" : "h-7 px-2.5 text-xs",
-    md: variant === "link" ? "text-[13px]" : "h-8 px-3 text-[13px]",
+    sm: variant === "link" ? "text-[13px]" : "h-8 px-3 text-[13px]",
+    md: variant === "link" ? "text-[14px]" : "h-9 px-3.5 text-[14px]",
   };
   return (
     <button
@@ -257,19 +258,19 @@ export function PageTitle({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#17212B] leading-8">
+        <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#141E26] leading-8">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 text-[13px] text-[#576675] leading-5">
+          <p className="mt-1.5 text-[14px] text-[#5A6A79] leading-5">
             {description}
           </p>
         )}
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
       )}
     </div>
   );
@@ -318,7 +319,7 @@ export function InfoTooltip({
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onClick={() => setOpen((p) => !p)}
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#CFD7E0] bg-white text-[9.5px] font-semibold text-[#576675] transition-colors hover:border-[#0F6A6E] hover:text-[#0F6A6E]"
+        className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#CFD7E0] text-[10px] font-semibold text-[#5A6A79] transition-colors hover:border-[#0F6A6E] hover:text-[#0F6A6E]"
       >
         ?
       </button>
@@ -326,7 +327,7 @@ export function InfoTooltip({
         <span
           id={id}
           role="tooltip"
-          className="absolute bottom-full right-0 z-50 mb-2 w-60 rounded-md border border-[#1E2A36] bg-[#17212B] px-2.5 py-2 text-left text-[11px] font-normal leading-4 text-[#F1F5F9] shadow-[0_8px_24px_rgba(17,24,32,0.22)] sm:left-1/2 sm:right-auto sm:-translate-x-1/2"
+          className="absolute bottom-full right-0 z-50 mb-2 w-64 rounded-md bg-[#141E26] px-3 py-2 text-left text-[12px] font-normal leading-4 text-[#F4F7F7] shadow-[0_8px_24px_rgba(17,24,32,0.22)] sm:left-1/2 sm:right-auto sm:-translate-x-1/2"
         >
           {text}
         </span>
@@ -335,7 +336,7 @@ export function InfoTooltip({
   );
 }
 
-/** Crisp horizontal progress meter with optional reserve line marker. */
+/** Clean horizontal capacity meter with optional reserve tick. */
 export function CapacityBar({
   label,
   value,
@@ -353,12 +354,12 @@ export function CapacityBar({
   const fill =
     pct >= 90 ? "bg-[#C82845]" : pct >= 80 ? "bg-[#C46E12]" : "bg-[#0F6A6E]";
   return (
-    <div className="space-y-1.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs">
-        <span className="text-[#455464]">{label}</span>
-        <span className="shrink-0 font-medium text-[#17212B] tabular-nums whitespace-nowrap">
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
+        <span className="text-[#3F4E5E]">{label}</span>
+        <span className="shrink-0 font-semibold text-[#141E26] tabular-nums whitespace-nowrap">
           {display}{" "}
-          <span className="font-normal text-[#576675]">({pct.toFixed(1)}%)</span>
+          <span className="font-normal text-[#5A6A79]">({pct.toFixed(1)}%)</span>
         </span>
       </div>
       <div className="relative h-1.5 overflow-hidden rounded-full bg-[#E6EBF0]">
@@ -389,9 +390,9 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#CFD7E0] bg-[#F8FAFB] px-6 py-10 text-center">
-      <p className="text-[13.5px] font-medium text-[#17212B]">{title}</p>
-      <p className="mt-1 max-w-md text-xs leading-5 text-[#576675]">
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#CFD7E0] bg-[#F8FAFB] px-6 py-12 text-center">
+      <p className="text-[14px] font-semibold text-[#141E26]">{title}</p>
+      <p className="mt-1.5 max-w-md text-[13px] leading-5 text-[#5A6A79]">
         {description}
       </p>
       {action && <div className="mt-4">{action}</div>}
@@ -411,16 +412,16 @@ export function Notice({
   role?: "alert" | "status" | "note";
 }) {
   const styles = {
-    warn: "border-[#F2D29B] border-l-[3px] border-l-[#C46E12] bg-[#FFF9EE] text-[#78350F]",
-    error: "border-[#F5C2CA] border-l-[3px] border-l-[#C82845] bg-[#FFF3F4] text-[#881337]",
-    ok: "border-[#BCE3CC] border-l-[3px] border-l-[#168449] bg-[#F1FAF5] text-[#14532D]",
-    neutral: "border-[#DDE3EA] border-l-[3px] border-l-[#758494] bg-white text-[#455464]",
+    warn: "border-l-[#C46E12] bg-[#FFF9EE] text-[#7A4107]",
+    error: "border-l-[#C82845] bg-[#FFF4F5] text-[#8A182E]",
+    ok: "border-l-[#168449] bg-[#F1FAF5] text-[#14532D]",
+    neutral: "border-l-[#758494] bg-[#F2F5F8] text-[#3F4E5E]",
   };
   return (
     <div
       role={role}
       className={cn(
-        "rounded-md border px-3.5 py-2.5 text-xs leading-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]",
+        "rounded-md border-l-[3px] px-4 py-2.5 text-[13px] leading-5",
         styles[tone],
       )}
     >
@@ -434,10 +435,10 @@ export function LoadingRow({ label }: { label: string }) {
   return (
     <div
       role="status"
-      className="flex items-center gap-2.5 py-8 text-xs text-[#576675]"
+      className="flex items-center gap-2.5 py-8 text-[13px] text-[#5A6A79]"
     >
       <span
-        className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#DDE3EA] border-t-[#0F6A6E]"
+        className="h-4 w-4 animate-spin rounded-full border-2 border-[#DDE3EA] border-t-[#0F6A6E]"
         aria-hidden="true"
       />
       <span>{label}</span>
@@ -445,7 +446,7 @@ export function LoadingRow({ label }: { label: string }) {
   );
 }
 
-/* Unified crisp stroke iconography — consistent 1.65 stroke weight */
+/* Unified crisp stroke iconography */
 export const Icons = {
   brand: (
     <svg className="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -488,7 +489,7 @@ export const Icons = {
     </svg>
   ),
   search: (
-    <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
     </svg>
@@ -528,20 +529,25 @@ export const Icons = {
       <path d="m9 6 6 6-6 6" />
     </svg>
   ),
+  filter: (
+    <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 6h16M7 12h10M10 18h4" />
+    </svg>
+  ),
   code: (
-    <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="m8 7-5 5 5 5" />
       <path d="m16 7 5 5-5 5" />
     </svg>
   ),
   shieldCheck: (
-    <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 3l8 3.5V12c0 4.8-3.4 8.2-8 9.5C7.4 20.2 4 16.8 4 12V6.5L12 3Z" />
       <path d="m9 12 2 2 4-4" />
     </svg>
   ),
   shuffle: (
-    <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M16 3h5v5" />
       <path d="M4 20 21 3" />
       <path d="M21 16v5h-5" />
@@ -550,7 +556,7 @@ export const Icons = {
     </svg>
   ),
   table: (
-    <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="3" y="4" width="18" height="16" rx="2" />
       <path d="M3 10h18" />
       <path d="M9 10v10" />

@@ -28,7 +28,7 @@ export function TimeSeriesChart({
   yMaxFixed,
   referenceLine,
   formatValue,
-  height = 204,
+  height = 220,
   compact = false,
   fillPrimary = false,
 }: {
@@ -50,11 +50,11 @@ export function TimeSeriesChart({
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const gradId = useId().replace(/:/g, "");
   const count = labels.length;
-  const width = compact ? 420 : 560;
-  const padLeft = compact ? 36 : 44;
+  const width = compact ? 440 : 580;
+  const padLeft = compact ? 42 : 48;
   const padRight = 14;
-  const padTop = 14;
-  const padBottom = 26;
+  const padTop = 16;
+  const padBottom = 28;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
@@ -103,7 +103,7 @@ export function TimeSeriesChart({
       : count <= 5
         ? labels.map((_, i) => i)
         : compact
-          ? [0, Math.floor((count - 1) / 2), count - 1]
+          ? [0, count - 1]
           : [
               0,
               Math.floor((count - 1) / 3),
@@ -127,43 +127,37 @@ export function TimeSeriesChart({
   const activePct = activeIdx !== null ? (xFor(activeIdx) / width) * 100 : 0;
 
   return (
-    <div className="rounded-lg border border-[#DDE3EA] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <div className="rounded-[10px] border border-[#E0E6EC] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <h3
-              className={
-                compact
-                  ? "text-[13px] font-semibold tracking-[-0.01em] text-[#17212B]"
-                  : "text-[13.5px] font-semibold tracking-[-0.01em] text-[#17212B]"
-              }
-            >
+            <h3 className="text-[14.5px] font-semibold text-[#141E26]">
               {title}
             </h3>
             {tooltip && <InfoTooltip text={tooltip} label={`About ${title}`} />}
           </div>
           {subtitle && (
-            <p className="mt-0.5 text-[11px] text-[#576675]">{subtitle}</p>
+            <p className="mt-0.5 text-[12.5px] text-[#5A6A79]">{subtitle}</p>
           )}
         </div>
         <div className="flex flex-col items-end gap-1">
           {headerValue && (
-            <span className="text-[13.5px] font-semibold text-[#17212B] tabular-nums whitespace-nowrap">
+            <span className="text-[16px] font-semibold text-[#141E26] tabular-nums whitespace-nowrap">
               {headerValue}
             </span>
           )}
-          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+          <div className="flex flex-wrap items-center justify-end gap-x-3.5 gap-y-1">
             {series.map((s) => (
               <span
                 key={s.key}
-                className="inline-flex items-center gap-1.5 text-[11px] text-[#455464]"
+                className="inline-flex items-center gap-1.5 text-[12px] text-[#3F4E5E]"
               >
                 <span
                   className="inline-block rounded-full"
                   style={{
                     backgroundColor: s.color,
-                    height: s.type === "bar" ? "6px" : "2.5px",
-                    width: s.type === "bar" ? "6px" : "10px",
+                    height: s.type === "bar" ? "7px" : "2.5px",
+                    width: s.type === "bar" ? "7px" : "10px",
                   }}
                   aria-hidden="true"
                 />
@@ -176,13 +170,13 @@ export function TimeSeriesChart({
 
       {count === 0 || allValues.length === 0 ? (
         <div
-          className="mt-3 flex items-center justify-center rounded-md border border-dashed border-[#CFD7E0] bg-[#F8FAFB] text-xs text-[#576675]"
+          className="mt-4 flex items-center justify-center rounded-md border border-dashed border-[#CFD7E0] bg-[#F8FAFB] text-[13px] text-[#5A6A79]"
           style={{ height: `${height - 20}px` }}
         >
           No observations in this window range.
         </div>
       ) : (
-        <div className="mt-2.5">
+        <div className="mt-3.5">
           <div className="relative">
             <svg
               viewBox={`0 0 ${width} ${height}`}
@@ -194,13 +188,13 @@ export function TimeSeriesChart({
               {primaryLine && (
                 <defs>
                   <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={primaryLine.color} stopOpacity="0.11" />
+                    <stop offset="0%" stopColor={primaryLine.color} stopOpacity="0.09" />
                     <stop offset="100%" stopColor={primaryLine.color} stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
               )}
 
-              {/* Horizontal gridlines */}
+              {/* Calm horizontal gridlines */}
               {yTicks.map((tick, idx) => {
                 const y = yFor(tick);
                 return (
@@ -210,15 +204,15 @@ export function TimeSeriesChart({
                       x2={width - padRight}
                       y1={y}
                       y2={y}
-                      stroke={idx === 0 ? "#CFD7E0" : "#E8EDF2"}
+                      stroke={idx === 0 ? "#D0D8E0" : "#EBF0F4"}
                       strokeWidth="1"
                     />
                     <text
-                      x={padLeft - 7}
-                      y={y + 3.2}
+                      x={padLeft - 8}
+                      y={y + 3.5}
                       textAnchor="end"
-                      fill="#576675"
-                      fontSize="9.5"
+                      fill="#5A6A79"
+                      fontSize="11"
                       className="tabular-nums"
                     >
                       {fmt(tick)}
@@ -227,7 +221,7 @@ export function TimeSeriesChart({
                 );
               })}
 
-              {/* Optional horizontal threshold reference line */}
+              {/* Threshold reference line */}
               {referenceLine && (
                 <g>
                   <line
@@ -236,16 +230,16 @@ export function TimeSeriesChart({
                     y1={yFor(referenceLine.value)}
                     y2={yFor(referenceLine.value)}
                     stroke={referenceLine.color ?? "#C46E12"}
-                    strokeWidth="1.1"
+                    strokeWidth="1.2"
                     strokeDasharray="4 3"
                     opacity="0.8"
                   />
                   <text
                     x={width - padRight - 2}
-                    y={yFor(referenceLine.value) + 11}
+                    y={yFor(referenceLine.value) + 13}
                     textAnchor="end"
                     fill="#8A4B08"
-                    fontSize="9"
+                    fontSize="10.5"
                     fontWeight="500"
                     className="tabular-nums"
                   >
@@ -263,15 +257,15 @@ export function TimeSeriesChart({
                   textAnchor={
                     idx === 0 ? "start" : idx === count - 1 ? "end" : "middle"
                   }
-                  fill="#576675"
-                  fontSize="9.5"
+                  fill="#5A6A79"
+                  fontSize="11"
                   className="tabular-nums"
                 >
                   {labels[idx] ?? ""}
                 </text>
               ))}
 
-              {/* Subtle unsmoothed area under primary line when requested */}
+              {/* Subtle unsmoothed area under primary line */}
               {primaryLine &&
                 (() => {
                   const baseY = padTop + plotH;
@@ -330,7 +324,7 @@ export function TimeSeriesChart({
                 }),
               )}
 
-              {/* Unsmoothed linear measured line series (gaps remain broken on null) */}
+              {/* Unsmoothed linear line series */}
               {lineSeries.map((s) => {
                 const segments: string[] = [];
                 let current: string[] = [];
@@ -348,7 +342,6 @@ export function TimeSeriesChart({
                 });
                 if (current.length > 0) segments.push(current.join(" "));
 
-                // Terminal point marker on non-dashed primary lines
                 let lastValidIdx = -1;
                 for (let i = s.values.length - 1; i >= 0; i--) {
                   const v = s.values[i];
@@ -366,7 +359,7 @@ export function TimeSeriesChart({
                         d={d}
                         fill="none"
                         stroke={s.color}
-                        strokeWidth={compact ? "1.65" : "1.8"}
+                        strokeWidth={compact ? "1.8" : "2"}
                         strokeLinejoin="miter"
                         strokeLinecap="butt"
                         strokeDasharray={s.dashed ? "4 3" : undefined}
@@ -379,7 +372,7 @@ export function TimeSeriesChart({
                         <circle
                           cx={xFor(lastValidIdx)}
                           cy={yFor(s.values[lastValidIdx] as number)}
-                          r="2.6"
+                          r="2.8"
                           fill={s.color}
                         />
                       )}
@@ -389,7 +382,7 @@ export function TimeSeriesChart({
                         <circle
                           cx={xFor(activeIdx)}
                           cy={yFor(s.values[activeIdx] as number)}
-                          r="3.4"
+                          r="3.6"
                           fill="#FFFFFF"
                           stroke={s.color}
                           strokeWidth="2"
@@ -399,7 +392,7 @@ export function TimeSeriesChart({
                 );
               })}
 
-              {/* Active crosshair */}
+              {/* Crosshair */}
               {activeIdx !== null && (
                 <line
                   x1={xFor(activeIdx)}
@@ -434,27 +427,27 @@ export function TimeSeriesChart({
               })}
             </svg>
 
-            {/* Dark-slate floating popover tooltip anchored inside the plot bounds */}
+            {/* Floating popover tooltip */}
             {activeIdx !== null && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-2 z-20 min-w-[144px] rounded-md border border-[#2B3744] bg-[#17212B]/96 px-3 py-2 text-[11px] text-[#F1F5F9] shadow-[0_8px_24px_rgba(17,24,32,0.24)] tabular-nums"
+                className="pointer-events-none absolute top-2 z-20 min-w-[156px] rounded-md bg-[#141E26]/96 px-3.5 py-2.5 text-[12px] text-[#F4F7F7] shadow-[0_8px_24px_rgba(17,24,32,0.22)] tabular-nums"
                 style={
                   activePct > 62
                     ? { right: `${Math.max(2, 100 - activePct + 2)}%` }
                     : { left: `${Math.max(2, activePct + 2)}%` }
                 }
               >
-                <p className="mb-1 border-b border-[#2B3744] pb-1 font-mono text-[10px] font-medium text-[#B2C0CE]">
-                  {labels[activeIdx]} UTC (logical)
+                <p className="mb-1.5 border-b border-white/15 pb-1 font-mono text-[11px] font-medium text-[#CBD5E1]">
+                  {labels[activeIdx]} UTC
                 </p>
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   {series.map((s) => {
                     const v = s.values[activeIdx];
                     return (
                       <div
                         key={s.key}
-                        className="flex items-center justify-between gap-3"
+                        className="flex items-center justify-between gap-4"
                       >
                         <span className="inline-flex items-center gap-1.5 text-[#CBD5E1]">
                           <span
@@ -477,23 +470,23 @@ export function TimeSeriesChart({
           </div>
 
           {!compact && (
-            <div className="mt-1.5 flex min-h-[24px] flex-wrap items-center justify-between gap-2 border-t border-[#E6EBF0] pt-2 text-[11px] tabular-nums">
+            <div className="mt-2.5 flex min-h-[26px] flex-wrap items-center justify-between gap-2 border-t border-[#EAEEF2] pt-2.5 text-[12px] tabular-nums">
               {activeIdx !== null ? (
                 <>
-                  <span className="font-mono text-[#455464]">
+                  <span className="font-mono text-[#3F4E5E]">
                     {labels[activeIdx]} UTC (logical)
                   </span>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
                     {series.map((s) => {
                       const v = s.values[activeIdx];
                       return (
-                        <span key={s.key} className="inline-flex items-center gap-1">
+                        <span key={s.key} className="inline-flex items-center gap-1.5">
                           <span
                             className="h-1.5 w-1.5 rounded-full"
                             style={{ backgroundColor: s.color }}
                           />
-                          <span className="text-[#576675]">{s.label}</span>
-                          <span className="font-medium text-[#17212B]">
+                          <span className="text-[#5A6A79]">{s.label}</span>
+                          <span className="font-semibold text-[#141E26]">
                             {v !== null && v !== undefined
                               ? `${fmt(v)}${unit}`
                               : "—"}
@@ -505,16 +498,16 @@ export function TimeSeriesChart({
                 </>
               ) : (
                 <>
-                  <span className="text-[#576675]">
+                  <span className="text-[#5A6A79]">
                     Hover or focus to inspect window values
                   </span>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[#455464]">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[#3F4E5E]">
                     {series.map((s) => {
                       const last = s.values[s.values.length - 1];
                       return (
                         <span key={s.key}>
                           {s.label}{" "}
-                          <strong className="font-semibold text-[#17212B]">
+                          <strong className="font-semibold text-[#141E26]">
                             {last !== null && last !== undefined
                               ? `${fmt(last)}${unit}`
                               : "—"}

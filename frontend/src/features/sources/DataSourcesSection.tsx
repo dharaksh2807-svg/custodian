@@ -61,7 +61,7 @@ export function DataSourcesSection() {
   }, [refreshTick]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       <PageTitle
         title="Data Sources"
         description="Connected environment, verified read-only permissions, provider configuration, and explicit integration boundaries."
@@ -94,7 +94,7 @@ export function DataSourcesSection() {
                 <dd className="mt-1">
                   <StatusMark
                     tone={data.source.read_only_enforced ? "ok" : "error"}
-                    className="text-[14px] font-semibold"
+                    className="text-[15px] font-semibold"
                   >
                     {data.source.read_only_enforced
                       ? "Read-only enforced"
@@ -103,36 +103,36 @@ export function DataSourcesSection() {
                 </dd>
               </div>
               <div className="border-l border-[#E6EBF0] px-4 py-3 sm:border-l-0">
-                <dt className="text-[11px] font-medium text-[#576675]">
+                <dt className="text-[12px] font-medium text-[#5A6A79]">
                   Granted views
                 </dt>
-                <dd className="mt-1 text-[16px] font-semibold text-[#17212B] tabular-nums">
+                <dd className="mt-1 text-[20px] font-semibold text-[#141E26] tabular-nums">
                   {data.source.views.length}{" "}
-                  <span className="text-[11.5px] font-normal text-[#576675]">
+                  <span className="text-[12.5px] font-normal text-[#5A6A79]">
                     SELECT only
                   </span>
                 </dd>
               </div>
               <div className="px-4 py-3">
-                <dt className="text-[11px] font-medium text-[#576675]">
+                <dt className="text-[12px] font-medium text-[#5A6A79]">
                   Investigation tools
                 </dt>
-                <dd className="mt-1 text-[16px] font-semibold text-[#17212B] tabular-nums">
+                <dd className="mt-1 text-[20px] font-semibold text-[#141E26] tabular-nums">
                   {data.tools.length}{" "}
-                  <span className="text-[11.5px] font-normal text-[#576675]">
+                  <span className="text-[12.5px] font-normal text-[#5A6A79]">
                     no write tools
                   </span>
                 </dd>
               </div>
               <div className="border-l border-[#E6EBF0] px-4 py-3 sm:border-l-0">
-                <dt className="text-[11px] font-medium text-[#576675]">
+                <dt className="text-[12px] font-medium text-[#5A6A79]">
                   AI providers
                 </dt>
-                <dd className="mt-1 text-[16px] font-semibold text-[#17212B] tabular-nums">
+                <dd className="mt-1 text-[20px] font-semibold text-[#141E26] tabular-nums">
                   {data.runtime_policy.providers
                     ? `${data.runtime_policy.providers.filter((p) => p.configured).length}/${data.runtime_policy.providers.length}`
                     : "1"}{" "}
-                  <span className="text-[11.5px] font-normal text-[#576675]">
+                  <span className="text-[12.5px] font-normal text-[#5A6A79]">
                     configured
                   </span>
                 </dd>

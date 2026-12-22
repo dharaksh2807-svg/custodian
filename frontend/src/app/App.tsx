@@ -319,54 +319,40 @@ export function App() {
       {/* Main Column */}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col bg-[#F5F7F9] lg:pl-[228px]">
         {/* Crisp Sticky Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-[#DDE3EA] bg-white/95 backdrop-blur-sm">
-          <div className="flex h-[52px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-7">
+        <header className="sticky top-0 z-30 border-b border-[#E0E6EC] bg-white/95 backdrop-blur-sm">
+          <div className="flex h-[56px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
             {/* Left: Mobile Brand or Desktop Breadcrumb */}
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="flex items-center gap-2 lg:hidden">
                 {Icons.brand}
-                <h1 className="text-[13.5px] font-semibold tracking-[0.05em] text-[#17212B]">
+                <h1 className="text-[14px] font-semibold tracking-[0.05em] text-[#141E26]">
                   CUSTODIAN
                 </h1>
               </div>
-              <div className="hidden items-center gap-2 text-[13px] lg:flex">
-                <span className="font-medium text-[#576675]">LogiFlow</span>
-                <span className="text-[#C5CED8]" aria-hidden="true">/</span>
-                <span className="font-semibold text-[#17212B]">
+              <div className="hidden items-center gap-2 text-[14px] lg:flex">
+                <span className="text-[#5A6A79]">LogiFlow</span>
+                <span className="text-[#C8D2DC]" aria-hidden="true">/</span>
+                <span className="font-semibold text-[#141E26]">
                   {NAV_LABELS[nav]}
-                </span>
-                <span className="ml-1 rounded border border-[#DDE3EA] bg-[#F4F6F8] px-1.5 py-0.5 text-[10px] font-medium text-[#576675]">
-                  Synthetic
                 </span>
               </div>
             </div>
 
-            {/* Right: Runtime Status & Refresh */}
-            <div className="flex items-center gap-2.5">
-              <div className="hidden items-center gap-2.5 rounded-md border border-[#E6EBF0] bg-[#F8FAFB] px-2.5 py-1 text-[11.5px] text-[#576675] sm:flex">
-                <StatusMark tone={liveTone}>{liveLabel}</StatusMark>
+            {/* Right: Quiet Runtime Status & Refresh */}
+            <div className="flex items-center gap-3">
+              <div className="hidden items-center gap-2.5 text-[13px] text-[#5A6A79] sm:flex">
+                <StatusMark tone={liveTone} className="text-[13px]">
+                  {liveLabel}
+                </StatusMark>
                 {platform?.freshness_seconds !== undefined && (
-                  <>
-                    <span className="text-[#CFD7E0]" aria-hidden="true">·</span>
-                    <span className="tabular-nums text-[#455464]">
-                      {formatAgeSeconds(platform.freshness_seconds)}
-                    </span>
-                  </>
+                  <span className="tabular-nums text-[#5A6A79]">
+                    {formatAgeSeconds(platform.freshness_seconds)}
+                  </span>
                 )}
-                {conn.kind === "connected" && (
-                  <>
-                    <span className="text-[#CFD7E0]" aria-hidden="true">·</span>
-                    <span
-                      className={cn(
-                        "font-medium",
-                        conn.ready.provider_mode === "mock"
-                          ? "text-[#8A4B08]"
-                          : "text-[#0F6A6E]",
-                      )}
-                    >
-                      {conn.ready.provider_mode === "mock" ? "Mock AI" : "Live AI"}
-                    </span>
-                  </>
+                {conn.kind === "connected" && conn.ready.provider_mode === "mock" && (
+                  <span className="rounded bg-[#FFF9EE] px-2 py-0.5 text-[12px] font-medium text-[#8A4B08]">
+                    Mock AI
+                  </span>
                 )}
               </div>
               <Button
@@ -385,7 +371,7 @@ export function App() {
           {/* Mobile / Tablet Underline Navigation */}
           <nav
             aria-label="Mobile navigation"
-            className="flex gap-1 overflow-x-auto border-t border-[#E6EBF0] bg-white px-3 lg:hidden"
+            className="flex gap-2 overflow-x-auto border-t border-[#EAEEF2] bg-white px-4 lg:hidden"
           >
             {NAV_ITEMS.map((item) => {
               const active = nav === item.id;
@@ -396,10 +382,10 @@ export function App() {
                   aria-current={active ? "page" : undefined}
                   onClick={() => navigate(item.id)}
                   className={cn(
-                    "inline-flex h-9 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
+                    "inline-flex h-10 shrink-0 items-center gap-1.5 border-b-2 px-2 text-[13px] font-medium whitespace-nowrap transition-colors",
                     active
                       ? "border-[#0F6A6E] text-[#0F6A6E]"
-                      : "border-transparent text-[#576675] hover:text-[#17212B]",
+                      : "border-transparent text-[#5A6A79] hover:text-[#141E26]",
                   )}
                 >
                   {item.label}
@@ -409,8 +395,8 @@ export function App() {
           </nav>
         </header>
 
-        {/* Workspace Canvas */}
-        <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-7">
+        {/* Airy Workspace Canvas */}
+        <main className="mx-auto w-full max-w-[1480px] flex-1 px-5 py-7 sm:px-8 sm:py-8 lg:px-10">
           {conn.kind === "loading" && (
             <LoadingRow label="Checking backend health and readiness endpoints…" />
           )}
@@ -458,8 +444,8 @@ export function App() {
           )}
         </main>
 
-        <footer className="border-t border-[#DDE3EA] bg-white/60 px-4 py-3 text-[11px] text-[#576675] sm:px-6 lg:px-7">
-          <div className="mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-2">
+        <footer className="border-t border-[#E0E6EC] px-5 py-4 text-[12px] text-[#5A6A79] sm:px-8 lg:px-10">
+          <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-2">
             <span>
               Synthetic LogiFlow environment · No proprietary FedEx or customer
               data.

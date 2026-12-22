@@ -12,21 +12,21 @@
   --text-sidebar-secondary: #a4b8ba;
   --text-sidebar-muted: #829a9d;
 
-  --bg-canvas: #f5f7f9;
+  --bg-canvas: #f6f8f9;
   --bg-surface: #ffffff;
   --bg-subtle: #f8fafb;
-  --bg-muted: #eef2f5;
+  --bg-muted: #eef2f4;
   --bg-code: #f4f6f8;
 
-  /* Borders */
-  --border-subtle: #e6ebf0;
-  --border-default: #dde3ea;
-  --border-strong: #c5ced8;
+  /* Hairline Borders — deliberately soft so data breathes */
+  --border-subtle: #eaeef2;
+  --border-default: #e0e6ec;
+  --border-strong: #c8d2dc;
 
-  /* Ink (WCAG 2.2 AA+ against #FFFFFF and #F5F7F9) */
-  --text-primary: #17212b;
-  --text-secondary: #455464;
-  --text-muted: #576675;
+  /* Ink (WCAG 2.2 AA+ against #FFFFFF and #F6F8F9) */
+  --text-primary: #141e26;
+  --text-secondary: #3f4e5e;
+  --text-muted: #5a6a79;
 
   /* Brand accent: Mineral Teal */
   --accent: #0f6a6e;
@@ -39,22 +39,22 @@
   --ok-ink: #15633a;
   --ok-dot: #168449;
   --ok-bg: #f1faf5;
-  --ok-border: #bce3cc;
+  --ok-border: #c2e5d0;
 
   --warn-ink: #8a4b08;
   --warn-dot: #c46e12;
   --warn-bg: #fff9ee;
-  --warn-border: #f2d29b;
+  --warn-border: #f2d5a3;
 
   --error-ink: #9e1c36;
   --error-dot: #c82845;
-  --error-bg: #fff3f4;
-  --error-border: #f5c2ca;
+  --error-bg: #fff4f5;
+  --error-border: #f5c6ce;
 
-  --neutral-ink: #455464;
+  --neutral-ink: #3f4e5e;
   --neutral-dot: #758494;
   --neutral-bg: #f2f5f8;
-  --neutral-border: #d7dfe7;
+  --neutral-border: #d9e1e8;
 
   /* Chart tokens */
   --chart-teal: #0f6a6e;
@@ -62,16 +62,16 @@
   --chart-amber: #c46e12;
   --chart-red: #c82845;
   --chart-slate: #526375;
-  --chart-grid: #e8edf2;
-  --chart-baseline: #cfd7e0;
-  --chart-axis: #576675;
+  --chart-grid: #ebf0f4;
+  --chart-baseline: #d0d8e0;
+  --chart-axis: #5a6a79;
 
   /* Radii & Depth */
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 8px;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-popover: 0 8px 24px rgba(17, 24, 32, 0.16);
+  --radius-lg: 10px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.035);
+  --shadow-popover: 0 8px 24px rgba(17, 24, 32, 0.18);
 }
 
 @layer base {
@@ -79,23 +79,24 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family:
-      "Inter",
-      ui-sans-serif,
       -apple-system,
       BlinkMacSystemFont,
+      "SF Pro Text",
       "Segoe UI",
       Roboto,
       "Helvetica Neue",
+      Arial,
       sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.5;
     overflow-x: clip;
   }
