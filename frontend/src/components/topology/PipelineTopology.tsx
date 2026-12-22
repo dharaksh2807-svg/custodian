@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { ComponentSummary, DependencyEdge } from "../../types/api";
 import { humanizeCode } from "../../lib/format";
-import { Button, StatusMark, cn, type Tone } from "../ui/primitives";
+import { Button, Icons, StatusMark, cn, type Tone } from "../ui/primitives";
 
 const CANONICAL_ORDER = [
   "source_api",
@@ -10,6 +10,14 @@ const CANONICAL_ORDER = [
   "normalize_transform",
   "tracking_mart",
 ];
+
+const STAGE_ICONS: Record<string, ReactNode> = {
+  source_api: Icons.code,
+  raw_ingest: Icons.sources,
+  contract_validate: Icons.shieldCheck,
+  normalize_transform: Icons.shuffle,
+  tracking_mart: Icons.table,
+};
 
 const STAGE_DESCRIPTIONS: Record<string, string> = {
   source_api:
@@ -37,11 +45,11 @@ function toneForStatus(status: ComponentSummary["status"]): Tone {
   }
 }
 
-function topBorderForStatus(status: ComponentSummary["status"], selected: boolean): string {
-  if (status === "degraded") return "border-t-[#BE123C]";
-  if (status === "stale") return "border-t-[#B45309]";
-  if (selected) return "border-t-[#0F6A6E]";
-  return "border-t-[#15803D]";
+function barColorForStatus(status: ComponentSummary["status"]): string {
+  if (status === "degraded") return "bg-[#C82845]";
+  if (status === "stale") return "bg-[#C46E12]";
+  if (status === "healthy") return "bg-[#168449]";
+  return "bg-[#8A99A8]";
 }
 
 function orderComponents(
@@ -106,7 +114,7 @@ export function PipelineTopology({
 
   if (ordered.length === 0) {
     return (
-      <div className="rounded-md border border-dashed border-[#D5DAE0] bg-[#FAFBFB] px-5 py-6 text-center text-xs text-[#5D6673]">
+      <div className="rounded-md border border-dashed border-[#CFD7E0] bg-[#F8FAFB] px-5 py-6 text-center text-xs text-[#576675]">
         No active component observations returned.
       </div>
     );
@@ -133,55 +141,72 @@ export function PipelineTopology({
                 aria-pressed={isSelected}
                 onClick={() => setSelectedId(comp.component_id)}
                 className={cn(
-                  "flex h-full w-full flex-col justify-between rounded-md border border-t-2 px-3 py-2.5 text-left transition-colors duration-150 lg:min-w-0",
-                  topBorderForStatus(comp.status, isSelected),
+                  "flex h-full w-full flex-col justify-between overflow-hidden rounded-lg border text-left transition-all duration-150 lg:min-w-0",
                   isSelected
-                    ? "border-[#BDDADD] bg-[#F5FAFA]"
-                    : "border-[#E3E6EA] bg-white hover:bg-[#FAFBFB]",
+                    ? "border-[#0F6A6E] bg-[#F3FAFA] ring-1 ring-[#0F6A6E]/25 shadow-[0_2px_6px_rgba(15,106,110,0.08)]"
+                    : "border-[#DDE3EA] bg-white hover:border-[#B4C0CC] hover:bg-[#F8FAFB]",
                 )}
               >
-                <div>
+                <div className="p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[10px] font-medium uppercase tracking-[0.04em] text-[#5D6673]">
-                      {humanizeCode(comp.domain)}
+                    <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.05em] text-[#576675]">
+                      <span
+                        className={
+                          isSelected ? "text-[#0F6A6E]" : "text-[#758494]"
+                        }
+                      >
+                        {STAGE_ICONS[comp.component_id] ?? Icons.overview}
+                      </span>
+                      <span className="truncate">{humanizeCode(comp.domain)}</span>
                     </span>
-                    <StatusMark tone={tone} className="text-[10px]">
-                      {comp.status === "healthy" ? "OK" : humanizeCode(comp.status)}
+                    <StatusMark tone={tone} className="text-[10.5px]">
+                      {comp.status === "healthy"
+                        ? "OK"
+                        : humanizeCode(comp.status)}
                     </StatusMark>
                   </div>
-                  <p className="mt-1 truncate font-mono text-[12px] font-semibold text-[#111318]">
+                  <p className="mt-1.5 truncate font-mono text-[12.5px] font-semibold text-[#17212B]">
                     {comp.component_id}
                   </p>
+
+                  <dl className="mt-2.5 space-y-1 border-t border-[#E6EBF0] pt-2 text-[11px] tabular-nums">
+                    {comp.metrics.slice(0, 3).map((m) => (
+                      <div
+                        key={m.label}
+                        className="flex items-center justify-between gap-2"
+                      >
+                        <dt className="truncate text-[#576675]">{m.label}</dt>
+                        <dd className="font-medium text-[#17212B] whitespace-nowrap">
+                          {m.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
 
-                <dl className="mt-2.5 space-y-1 border-t border-[#ECEFF2] pt-2 text-[11px] tabular-nums">
-                  {comp.metrics.slice(0, 3).map((m) => (
-                    <div
-                      key={m.label}
-                      className="flex items-center justify-between gap-2"
-                    >
-                      <dt className="truncate text-[#5D6673]">{m.label}</dt>
-                      <dd className="font-medium text-[#111318] whitespace-nowrap">
-                        {m.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                {/* Crisp semantic health bar anchored to bottom edge */}
+                <div
+                  className={cn(
+                    "h-[3px] w-full",
+                    barColorForStatus(comp.status),
+                  )}
+                  aria-hidden="true"
+                />
               </button>
 
               {idx < ordered.length - 1 && (
                 <>
                   {/* Horizontal connector on desktop */}
                   <div
-                    className="hidden w-5 shrink-0 items-center justify-center lg:flex"
+                    className="hidden w-6 shrink-0 items-center justify-center lg:flex"
                     aria-hidden="true"
                   >
-                    <svg viewBox="0 0 20 16" className="h-3.5 w-5 text-[#9AA4B2]">
+                    <svg viewBox="0 0 24 16" className="h-3.5 w-6 text-[#8A99A8]">
                       <path
-                        d="M1 8h15M12 3.5 17 8l-5 4.5"
+                        d="M2 8h18M15 3.5 20.5 8 15 12.5"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth="1.4"
+                        strokeWidth="1.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
@@ -192,12 +217,12 @@ export function PipelineTopology({
                     className="flex h-4 w-5 items-center justify-center lg:hidden"
                     aria-hidden="true"
                   >
-                    <svg viewBox="0 0 16 16" className="h-3.5 w-4 text-[#9AA4B2]">
+                    <svg viewBox="0 0 16 16" className="h-3.5 w-4 text-[#8A99A8]">
                       <path
                         d="M8 1v13M4 10l4 4 4-4"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth="1.4"
+                        strokeWidth="1.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
@@ -211,20 +236,20 @@ export function PipelineTopology({
       </div>
 
       {selected && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#E3E6EA] bg-[#F7F8F9] px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#E6EBF0] bg-[#F8FAFB] px-3.5 py-2.5 text-xs">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span className="font-mono font-semibold text-[#111318]">
+              <span className="font-mono font-semibold text-[#17212B]">
                 {selected.component_id}
               </span>
-              <span className="text-[#5D6673]">
+              <span className="text-[#576675]">
                 {humanizeCode(selected.domain)} · {selected.kind}
               </span>
               <StatusMark tone={toneForStatus(selected.status)} variant="inline">
                 {humanizeCode(selected.status)}
               </StatusMark>
             </div>
-            <p className="mt-1 text-[#434B56] leading-5">
+            <p className="mt-0.5 text-[#455464] leading-5">
               {STAGE_DESCRIPTIONS[selected.component_id] ??
                 "Active component in the LogiFlow pipeline."}
             </p>

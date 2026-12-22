@@ -202,27 +202,38 @@ export function App() {
         ? "warn"
         : "error";
 
+  const liveLabel =
+    platform?.status === "healthy"
+      ? "Healthy"
+      : platform?.status === "stale"
+        ? "Stale"
+        : platform
+          ? "Degraded"
+          : conn.kind === "loading"
+            ? "Checking"
+            : "Unavailable";
+
   return (
-    <div className="min-h-screen bg-white text-[#111318] lg:flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[220px] lg:shrink-0 lg:flex-col lg:border-r lg:border-[#E3E6EA] lg:bg-[#F7F8F9]">
-        <div className="flex h-12 items-center gap-2.5 border-b border-[#E3E6EA] px-4">
+    <div className="min-h-screen bg-[#F5F7F9] text-[#17212B] lg:flex">
+      {/* Desktop Deep-Graphite Sidebar */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[228px] lg:shrink-0 lg:flex-col lg:bg-[#111820] lg:text-[#F1F5F9]">
+        <div className="flex h-[56px] items-center gap-2.5 border-b border-[#1E2A36] px-4">
           {Icons.brand}
           <div className="min-w-0 leading-tight">
-            <h1 className="text-[13px] font-semibold tracking-[0.04em] text-[#111318]">
+            <h1 className="text-[13.5px] font-semibold tracking-[0.06em] text-white">
               CUSTODIAN
             </h1>
-            <p className="truncate text-[10px] text-[#5D6673]">
-              Incident intelligence
+            <p className="truncate text-[10.5px] text-[#8FA0B2]">
+              Incident Intelligence
             </p>
           </div>
         </div>
 
         <nav
           aria-label="Primary navigation"
-          className="flex-1 px-2.5 py-3 space-y-0.5"
+          className="flex-1 overflow-y-auto px-2.5 py-4 space-y-0.5"
         >
-          <p className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-[0.06em] text-[#5D6673]">
+          <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FA0B2]">
             Workspace
           </p>
           {NAV_ITEMS.slice(0, 3).map((item) => {
@@ -234,13 +245,19 @@ export function App() {
                 aria-current={active ? "page" : undefined}
                 onClick={() => navigate(item.id)}
                 className={cn(
-                  "flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors duration-150",
+                  "relative flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors duration-150",
                   active
-                    ? "bg-white text-[#0F6A6E] shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#E3E6EA]"
-                    : "text-[#434B56] hover:bg-[#ECEFF2] hover:text-[#111318]",
+                    ? "bg-[#162B30] text-white"
+                    : "text-[#B2C0CE] hover:bg-[#1A2430] hover:text-white",
                 )}
               >
-                <span className={active ? "text-[#0F6A6E]" : "text-[#5D6673]"}>
+                {active && (
+                  <span
+                    className="absolute inset-y-1.5 left-0 w-[2.5px] rounded-r bg-[#4DD0D5]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className={active ? "text-[#4DD0D5]" : "text-[#8FA0B2]"}>
                   {item.icon}
                 </span>
                 <span>{item.label}</span>
@@ -248,7 +265,7 @@ export function App() {
             );
           })}
 
-          <p className="px-2.5 pb-1.5 pt-4 text-[10px] font-medium uppercase tracking-[0.06em] text-[#5D6673]">
+          <p className="px-2.5 pb-1.5 pt-5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FA0B2]">
             Environment
           </p>
           {NAV_ITEMS.slice(3).map((item) => {
@@ -260,13 +277,19 @@ export function App() {
                 aria-current={active ? "page" : undefined}
                 onClick={() => navigate(item.id)}
                 className={cn(
-                  "flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors duration-150",
+                  "relative flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors duration-150",
                   active
-                    ? "bg-white text-[#0F6A6E] shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#E3E6EA]"
-                    : "text-[#434B56] hover:bg-[#ECEFF2] hover:text-[#111318]",
+                    ? "bg-[#162B30] text-white"
+                    : "text-[#B2C0CE] hover:bg-[#1A2430] hover:text-white",
                 )}
               >
-                <span className={active ? "text-[#0F6A6E]" : "text-[#5D6673]"}>
+                {active && (
+                  <span
+                    className="absolute inset-y-1.5 left-0 w-[2.5px] rounded-r bg-[#4DD0D5]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className={active ? "text-[#4DD0D5]" : "text-[#8FA0B2]"}>
                   {item.icon}
                 </span>
                 <span>{item.label}</span>
@@ -275,55 +298,87 @@ export function App() {
           })}
         </nav>
 
-        <div className="border-t border-[#E3E6EA] px-4 py-3 text-[11px] text-[#5D6673]">
-          <p className="font-medium text-[#111318]">LogiFlow (Synthetic)</p>
-          <p className="mt-0.5 flex items-center gap-1 text-[#166534]">
+        <div className="border-t border-[#1E2A36] px-4 py-3.5 text-[11px]">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-medium text-[#E6EDF3]">LogiFlow (Synthetic)</p>
+            {conn.kind === "connected" && (
+              <span className="font-mono text-[10px] text-[#8FA0B2]">
+                v{conn.health.version}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 flex items-center gap-1.5 text-[#6EE7B7]">
             {Icons.lock}
             <span>Read-only · SELECT only</span>
           </p>
+          {conn.kind === "connected" && (
+            <p className="mt-1.5 flex items-center gap-1.5 text-[10.5px] text-[#8FA0B2]">
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  conn.ready.status === "ready" ? "bg-[#34D399]" : "bg-[#FBBF24]",
+                )}
+                aria-hidden="true"
+              />
+              <span>
+                API {conn.ready.status} · {conn.ready.provider_mode} mode
+              </span>
+            </p>
+          )}
         </div>
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col bg-white">
-        {/* Slim Sticky Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-[#E3E6EA] bg-white/95 backdrop-blur-sm">
-          <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="flex min-w-0 flex-1 flex-col bg-[#F5F7F9]">
+        {/* Crisp Sticky Top Bar */}
+        <header className="sticky top-0 z-30 border-b border-[#DDE3EA] bg-white/95 backdrop-blur-sm">
+          <div className="flex h-[52px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-7">
             {/* Left: Mobile Brand or Desktop Breadcrumb */}
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
               <div className="flex items-center gap-2 lg:hidden">
                 {Icons.brand}
-                <h1 className="text-[13px] font-semibold tracking-[0.04em] text-[#111318]">
+                <h1 className="text-[13.5px] font-semibold tracking-[0.05em] text-[#17212B]">
                   CUSTODIAN
                 </h1>
               </div>
-              <div className="hidden items-center gap-1.5 text-[12px] lg:flex">
-                <span className="text-[#5D6673]">LogiFlow</span>
-                <span className="text-[#B8C0CA]" aria-hidden="true">/</span>
-                <span className="font-medium text-[#111318]">
+              <div className="hidden items-center gap-2 text-[13px] lg:flex">
+                <span className="font-medium text-[#576675]">LogiFlow</span>
+                <span className="text-[#C5CED8]" aria-hidden="true">/</span>
+                <span className="font-semibold text-[#17212B]">
                   {NAV_LABELS[nav]}
+                </span>
+                <span className="ml-1 rounded border border-[#DDE3EA] bg-[#F4F6F8] px-1.5 py-0.5 text-[10px] font-medium text-[#576675]">
+                  Synthetic
                 </span>
               </div>
             </div>
 
-            {/* Right: Quiet Live Status + Refresh */}
-            <div className="flex items-center gap-3">
-              <div className="hidden items-center gap-3 text-[11px] text-[#5D6673] sm:flex">
-                <StatusMark tone={liveTone}>
-                  {platform?.status === "healthy"
-                    ? "Healthy"
-                    : platform?.status === "stale"
-                      ? "Stale"
-                      : platform
-                        ? "Degraded"
-                        : conn.kind === "loading"
-                          ? "Checking"
-                          : "Unavailable"}
-                </StatusMark>
+            {/* Right: Runtime Status & Refresh */}
+            <div className="flex items-center gap-2.5">
+              <div className="hidden items-center gap-2.5 rounded-md border border-[#E6EBF0] bg-[#F8FAFB] px-2.5 py-1 text-[11.5px] text-[#576675] sm:flex">
+                <StatusMark tone={liveTone}>{liveLabel}</StatusMark>
                 {platform?.freshness_seconds !== undefined && (
-                  <span className="tabular-nums">
-                    {formatAgeSeconds(platform.freshness_seconds)}
-                  </span>
+                  <>
+                    <span className="text-[#CFD7E0]" aria-hidden="true">·</span>
+                    <span className="tabular-nums text-[#455464]">
+                      {formatAgeSeconds(platform.freshness_seconds)}
+                    </span>
+                  </>
+                )}
+                {conn.kind === "connected" && (
+                  <>
+                    <span className="text-[#CFD7E0]" aria-hidden="true">·</span>
+                    <span
+                      className={cn(
+                        "font-medium",
+                        conn.ready.provider_mode === "mock"
+                          ? "text-[#8A4B08]"
+                          : "text-[#0F6A6E]",
+                      )}
+                    >
+                      {conn.ready.provider_mode === "mock" ? "Mock AI" : "Live AI"}
+                    </span>
+                  </>
                 )}
               </div>
               <Button
@@ -342,7 +397,7 @@ export function App() {
           {/* Mobile / Tablet Underline Navigation */}
           <nav
             aria-label="Mobile navigation"
-            className="flex gap-1 overflow-x-auto border-t border-[#ECEFF2] px-3 lg:hidden"
+            className="flex gap-1 overflow-x-auto border-t border-[#E6EBF0] bg-white px-3 lg:hidden"
           >
             {NAV_ITEMS.map((item) => {
               const active = nav === item.id;
@@ -356,7 +411,7 @@ export function App() {
                     "inline-flex h-9 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
                     active
                       ? "border-[#0F6A6E] text-[#0F6A6E]"
-                      : "border-transparent text-[#5D6673] hover:text-[#111318]",
+                      : "border-transparent text-[#576675] hover:text-[#17212B]",
                   )}
                 >
                   {item.label}
@@ -367,7 +422,7 @@ export function App() {
         </header>
 
         {/* Workspace Canvas */}
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 sm:py-6">
+        <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-7">
           {conn.kind === "loading" && (
             <LoadingRow label="Checking backend health and readiness endpoints…" />
           )}
@@ -415,8 +470,8 @@ export function App() {
           )}
         </main>
 
-        <footer className="border-t border-[#ECEFF2] px-4 py-3 text-[11px] text-[#5D6673] sm:px-6">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+        <footer className="border-t border-[#DDE3EA] bg-white/60 px-4 py-3 text-[11px] text-[#576675] sm:px-6 lg:px-7">
+          <div className="mx-auto flex max-w-[1560px] flex-wrap items-center justify-between gap-2">
             <span>
               Synthetic LogiFlow environment · No proprietary FedEx or customer
               data.

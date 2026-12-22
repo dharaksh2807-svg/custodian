@@ -92,35 +92,35 @@ export function LiveMonitoringSection() {
           value: formatNumber(latest.input_count),
           meta: "raw rows / 30s",
           tip: METRIC_DESCRIPTIONS.ingestion_count,
-          tone: "text-[#111318]",
+          tone: "text-[#17212B]",
         },
         {
           label: "Emitted output",
           value: formatNumber(latest.reported_window_output),
           meta: `${formatNumber(latest.distinct_shipments)} shipments`,
           tip: METRIC_DESCRIPTIONS.output_count,
-          tone: "text-[#111318]",
+          tone: "text-[#17212B]",
         },
         {
           label: "Rejections",
           value: formatNumber(latest.rejected_count),
           meta: formatPct(latest.rejection_rate),
           tip: METRIC_DESCRIPTIONS.rejected_count,
-          tone: latest.rejected_count > 0 ? "text-[#9F1239]" : "text-[#111318]",
+          tone: latest.rejected_count > 0 ? "text-[#9E1C36]" : "text-[#17212B]",
         },
         {
           label: "Duplicates",
           value: formatNumber(latest.duplicate_count),
           meta: formatPct(latest.duplicate_rate),
           tip: METRIC_DESCRIPTIONS.duplicate_count,
-          tone: latest.duplicate_count > 0 ? "text-[#92400E]" : "text-[#111318]",
+          tone: latest.duplicate_count > 0 ? "text-[#8A4B08]" : "text-[#17212B]",
         },
         {
           label: "Backlog",
           value: formatNumber(latest.backlog_count),
           meta: `pipe ${latest.pipeline_backlog_count} · q ${latest.source_backlog_count}`,
           tip: METRIC_DESCRIPTIONS.backlog_count,
-          tone: latest.backlog_count > 0 ? "text-[#92400E]" : "text-[#111318]",
+          tone: latest.backlog_count > 0 ? "text-[#8A4B08]" : "text-[#17212B]",
         },
         {
           label: "Event lag",
@@ -132,8 +132,8 @@ export function LiveMonitoringSection() {
           tip: METRIC_DESCRIPTIONS.freshness_sec,
           tone:
             latest.freshness_sec !== null && latest.freshness_sec > 60
-              ? "text-[#92400E]"
-              : "text-[#111318]",
+              ? "text-[#8A4B08]"
+              : "text-[#17212B]",
         },
       ]
     : [];
@@ -145,13 +145,13 @@ export function LiveMonitoringSection() {
         description={
           <>
             Real PostgreSQL window metrics from synthetic{" "}
-            <strong className="font-medium text-[#111318]">LogiFlow</strong>{" "}
-            (not mocked UI data) · Refreshes every 15s
+            <strong className="font-medium text-[#17212B]">LogiFlow</strong>{" "}
+            · Refreshes every 15s
             {history?.latest_finished_at ? (
               <>
                 {" "}
                 · Last received{" "}
-                <span className="font-mono text-[12px] text-[#434B56]">
+                <span className="font-mono text-[12px] text-[#455464]">
                   {formatDateTimeUtc(history.latest_finished_at)}
                 </span>
               </>
@@ -163,7 +163,7 @@ export function LiveMonitoringSection() {
             <div
               role="group"
               aria-label="Chart time range"
-              className="inline-flex rounded-md border border-[#D5DAE0] bg-[#F7F8F9] p-0.5"
+              className="inline-flex rounded-md border border-[#CFD7E0] bg-white p-0.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
             >
               {WINDOW_OPTIONS.map((opt) => (
                 <button
@@ -174,8 +174,8 @@ export function LiveMonitoringSection() {
                   className={cn(
                     "h-6 rounded px-2.5 text-xs font-medium tabular-nums transition-colors",
                     limit === opt.count
-                      ? "bg-white text-[#111318] shadow-[0_1px_2px_rgba(16,24,40,0.08)]"
-                      : "text-[#5D6673] hover:text-[#111318]",
+                      ? "bg-[#111820] text-white"
+                      : "text-[#576675] hover:text-[#17212B]",
                   )}
                 >
                   {opt.label}
@@ -215,29 +215,29 @@ export function LiveMonitoringSection() {
         <>
           {/* Unified 6-metric readout bar */}
           <Panel className="overflow-hidden">
-            <dl className="grid grid-cols-2 divide-y divide-[#ECEFF2] sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0 lg:divide-x">
+            <dl className="grid grid-cols-2 divide-y divide-[#E6EBF0] sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0 lg:divide-x">
               {kpis.map((item, idx) => (
                 <div
                   key={item.label}
                   className={cn(
-                    "px-4 py-3",
-                    idx % 2 === 1 && "border-l border-[#ECEFF2] sm:border-l-0",
-                    idx % 3 !== 0 && "sm:border-l sm:border-[#ECEFF2] lg:border-l-0",
+                    "px-4 py-3.5",
+                    idx % 2 === 1 && "border-l border-[#E6EBF0] sm:border-l-0",
+                    idx % 3 !== 0 && "sm:border-l sm:border-[#E6EBF0] lg:border-l-0",
                   )}
                 >
-                  <dt className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#5D6673]">
+                  <dt className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#576675]">
                     <span>{item.label}</span>
                     <InfoTooltip text={item.tip} label={`About ${item.label}`} />
                   </dt>
                   <dd
                     className={cn(
-                      "mt-1 text-[18px] font-semibold tracking-tight tabular-nums",
+                      "mt-1.5 text-[22px] font-semibold tracking-[-0.02em] leading-7 tabular-nums",
                       item.tone,
                     )}
                   >
                     {item.value}
                   </dd>
-                  <p className="text-[11px] text-[#5D6673] tabular-nums">
+                  <p className="mt-0.5 text-[11px] text-[#576675] tabular-nums">
                     {item.meta}
                   </p>
                 </div>
@@ -248,6 +248,7 @@ export function LiveMonitoringSection() {
           {/* 2x2 Unsmoothed Measured Time-Series Charts */}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <TimeSeriesChart
+              fillPrimary
               title="Throughput & reconciliation"
               subtitle="Raw input vs. emitted sink vs. reported window_stats (rows)"
               tooltip={METRIC_DESCRIPTIONS.reported_window_output}
@@ -263,13 +264,13 @@ export function LiveMonitoringSection() {
                 {
                   key: "output",
                   label: "Emitted sink",
-                  color: "#15803D",
+                  color: "#168449",
                   values: windows.map((w) => w.output_count),
                 },
                 {
                   key: "reported",
                   label: "Reported stats",
-                  color: "#64748B",
+                  color: "#526375",
                   values: windows.map((w) => w.reported_window_output),
                   dashed: true,
                 },
@@ -286,21 +287,21 @@ export function LiveMonitoringSection() {
                 {
                   key: "rejected",
                   label: "Rejected",
-                  color: "#BE123C",
+                  color: "#C82845",
                   values: windows.map((w) => w.rejected_count),
                   type: "bar",
                 },
                 {
                   key: "duplicate",
                   label: "Duplicates",
-                  color: "#B45309",
+                  color: "#C46E12",
                   values: windows.map((w) => w.duplicate_count),
                   type: "bar",
                 },
                 {
                   key: "backlog",
                   label: "Backlog",
-                  color: "#475569",
+                  color: "#526375",
                   values: windows.map((w) => w.backlog_count),
                   dashed: true,
                 },
@@ -318,13 +319,13 @@ export function LiveMonitoringSection() {
               referenceLine={{
                 value: 90,
                 label: "90% threshold",
-                color: "#B45309",
+                color: "#C46E12",
               }}
               series={[
                 {
                   key: "completeness",
                   label: "Completeness",
-                  color: "#15803D",
+                  color: "#168449",
                   values: windows.map((w) =>
                     w.completeness_ratio !== null
                       ? w.completeness_ratio * 100
@@ -334,7 +335,7 @@ export function LiveMonitoringSection() {
                 {
                   key: "rej_rate",
                   label: "Reject %",
-                  color: "#BE123C",
+                  color: "#C82845",
                   values: windows.map((w) =>
                     w.rejection_rate !== null ? w.rejection_rate * 100 : null,
                   ),
@@ -342,7 +343,7 @@ export function LiveMonitoringSection() {
                 {
                   key: "dup_rate",
                   label: "Dup %",
-                  color: "#B45309",
+                  color: "#C46E12",
                   values: windows.map((w) =>
                     w.duplicate_rate !== null ? w.duplicate_rate * 100 : null,
                   ),
@@ -350,7 +351,7 @@ export function LiveMonitoringSection() {
                 {
                   key: "rate_429",
                   label: "429 %",
-                  color: "#EA580C",
+                  color: "#D95F02",
                   values: windows.map((w) =>
                     w.source_429_rate !== null ? w.source_429_rate * 100 : null,
                   ),
@@ -358,7 +359,7 @@ export function LiveMonitoringSection() {
                 {
                   key: "inv_seq",
                   label: "Invalid seq %",
-                  color: "#475569",
+                  color: "#526375",
                   values: windows.map((w) =>
                     w.invalid_sequence_rate !== null
                       ? w.invalid_sequence_rate * 100
@@ -370,6 +371,7 @@ export function LiveMonitoringSection() {
             />
 
             <TimeSeriesChart
+              fillPrimary
               title="Transform duration & source latency"
               subtitle={`Mean source API latency ${avgLatency !== null ? `${avgLatency.toFixed(1)} ms` : "—"} (ms)`}
               tooltip={METRIC_DESCRIPTIONS.duration_ms}
@@ -385,7 +387,7 @@ export function LiveMonitoringSection() {
                 {
                   key: "latency",
                   label: "Source API latency",
-                  color: "#B45309",
+                  color: "#C46E12",
                   values: windows.map((w) => w.latency_ms),
                 },
               ]}
@@ -393,21 +395,21 @@ export function LiveMonitoringSection() {
           </div>
 
           {/* Capacity & retention headroom strip */}
-          <Panel className="px-4 py-3.5">
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[13px] font-semibold text-[#111318]">
+          <Panel className="px-4 py-4 sm:px-5">
+            <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#17212B]">
                 Source capacity &amp; retention headroom
               </h2>
-              <span className="font-mono text-[11px] text-[#5D6673] tabular-nums">
+              <span className="font-mono text-[11px] text-[#576675] tabular-nums">
                 Run {shortId(history.run_id)} ·{" "}
-                {formatNumber(history.total_windows)} total windows
+                {formatNumber(history.total_windows)} total windows · 64 MiB reserve tick
               </span>
             </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               {history.source_storage_bytes !== undefined &&
                 history.storage_ceiling_bytes !== undefined && (
                   <CapacityBar
-                    label="Database storage (64 MiB reserve tick)"
+                    label="Database storage"
                     value={history.source_storage_bytes}
                     max={history.storage_ceiling_bytes}
                     display={`${formatBytes(history.source_storage_bytes)} / ${formatBytes(history.storage_ceiling_bytes)}`}
@@ -441,48 +443,48 @@ export function LiveMonitoringSection() {
 
           {/* Dense finalized window ledger with explicit dual time */}
           <Panel className="overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEFF2] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EBF0] px-4 py-3.5">
               <div>
-                <h2 className="text-[13px] font-semibold text-[#111318]">
+                <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#17212B]">
                   Recent finalized windows
                 </h2>
-                <p className="text-[11px] text-[#5D6673]">
+                <p className="text-[11.5px] text-[#576675]">
                   Logical simulation bucket (UTC) shown separately from
                   wall-clock commit time.
                 </p>
               </div>
-              <span className="text-[11px] text-[#5D6673] tabular-nums">
+              <span className="text-[11px] font-medium text-[#576675] tabular-nums">
                 {recentTable.length} of {history.returned_windows ?? windows.length} shown
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left text-xs tabular-nums">
-                <thead className="border-b border-[#ECEFF2] bg-[#FAFBFB] text-[11px] font-medium text-[#5D6673]">
+                <thead className="border-b border-[#E6EBF0] bg-[#F8FAFB] text-[11px] font-medium text-[#576675]">
                   <tr>
-                    <th className="py-2 pl-4 pr-3 font-medium">Logical bucket (UTC)</th>
-                    <th className="px-3 py-2 font-medium">Wall committed</th>
-                    <th className="px-3 py-2 font-medium">Status</th>
-                    <th className="px-2.5 py-2 font-medium text-right">In</th>
-                    <th className="px-2.5 py-2 font-medium text-right">Out</th>
-                    <th className="px-2.5 py-2 font-medium text-right">Rej</th>
-                    <th className="px-2.5 py-2 font-medium text-right">Dup</th>
-                    <th className="px-2.5 py-2 font-medium text-right">Backlog</th>
-                    <th className="px-2.5 py-2 font-medium text-right">429</th>
-                    <th className="px-2.5 py-2 font-medium text-right">Inv seq</th>
-                    <th className="px-2.5 py-2 font-medium text-right">Dur (ms)</th>
-                    <th className="py-2 pl-2.5 pr-4 font-medium text-right">Lag (s)</th>
+                    <th className="py-2.5 pl-4 pr-3 font-medium">Logical bucket (UTC)</th>
+                    <th className="px-3 py-2.5 font-medium">Wall committed</th>
+                    <th className="px-3 py-2.5 font-medium">Status</th>
+                    <th className="px-2.5 py-2.5 font-medium text-right">In</th>
+                    <th className="px-2.5 py-2.5 font-medium text-right">Out</th>
+                    <th className="px-2.5 py-2.5 font-medium text-right">Rej</th>
+                    <th className="px-2.5 py-2.5 font-medium text-right">Dup</th>
+                    <th className="px-2.5 py-2.5 font-medium text-right">Backlog</th>
+                    <th className="px-2.5 py-2.5 font-medium text-right">429</th>
+                    <th className="px-2.5 py-2.5 font-medium text-right">Inv seq</th>
+                    <th className="px-2.5 py-2.5 font-medium text-right">Dur (ms)</th>
+                    <th className="py-2.5 pl-2.5 pr-4 font-medium text-right">Lag (s)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEFF2]">
+                <tbody className="divide-y divide-[#E6EBF0]">
                   {recentTable.map((w) => (
                     <tr
                       key={w.pipeline_run_id}
-                      className="transition-colors hover:bg-[#F7F8F9]"
+                      className="transition-colors hover:bg-[#F5F7F9]"
                     >
-                      <td className="py-2 pl-4 pr-3 font-mono text-[11px] text-[#111318] whitespace-nowrap">
+                      <td className="py-2 pl-4 pr-3 font-mono text-[11px] font-medium text-[#17212B] whitespace-nowrap">
                         {formatDateTimeUtc(w.bucket_start)}
                       </td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-[#5D6673] whitespace-nowrap">
+                      <td className="px-3 py-2 font-mono text-[11px] text-[#576675] whitespace-nowrap">
                         {formatTimeShort(w.finished_at)} UTC
                       </td>
                       <td className="px-3 py-2">
@@ -498,18 +500,18 @@ export function LiveMonitoringSection() {
                           {w.status}
                         </StatusMark>
                       </td>
-                      <td className="px-2.5 py-2 text-right text-[#111318]">
+                      <td className="px-2.5 py-2 text-right font-medium text-[#17212B]">
                         {w.input_count}
                       </td>
-                      <td className="px-2.5 py-2 text-right text-[#111318]">
+                      <td className="px-2.5 py-2 text-right font-medium text-[#17212B]">
                         {w.reported_window_output}
                       </td>
                       <td
                         className={cn(
                           "px-2.5 py-2 text-right",
                           w.rejected_count > 0
-                            ? "font-semibold text-[#9F1239]"
-                            : "text-[#5D6673]",
+                            ? "font-semibold text-[#9E1C36]"
+                            : "text-[#758494]",
                         )}
                       >
                         {w.rejected_count}
@@ -518,8 +520,8 @@ export function LiveMonitoringSection() {
                         className={cn(
                           "px-2.5 py-2 text-right",
                           w.duplicate_count > 0
-                            ? "font-semibold text-[#92400E]"
-                            : "text-[#5D6673]",
+                            ? "font-semibold text-[#8A4B08]"
+                            : "text-[#758494]",
                         )}
                       >
                         {w.duplicate_count}
@@ -528,8 +530,8 @@ export function LiveMonitoringSection() {
                         className={cn(
                           "px-2.5 py-2 text-right",
                           w.backlog_count > 0
-                            ? "font-semibold text-[#92400E]"
-                            : "text-[#5D6673]",
+                            ? "font-semibold text-[#8A4B08]"
+                            : "text-[#758494]",
                         )}
                       >
                         {w.backlog_count}
@@ -538,8 +540,8 @@ export function LiveMonitoringSection() {
                         className={cn(
                           "px-2.5 py-2 text-right",
                           w.source_429_count > 0
-                            ? "font-semibold text-[#9F1239]"
-                            : "text-[#5D6673]",
+                            ? "font-semibold text-[#9E1C36]"
+                            : "text-[#758494]",
                         )}
                       >
                         {w.source_429_count}
@@ -548,16 +550,16 @@ export function LiveMonitoringSection() {
                         className={cn(
                           "px-2.5 py-2 text-right",
                           w.invalid_sequence_count > 0
-                            ? "font-semibold text-[#9F1239]"
-                            : "text-[#5D6673]",
+                            ? "font-semibold text-[#9E1C36]"
+                            : "text-[#758494]",
                         )}
                       >
                         {w.invalid_sequence_count}
                       </td>
-                      <td className="px-2.5 py-2 text-right text-[#434B56]">
+                      <td className="px-2.5 py-2 text-right text-[#455464]">
                         {w.duration_ms ?? "—"}
                       </td>
-                      <td className="py-2 pl-2.5 pr-4 text-right text-[#434B56]">
+                      <td className="py-2 pl-2.5 pr-4 text-right text-[#455464]">
                         {w.freshness_sec !== null
                           ? w.freshness_sec.toFixed(1)
                           : "—"}
@@ -567,11 +569,17 @@ export function LiveMonitoringSection() {
                 </tbody>
               </table>
             </div>
-            <details className="border-t border-[#ECEFF2] bg-[#FAFBFB] px-4 py-2.5 text-xs">
-              <summary className="cursor-pointer text-[#5D6673] hover:text-[#111318]">
+            <details className="border-t border-[#E6EBF0] bg-[#F8FAFB] px-4 py-2.5 text-xs">
+              <summary className="flex cursor-pointer items-center gap-2 font-medium text-[#576675] hover:text-[#17212B]">
+                <span
+                  className="details-chevron text-[#758494] transition-transform duration-150"
+                  aria-hidden="true"
+                >
+                  {Icons.chevronRight}
+                </span>
                 Inspect latest window JSON
               </summary>
-              <pre className="mt-2 max-h-64 overflow-auto rounded-md border border-[#E3E6EA] bg-white p-3 text-[11px] text-[#111318]">
+              <pre className="mt-2.5 max-h-64 overflow-auto rounded-md border border-[#DDE3EA] bg-white p-3 text-[11px] text-[#17212B]">
                 {JSON.stringify(latest, null, 2)}
               </pre>
             </details>

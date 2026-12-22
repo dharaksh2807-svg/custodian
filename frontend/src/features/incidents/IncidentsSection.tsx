@@ -55,6 +55,7 @@ export function IncidentsSection({
   const selectedJobRef = useRef(selectedJobId);
   selectedJobRef.current = selectedJobId;
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   // Press "/" outside form inputs to jump straight to incident search.
   useEffect(() => {
@@ -135,6 +136,23 @@ export function IncidentsSection({
     return copy;
   }, [items, sortOrder]);
 
+  // Keep the selected incident row visible inside the scrollable master list without scrolling the window.
+  useEffect(() => {
+    const listEl = listRef.current;
+    if (!selectedJobId || !listEl) return;
+    const itemEl = listEl.querySelector<HTMLElement>(
+      `[data-investigation="${CSS.escape(selectedJobId)}"]`,
+    );
+    if (!itemEl) return;
+    const listRect = listEl.getBoundingClientRect();
+    const itemRect = itemEl.getBoundingClientRect();
+    if (itemRect.top < listRect.top) {
+      listEl.scrollTop -= listRect.top - itemRect.top + 8;
+    } else if (itemRect.bottom > listRect.bottom) {
+      listEl.scrollTop += itemRect.bottom - listRect.bottom + 8;
+    }
+  }, [selectedJobId, sortedItems?.length]);
+
   function clearFilters() {
     setQuery("");
     setSeverity("");
@@ -161,15 +179,24 @@ export function IncidentsSection({
           ? Math.min(investigated.length - 1, idx + 1)
           : Math.max(0, idx - 1);
       const next = investigated[targetIdx];
-      if (next) onSelectJob(next);
+      if (next) {
+        onSelectJob(next);
+        const btn = listRef.current?.querySelector<HTMLButtonElement>(
+          `[data-investigation="${CSS.escape(next)}"] button`,
+        );
+        btn?.focus();
+      }
     }
   }
 
+  const selectClass =
+    "h-8 rounded-md border border-[#CFD7E0] bg-white px-2.5 text-xs text-[#17212B] transition-colors hover:border-[#A8B4C2] focus:border-[#0F6A6E] focus:outline-none";
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <PageTitle
         title="Incidents"
-        description="Search incident history and inspect verified root-cause evidence, causal chains, and execution traces."
+        description="Search incident history and inspect host-verified root-cause evidence, causal chains, and execution traces."
         actions={
           mode === "incidents" ? (
             <Button
@@ -188,7 +215,7 @@ export function IncidentsSection({
       <div
         role="tablist"
         aria-label="Incident source view"
-        className="flex gap-4 border-b border-[#E3E6EA]"
+        className="flex gap-5 border-b border-[#DDE3EA]"
       >
         <button
           type="button"
@@ -199,7 +226,7 @@ export function IncidentsSection({
             "-mb-px border-b-2 pb-2.5 text-[13px] font-medium transition-colors",
             mode === "incidents"
               ? "border-[#0F6A6E] text-[#0F6A6E]"
-              : "border-transparent text-[#5D6673] hover:text-[#111318]",
+              : "border-transparent text-[#576675] hover:text-[#17212B]",
           )}
         >
           Incidents &amp; investigations
@@ -213,7 +240,7 @@ export function IncidentsSection({
             "-mb-px border-b-2 pb-2.5 text-[13px] font-medium transition-colors",
             mode === "portable"
               ? "border-[#0F6A6E] text-[#0F6A6E]"
-              : "border-transparent text-[#5D6673] hover:text-[#111318]",
+              : "border-transparent text-[#576675] hover:text-[#17212B]",
           )}
         >
           Offline snapshots
@@ -224,23 +251,36 @@ export function IncidentsSection({
         <PortableCases />
       ) : (
         <>
-          {/* Compact Single-Plane Filter Bar */}
-          <div className="space-y-2.5">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_122px_138px_156px_124px_126px]">
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search title, component, metric, or UUID ( / )"
-                aria-label="Search incidents"
-                className="h-8 w-full rounded-md border border-[#D5DAE0] bg-white px-2.5 text-xs text-[#111318] placeholder:text-[#5D6673] focus:border-[#0F6A6E] focus:outline-none"
-              />
+          {/* Elevated Compact Filter Toolbar */}
+          <Panel className="p-3 space-y-2.5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_122px_138px_162px_124px_126px]">
+              <div className="relative">
+                <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#758494]">
+                  {Icons.search}
+                </span>
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search title, component, metric, or UUID"
+                  aria-label="Search incidents"
+                  className="h-8 w-full rounded-md border border-[#CFD7E0] bg-white pl-8 pr-8 text-xs text-[#17212B] placeholder:text-[#6B7A8A] transition-colors hover:border-[#A8B4C2] focus:border-[#0F6A6E] focus:outline-none"
+                />
+                {!query && (
+                  <kbd
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-[#DDE3EA] bg-[#F4F6F8] px-1.5 py-px font-mono text-[10px] text-[#576675] sm:inline-block"
+                  >
+                    /
+                  </kbd>
+                )}
+              </div>
               <select
                 aria-label="Filter by severity"
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value)}
-                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
+                className={selectClass}
               >
                 <option value="">All severities</option>
                 <option value="critical">Critical</option>
@@ -253,7 +293,7 @@ export function IncidentsSection({
                 aria-label="Filter by outcome"
                 value={outcome}
                 onChange={(e) => setOutcome(e.target.value)}
-                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
+                className={selectClass}
               >
                 <option value="">All outcomes</option>
                 <option value="diagnosed">Verified</option>
@@ -266,7 +306,7 @@ export function IncidentsSection({
                 aria-label="Filter by component"
                 value={componentId}
                 onChange={(e) => setComponentId(e.target.value)}
-                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
+                className={selectClass}
               >
                 <option value="">All components</option>
                 <option value="source_api">source_api</option>
@@ -281,7 +321,7 @@ export function IncidentsSection({
                 onChange={(e) =>
                   setRunScope(e.target.value as "all" | "active" | "historical")
                 }
-                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
+                className={selectClass}
               >
                 <option value="all">All runs</option>
                 <option value="active">Current run</option>
@@ -291,7 +331,7 @@ export function IncidentsSection({
                 aria-label="Sort incidents"
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value as SortOrder)}
-                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
+                className={selectClass}
               >
                 <option value="newest">Sort: Newest</option>
                 <option value="severity">Sort: Severity</option>
@@ -299,36 +339,48 @@ export function IncidentsSection({
               </select>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-[11px] text-[#5D6673]">Quick jump:</span>
-                <Button
-                  variant="link"
-                  size="sm"
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6EBF0] pt-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-medium text-[#576675]">
+                  Quick jump
+                </span>
+                <button
+                  type="button"
                   onClick={() => onSelectJob(RETAINED_DEMO_RECORDS.t01.jobId)}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                    selectedJobId === RETAINED_DEMO_RECORDS.t01.jobId
+                      ? "border-[#B4D6D8] bg-[#ECF6F6] text-[#0F6A6E]"
+                      : "border-[#DDE3EA] bg-[#F8FAFB] text-[#455464] hover:border-[#B4D6D8] hover:text-[#0F6A6E]",
+                  )}
                 >
                   Accepted T01 (100/100)
-                </Button>
-                <Button
-                  variant="link"
-                  size="sm"
+                </button>
+                <button
+                  type="button"
                   onClick={() =>
                     onSelectJob(RETAINED_DEMO_RECORDS.t02Latest.jobId)
                   }
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                    selectedJobId === RETAINED_DEMO_RECORDS.t02Latest.jobId
+                      ? "border-[#F5C2CA] bg-[#FFF3F4] text-[#9E1C36]"
+                      : "border-[#DDE3EA] bg-[#F8FAFB] text-[#455464] hover:border-[#F5C2CA] hover:text-[#9E1C36]",
+                  )}
                 >
                   Latest T02 (503)
-                </Button>
+                </button>
                 {hasFilters && (
                   <Button variant="link" size="sm" onClick={clearFilters}>
                     Clear filters
                   </Button>
                 )}
               </div>
-              <span className="text-[11px] text-[#5D6673] tabular-nums">
+              <span className="text-[11px] font-medium text-[#576675] tabular-nums">
                 {sortedItems ? `${totalMatching} matching` : "Loading…"}
               </span>
             </div>
-          </div>
+          </Panel>
 
           {error && (
             <Notice tone="error" role="alert">
@@ -337,13 +389,13 @@ export function IncidentsSection({
           )}
 
           {/* Master-Detail Investigation Workspace */}
-          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
-            <Panel className="overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#ECEFF2] bg-[#FAFBFB] px-4 py-2.5">
-                <h2 className="text-xs font-semibold text-[#111318]">
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[348px_minmax(0,1fr)]">
+            <Panel className="overflow-hidden xl:sticky xl:top-[68px]">
+              <div className="flex items-center justify-between border-b border-[#E6EBF0] bg-[#F8FAFB] px-4 py-2.5">
+                <h2 className="text-xs font-semibold tracking-[0.01em] text-[#17212B]">
                   Detected incidents
                 </h2>
-                <span className="text-[11px] text-[#5D6673] tabular-nums">
+                <span className="rounded bg-[#E6EBF0] px-1.5 py-0.5 text-[10.5px] font-medium text-[#455464] tabular-nums">
                   {sortedItems?.length ?? 0}
                 </span>
               </div>
@@ -376,9 +428,10 @@ export function IncidentsSection({
 
               {sortedItems && sortedItems.length > 0 && (
                 <ul
+                  ref={listRef}
                   role="listbox"
                   aria-label="Incident list"
-                  className="max-h-[78vh] divide-y divide-[#ECEFF2] overflow-y-auto"
+                  className="max-h-[420px] divide-y divide-[#E6EBF0] overflow-y-auto xl:max-h-[calc(100vh-164px)]"
                 >
                   {sortedItems.map((i) => {
                     const eff = getEffectiveIncidentStatus(i);
@@ -396,30 +449,31 @@ export function IncidentsSection({
                       <>
                         <div className="flex items-center justify-between gap-2">
                           <SeverityMark severity={i.severity} />
-                          <span className="text-[10px] text-[#5D6673] tabular-nums whitespace-nowrap">
+                          <span className="font-mono text-[10.5px] text-[#576675] tabular-nums whitespace-nowrap">
                             {formatDateShort(i.opened_at)}
                           </span>
                         </div>
-                        <p className="mt-1 text-[13px] font-medium text-[#111318] leading-5">
-                          {humanIncidentTitle(i)}
+                        <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-[#17212B] leading-5">
+                          <span>{humanIncidentTitle(i)}</span>
                           {isT01 && (
-                            <span className="ml-1.5 font-mono text-[10px] font-semibold text-[#0F6A6E]">
+                            <span className="rounded border border-[#B4D6D8] bg-[#ECF6F6] px-1 py-px font-mono text-[9.5px] font-semibold text-[#0F6A6E]">
                               T01
                             </span>
                           )}
                           {isT02 && (
-                            <span className="ml-1.5 font-mono text-[10px] font-semibold text-[#9F1239]">
+                            <span className="rounded border border-[#F5C2CA] bg-[#FFF3F4] px-1 py-px font-mono text-[9.5px] font-semibold text-[#9E1C36]">
                               T02
                             </span>
                           )}
                         </p>
-                        <p className="truncate font-mono text-[10px] text-[#5D6673]">
+                        <p className="mt-0.5 truncate font-mono text-[10.5px] text-[#576675]">
                           {i.component_id} · {i.metric_name}
                         </p>
-                        <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
+                        <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
                           <StatusMark tone={eff.tone}>{eff.label}</StatusMark>
-                          <span className="font-mono text-[10px] text-[#5D6673]">
-                            {i.is_active_run ? "current" : "hist"} · {shortId(i.source_run_id, 6)}
+                          <span className="font-mono text-[10px] text-[#576675]">
+                            {i.is_active_run ? "current" : "hist"} ·{" "}
+                            {shortId(i.source_run_id, 6)}
                           </span>
                         </div>
                       </>
@@ -430,10 +484,10 @@ export function IncidentsSection({
                         key={i.incident_id}
                         data-investigation={i.investigation_id ?? undefined}
                         className={cn(
-                          "border-l-2 transition-colors",
+                          "border-l-[3px] transition-colors",
                           isSelected
-                            ? "border-l-[#0F6A6E] bg-[#F5FAFA]"
-                            : "border-l-transparent",
+                            ? "border-l-[#0F6A6E] bg-[#ECF6F6]/70"
+                            : "border-l-transparent bg-white",
                         )}
                       >
                         {clickable ? (
@@ -445,7 +499,7 @@ export function IncidentsSection({
                               onRowKeyDown(e, i.investigation_id!)
                             }
                             onClick={() => onSelectJob(i.investigation_id)}
-                            className="w-full px-4 py-3 text-left transition-colors hover:bg-[#F7F8F9]"
+                            className="w-full px-4 py-3 text-left transition-colors hover:bg-[#F5F7F9]/80"
                           >
                             {content}
                           </button>

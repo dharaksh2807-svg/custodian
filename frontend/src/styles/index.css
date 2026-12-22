@@ -3,43 +3,75 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces */
-  --bg-canvas: #ffffff;
-  --bg-subtle: #f7f8f9;
-  --bg-muted: #f1f3f5;
-  --bg-code: #f6f8fa;
+  /* Shell & Surfaces */
+  --bg-sidebar: #111820;
+  --bg-sidebar-hover: #1a2430;
+  --bg-sidebar-active: #162b30;
+  --border-sidebar: #1e2a36;
+  --text-sidebar-primary: #f1f5f9;
+  --text-sidebar-secondary: #b2c0ce;
+  --text-sidebar-muted: #8fa0b2;
+
+  --bg-canvas: #f5f7f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafb;
+  --bg-muted: #eef2f5;
+  --bg-code: #f4f6f8;
 
   /* Borders */
-  --border-subtle: #e3e6ea;
-  --border-default: #d5dae0;
-  --border-strong: #b8c0ca;
+  --border-subtle: #e6ebf0;
+  --border-default: #dde3ea;
+  --border-strong: #c5ced8;
 
-  /* Ink */
-  --text-primary: #111318;
-  --text-secondary: #434b56;
-  --text-muted: #5d6673;
+  /* Ink (WCAG 2.2 AA+ against #FFFFFF and #F5F7F9) */
+  --text-primary: #17212b;
+  --text-secondary: #455464;
+  --text-muted: #576675;
 
-  /* Brand accent: restrained Mineral Teal */
+  /* Brand accent: Mineral Teal */
   --accent: #0f6a6e;
   --accent-hover: #0b5356;
-  --accent-subtle: #eff7f7;
-  --accent-border: #bddadd;
+  --accent-subtle: #ecf6f6;
+  --accent-border: #b4d6d8;
+  --accent-on-dark: #4dd0d5;
 
-  /* Semantics (WCAG 2.2 AA ink contrast on light surfaces) */
-  --ok-ink: #166534;
-  --ok-dot: #15803d;
-  --ok-bg: #f0fdf4;
-  --ok-border: #bbf7d0;
+  /* Semantic tokens */
+  --ok-ink: #15633a;
+  --ok-dot: #168449;
+  --ok-bg: #f1faf5;
+  --ok-border: #bce3cc;
 
-  --warn-ink: #92400e;
-  --warn-dot: #b45309;
-  --warn-bg: #fffbeb;
-  --warn-border: #fde68a;
+  --warn-ink: #8a4b08;
+  --warn-dot: #c46e12;
+  --warn-bg: #fff9ee;
+  --warn-border: #f2d29b;
 
-  --error-ink: #9f1239;
-  --error-dot: #be123c;
-  --error-bg: #fff1f2;
-  --error-border: #fecdd3;
+  --error-ink: #9e1c36;
+  --error-dot: #c82845;
+  --error-bg: #fff3f4;
+  --error-border: #f5c2ca;
+
+  --neutral-ink: #455464;
+  --neutral-dot: #758494;
+  --neutral-bg: #f2f5f8;
+  --neutral-border: #d7dfe7;
+
+  /* Chart tokens */
+  --chart-teal: #0f6a6e;
+  --chart-green: #168449;
+  --chart-amber: #c46e12;
+  --chart-red: #c82845;
+  --chart-slate: #526375;
+  --chart-grid: #e8edf2;
+  --chart-baseline: #cfd7e0;
+  --chart-axis: #576675;
+
+  /* Radii & Depth */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-popover: 0 8px 24px rgba(17, 24, 32, 0.16);
 }
 
 @layer base {
@@ -63,7 +95,7 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-size: 13px;
+    font-size: 13.5px;
     line-height: 1.5;
     overflow-x: hidden;
   }
@@ -86,10 +118,25 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+
+  aside :focus-visible {
+    outline-color: var(--accent-on-dark);
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Native details chevron rotation */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .details-chevron {
+  transform: rotate(90deg);
 }
 
 /* Restrained scrollbar */
@@ -101,13 +148,13 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d0d7de;
+  background: #c8d1dc;
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #afb8c1;
+  background: #a4b0be;
   background-clip: content-box;
 }
 
