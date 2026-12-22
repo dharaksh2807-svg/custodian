@@ -13,18 +13,20 @@ import type {
   PlatformResponse,
   ReadyResponse,
 } from "../types/api";
+import { formatAgeSeconds } from "../lib/format";
 import { OverviewSection } from "../features/overview/OverviewSection";
 import { LiveMonitoringSection } from "../features/monitoring/LiveMonitoringSection";
 import { IncidentsSection } from "../features/incidents/IncidentsSection";
 import { DataSourcesSection } from "../features/sources/DataSourcesSection";
 import { DemoLabSection } from "../features/demo/DemoLabSection";
 import {
-  Badge,
   Button,
   Icons,
-  LoadingBlock,
-  StatusDot,
+  LoadingRow,
+  Notice,
+  StatusMark,
   cn,
+  type Tone,
 } from "../components/ui/primitives";
 
 type ConnectionState =
@@ -40,10 +42,19 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: ReactNode }[] = [
   { id: "demo", label: "Demo Lab", icon: Icons.demo },
 ];
 
-function initialNav(): NavSection {
+const NAV_LABELS: Record<NavSection, string> = {
+  overview: "Overview",
+  monitoring: "Live Monitoring",
+  incidents: "Incidents",
+  sources: "Data Sources",
+  demo: "Demo Lab",
+};
+
+function readRoute(): { nav: NavSection; jobId: string | null } {
   const params = new URLSearchParams(location.search);
   const inv = params.get("investigation");
-  if (inv && /^[a-f0-9-]{36}$/i.test(inv)) return "incidents";
+  const validJob = inv && /^[a-f0-9-]{36}$/i.test(inv) ? inv : null;
+  if (validJob) return { nav: "incidents", jobId: validJob };
   const view = params.get("view");
   if (
     view === "overview" ||
@@ -52,25 +63,31 @@ function initialNav(): NavSection {
     view === "sources" ||
     view === "demo"
   ) {
-    return view;
+    return { nav: view, jobId: null };
   }
-  return "overview";
-}
-
-function initialInvestigation(): string | null {
-  const value = new URLSearchParams(location.search).get("investigation");
-  return value && /^[a-f0-9-]{36}$/i.test(value) ? value : null;
+  return { nav: "overview", jobId: null };
 }
 
 export function App() {
   const [conn, setConn] = useState<ConnectionState>({ kind: "loading" });
-  const [nav, setNav] = useState<NavSection>(initialNav);
+  const [nav, setNav] = useState<NavSection>(() => readRoute().nav);
   const [selectedJob, setSelectedJob] = useState<string | null>(
-    initialInvestigation,
+    () => readRoute().jobId,
   );
   const [platform, setPlatform] = useState<PlatformResponse | null>(null);
   const [platformError, setPlatformError] = useState<string | null>(null);
   const [incidents, setIncidents] = useState<IncidentItem[] | null>(null);
+
+  // Support browser back/forward navigation cleanly.
+  useEffect(() => {
+    const onPop = () => {
+      const next = readRoute();
+      setNav(next.nav);
+      setSelectedJob(next.jobId);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   const loadStatus = useCallback(async (signal?: AbortSignal) => {
     setConn({ kind: "loading" });
@@ -105,7 +122,6 @@ export function App() {
     return () => controller.abort();
   }, [loadStatus]);
 
-  // Poll live platform + incident summary while connected (zero external AI calls).
   useEffect(() => {
     if (conn.kind !== "connected") return;
     const controller = new AbortController();
@@ -150,53 +166,66 @@ export function App() {
     params.set("view", section);
     if (section !== "incidents") params.delete("investigation");
     const nextUrl = `${location.pathname}?${params.toString()}`;
-    window.history.replaceState(null, "", nextUrl);
+    if (nextUrl !== `${location.pathname}${location.search}`) {
+      window.history.pushState(null, "", nextUrl);
+    }
   }, []);
 
-  const openInvestigation = useCallback((jobId: string) => {
-    setSelectedJob(jobId);
-    setNav("incidents");
-    const params = new URLSearchParams(location.search);
-    params.set("view", "incidents");
-    params.set("investigation", jobId);
-    window.history.replaceState(null, "", `${location.pathname}?${params.toString()}`);
-  }, []);
+  const selectInvestigation = useCallback(
+    (jobId: string | null, switchSection = false) => {
+      setSelectedJob(jobId);
+      if (switchSection) setNav("incidents");
+      const params = new URLSearchParams(location.search);
+      params.set("view", switchSection ? "incidents" : nav);
+      if (jobId) params.set("investigation", jobId);
+      else params.delete("investigation");
+      const nextUrl = `${location.pathname}?${params.toString()}`;
+      if (nextUrl !== `${location.pathname}${location.search}`) {
+        window.history.pushState(null, "", nextUrl);
+      }
+    },
+    [nav],
+  );
 
-  const topStatusTone =
-    platform?.status === "healthy"
+  const openInvestigation = useCallback(
+    (jobId: string) => selectInvestigation(jobId, true),
+    [selectInvestigation],
+  );
+
+  const liveTone: Tone = !platform
+    ? conn.kind === "loading"
+      ? "neutral"
+      : "error"
+    : platform.status === "healthy"
       ? "ok"
-      : platform?.status === "stale"
+      : platform.status === "stale"
         ? "warn"
-        : platform
-          ? "error"
-          : "neutral";
+        : "error";
 
   return (
-    <div className="min-h-screen bg-[#090d14] text-slate-100 lg:flex">
-      {/* Persistent Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-slate-800/90 lg:bg-[#0c111b]">
-        <div className="flex items-center gap-2.5 border-b border-slate-800/90 px-5 py-4">
-          <span
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-500/40 bg-sky-500/15 text-sky-300"
-            aria-hidden="true"
-          >
-            {Icons.shield}
-          </span>
-          <div className="min-w-0">
-            <h1 className="text-sm font-bold tracking-wider text-slate-50">
+    <div className="min-h-screen bg-white text-[#111318] lg:flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[220px] lg:shrink-0 lg:flex-col lg:border-r lg:border-[#E3E6EA] lg:bg-[#F7F8F9]">
+        <div className="flex h-12 items-center gap-2.5 border-b border-[#E3E6EA] px-4">
+          {Icons.brand}
+          <div className="min-w-0 leading-tight">
+            <h1 className="text-[13px] font-semibold tracking-[0.04em] text-[#111318]">
               CUSTODIAN
             </h1>
-            <p className="truncate text-[10px] text-slate-400">
-              Incident Intelligence · Read-only
+            <p className="truncate text-[10px] text-[#5D6673]">
+              Incident intelligence
             </p>
           </div>
         </div>
 
         <nav
           aria-label="Primary navigation"
-          className="flex-1 space-y-1 px-3 py-4"
+          className="flex-1 px-2.5 py-3 space-y-0.5"
         >
-          {NAV_ITEMS.map((item) => {
+          <p className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-[0.06em] text-[#5D6673]">
+            Workspace
+          </p>
+          {NAV_ITEMS.slice(0, 3).map((item) => {
             const active = nav === item.id;
             return (
               <button
@@ -205,86 +234,115 @@ export function App() {
                 aria-current={active ? "page" : undefined}
                 onClick={() => navigate(item.id)}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-sky-400",
+                  "flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors duration-150",
                   active
-                    ? "bg-sky-500/15 text-sky-200 border border-sky-500/30"
-                    : "border border-transparent text-slate-400 hover:bg-slate-800/60 hover:text-slate-100",
+                    ? "bg-white text-[#0F6A6E] shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#E3E6EA]"
+                    : "text-[#434B56] hover:bg-[#ECEFF2] hover:text-[#111318]",
                 )}
               >
-                {item.icon}
+                <span className={active ? "text-[#0F6A6E]" : "text-[#5D6673]"}>
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+
+          <p className="px-2.5 pb-1.5 pt-4 text-[10px] font-medium uppercase tracking-[0.06em] text-[#5D6673]">
+            Environment
+          </p>
+          {NAV_ITEMS.slice(3).map((item) => {
+            const active = nav === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={active ? "page" : undefined}
+                onClick={() => navigate(item.id)}
+                className={cn(
+                  "flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors duration-150",
+                  active
+                    ? "bg-white text-[#0F6A6E] shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#E3E6EA]"
+                    : "text-[#434B56] hover:bg-[#ECEFF2] hover:text-[#111318]",
+                )}
+              >
+                <span className={active ? "text-[#0F6A6E]" : "text-[#5D6673]"}>
+                  {item.icon}
+                </span>
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="space-y-2 border-t border-slate-800/90 p-4 text-[11px] text-slate-400">
-          <div className="flex items-center justify-between">
-            <span>Target</span>
-            <span className="font-medium text-slate-200">LogiFlow</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>Source Access</span>
-            <span className="text-emerald-300">SELECT-only</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>Auto AI Dispatch</span>
-            <span className="text-amber-200">OFF</span>
-          </div>
+        <div className="border-t border-[#E3E6EA] px-4 py-3 text-[11px] text-[#5D6673]">
+          <p className="font-medium text-[#111318]">LogiFlow (Synthetic)</p>
+          <p className="mt-0.5 flex items-center gap-1 text-[#166534]">
+            {Icons.lock}
+            <span>Read-only · SELECT only</span>
+          </p>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Utility Header */}
-        <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#090d14]/95 backdrop-blur">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            {/* Mobile Brand */}
-            <div className="flex items-center gap-2 lg:hidden">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md border border-sky-500/40 bg-sky-500/15 text-sky-300">
-                {Icons.shield}
-              </span>
-              <div>
-                <h1 className="text-sm font-bold tracking-wider text-slate-50">
+      {/* Main Column */}
+      <div className="flex min-w-0 flex-1 flex-col bg-white">
+        {/* Slim Sticky Top Bar */}
+        <header className="sticky top-0 z-30 border-b border-[#E3E6EA] bg-white/95 backdrop-blur-sm">
+          <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
+            {/* Left: Mobile Brand or Desktop Breadcrumb */}
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex items-center gap-2 lg:hidden">
+                {Icons.brand}
+                <h1 className="text-[13px] font-semibold tracking-[0.04em] text-[#111318]">
                   CUSTODIAN
                 </h1>
-                <p className="text-[10px] text-slate-400">Read-only</p>
+              </div>
+              <div className="hidden items-center gap-1.5 text-[12px] lg:flex">
+                <span className="text-[#5D6673]">LogiFlow</span>
+                <span className="text-[#B8C0CA]" aria-hidden="true">/</span>
+                <span className="font-medium text-[#111318]">
+                  {NAV_LABELS[nav]}
+                </span>
               </div>
             </div>
 
-            {/* Live status pills */}
-            <div className="hidden flex-wrap items-center gap-2 lg:flex">
-              <Badge tone={topStatusTone}>
-                <StatusDot
-                  tone={topStatusTone}
-                  pulse={platform?.status === "healthy"}
-                />
-                LogiFlow: {platform?.status ?? (conn.kind === "loading" ? "checking" : "unavailable")}
-              </Badge>
-              {conn.kind === "connected" && (
-                <Badge tone={conn.ready.status === "ready" ? "ok" : "warn"}>
-                  API: {conn.ready.status === "ready" ? "Ready" : "Degraded"}
-                </Badge>
-              )}
-              <Badge tone="neutral">Auto-AI: OFF</Badge>
-            </div>
-
-            <div className="flex items-center gap-2">
+            {/* Right: Quiet Live Status + Refresh */}
+            <div className="flex items-center gap-3">
+              <div className="hidden items-center gap-3 text-[11px] text-[#5D6673] sm:flex">
+                <StatusMark tone={liveTone}>
+                  {platform?.status === "healthy"
+                    ? "Healthy"
+                    : platform?.status === "stale"
+                      ? "Stale"
+                      : platform
+                        ? "Degraded"
+                        : conn.kind === "loading"
+                          ? "Checking"
+                          : "Unavailable"}
+                </StatusMark>
+                {platform?.freshness_seconds !== undefined && (
+                  <span className="tabular-nums">
+                    {formatAgeSeconds(platform.freshness_seconds)}
+                  </span>
+                )}
+              </div>
               <Button
                 size="sm"
                 onClick={() => void loadStatus()}
                 disabled={conn.kind === "loading"}
               >
                 {Icons.refresh}
-                {conn.kind === "loading" ? "Checking…" : "Refresh status"}
+                <span className="hidden sm:inline">
+                  {conn.kind === "loading" ? "Checking…" : "Refresh status"}
+                </span>
               </Button>
             </div>
           </div>
 
-          {/* Responsive Mobile/Tablet Nav Tabs */}
+          {/* Mobile / Tablet Underline Navigation */}
           <nav
             aria-label="Mobile navigation"
-            className="flex gap-1 overflow-x-auto border-t border-slate-800/70 px-3 py-2 lg:hidden"
+            className="flex gap-1 overflow-x-auto border-t border-[#ECEFF2] px-3 lg:hidden"
           >
             {NAV_ITEMS.map((item) => {
               const active = nav === item.id;
@@ -295,41 +353,34 @@ export function App() {
                   aria-current={active ? "page" : undefined}
                   onClick={() => navigate(item.id)}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition",
+                    "inline-flex h-9 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
                     active
-                      ? "bg-sky-500/20 text-sky-200"
-                      : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-100",
+                      ? "border-[#0F6A6E] text-[#0F6A6E]"
+                      : "border-transparent text-[#5D6673] hover:text-[#111318]",
                   )}
                 >
-                  {item.icon}
-                  <span>{item.label}</span>
+                  {item.label}
                 </button>
               );
             })}
           </nav>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6">
+        {/* Workspace Canvas */}
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 sm:py-6">
           {conn.kind === "loading" && (
-            <LoadingBlock label="Checking backend health and readiness endpoints…" />
+            <LoadingRow label="Checking backend health and readiness endpoints…" />
           )}
 
           {conn.kind === "unavailable" && (
-            <div
-              role="alert"
-              className="rounded-xl border border-rose-800/60 bg-rose-950/35 p-5 text-sm text-rose-200"
-            >
-              <div className="flex items-center gap-2">
-                <Badge tone="error">Unavailable</Badge>
-                <span className="font-semibold">Backend API Unreachable</span>
-              </div>
-              <p className="mt-2">{conn.message}</p>
+            <Notice tone="error" role="alert" title="Backend unavailable.">
+              <p className="mt-1">{conn.message}</p>
               {conn.requestId && (
-                <p className="mt-1 font-mono text-xs text-slate-400">
+                <p className="mt-1 font-mono text-[11px]">
                   Request ID: {conn.requestId}
                 </p>
               )}
-            </div>
+            </Notice>
           )}
 
           {conn.kind === "connected" && (
@@ -349,7 +400,7 @@ export function App() {
               {nav === "incidents" && (
                 <IncidentsSection
                   selectedJobId={selectedJob}
-                  onSelectJob={setSelectedJob}
+                  onSelectJob={(id) => selectInvestigation(id, false)}
                   initialIncidents={incidents}
                 />
               )}
@@ -364,10 +415,14 @@ export function App() {
           )}
         </main>
 
-        <footer className="border-t border-slate-800/70 px-4 py-3 text-[11px] text-slate-500 sm:px-6">
-          Synthetic LogiFlow observations (no proprietary FedEx or customer
-          data). Captured investigations retain their original provenance,
-          policies, and immutable assessments. Level 1 read-only advisory.
+        <footer className="border-t border-[#ECEFF2] px-4 py-3 text-[11px] text-[#5D6673] sm:px-6">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+            <span>
+              Synthetic LogiFlow environment · No proprietary FedEx or customer
+              data.
+            </span>
+            <span>Read-only advisory · Level 1</span>
+          </div>
         </footer>
       </div>
     </div>

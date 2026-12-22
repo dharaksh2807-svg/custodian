@@ -10,18 +10,18 @@ import {
   shortId,
 } from "../../lib/format";
 import {
-  Badge,
   Button,
-  Card,
-  ErrorBanner,
   Icons,
-  LoadingBlock,
-  SectionHeader,
-  StatusDot,
-  type BadgeTone,
+  LoadingRow,
+  Notice,
+  PageTitle,
+  Panel,
+  StatusMark,
+  Tag,
+  type Tone,
 } from "../../components/ui/primitives";
 
-function sourceTone(status: string): BadgeTone {
+function sourceTone(status: string): Tone {
   switch (status) {
     case "ok":
       return "ok";
@@ -61,373 +61,351 @@ export function DataSourcesSection() {
   }, [refreshTick]);
 
   return (
-    <div className="space-y-5">
-      <SectionHeader
+    <div className="space-y-6">
+      <PageTitle
         title="Data Sources"
-        subtitle="Connected read-only observation environment, granted views, and explicit integration boundaries."
-        action={
+        description="Connected environment, verified read-only permissions, observation capabilities, and explicit integration boundaries."
+        actions={
           <Button size="sm" onClick={() => setRefreshTick((t) => t + 1)}>
             {Icons.refresh}
-            Refresh sources
+            Refresh
           </Button>
         }
       />
 
-      {error && <ErrorBanner message={error} />}
+      {error && (
+        <Notice tone="error" role="alert" title="Metadata unavailable.">
+          {error}
+        </Notice>
+      )}
       {!data && !error && (
-        <LoadingBlock label="Checking connected data sources and role grants…" />
+        <LoadingRow label="Checking connected sources and PostgreSQL role grants…" />
       )}
 
       {data && (
         <>
-          {/* Primary connected databases */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <Card className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <StatusDot
-                      tone={sourceTone(data.source.status)}
-                      pulse={data.source.status === "ok"}
-                    />
-                    <h3 className="text-base font-semibold text-slate-50">
-                      {data.source.name}
-                    </h3>
-                  </div>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    {data.source.kind}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <Badge tone="info">Synthetic</Badge>
-                  <Badge tone={sourceTone(data.source.status)}>
-                    {data.source.status}
-                  </Badge>
-                  {data.source.read_only_enforced && (
-                    <Badge tone="ok">{Icons.shield} Read-only</Badge>
-                  )}
-                </div>
-              </div>
-
-              <dl className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Database / Role</dt>
-                  <dd className="mt-1 font-mono text-slate-100">
-                    {data.source.database_name ?? "—"} /{" "}
-                    {data.source.db_role ?? "—"}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Last Observation</dt>
-                  <dd className="mt-1 text-slate-100 tabular-nums">
-                    {formatAgeSeconds(data.source.freshness_seconds)}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Active Run</dt>
-                  <dd className="mt-1 font-mono text-slate-100">
-                    {shortId(data.source.run_id)}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Processed Rows</dt>
-                  <dd className="mt-1 text-slate-100 tabular-nums">
-                    {formatNumber(data.source.processed_row_count)}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Storage Used</dt>
-                  <dd className="mt-1 text-slate-100 tabular-nums">
-                    {formatBytes(data.source.source_storage_bytes)}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Logical Age</dt>
-                  <dd className="mt-1 text-slate-100 tabular-nums">
-                    {data.source.logical_age_hours !== undefined &&
-                    data.source.logical_age_hours !== null
-                      ? `${data.source.logical_age_hours}h / ${data.source.retention_hours_limit}h`
-                      : "—"}
-                  </dd>
-                </div>
-              </dl>
-
-              {data.source.last_observed_at && (
-                <p className="text-[11px] text-slate-400">
-                  Last finalized window committed at{" "}
-                  <span className="font-mono text-slate-300">
-                    {formatDateTimeUtc(data.source.last_observed_at)}
-                  </span>
-                  . Credentials and writer DSNs are never provided to the API or
-                  investigation agent.
-                </p>
-              )}
-            </Card>
-
-            <Card className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <StatusDot
-                      tone={sourceTone(data.metadata.status)}
-                      pulse={data.metadata.status === "ok"}
-                    />
-                    <h3 className="text-base font-semibold text-slate-50">
-                      {data.metadata.name}
-                    </h3>
-                  </div>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    {data.metadata.kind}
-                  </p>
-                </div>
-                <Badge tone={sourceTone(data.metadata.status)}>
-                  {data.metadata.status}
-                </Badge>
-              </div>
-
-              <dl className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Signals</dt>
-                  <dd className="mt-1 text-slate-100 tabular-nums">
-                    {formatNumber(data.metadata.total_signals)}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Incidents</dt>
-                  <dd className="mt-1 text-slate-100 tabular-nums">
-                    {formatNumber(data.metadata.total_incidents)}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Investigations</dt>
-                  <dd className="mt-1 text-slate-100 tabular-nums">
-                    {formatNumber(data.metadata.total_investigations)}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Verifications</dt>
-                  <dd className="mt-1 text-slate-100 tabular-nums">
-                    {formatNumber(data.metadata.total_verifications)}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Portable Cases</dt>
-                  <dd className="mt-1 text-slate-100 tabular-nums">
-                    {formatNumber(data.metadata.total_portable_cases)}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-2.5">
-                  <dt className="text-slate-400">Active / Queued</dt>
-                  <dd className="mt-1 text-slate-100 tabular-nums">
-                    {formatNumber(data.metadata.active_jobs)} /{" "}
-                    {formatNumber(data.metadata.queued_jobs)}
-                  </dd>
-                </div>
-              </dl>
-
-              <p className="text-[11px] text-slate-400">
-                Role scope:{" "}
-                <span className="font-mono text-slate-300">
-                  {data.metadata.role_scope}
-                </span>
-                . Last monitor poll:{" "}
-                <span className="font-mono text-slate-300">
-                  {formatDateTimeUtc(data.metadata.monitor_updated_at)}
-                </span>
-                .
-              </p>
-            </Card>
-          </div>
-
-          {/* Granted Observe Views */}
-          <Card>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-base font-semibold text-slate-50">
-                  Accessible observation views (observe schema)
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Queried live from PostgreSQL{" "}
-                  <code className="text-slate-300">
-                    information_schema.role_table_grants
-                  </code>
-                  . Custodian has zero write, DDL, or raw-payload access.
-                </p>
-              </div>
-              <Badge tone="ok">{data.source.views.length} views granted</Badge>
+          {/* Connection inventory table */}
+          <Panel className="overflow-hidden">
+            <div className="border-b border-[#ECEFF2] px-4 py-3">
+              <h2 className="text-[14px] font-semibold text-[#111318]">
+                Connected databases
+              </h2>
             </div>
-            {data.source.views.length === 0 ? (
-              <p className="mt-3 text-xs text-slate-400">
-                No granted views visible because the source database is{" "}
-                {data.source.status}.
-              </p>
-            ) : (
-              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {data.source.views.map((view) => (
-                  <div
-                    key={view.table_name}
-                    className="flex items-center justify-between rounded-lg border border-slate-800/80 bg-slate-950/50 px-3 py-2 text-xs"
-                  >
-                    <span className="font-mono text-slate-200">
-                      observe.{view.table_name}
-                    </span>
-                    <Badge tone="ok">
-                      {Array.isArray(view.privileges)
-                        ? view.privileges.join(", ")
-                        : String(view.privileges)}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-
-          {/* 11 Read-only Investigation Tools */}
-          <Card>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-base font-semibold text-slate-50">
-                  Read-only investigation tools ({data.tools.length})
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Closed Pydantic-validated tool registry. No arbitrary SQL,
-                  shell execution, HTTP fetch, or remediation tool exists.
-                </p>
-              </div>
-              <Badge tone="ok">SELECT-only gateway</Badge>
-            </div>
-            <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
-              {data.tools.map((tool) => (
-                <div
-                  key={tool.name}
-                  className="rounded-lg border border-slate-800/80 bg-slate-950/50 p-3 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-semibold text-sky-300">
-                      {tool.name}
-                    </span>
-                    <Badge tone="neutral">read-only</Badge>
-                  </div>
-                  <p className="mt-1.5 leading-5 text-slate-400">
-                    {tool.summary}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          {/* Recent artifacts & changes */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <Card>
-              <h3 className="text-sm font-semibold text-slate-100">
-                Registered component artifacts
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Latest version per component &amp; kind observed in LogiFlow
-              </p>
-              {data.source.artifacts.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-400">
-                  No artifacts available.
-                </p>
-              ) : (
-                <div className="mt-3 overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-800 text-[11px] text-slate-400">
-                      <tr>
-                        <th className="py-2 pr-3 font-medium">Component</th>
-                        <th className="py-2 pr-3 font-medium">Kind</th>
-                        <th className="py-2 pr-3 font-medium">Version</th>
-                        <th className="py-2 font-medium">SHA-256</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/70">
-                      {data.source.artifacts.map((a) => (
-                        <tr key={`${a.component_id}-${a.artifact_kind}`}>
-                          <td className="py-2 pr-3 font-mono text-slate-200">
-                            {a.component_id}
-                          </td>
-                          <td className="py-2 pr-3 text-slate-400">
-                            {humanizeCode(a.artifact_kind)}
-                          </td>
-                          <td className="py-2 pr-3 font-mono text-slate-200">
-                            {a.version}
-                          </td>
-                          <td className="py-2 font-mono text-slate-400">
-                            {a.sha256_prefix}…
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </Card>
-
-            <Card>
-              <h3 className="text-sm font-semibold text-slate-100">
-                Recent observed changes
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Sanitized revision records from{" "}
-                <code className="text-slate-300">observe.changes</code>
-              </p>
-              {data.source.recent_changes.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-400">
-                  No recorded changes visible.
-                </p>
-              ) : (
-                <ul className="mt-3 divide-y divide-slate-800/70 text-xs">
-                  {data.source.recent_changes.slice(0, 6).map((ch) => (
-                    <li key={ch.change_id} className="py-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono font-medium text-slate-200">
-                          {ch.component_id}
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-xs">
+                <thead className="border-b border-[#ECEFF2] bg-[#FAFBFB] text-[11px] font-medium text-[#5D6673]">
+                  <tr>
+                    <th className="py-2 pl-4 pr-3 font-medium">Source</th>
+                    <th className="px-3 py-2 font-medium">Status</th>
+                    <th className="px-3 py-2 font-medium">Role &amp; scope</th>
+                    <th className="px-3 py-2 font-medium">Freshness / poll</th>
+                    <th className="px-3 py-2 font-medium text-right">Footprint</th>
+                    <th className="py-2 pl-3 pr-4 font-medium text-right">Last observation</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#ECEFF2]">
+                  <tr>
+                    <td className="py-3 pl-4 pr-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium text-[#111318]">
+                          {data.source.name}
                         </span>
-                        <span className="font-mono text-[11px] text-slate-500">
-                          {formatDateTimeUtc(ch.effective_at)}
-                        </span>
+                        <Tag>Synthetic</Tag>
                       </div>
-                      <p className="mt-0.5 text-slate-400">{ch.description}</p>
+                      <p className="mt-0.5 text-[11px] text-[#5D6673]">
+                        {data.source.kind}
+                        {data.source.run_id ? ` · Run ${shortId(data.source.run_id)}` : ""}
+                      </p>
+                    </td>
+                    <td className="px-3 py-3">
+                      <StatusMark tone={sourceTone(data.source.status)}>
+                        {humanizeCode(data.source.status)}
+                      </StatusMark>
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className="font-mono text-[11px] text-[#111318]">
+                        {data.source.db_role ?? "—"}
+                      </span>
+                      <p className="text-[11px] text-[#166534]">
+                        {data.source.read_only_enforced
+                          ? "transaction_read_only = on"
+                          : "write check failed"}
+                      </p>
+                    </td>
+                    <td className="px-3 py-3 text-[#434B56] tabular-nums">
+                      {formatAgeSeconds(data.source.freshness_seconds)}
+                      {data.source.logical_age_hours !== null &&
+                        data.source.logical_age_hours !== undefined && (
+                          <p className="text-[11px] text-[#5D6673]">
+                            {data.source.logical_age_hours}h / {data.source.retention_hours_limit}h age
+                          </p>
+                        )}
+                    </td>
+                    <td className="px-3 py-3 text-right text-[#434B56] tabular-nums">
+                      {formatBytes(data.source.source_storage_bytes)}
+                      <p className="text-[11px] text-[#5D6673]">
+                        {formatNumber(data.source.processed_row_count)} rows
+                      </p>
+                    </td>
+                    <td className="py-3 pl-3 pr-4 text-right font-mono text-[11px] text-[#5D6673] whitespace-nowrap">
+                      {formatDateTimeUtc(data.source.last_observed_at)}
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td className="py-3 pl-4 pr-3">
+                      <span className="font-medium text-[#111318]">
+                        {data.metadata.name}
+                      </span>
+                      <p className="mt-0.5 text-[11px] text-[#5D6673]">
+                        {data.metadata.kind}
+                      </p>
+                    </td>
+                    <td className="px-3 py-3">
+                      <StatusMark tone={sourceTone(data.metadata.status)}>
+                        {humanizeCode(data.metadata.status)}
+                      </StatusMark>
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className="font-mono text-[11px] text-[#111318]">
+                        custodian_meta
+                      </span>
+                      <p className="text-[11px] text-[#5D6673]">
+                        App metadata only
+                      </p>
+                    </td>
+                    <td className="px-3 py-3 text-[#434B56] tabular-nums">
+                      {formatNumber(data.metadata.active_jobs)} active ·{" "}
+                      {formatNumber(data.metadata.queued_jobs)} queued
+                      <p className="text-[11px] text-[#5D6673]">
+                        {data.runtime_policy.auto_monitoring_enabled
+                          ? `Monitor poll every ${data.runtime_policy.detect_poll_sec}s`
+                          : "Monitor paused"}
+                      </p>
+                    </td>
+                    <td className="px-3 py-3 text-right text-[#434B56] tabular-nums">
+                      {formatNumber(data.metadata.total_incidents)} incidents
+                      <p className="text-[11px] text-[#5D6673]">
+                        {formatNumber(data.metadata.total_signals)} signals ·{" "}
+                        {formatNumber(data.metadata.total_verifications)} verifications
+                      </p>
+                    </td>
+                    <td className="py-3 pl-3 pr-4 text-right font-mono text-[11px] text-[#5D6673] whitespace-nowrap">
+                      {formatDateTimeUtc(data.metadata.monitor_updated_at)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+
+          {/* Granted views & Read-only tool registry */}
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+            <Panel className="overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[#ECEFF2] px-4 py-3">
+                <div>
+                  <h2 className="text-[14px] font-semibold text-[#111318]">
+                    Accessible observation views
+                  </h2>
+                  <p className="text-[11px] text-[#5D6673]">
+                    Live PostgreSQL grants in schema <code className="font-mono">observe</code>
+                  </p>
+                </div>
+                <span className="text-[11px] text-[#5D6673] tabular-nums">
+                  {data.source.views.length} granted
+                </span>
+              </div>
+              {data.source.views.length === 0 ? (
+                <p className="px-4 py-6 text-xs text-[#5D6673]">
+                  No views visible while source status is {data.source.status}.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#ECEFF2]">
+                  {data.source.views.map((view) => (
+                    <li
+                      key={view.table_name}
+                      className="flex items-center justify-between gap-2 px-4 py-2 text-xs"
+                    >
+                      <span className="font-mono text-[11px] text-[#111318]">
+                        observe.{view.table_name}
+                      </span>
+                      <span className="shrink-0 font-mono text-[10px] font-medium text-[#166534]">
+                        {Array.isArray(view.privileges)
+                          ? view.privileges.join(", ")
+                          : String(view.privileges)}
+                      </span>
                     </li>
                   ))}
                 </ul>
               )}
-            </Card>
-          </div>
+            </Panel>
 
-          {/* Honest Not-Implemented Integrations */}
-          <Card>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-base font-semibold text-slate-50">
-                  Not implemented or disabled integrations
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Listed explicitly for transparency. None of these are active
-                  or claimed functional in Level 1.
-                </p>
-              </div>
-              <Badge tone="neutral">Not connected</Badge>
-            </div>
-            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-              {data.unimplemented_integrations.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-lg border border-dashed border-slate-800 bg-slate-950/35 p-3.5 text-xs"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium text-slate-300">
-                      {item.name}
-                    </span>
-                    <Badge tone="neutral">{humanizeCode(item.status)}</Badge>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-5 text-slate-500">
-                    {item.category} · {item.reason}
+            <Panel className="overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[#ECEFF2] px-4 py-3">
+                <div>
+                  <h2 className="text-[14px] font-semibold text-[#111318]">
+                    Investigation tools ({data.tools.length})
+                  </h2>
+                  <p className="text-[11px] text-[#5D6673]">
+                    Closed Pydantic-validated registry — all tools are SELECT-only
                   </p>
                 </div>
-              ))}
+                <Tag>No write tools</Tag>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-[#ECEFF2] bg-[#FAFBFB] text-[11px] font-medium text-[#5D6673]">
+                    <tr>
+                      <th className="py-2 pl-4 pr-3 font-medium">Tool name</th>
+                      <th className="py-2 pr-4 font-medium">Read-only capability</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ECEFF2]">
+                    {data.tools.map((tool) => (
+                      <tr key={tool.name}>
+                        <td className="py-2 pl-4 pr-3 font-mono text-[11px] font-medium text-[#0F6A6E] whitespace-nowrap">
+                          {tool.name}
+                        </td>
+                        <td className="py-2 pr-4 text-[#434B56]">
+                          {tool.summary}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Panel>
+          </div>
+
+          {/* Artifacts & Changes */}
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            <Panel className="overflow-hidden">
+              <div className="border-b border-[#ECEFF2] px-4 py-3">
+                <h2 className="text-[14px] font-semibold text-[#111318]">
+                  Active artifacts
+                </h2>
+              </div>
+              {data.source.artifacts.length === 0 ? (
+                <p className="px-4 py-6 text-xs text-[#5D6673]">
+                  No artifacts available.
+                </p>
+              ) : (
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-[#ECEFF2] bg-[#FAFBFB] text-[11px] font-medium text-[#5D6673]">
+                    <tr>
+                      <th className="py-2 pl-4 pr-3 font-medium">Component</th>
+                      <th className="px-3 py-2 font-medium">Kind</th>
+                      <th className="px-3 py-2 font-medium">Version</th>
+                      <th className="py-2 pl-3 pr-4 font-medium text-right">SHA-256</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ECEFF2]">
+                    {data.source.artifacts.map((a) => (
+                      <tr key={`${a.component_id}-${a.artifact_kind}`}>
+                        <td className="py-2 pl-4 pr-3 font-mono text-[11px] text-[#111318]">
+                          {a.component_id}
+                        </td>
+                        <td className="px-3 py-2 text-[#434B56]">
+                          {humanizeCode(a.artifact_kind)}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-[11px] text-[#111318]">
+                          {a.version}
+                        </td>
+                        <td className="py-2 pl-3 pr-4 text-right font-mono text-[11px] text-[#5D6673]">
+                          {a.sha256_prefix}…
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Panel>
+
+            <Panel className="overflow-hidden">
+              <div className="border-b border-[#ECEFF2] px-4 py-3">
+                <h2 className="text-[14px] font-semibold text-[#111318]">
+                  Recent recorded changes
+                </h2>
+              </div>
+              {data.source.recent_changes.length === 0 ? (
+                <p className="px-4 py-6 text-xs text-[#5D6673]">
+                  No recorded changes visible.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#ECEFF2] text-xs">
+                  {data.source.recent_changes.slice(0, 6).map((ch) => (
+                    <li
+                      key={ch.change_id}
+                      className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-mono text-[11px] font-medium text-[#111318]">
+                          {ch.component_id}
+                        </span>
+                        <p className="text-[11px] text-[#5D6673]">
+                          {ch.description}
+                        </p>
+                      </div>
+                      <span className="font-mono text-[11px] text-[#5D6673] tabular-nums whitespace-nowrap">
+                        {formatDateTimeUtc(ch.effective_at)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          </div>
+
+          {/* Explicit Unavailable / Not Implemented Matrix */}
+          <Panel className="overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEFF2] px-4 py-3">
+              <div>
+                <h2 className="text-[14px] font-semibold text-[#111318]">
+                  Not implemented or disabled integrations
+                </h2>
+                <p className="text-[11px] text-[#5D6673]">
+                  Custodian does not advertise direct cloud, repository, or
+                  ticketing connectivity in Level 1.
+                </p>
+              </div>
+              <Tag>Portable snapshots supported offline</Tag>
             </div>
-          </Card>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-xs">
+                <thead className="border-b border-[#ECEFF2] bg-[#FAFBFB] text-[11px] font-medium text-[#5D6673]">
+                  <tr>
+                    <th className="py-2 pl-4 pr-3 font-medium">Integration</th>
+                    <th className="px-3 py-2 font-medium">Category</th>
+                    <th className="px-3 py-2 font-medium">State</th>
+                    <th className="py-2 pl-3 pr-4 font-medium">Scope limitation</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#ECEFF2]">
+                  {data.unimplemented_integrations.map((item) => (
+                    <tr key={item.id}>
+                      <td className="py-2.5 pl-4 pr-3 font-medium text-[#434B56]">
+                        {item.name}
+                      </td>
+                      <td className="px-3 py-2.5 text-[#5D6673]">
+                        {item.category}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <StatusMark tone="neutral">
+                          {humanizeCode(item.status)}
+                        </StatusMark>
+                      </td>
+                      <td className="py-2.5 pl-3 pr-4 text-[#5D6673]">
+                        {item.reason}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="border-t border-[#ECEFF2] bg-[#FAFBFB] px-4 py-2.5 text-[11px] text-[#5D6673]">
+              Offline portable cases ({formatNumber(data.metadata.total_portable_cases)} currently imported) use an owner-defined snapshot bundle evaluated deterministically with zero external model calls.
+            </div>
+          </Panel>
         </>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Dashboard } from "../src/app/Dashboard";
 
@@ -72,8 +72,9 @@ it("keeps an unverified proposal outside the confirmed-diagnosis view", async ()
     ),
   );
   render(<Dashboard />);
+  const listbox = await screen.findByRole("listbox", { name: "Incident list" });
   expect(
-    await screen.findByRole("button", { name: "Viewing investigation" }),
+    within(listbox).getByRole("option", { selected: true }),
   ).toBeInTheDocument();
   expect(
     await screen.findByText("No selected verified root cause."),
@@ -83,7 +84,7 @@ it("keeps an unverified proposal outside the confirmed-diagnosis view", async ()
   ).not.toBeInTheDocument();
 });
 
-it("displays provider-unavailable abstention truthfully and expands evidence links", async () => {
+it("displays provider-unavailable abstention cleanly and jumps to evidence links", async () => {
   const evidenceId = "11111111-1111-1111-1111-111111111111";
   const incident = {
     incident_id: "inc-503",
@@ -212,10 +213,11 @@ it("displays provider-unavailable abstention truthfully and expands evidence lin
   );
 
   render(<Dashboard />);
-  expect(await screen.findByText(/Provider unavailable/i)).toBeInTheDocument();
+  expect(await screen.findByText(/1\. Evidence collected/i)).toBeInTheDocument();
+  expect(screen.getByText(/2\. AI synthesis unavailable/i)).toBeInTheDocument();
   expect(screen.getByText(/0\/100 · heuristic/i)).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("tab", { name: /Claims & Rivals/i }));
+  fireEvent.click(screen.getByRole("tab", { name: /Hypotheses/i }));
   fireEvent.click(await screen.findByRole("link", { name: /ev:11111111/i }));
-  expect(await screen.findByText(/Evidence ID: 11111111/i)).toBeVisible();
+  expect(await screen.findByText(/ID: 11111111/i)).toBeVisible();
 });

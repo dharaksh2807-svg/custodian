@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ComponentSummary, DependencyEdge } from "../../types/api";
 import { humanizeCode } from "../../lib/format";
-import { Badge, Button, StatusDot, cn, type BadgeTone } from "../ui/primitives";
+import { Button, StatusMark, cn, type Tone } from "../ui/primitives";
 
 const CANONICAL_ORDER = [
   "source_api",
@@ -13,18 +13,18 @@ const CANONICAL_ORDER = [
 
 const STAGE_DESCRIPTIONS: Record<string, string> = {
   source_api:
-    "Generates synthetic carrier tracking scans and records HTTP request attempts, 429 throttling, latency, and queue snapshots.",
+    "Generates synthetic carrier scans and records request attempts, HTTP 429 throttling, latency, and queue backlog.",
   raw_ingest:
-    "Persists raw tracking events into LogiFlow with ingestion timestamps and preserves repeated event IDs for dedup analysis.",
+    "Persists raw tracking events with ingestion timestamps and preserves repeated event IDs for dedup analysis.",
   contract_validate:
-    "Validates strict JSON payload types, status enums, and contract version rules; logs incompatible payloads as rejections.",
+    "Enforces strict payload types, status enums, and contract version rules; records incompatible rows as rejections.",
   normalize_transform:
-    "Executes the active allowlisted SQL predicate/mapping revision and reconciles eligible accepted rows into normalized events.",
+    "Runs the active allowlisted SQL predicate/mapping revision and reconciles eligible accepted rows into normalized events.",
   tracking_mart:
-    "Maintains latest per-shipment status ordered by event time then ingestion sequence, window stats, freshness, and sequence checks.",
+    "Maintains latest per-shipment status ordered by event time then ingestion sequence, freshness, and sequence invariants.",
 };
 
-function toneForStatus(status: ComponentSummary["status"]): BadgeTone {
+function toneForStatus(status: ComponentSummary["status"]): Tone {
   switch (status) {
     case "healthy":
       return "ok";
@@ -35,6 +35,13 @@ function toneForStatus(status: ComponentSummary["status"]): BadgeTone {
     default:
       return "neutral";
   }
+}
+
+function topBorderForStatus(status: ComponentSummary["status"], selected: boolean): string {
+  if (status === "degraded") return "border-t-[#BE123C]";
+  if (status === "stale") return "border-t-[#B45309]";
+  if (selected) return "border-t-[#0F6A6E]";
+  return "border-t-[#15803D]";
 }
 
 function orderComponents(
@@ -94,34 +101,27 @@ export function PipelineTopology({
   const [selectedId, setSelectedId] = useState<string | null>(
     ordered[0]?.component_id ?? null,
   );
-  const selected = ordered.find((c) => c.component_id === selectedId) ?? ordered[0] ?? null;
+  const selected =
+    ordered.find((c) => c.component_id === selectedId) ?? ordered[0] ?? null;
 
   if (ordered.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-800 bg-slate-950/40 px-5 py-8 text-center text-sm text-slate-400">
-        Pipeline topology unavailable — no active component observations returned.
+      <div className="rounded-md border border-dashed border-[#D5DAE0] bg-[#FAFBFB] px-5 py-6 text-center text-xs text-[#5D6673]">
+        No active component observations returned.
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div
-        className="flex flex-col items-stretch gap-2 lg:flex-row lg:items-center lg:gap-0"
+        className="flex flex-col items-stretch gap-1.5 lg:flex-row lg:items-stretch lg:gap-0"
         role="group"
-        aria-label="LogiFlow pipeline topology"
+        aria-label="LogiFlow pipeline flow"
       >
         {ordered.map((comp, idx) => {
-          const tone = toneForStatus(comp.status);
           const isSelected = selected?.component_id === comp.component_id;
-          const borderAccent =
-            comp.status === "degraded"
-              ? "border-rose-600/60"
-              : comp.status === "stale"
-                ? "border-amber-600/50"
-                : isSelected
-                  ? "border-sky-500/70 bg-[#141d2e]"
-                  : "border-slate-800 hover:border-slate-700";
+          const tone = toneForStatus(comp.status);
 
           return (
             <div
@@ -133,27 +133,35 @@ export function PipelineTopology({
                 aria-pressed={isSelected}
                 onClick={() => setSelectedId(comp.component_id)}
                 className={cn(
-                  "w-full rounded-xl border bg-[#0d1320] p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 lg:min-w-0",
-                  borderAccent,
+                  "flex h-full w-full flex-col justify-between rounded-md border border-t-2 px-3 py-2.5 text-left transition-colors duration-150 lg:min-w-0",
+                  topBorderForStatus(comp.status, isSelected),
+                  isSelected
+                    ? "border-[#BDDADD] bg-[#F5FAFA]"
+                    : "border-[#E3E6EA] bg-white hover:bg-[#FAFBFB]",
                 )}
               >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <StatusDot tone={tone} pulse={comp.status === "healthy"} />
-                  <span className="truncate text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                    {humanizeCode(comp.domain)}
-                  </span>
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[10px] font-medium uppercase tracking-[0.04em] text-[#5D6673]">
+                      {humanizeCode(comp.domain)}
+                    </span>
+                    <StatusMark tone={tone} className="text-[10px]">
+                      {comp.status === "healthy" ? "OK" : humanizeCode(comp.status)}
+                    </StatusMark>
+                  </div>
+                  <p className="mt-1 truncate font-mono text-[12px] font-semibold text-[#111318]">
+                    {comp.component_id}
+                  </p>
                 </div>
-                <p className="mt-1.5 truncate text-xs font-semibold text-slate-100">
-                  {comp.component_id}
-                </p>
-                <dl className="mt-2.5 space-y-1 border-t border-slate-800/80 pt-2 text-[11px] tabular-nums">
+
+                <dl className="mt-2.5 space-y-1 border-t border-[#ECEFF2] pt-2 text-[11px] tabular-nums">
                   {comp.metrics.slice(0, 3).map((m) => (
                     <div
                       key={m.label}
                       className="flex items-center justify-between gap-2"
                     >
-                      <dt className="truncate text-slate-400">{m.label}</dt>
-                      <dd className="font-medium text-slate-200 whitespace-nowrap">
+                      <dt className="truncate text-[#5D6673]">{m.label}</dt>
+                      <dd className="font-medium text-[#111318] whitespace-nowrap">
                         {m.value}
                       </dd>
                     </div>
@@ -165,44 +173,33 @@ export function PipelineTopology({
                 <>
                   {/* Horizontal connector on desktop */}
                   <div
-                    className="hidden h-6 w-7 shrink-0 items-center justify-center lg:flex"
+                    className="hidden w-5 shrink-0 items-center justify-center lg:flex"
                     aria-hidden="true"
                   >
-                    <svg viewBox="0 0 28 24" className="h-5 w-7">
-                      <line
-                        x1="0"
-                        y1="12"
-                        x2="20"
-                        y2="12"
-                        stroke={comp.status === "healthy" ? "#38bdf8" : "#f59e0b"}
-                        strokeWidth="1.75"
-                        className={
-                          comp.status === "healthy" ? "animate-flow-dash" : undefined
-                        }
-                      />
-                      <polygon
-                        points="19,7.5 27,12 19,16.5"
-                        fill={comp.status === "healthy" ? "#38bdf8" : "#f59e0b"}
+                    <svg viewBox="0 0 20 16" className="h-3.5 w-5 text-[#9AA4B2]">
+                      <path
+                        d="M1 8h15M12 3.5 17 8l-5 4.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       />
                     </svg>
                   </div>
                   {/* Vertical connector on mobile */}
                   <div
-                    className="flex h-5 w-6 items-center justify-center lg:hidden"
+                    className="flex h-4 w-5 items-center justify-center lg:hidden"
                     aria-hidden="true"
                   >
-                    <svg viewBox="0 0 24 20" className="h-5 w-5">
-                      <line
-                        x1="12"
-                        y1="0"
-                        x2="12"
-                        y2="13"
-                        stroke={comp.status === "healthy" ? "#38bdf8" : "#f59e0b"}
-                        strokeWidth="1.75"
-                      />
-                      <polygon
-                        points="7.5,12 12,19 16.5,12"
-                        fill={comp.status === "healthy" ? "#38bdf8" : "#f59e0b"}
+                    <svg viewBox="0 0 16 16" className="h-3.5 w-4 text-[#9AA4B2]">
+                      <path
+                        d="M8 1v13M4 10l4 4 4-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       />
                     </svg>
                   </div>
@@ -214,27 +211,27 @@ export function PipelineTopology({
       </div>
 
       {selected && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-800/80 bg-slate-950/60 px-4 py-3 text-xs">
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono font-semibold text-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#E3E6EA] bg-[#F7F8F9] px-3.5 py-2.5 text-xs">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="font-mono font-semibold text-[#111318]">
                 {selected.component_id}
               </span>
-              <Badge tone={toneForStatus(selected.status)}>
-                {selected.status}
-              </Badge>
-              <span className="text-slate-500">
-                Domain: {humanizeCode(selected.domain)} · Kind: {selected.kind}
+              <span className="text-[#5D6673]">
+                {humanizeCode(selected.domain)} · {selected.kind}
               </span>
+              <StatusMark tone={toneForStatus(selected.status)} variant="inline">
+                {humanizeCode(selected.status)}
+              </StatusMark>
             </div>
-            <p className="leading-5 text-slate-400">
+            <p className="mt-1 text-[#434B56] leading-5">
               {STAGE_DESCRIPTIONS[selected.component_id] ??
-                "Active monitored component inside the LogiFlow pipeline."}
+                "Active component in the LogiFlow pipeline."}
             </p>
           </div>
           {onInspectMonitoring && (
-            <Button size="sm" variant="primary" onClick={onInspectMonitoring}>
-              Inspect time series →
+            <Button size="sm" onClick={onInspectMonitoring}>
+              Open metrics
             </Button>
           )}
         </div>

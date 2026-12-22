@@ -164,3 +164,38 @@ zero changes to detector/agent/verifier/simulator logic; `docs/openapi_v1.json` 
   (formal G06), genuine host-verified T02 diagnosis (blocked by prior HTTP 503 and admission
   floor), Member 3 independent grading, second-machine T11 setup, and organizer confirmations
   documented in `docs/PHASE_04_07_CONSOLIDATED_ACCEPTANCE.md`.
+
+## Commercial UI/UX redesign pass (22 December 2026)
+
+Following initial Phase 06 release `9810c5194d60ae4cd9610c554d3adefb6253e62c`, the
+frontend was redesigned into a cohesive light-surface enterprise observability system
+(zero backend changes, zero new dependencies, zero external font/CDN fetches, zero Gemini
+calls):
+
+- **Design system:** Neutral architectural white/off-white planes (`#FFFFFF` / `#F7F8F9`),
+  hairline dividers (`#E3E6EA`), deep ink typography (`#111318`, `#434B56`, `#5D6673` for
+  AA contrast), one restrained Mineral Teal brand accent (`#0F6A6E`), geometric non-color
+  severity/status markers, tabular numerals, and `prefers-reduced-motion` support.
+- **Shell & navigation:** Compact 220px sidebar (`Workspace` / `Environment` groups), slim
+  48px top bar with breadcrumb and live status, full browser Back/Forward history (`pushState`
+  + `popstate`), `/` search shortcut, arrow-key incident list and tab navigation.
+- **Five tailored workspaces:** Command-centre Overview (no marketing hero, unified 5-metric
+  strip, flat pipeline schematic, live 12m dual sparklines, recent incidents table),
+  unsmoothed linear Live Monitoring charts with 90% threshold reference and dual logical/wall
+  timestamps, master-detail Incidents workspace with 7 tabs (`Summary`, `Causal chain`,
+  `Evidence`, `Hypotheses`, `Impact`, `Trace`, `Technical`) plus truthful 3-step HTTP 503
+  abstention strip and smart evidence fact previews, dense Data Sources connection inventory,
+  and table-driven Demo Lab separating `logiflow_writer` CLI from `custodian_reader` access.
+- **Measured deltas vs `9810c51`:** CSS reduced `44.83 kB` → `33.14 kB` (`8.24 kB` → `6.90 kB`
+  gzip, -26%); JS `363.01 kB` → `378.19 kB` (`105.27 kB` → `107.86 kB` gzip); Overview
+  1440px live load `56 ms` FCP, `27 ms` DOMContentLoaded, `552` DOM nodes.
+- **Verification:** `make check` passed (Ruff, mypy 51 files, 318 backend unit/security tests,
+  TypeScript, 8 Vitest tests, Vite build, OpenAPI check, secret scan); `e2e/foundation.spec.ts`
+  passed (2 passed, 1 skipped absent portable snapshot); Playwright visual QA verified zero
+  console/page/request errors, zero unnamed buttons/inputs, zero overflow across 7 viewports
+  (`1920`, `1440`, `1280`, `1024`, `768`, `390`, `360`), and second-pass visual inspection
+  after fixing `observe.*` view truncation, safeguard grid lines, tab underline transition,
+  and narrow mobile verification-history table columns.
+
+Formal G06 remains **PARTIAL** pending independent Member 2 human usability review.
+Phases 04, 05, and 07 remain **PARTIAL**; no commercial production readiness is claimed.

@@ -1,28 +1,31 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchIncidents } from "../../api/client";
 import type { IncidentItem } from "../../types/api";
 import {
   RETAINED_DEMO_RECORDS,
-  formatDateTimeUtc,
+  formatDateShort,
   getEffectiveIncidentStatus,
-  severityTone,
+  humanIncidentTitle,
+  severityRank,
   shortId,
 } from "../../lib/format";
 import { IncidentDetail } from "./IncidentDetail";
 import { PortableCases } from "./PortableCases";
 import {
-  Badge,
   Button,
-  Card,
   EmptyState,
-  ErrorBanner,
   Icons,
-  LoadingBlock,
-  SectionHeader,
+  LoadingRow,
+  Notice,
+  PageTitle,
+  Panel,
+  SeverityMark,
+  StatusMark,
   cn,
 } from "../../components/ui/primitives";
 
 type IncidentMode = "incidents" | "portable";
+type SortOrder = "newest" | "severity" | "confidence";
 
 export function IncidentsSection({
   selectedJobId,
@@ -46,9 +49,30 @@ export function IncidentsSection({
   const [outcome, setOutcome] = useState("");
   const [componentId, setComponentId] = useState("");
   const [runScope, setRunScope] = useState<"all" | "active" | "historical">("all");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
   const [refreshTick, setRefreshTick] = useState(0);
+
   const selectedJobRef = useRef(selectedJobId);
   selectedJobRef.current = selectedJobId;
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Press "/" outside form inputs to jump straight to incident search.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.key === "/" &&
+        mode === "incidents" &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "TEXTAREA" &&
+        document.activeElement?.tagName !== "SELECT"
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mode]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -83,7 +107,7 @@ export function IncidentsSection({
       } catch {
         if (!controller.signal.aborted) {
           setError(
-            "Live incident data is unavailable. Previously loaded data may be stale.",
+            "Live incident data is unavailable. Previously loaded rows may be stale.",
           );
         }
       } finally {
@@ -97,6 +121,20 @@ export function IncidentsSection({
     };
   }, [query, severity, outcome, componentId, runScope, refreshTick, onSelectJob]);
 
+  const sortedItems = useMemo(() => {
+    if (!items) return null;
+    const copy = [...items];
+    if (sortOrder === "severity") {
+      copy.sort((a, b) => severityRank(b.severity) - severityRank(a.severity));
+    } else if (sortOrder === "confidence") {
+      copy.sort(
+        (a, b) =>
+          (b.latest_confidence_score ?? -1) - (a.latest_confidence_score ?? -1),
+      );
+    }
+    return copy;
+  }, [items, sortOrder]);
+
   function clearFilters() {
     setQuery("");
     setSeverity("");
@@ -109,79 +147,100 @@ export function IncidentsSection({
     query || severity || outcome || componentId || runScope !== "all",
   );
 
+  function onRowKeyDown(e: React.KeyboardEvent, jobId: string) {
+    if (!sortedItems) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const investigated = sortedItems
+        .map((i) => i.investigation_id)
+        .filter((id): id is string => Boolean(id));
+      const idx = investigated.indexOf(jobId);
+      if (idx < 0) return;
+      e.preventDefault();
+      const targetIdx =
+        e.key === "ArrowDown"
+          ? Math.min(investigated.length - 1, idx + 1)
+          : Math.max(0, idx - 1);
+      const next = investigated[targetIdx];
+      if (next) onSelectJob(next);
+    }
+  }
+
   return (
     <div className="space-y-5">
-      <SectionHeader
+      <PageTitle
         title="Incidents"
-        subtitle="Searchable incident history with one-screen verified RCA, causal chains, evidence, and traces."
-        action={
-          <>
-            <div
-              role="group"
-              aria-label="Incident source view"
-              className="inline-flex rounded-lg border border-slate-800 bg-slate-950/70 p-0.5"
+        description="Search incident history and inspect verified root-cause evidence, causal chains, and execution traces."
+        actions={
+          mode === "incidents" ? (
+            <Button
+              size="sm"
+              onClick={() => setRefreshTick((n) => n + 1)}
+              disabled={loading}
             >
-              <button
-                type="button"
-                aria-pressed={mode === "incidents"}
-                onClick={() => setMode("incidents")}
-                className={cn(
-                  "rounded-md px-3 py-1 text-xs font-medium transition",
-                  mode === "incidents"
-                    ? "bg-slate-800 text-slate-50"
-                    : "text-slate-400 hover:text-slate-200",
-                )}
-              >
-                Live &amp; Historical
-              </button>
-              <button
-                type="button"
-                aria-pressed={mode === "portable"}
-                onClick={() => setMode("portable")}
-                className={cn(
-                  "rounded-md px-3 py-1 text-xs font-medium transition",
-                  mode === "portable"
-                    ? "bg-slate-800 text-slate-50"
-                    : "text-slate-400 hover:text-slate-200",
-                )}
-              >
-                Offline Snapshots
-              </button>
-            </div>
-            {mode === "incidents" && (
-              <Button
-                size="sm"
-                onClick={() => setRefreshTick((n) => n + 1)}
-                disabled={loading}
-              >
-                {Icons.refresh}
-                Refresh
-              </Button>
-            )}
-          </>
+              {Icons.refresh}
+              Refresh
+            </Button>
+          ) : undefined
         }
       />
+
+      {/* Underline Mode Tabs */}
+      <div
+        role="tablist"
+        aria-label="Incident source view"
+        className="flex gap-4 border-b border-[#E3E6EA]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "incidents"}
+          onClick={() => setMode("incidents")}
+          className={cn(
+            "-mb-px border-b-2 pb-2.5 text-[13px] font-medium transition-colors",
+            mode === "incidents"
+              ? "border-[#0F6A6E] text-[#0F6A6E]"
+              : "border-transparent text-[#5D6673] hover:text-[#111318]",
+          )}
+        >
+          Incidents &amp; investigations
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "portable"}
+          onClick={() => setMode("portable")}
+          className={cn(
+            "-mb-px border-b-2 pb-2.5 text-[13px] font-medium transition-colors",
+            mode === "portable"
+              ? "border-[#0F6A6E] text-[#0F6A6E]"
+              : "border-transparent text-[#5D6673] hover:text-[#111318]",
+          )}
+        >
+          Offline snapshots
+        </button>
+      </div>
 
       {mode === "portable" ? (
         <PortableCases />
       ) : (
         <>
-          {/* Search & filter bar */}
-          <Card className="p-3.5 space-y-3">
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_130px_150px_165px_140px]">
+          {/* Compact Single-Plane Filter Bar */}
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_122px_138px_156px_124px_126px]">
               <input
+                ref={searchInputRef}
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search title, component, metric, or UUID…"
+                placeholder="Search title, component, metric, or UUID ( / )"
                 aria-label="Search incidents"
-                className="w-full rounded-lg border border-slate-700/80 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                className="h-8 w-full rounded-md border border-[#D5DAE0] bg-white px-2.5 text-xs text-[#111318] placeholder:text-[#5D6673] focus:border-[#0F6A6E] focus:outline-none"
               />
               <select
                 aria-label="Filter by severity"
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value)}
-                className="rounded-lg border border-slate-700/80 bg-slate-950/70 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
               >
                 <option value="">All severities</option>
                 <option value="critical">Critical</option>
@@ -194,20 +253,20 @@ export function IncidentsSection({
                 aria-label="Filter by outcome"
                 value={outcome}
                 onChange={(e) => setOutcome(e.target.value)}
-                className="rounded-lg border border-slate-700/80 bg-slate-950/70 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
               >
                 <option value="">All outcomes</option>
-                <option value="diagnosed">Diagnosed</option>
+                <option value="diagnosed">Verified</option>
                 <option value="inconclusive">Inconclusive</option>
-                <option value="unverified">Unverified draft</option>
-                <option value="open">Open (no job)</option>
+                <option value="unverified">Unverified</option>
+                <option value="open">Uninvestigated</option>
                 <option value="interrupted">Interrupted</option>
               </select>
               <select
                 aria-label="Filter by component"
                 value={componentId}
                 onChange={(e) => setComponentId(e.target.value)}
-                className="rounded-lg border border-slate-700/80 bg-slate-950/70 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
               >
                 <option value="">All components</option>
                 <option value="source_api">source_api</option>
@@ -222,29 +281,37 @@ export function IncidentsSection({
                 onChange={(e) =>
                   setRunScope(e.target.value as "all" | "active" | "historical")
                 }
-                className="rounded-lg border border-slate-700/80 bg-slate-950/70 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
               >
                 <option value="all">All runs</option>
-                <option value="active">Active run only</option>
-                <option value="historical">Historical only</option>
+                <option value="active">Current run</option>
+                <option value="historical">Historical</option>
+              </select>
+              <select
+                aria-label="Sort incidents"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value as SortOrder)}
+                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
+              >
+                <option value="newest">Sort: Newest</option>
+                <option value="severity">Sort: Severity</option>
+                <option value="confidence">Sort: Score</option>
               </select>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-slate-500">Quick jump:</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-[11px] text-[#5D6673]">Quick jump:</span>
                 <Button
+                  variant="link"
                   size="sm"
-                  variant="ghost"
-                  className="text-emerald-300"
                   onClick={() => onSelectJob(RETAINED_DEMO_RECORDS.t01.jobId)}
                 >
                   Accepted T01 (100/100)
                 </Button>
                 <Button
+                  variant="link"
                   size="sm"
-                  variant="ghost"
-                  className="text-amber-200"
                   onClick={() =>
                     onSelectJob(RETAINED_DEMO_RECORDS.t02Latest.jobId)
                   }
@@ -252,44 +319,48 @@ export function IncidentsSection({
                   Latest T02 (503)
                 </Button>
                 {hasFilters && (
-                  <Button size="sm" variant="ghost" onClick={clearFilters}>
+                  <Button variant="link" size="sm" onClick={clearFilters}>
                     Clear filters
                   </Button>
                 )}
               </div>
-              <span className="text-[11px] text-slate-400 tabular-nums">
-                {items ? `${totalMatching} matching` : "Loading…"}
+              <span className="text-[11px] text-[#5D6673] tabular-nums">
+                {sortedItems ? `${totalMatching} matching` : "Loading…"}
               </span>
             </div>
-          </Card>
+          </div>
 
-          {error && <ErrorBanner message={error} />}
+          {error && (
+            <Notice tone="error" role="alert">
+              {error}
+            </Notice>
+          )}
 
-          {/* Responsive Master-Detail Grid */}
-          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[380px_minmax(0,1fr)]">
-            <Card className="p-0 overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-                <h3 className="text-sm font-semibold text-slate-100">
+          {/* Master-Detail Investigation Workspace */}
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
+            <Panel className="overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[#ECEFF2] bg-[#FAFBFB] px-4 py-2.5">
+                <h2 className="text-xs font-semibold text-[#111318]">
                   Detected incidents
-                </h3>
-                <span className="text-[11px] text-slate-400 tabular-nums">
-                  {items?.length ?? 0} loaded
+                </h2>
+                <span className="text-[11px] text-[#5D6673] tabular-nums">
+                  {sortedItems?.length ?? 0}
                 </span>
               </div>
 
-              {items === null && !error && (
-                <div className="p-4">
-                  <LoadingBlock label="Loading incident history…" />
+              {sortedItems === null && !error && (
+                <div className="px-4">
+                  <LoadingRow label="Loading incident history…" />
                 </div>
               )}
 
-              {items && items.length === 0 && (
+              {sortedItems && sortedItems.length === 0 && (
                 <div className="p-4">
                   <EmptyState
                     title="No detected incidents match."
                     description={
                       hasFilters
-                        ? "Adjust your search or filter selections to view retained incidents."
+                        ? "Adjust your search or filters to view retained incidents."
                         : "No detected incidents in this page."
                     }
                     action={
@@ -303,9 +374,13 @@ export function IncidentsSection({
                 </div>
               )}
 
-              {items && items.length > 0 && (
-                <ul className="max-h-[76vh] divide-y divide-slate-800/80 overflow-y-auto">
-                  {items.map((i) => {
+              {sortedItems && sortedItems.length > 0 && (
+                <ul
+                  role="listbox"
+                  aria-label="Incident list"
+                  className="max-h-[78vh] divide-y divide-[#ECEFF2] overflow-y-auto"
+                >
+                  {sortedItems.map((i) => {
                     const eff = getEffectiveIncidentStatus(i);
                     const isSelected =
                       Boolean(i.investigation_id) &&
@@ -315,89 +390,85 @@ export function IncidentsSection({
                     const isT02 =
                       i.investigation_id ===
                       RETAINED_DEMO_RECORDS.t02Latest.jobId;
+                    const clickable = Boolean(i.investigation_id);
+
+                    const content = (
+                      <>
+                        <div className="flex items-center justify-between gap-2">
+                          <SeverityMark severity={i.severity} />
+                          <span className="text-[10px] text-[#5D6673] tabular-nums whitespace-nowrap">
+                            {formatDateShort(i.opened_at)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[13px] font-medium text-[#111318] leading-5">
+                          {humanIncidentTitle(i)}
+                          {isT01 && (
+                            <span className="ml-1.5 font-mono text-[10px] font-semibold text-[#0F6A6E]">
+                              T01
+                            </span>
+                          )}
+                          {isT02 && (
+                            <span className="ml-1.5 font-mono text-[10px] font-semibold text-[#9F1239]">
+                              T02
+                            </span>
+                          )}
+                        </p>
+                        <p className="truncate font-mono text-[10px] text-[#5D6673]">
+                          {i.component_id} · {i.metric_name}
+                        </p>
+                        <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
+                          <StatusMark tone={eff.tone}>{eff.label}</StatusMark>
+                          <span className="font-mono text-[10px] text-[#5D6673]">
+                            {i.is_active_run ? "current" : "hist"} · {shortId(i.source_run_id, 6)}
+                          </span>
+                        </div>
+                      </>
+                    );
 
                     return (
                       <li
                         key={i.incident_id}
                         data-investigation={i.investigation_id ?? undefined}
                         className={cn(
-                          "px-4 py-3 transition",
+                          "border-l-2 transition-colors",
                           isSelected
-                            ? "border-l-2 border-l-sky-400 bg-sky-950/20"
-                            : "hover:bg-slate-800/25",
+                            ? "border-l-[#0F6A6E] bg-[#F5FAFA]"
+                            : "border-l-transparent",
                         )}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge tone={severityTone(i.severity)}>
-                              {i.severity}
-                            </Badge>
-                            <Badge tone={eff.tone}>{eff.label}</Badge>
-                            {isT01 && <Badge tone="info">T01</Badge>}
-                            {isT02 && <Badge tone="warn">T02 · 503</Badge>}
-                          </div>
-                          <span className="font-mono text-[10px] text-slate-500">
-                            {i.is_active_run ? "active" : "historical"}
-                          </span>
-                        </div>
-
-                        <p className="mt-1.5 text-sm font-medium text-slate-100 leading-5">
-                          {i.title}
-                        </p>
-
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400 tabular-nums">
-                          <span className="font-mono">{i.component_id}</span>
-                          <span>·</span>
-                          <span>
-                            {i.metric_name}: {String(i.observed)}
-                            {i.baseline !== null ? ` (base ${String(i.baseline)})` : ""}
-                          </span>
-                        </div>
-
-                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                          <span>
-                            Impact: Unknown ·{" "}
-                            {i.tool_count !== null && i.tool_count !== undefined
-                              ? `${i.tool_count} tools`
-                              : "no job"}
-                            {i.provider_mode ? ` · ${i.provider_mode}` : ""}
-                          </span>
-                          <span className="font-mono text-[10px]">
-                            {shortId(i.source_run_id)} ·{" "}
-                            {formatDateTimeUtc(i.opened_at).slice(0, 16)}
-                          </span>
-                        </div>
-
-                        {i.investigation_id && (
-                          <div className="mt-2">
-                            <Button
-                              size="sm"
-                              variant={isSelected ? "primary" : "default"}
-                              onClick={() => onSelectJob(i.investigation_id)}
-                            >
-                              {isSelected
-                                ? "Viewing investigation"
-                                : "Review investigation"}
-                            </Button>
-                          </div>
+                        {clickable ? (
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onKeyDown={(e) =>
+                              onRowKeyDown(e, i.investigation_id!)
+                            }
+                            onClick={() => onSelectJob(i.investigation_id)}
+                            className="w-full px-4 py-3 text-left transition-colors hover:bg-[#F7F8F9]"
+                          >
+                            {content}
+                          </button>
+                        ) : (
+                          <div className="px-4 py-3 opacity-80">{content}</div>
                         )}
                       </li>
                     );
                   })}
                 </ul>
               )}
-            </Card>
+            </Panel>
 
             <div className="min-w-0">
               {selectedJobId ? (
                 <IncidentDetail key={selectedJobId} jobId={selectedJobId} />
               ) : (
-                <Card>
+                <Panel className="p-6">
                   <EmptyState
                     title="Select an investigated incident"
-                    description="Choose an incident from the list to inspect its verified root-cause summary, causal chain, evidence snapshots, and investigation trace."
+                    description="Choose any investigated row from the left list to inspect its verified RCA summary, causal chain, evidence snapshots, and execution trace."
                   />
-                </Card>
+                </Panel>
               )}
             </div>
           </div>

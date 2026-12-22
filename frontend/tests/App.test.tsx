@@ -38,10 +38,9 @@ const mockPlatform = {
   source_storage_bytes: 50000000,
   storage_ceiling_bytes: 4000000000,
   storage_reserve_bytes: 67108864,
-  metrics: [],
+  metrics: [{ raw_count: 90, emitted: 90, rejected: 0 }],
   dependencies: [
     { upstream_id: "source_api", downstream_id: "raw_ingest", relation: "feeds" },
-    { upstream_id: "raw_ingest", downstream_id: "contract_validate", relation: "feeds" },
   ],
   components: [
     {
@@ -257,7 +256,7 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-describe("CUSTODIAN Incident Intelligence App", () => {
+describe("Custodian Incident Intelligence App", () => {
   it("renders loading state before responses arrive", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     render(<App />);
@@ -278,33 +277,34 @@ describe("CUSTODIAN Incident Intelligence App", () => {
     ).toBeInTheDocument();
   });
 
-  it("navigates across all five sections and renders truthful boundaries", async () => {
+  it("navigates across sections with truthful boundaries and history support", async () => {
     vi.stubGlobal("fetch", stubConnectedFetch());
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByText(/LogiFlow pipeline topology/i)).toBeInTheDocument();
+      expect(screen.getByText(/Pipeline data flow/i)).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getAllByRole("button", { name: "Live Monitoring" })[0]!);
     expect(
-      await screen.findByText(/Throughput & Pipeline Reconciliation/i),
+      await screen.findByText(/Throughput & reconciliation/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Synthetic Source Telemetry/i)).toBeInTheDocument();
+    expect(window.location.search).toContain("view=monitoring");
 
     fireEvent.click(screen.getAllByRole("button", { name: "Data Sources" })[0]!);
-    expect(
-      await screen.findByText(/observe\.pipeline_runs/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Direct GCP Cloud Connector/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/observe\.pipeline_runs/i)).toBeInTheDocument();
+    expect(screen.getByText(/Direct GCP Cloud Connector/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Demo Lab" })[0]!);
     expect(
-      await screen.findByRole("heading", { name: /Operator Simulator Controls/i }),
+      await screen.findByRole("heading", { name: /Role & authority boundary/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/custodian_reader/i)).toBeInTheDocument();
+
+    // Verify popstate responds to browser back/forward navigation.
+    window.history.replaceState(null, "", "/?view=overview");
+    fireEvent(window, new PopStateEvent("popstate"));
+    expect(await screen.findByText(/Pipeline data flow/i)).toBeInTheDocument();
   });
 
   it("renders unavailable state when backend cannot be reached", async () => {

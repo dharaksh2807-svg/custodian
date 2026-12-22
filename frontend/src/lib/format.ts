@@ -25,6 +25,14 @@ export function formatDateTimeUtc(value: string | null | undefined): string {
   return `${d.toISOString().slice(0, 10)} ${d.toISOString().slice(11, 19)} UTC`;
 }
 
+export function formatDateShort(value: string | null | undefined): string {
+  const d = parseUtc(value);
+  if (!d) return "—";
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const m = months[d.getUTCMonth()] ?? "";
+  return `${d.getUTCDate()} ${m} ${d.toISOString().slice(11, 16)}`;
+}
+
 export function formatAgeSeconds(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) {
     return "Unknown";
@@ -33,6 +41,15 @@ export function formatAgeSeconds(seconds: number | null | undefined): string {
   if (s < 60) return `${s.toFixed(1)}s ago`;
   if (s < 3600) return `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s ago`;
   return `${(s / 3600).toFixed(1)}h ago`;
+}
+
+export function formatDeltaMs(fromIso: string, toIso: string): string {
+  const a = parseUtc(fromIso);
+  const b = parseUtc(toIso);
+  if (!a || !b) return "—";
+  const ms = Math.max(0, b.getTime() - a.getTime());
+  if (ms < 1000) return `+${ms}ms`;
+  return `+${(ms / 1000).toFixed(2)}s`;
 }
 
 export function formatBytes(bytes: number | null | undefined): string {
@@ -73,26 +90,45 @@ export function humanizeCode(code: string | null | undefined): string {
     .replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
+/** Human-readable incident titles while exact metric/component IDs remain visible underneath. */
+export function humanIncidentTitle(item: Pick<IncidentItem, "title" | "component_id" | "metric_name">): string {
+  const map: Record<string, string> = {
+    rejection_rate: "Contract rejection spike",
+    completeness_ratio: "Pipeline completeness drop",
+    output_count: "Downstream output drop",
+    distinct_shipments: "Distinct shipment count drop",
+    freshness_lag_s: "Data freshness delay",
+    duplicate_rate: "Duplicate event spike",
+    source_429_rate: "Source API throttling (429)",
+    invalid_sequence_rate: "Status sequence violations",
+    pipeline_error_rate: "Pipeline execution errors",
+    backlog_count: "Ingestion backlog buildup",
+  };
+  return map[item.metric_name] ?? item.title;
+}
+
 export interface EffectiveStatus {
   key: "diagnosed" | "inconclusive" | "provider_unavailable" | "unverified" | "open" | "interrupted";
   label: string;
-  tone: "ok" | "warn" | "error" | "info" | "neutral";
+  shortLabel: string;
+  tone: "ok" | "warn" | "error" | "accent" | "neutral";
 }
 
 export function getEffectiveIncidentStatus(item: IncidentItem): EffectiveStatus {
   if (!item.investigation_id) {
-    return { key: "open", label: "Open (uninvestigated)", tone: "neutral" };
+    return { key: "open", label: "Uninvestigated", shortLabel: "Open", tone: "neutral" };
   }
   if (item.latest_verification_outcome === "diagnosed") {
     const score = item.latest_confidence_score;
     return {
       key: "diagnosed",
-      label: score !== null && score !== undefined ? `Diagnosed · ${score}/100` : "Diagnosed",
+      label: score !== null && score !== undefined ? `Verified · ${score}/100` : "Verified",
+      shortLabel: "Verified",
       tone: "ok",
     };
   }
   if (item.investigation_state === "interrupted") {
-    return { key: "interrupted", label: "Interrupted", tone: "neutral" };
+    return { key: "interrupted", label: "Interrupted", shortLabel: "Interrupted", tone: "neutral" };
   }
   if (
     item.latest_verification_outcome === "inconclusive" ||
@@ -103,6 +139,7 @@ export function getEffectiveIncidentStatus(item: IncidentItem): EffectiveStatus 
       key: "inconclusive",
       label:
         score !== null && score !== undefined ? `Inconclusive · ${score}/100` : "Inconclusive",
+      shortLabel: "Inconclusive",
       tone: "warn",
     };
   }
@@ -111,13 +148,14 @@ export function getEffectiveIncidentStatus(item: IncidentItem): EffectiveStatus 
     label: item.investigation_state
       ? humanizeCode(item.investigation_state)
       : "Unverified",
+    shortLabel: "Unverified",
     tone: "warn",
   };
 }
 
 export function severityTone(
   severity: string | null | undefined,
-): "ok" | "warn" | "error" | "info" | "neutral" {
+): "ok" | "warn" | "error" | "accent" | "neutral" {
   switch (severity?.toLowerCase()) {
     case "critical":
     case "high":
@@ -125,36 +163,63 @@ export function severityTone(
     case "medium":
       return "warn";
     case "low":
-      return "info";
+      return "accent";
     case "info":
     default:
       return "neutral";
   }
 }
 
+export function severityRank(severity: string | null | undefined): number {
+  switch (severity?.toLowerCase()) {
+    case "critical":
+      return 5;
+    case "high":
+      return 4;
+    case "medium":
+      return 3;
+    case "low":
+      return 2;
+    case "info":
+      return 1;
+    default:
+      return 0;
+  }
+}
+
 export interface ConfidenceFactor {
   key: string;
   label: string;
-  value: string;
-  max?: string;
+  value: number;
+  displayValue: string;
+  max?: number;
   isPenalty?: boolean;
 }
 
 export function parseConfidenceBreakdown(
   breakdown: unknown,
-): { selection: string | null; candidates: { key: string; score: number; band: string; blocking: string[]; factors: ConfidenceFactor[] }[] } {
+): {
+  selection: string | null;
+  candidates: {
+    key: string;
+    score: number;
+    band: string;
+    blocking: string[];
+    factors: ConfidenceFactor[];
+  }[];
+} {
   if (!breakdown || typeof breakdown !== "object") {
     return { selection: null, candidates: [] };
   }
   const obj = breakdown as Record<string, unknown>;
   const selection = typeof obj.selection === "string" ? obj.selection : null;
   const rawCandidates = Array.isArray(obj.candidates) ? obj.candidates : [];
-  const labelMap: Record<string, { label: string; max?: string; penalty?: boolean }> = {
-    mechanism: { label: "Mechanism proof", max: "30" },
-    temporal: { label: "Temporal ordering", max: "20" },
-    dependency: { label: "Dependency path", max: "15" },
-    scope: { label: "Affected scope", max: "20" },
-    alternatives: { label: "Rival controls", max: "15" },
+  const labelMap: Record<string, { label: string; max?: number; penalty?: boolean }> = {
+    mechanism: { label: "Mechanism proof", max: 30 },
+    temporal: { label: "Temporal ordering", max: 20 },
+    dependency: { label: "Dependency path", max: 15 },
+    scope: { label: "Affected scope", max: 20 },
+    alternatives: { label: "Rival controls", max: 15 },
     contradiction_penalty: { label: "Contradiction penalty", penalty: true },
     uncertainty_penalty: { label: "Uncertainty penalty", penalty: true },
   };
@@ -178,20 +243,21 @@ export function parseConfidenceBreakdown(
           factors.push({
             key: k,
             label: meta.label,
-            value: meta.penalty && val > 0 ? `-${val}` : String(val),
+            value: val,
+            displayValue: meta.penalty && val > 0 ? `−${val}` : String(val),
             max: meta.max,
             isPenalty: meta.penalty && val > 0,
           });
         }
       }
-      // Also support compact M/T/D/S/A/C/U keys if emitted by verifier.
       if (factors.length === 0 && c.components && typeof c.components === "object") {
         for (const [k, v] of Object.entries(c.components as Record<string, unknown>)) {
           if (typeof v === "number") {
             factors.push({
               key: k,
               label: humanizeCode(k),
-              value: String(v),
+              value: v,
+              displayValue: String(v),
             });
           }
         }
@@ -210,53 +276,56 @@ export async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
-export const METRIC_DESCRIPTIONS: Record<string, string> = {
+export const METRIC_DESCRIPTIONS = {
   ingestion_count:
     "Raw tracking events received from source_api within each 30-second UTC ingestion bucket, including duplicate event IDs.",
   output_count:
-    "Normalized events emitted and committed by the pipeline into tracking_mart for that finalized window.",
+    "Normalized events committed by the pipeline into tracking_mart for the finalized window.",
   reported_window_output:
-    "Aggregate output row count recorded in observe.window_stats by the active transform implementation (diverges from normalized sink under v3 duplicate-join defect).",
+    "Aggregate output row count written to observe.window_stats by the active transform (diverges from normalized sink under v3 duplicate-join defect).",
   rejected_count:
-    "Raw events rejected by contract_validate due to schema, type, enum, or version mismatches.",
+    "Raw events rejected by contract_validate due to schema, type, enum, or version mismatch.",
   duplicate_count:
-    "Repeated event_id rows arriving under distinct intake IDs. Mitigated by unique sink deduplication unless transform v3 is active.",
+    "Repeated event_id rows arriving under distinct intake IDs. Deduplicated at the unique sink unless transform v3 is active.",
   backlog_count:
-    "Pending unvalidated raw rows plus the latest queued source batch snapshot recorded during the window.",
+    "Unvalidated raw rows plus the latest queued source batch snapshot recorded during the window.",
   completeness_ratio:
-    "Ratio of emitted output rows to raw/eligible input rows (100% healthy). Drops when transform v2 filters valid rows or contract rejects occur.",
+    "Ratio of emitted output rows to eligible input rows (100% healthy). Drops when valid rows are filtered or rejected.",
   rejection_rate:
-    "Share of raw intake rows rejected by contract validation in the window.",
+    "Fraction of raw intake rows rejected by contract validation in the window.",
   duplicate_rate:
-    "Share of raw intake rows repeating an already-seen event_id within the window.",
+    "Fraction of raw intake rows repeating an already-seen event_id within the window.",
   source_429_rate:
-    "Fraction of source API requests throttled with HTTP 429 due to configured capacity limits.",
+    "Fraction of source API requests throttled with HTTP 429 due to capacity limits.",
   invalid_sequence_rate:
-    "Fraction of inspected shipments with a canonical status progression regression (e.g., under mapping defect v4).",
+    "Fraction of inspected shipments with a canonical status progression regression.",
   latency_ms:
-    "Average in-process synthetic source API generation and intake latency in milliseconds (excludes transaction commit).",
+    "Mean in-process synthetic source API generation and intake latency in milliseconds (excludes commit).",
   duration_ms:
-    "Monotonic execution duration of the normalize_transform window batch in milliseconds.",
+    "Monotonic wall duration of the normalize_transform window batch in milliseconds.",
   freshness_sec:
     "Logical bucket end minus the newest processed event timestamp emitted in that window.",
   wall_lag:
-    "Real wall-clock seconds elapsed since the simulator finished committing its latest finalized 30-second window.",
+    "Wall-clock seconds elapsed since the simulator finished committing its latest finalized 30-second window.",
 };
 
 export const RETAINED_DEMO_RECORDS = {
   t01: {
     jobId: "8e91a12e-0989-4966-a939-47800d20dad2",
-    label: "Accepted T01 (SQL Transform v2)",
-    summary: "Verified diagnosed root cause at normalize_transform (100/100 retrospective host assessment; original 65/100 abstention preserved).",
+    label: "Accepted T01 · Transform filter (v2)",
+    summary:
+      "Retrospective host verification diagnosed normalize_transform at 100/100; original 65/100 abstention remains preserved.",
   },
   t02Latest: {
     jobId: "27123048-2f20-4f2a-9ae6-f11332640988",
-    label: "Latest T02 (Schema Mismatch · 503)",
-    summary: "Collected 8 actual tools with v14/hybrid-v4; Gemini returned HTTP 503, persisted truthfully as inconclusive (0/100).",
+    label: "Latest T02 · Schema mismatch (HTTP 503)",
+    summary:
+      "8 tools collected under v14/hybrid-v4; synthesis returned HTTP 503 and persisted truthfully as inconclusive (0/100).",
   },
   t02Prior: {
     jobId: "ab83f490-e085-45b0-9125-3974d9ed0b96",
-    label: "Prior T02 Attempt (503)",
-    summary: "Earlier live T02 attempt where both synthesis generations returned HTTP 503; preserved as inconclusive (0/100).",
+    label: "Prior T02 attempt (HTTP 503)",
+    summary:
+      "Earlier live attempt where synthesis returned HTTP 503; preserved unchanged as inconclusive (0/100).",
   },
 } as const;

@@ -3,12 +3,14 @@ import { API_BASE, fetchPortableCase, fetchPortableCases } from "../../api/clien
 import type { PortableAssessment, PortableCase } from "../../types/api";
 import { formatDateTimeUtc, humanizeCode, shortId } from "../../lib/format";
 import {
-  Badge,
   Button,
-  Card,
   EmptyState,
-  ErrorBanner,
-  LoadingBlock,
+  Icons,
+  LoadingRow,
+  Notice,
+  Panel,
+  StatusMark,
+  Tag,
 } from "../../components/ui/primitives";
 
 export function PortableCases() {
@@ -60,91 +62,94 @@ export function PortableCases() {
   }, [selected]);
 
   return (
-    <Card className="space-y-4">
+    <Panel className="p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold text-slate-50">
+          <h2 className="text-[15px] font-semibold text-[#111318]">
             Portable snapshot investigations
-          </h3>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Owner-ingested offline evidence bundles · Deterministic host
-            assessment · Zero external provider requests
+          </h2>
+          <p className="mt-0.5 text-xs text-[#5D6673]">
+            Owner-ingested offline evidence bundles evaluated deterministically
+            with zero external model requests.
           </p>
         </div>
-        <Badge tone="warn">Offline demonstration</Badge>
+        <Tag>Offline deterministic</Tag>
       </div>
 
-      {error && <ErrorBanner message={error} />}
+      {error && (
+        <Notice tone="error" role="alert">
+          {error}
+        </Notice>
+      )}
 
       {cases === null && !error && (
-        <LoadingBlock label="Checking imported portable snapshots…" />
+        <LoadingRow label="Checking imported portable snapshots…" />
       )}
 
       {cases && !error && cases.length === 0 && (
         <EmptyState
           title="No portable snapshots have been imported."
-          description="Portable offline cases are loaded explicitly via the owner CLI into the metadata database. None are currently imported in this environment."
+          description="Offline cases are loaded explicitly via the owner CLI into the Custodian metadata database. Zero snapshots are currently stored in this environment."
         />
       )}
 
       {cases && cases.length > 0 && (
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {cases.map((c) => {
             const active = selected === c.case_id;
             return (
-              <li key={c.case_id}>
+              <div key={c.case_id}>
                 <Button
                   variant={active ? "primary" : "default"}
-                  className="w-full justify-between text-left"
+                  className="w-full justify-start font-mono text-xs"
                   onClick={() => setSelected(c.case_id)}
                 >
-                  <span className="truncate font-mono text-xs">
-                    {c.playbook} · {c.provenance} · {c.outcome} ·{" "}
-                    {shortId(c.case_id)}
-                  </span>
+                  {c.playbook} · {c.provenance} · {c.outcome} ·{" "}
+                  {shortId(c.case_id)}
                 </Button>
                 {c.created_at && (
-                  <p className="mt-1 px-1 text-[10px] text-slate-500">
+                  <p className="mt-1 px-1 text-[10px] text-[#5D6673]">
                     {formatDateTimeUtc(c.created_at)}
                   </p>
                 )}
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
 
       {selected && !report && !error && (
-        <LoadingBlock label="Loading snapshot assessment…" />
+        <LoadingRow label="Loading snapshot assessment…" />
       )}
 
       {report && selected && (
-        <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={report.outcome === "diagnosed" ? "ok" : "warn"}>
+        <div className="space-y-3 rounded-md border border-[#E3E6EA] bg-[#FAFBFB] p-4 text-xs">
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusMark
+              variant="tag"
+              tone={report.outcome === "diagnosed" ? "ok" : "warn"}
+            >
               {report.outcome}
-            </Badge>
-            <Badge tone="neutral">{humanizeCode(report.provenance)}</Badge>
-            <Badge tone="neutral">{humanizeCode(report.execution_mode)}</Badge>
+            </StatusMark>
+            <Tag>{humanizeCode(report.provenance)}</Tag>
+            <Tag>{humanizeCode(report.execution_mode)}</Tag>
           </div>
-          <p className="text-sm text-slate-100">
+          <p className="text-[13px] font-medium text-[#111318]">
             {report.root_cause
               ? `Bound ${report.root_cause.check_kind} precondition failed at ${report.root_cause.component}.`
               : "No selected verified cause."}
           </p>
-          <p className="text-slate-400">
+          <p className="text-[#434B56] tabular-nums">
             {report.provenance} · {report.execution_mode} · host confidence{" "}
-            {report.confidence.candidates[0]?.score ?? 0}/100
-          </p>
-          <p className="text-slate-400 tabular-nums">
+            {report.confidence.candidates[0]?.score ?? 0}/100 ·{" "}
             {report.usage.tool_calls} tools · {report.usage.provider_requests}{" "}
             provider requests · {report.usage.latency_ms} ms
           </p>
-          <details className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-            <summary className="cursor-pointer font-medium text-slate-300">
-              Impact, evidence limits and confidence gates
+          <details className="rounded-md border border-[#E3E6EA] bg-white px-3 py-2">
+            <summary className="cursor-pointer font-medium text-[#434B56]">
+              Impact, evidence limits &amp; confidence gates
             </summary>
-            <pre className="mt-2 max-h-72 overflow-auto text-[11px] text-slate-300">
+            <pre className="mt-2 max-h-72 overflow-auto text-[11px] text-[#111318]">
               {JSON.stringify(
                 {
                   impact: report.impact,
@@ -157,18 +162,28 @@ export function PortableCases() {
             </pre>
           </details>
           <nav
-            className="flex flex-wrap gap-4 pt-1 text-sky-300 underline"
+            className="flex flex-wrap gap-4 pt-1 font-medium text-[#0F6A6E]"
             aria-label="Snapshot exports"
           >
-            <a href={`${API_BASE}/portable/${selected}`} download>
+            <a
+              className="inline-flex items-center gap-1 hover:underline"
+              href={`${API_BASE}/portable/${selected}`}
+              download
+            >
+              {Icons.download}
               JSON and evidence trace
             </a>
-            <a href={`${API_BASE}/portable/${selected}/report.txt`} download>
+            <a
+              className="inline-flex items-center gap-1 hover:underline"
+              href={`${API_BASE}/portable/${selected}/report.txt`}
+              download
+            >
+              {Icons.download}
               Readable snapshot report
             </a>
           </nav>
         </div>
       )}
-    </Card>
+    </Panel>
   );
 }
