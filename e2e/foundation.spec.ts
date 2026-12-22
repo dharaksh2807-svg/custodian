@@ -14,17 +14,20 @@ test("foundation page loads and displays actual backend connectivity status", as
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "CUSTODIAN" })).toBeVisible();
+  const connectivity = page.locator("section", {
+    has: page.getByRole("heading", { name: "Backend Connectivity" }),
+  });
   await expect(
-    page.getByRole("heading", { name: "Backend Connectivity" }),
+    connectivity.getByRole("heading", { name: "Backend Connectivity" }),
   ).toBeVisible();
 
   // Wait for either Ready or Degraded — both prove real backend connectivity.
-  await expect(page.getByText(/^(Ready|Degraded)$/)).toBeVisible({
+  await expect(connectivity.getByText(/^(Ready|Degraded)$/)).toBeVisible({
     timeout: 10_000,
   });
-  await expect(page.getByText(/ok \(v0\.1\.0\)/)).toBeVisible();
-  await expect(page.getByText("metadata_db", { exact: true })).toBeVisible();
-  await expect(page.getByText("simulator", { exact: true })).toBeVisible();
+  await expect(connectivity.getByText(/ok \(v0\.1\.0\)/)).toBeVisible();
+  await expect(connectivity.getByText("metadata_db", { exact: true })).toBeVisible();
+  await expect(connectivity.getByText("simulator", { exact: true })).toBeVisible();
 });
 
 test("dashboard reads actual persisted evidence on desktop and mobile", async ({
