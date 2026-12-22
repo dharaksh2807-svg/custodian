@@ -223,6 +223,15 @@ def test_nullable_record_uuid_repair_identifies_fact_operand_constraint(case):
     assert "@0" not in json.dumps(diagnostic)
 
 
+@pytest.mark.parametrize("key", ["Producer-Revision", "a" * 25, ""])
+def test_candidate_key_bounds_remain_enforced(case, key):
+    draft, evidence = case
+    draft["candidates"][0]["candidate_key"] = key
+    with pytest.raises(DraftRejected) as rejected:
+        validate_draft(json.dumps(draft), evidence)
+    assert rejected.value.issues[0]["path"] == ["candidates", 0, "candidate_key"]
+
+
 def test_final_packet_omits_tool_catalogs_without_losing_observations(case):
     from custodian.agent.loop import model_evidence
 

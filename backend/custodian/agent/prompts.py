@@ -1,8 +1,9 @@
 """Versioned, case-independent instructions. No simulator/evaluation imports."""
 
-VERSION = "investigation-v16"
+VERSION = "investigation-v17"
 EVIDENCE_RULES = (
-    "Use schema_version draft-2. Bind object.record_id/field/value and subject to cited facts. "
+    "Use schema_version draft-2. candidate_key matches ^[a-z0-9_]{1,24}$. "
+    "Bind object.record_id/field/value and subject to cited facts. "
     "Expand @N UUIDs through string_values. Symptom uses signal.metric_source_ids.metric_id "
     "and signal window. Metric comparison_value is threshold/baseline. object.operands are "
     "required with a denominator, numerator then denominator, both exact metric_id/field/value. "
@@ -14,12 +15,12 @@ EVIDENCE_RULES = (
     "capture per operand. Contract mechanism uses rule_violation_observed on record_id/"
     "mismatch_count. Change uses artifact_change_observed on producer_manifest. Compare "
     "expected_schema, prior/current manifests and observed populations. Attribute to the "
-    "demonstrably changed owner. component_id identifies the producer, validator_id the "
+    "changed owner. component_id names the producer, validator_id the "
     "validator. For precedes, two UTC "
     "operands share a clock. Main record_id/field/value match operand one. comparison_value "
     "equals the second time. Cause effective_at is strictly earlier than affected start. "
-    "Other exact predicates have null comparison_value. Evaluate a plausible rival against a "
-    "complete control with a matched nonempty population. Missing support requires uncertainty.\n"
+    "Exact predicates use null comparison_value. Evaluate a plausible rival against a "
+    "complete control with a matched nonempty population. Abstain if support is missing.\n"
 )
 
 SYSTEM = (

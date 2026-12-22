@@ -1,6 +1,23 @@
 # Phase 05 integrated acceptance report
 
-## Diagnostic closure checkpoint, 22 December 2026
+## Final bounded v16 checkpoint, 22 December 2026
+
+**PARTIAL.** Genuine T02 `82ec1727-59ea-4707-a0ed-7afc3f936387` collected eight tools
+in 4.107 seconds. Groq rejected generation with HTTP 400 at `candidate_key` schema
+validation. No usable draft reached the verifier, which persisted inconclusive at
+0/100. Token usage is unreported. The ledger reserves 6,649 input and 4,096 output
+tokens conservatively. Seven of the owner-extended nine aggregate operations are used.
+Two remain below the three-request admission floor. The single final attempt is complete.
+
+The v16 correction commit `ef1501b911fc5f0c6fa76d9e82e8ee05a04d5f8b` passed all seven
+CI jobs in workflow `51152958300`. Prompt v17 now makes the existing candidate-key
+pattern explicit without changing schema validation. Its focused qualification passes
+34 tests, lint and types, reusing the earlier 106 targeted cases for unchanged behavior.
+The v17 prompt has no subsequent genuine qualification. Historical investigations,
+source observations, T01 at 100/100, all three demos and the paused continuation remain
+preserved. Genuine selected T02 and the named independent reviews below remain open.
+
+## Earlier v15 diagnostic closure checkpoint, 22 December 2026
 
 **PARTIAL integrated technical acceptance.** Original functional acceptance and tags
 remain preserved. The latest genuine Groq T02

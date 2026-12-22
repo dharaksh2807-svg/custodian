@@ -42,5 +42,6 @@ def test_claim_bindings_cover_origin_effect_timing_and_controls(prompt: str) -> 
         "count_equal",
         "signal window",
         "complete control",
+        "candidate_key matches ^[a-z0-9_]{1,24}$",
     ):
         assert requirement in prompt
