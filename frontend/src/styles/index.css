@@ -4,13 +4,13 @@
   color-scheme: light;
 
   /* Shell & Surfaces */
-  --bg-sidebar: #111820;
-  --bg-sidebar-hover: #1a2430;
-  --bg-sidebar-active: #162b30;
-  --border-sidebar: #1e2a36;
-  --text-sidebar-primary: #f1f5f9;
-  --text-sidebar-secondary: #b2c0ce;
-  --text-sidebar-muted: #8fa0b2;
+  --bg-sidebar: #16181a;
+  --bg-sidebar-hover: #202327;
+  --bg-sidebar-active: #272a2f;
+  --border-sidebar: #25282c;
+  --text-sidebar-primary: #f3f4f6;
+  --text-sidebar-secondary: #a1a8b3;
+  --text-sidebar-muted: #7c8490;
 
   --bg-canvas: #f5f7f9;
   --bg-surface: #ffffff;
@@ -33,7 +33,7 @@
   --accent-hover: #0b5356;
   --accent-subtle: #ecf6f6;
   --accent-border: #b4d6d8;
-  --accent-on-dark: #4dd0d5;
+  --accent-on-dark: #c9d1d9;
 
   /* Semantic tokens */
   --ok-ink: #15633a;

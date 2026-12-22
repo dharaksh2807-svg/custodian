@@ -174,7 +174,7 @@ export function LiveMonitoringSection() {
                   className={cn(
                     "h-6 rounded px-2.5 text-xs font-medium tabular-nums transition-colors",
                     limit === opt.count
-                      ? "bg-[#111820] text-white"
+                      ? "bg-[#16181A] text-white"
                       : "text-[#576675] hover:text-[#17212B]",
                   )}
                 >

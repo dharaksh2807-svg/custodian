@@ -450,8 +450,8 @@ export const Icons = {
   brand: (
     <svg className="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <rect x="2" y="2" width="20" height="20" rx="5" fill="#0F6A6E" />
-      <path d="M12 6L17.2 8.2V12.2C17.2 15.2 14.9 17.6 12 18.6C9.1 17.6 6.8 15.2 6.8 12.2V8.2L12 6Z" stroke="#E6FFFA" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M9.6 12.3L11.2 13.9L14.5 10.5" stroke="#E6FFFA" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 6L17.2 8.2V12.2C17.2 15.2 14.9 17.6 12 18.6C9.1 17.6 6.8 15.2 6.8 12.2V8.2L12 6Z" stroke="#FFFFFF" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M9.6 12.3L11.2 13.9L14.5 10.5" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   overview: (
