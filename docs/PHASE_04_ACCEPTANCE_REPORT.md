@@ -10,8 +10,9 @@ host result is inconclusive at 0/100. Usage is 5,978 measured input and 2,081 ou
 tokens, with unknown repair usage conservatively reserved. Earlier T02's 25/100 and
 accepted T01's separate 100/100 result remain intact.
 
-The retained v15 changes clarify typed operands, changed-owner attribution, affected
-output, timing and rivals. Final packets omit tool-selection catalogs, preserving
+The retained instruction work, now versioned v16, clarifies typed operands,
+changed-owner attribution, affected output, timing and rivals. Final packets omit
+tool-selection catalogs, preserving
 all captured observations and provenance. Targeted qualification passes 106 tests,
 lint, types and the actual desktop/mobile report projection. JSON, readable report
 and export agree. Fifteen source-view checksums and historical exports match.

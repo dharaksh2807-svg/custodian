@@ -1,6 +1,6 @@
 """Versioned, case-independent instructions. No simulator/evaluation imports."""
 
-VERSION = "investigation-v15"
+VERSION = "investigation-v16"
 EVIDENCE_RULES = (
     "Use schema_version draft-2. Bind object.record_id/field/value and subject to cited facts. "
     "Expand @N UUIDs through string_values. Symptom uses signal.metric_source_ids.metric_id "
@@ -8,7 +8,8 @@ EVIDENCE_RULES = (
     "required with a denominator, numerator then denominator, both exact metric_id/field/value. "
     "count_ratio cannot bind a metric fact. Count arithmetic uses downstream_count then "
     "upstream_count. Quality uses violations then total. Field/value are delta/difference or "
-    "ratio/quotient. Arithmetic comparison_value must be null. count_equal binds a count/run field. "
+    "ratio/quotient. Arithmetic comparison_value must be null. count_equal binds a "
+    "count/run field. "
     "Impact uses that affected pipeline_run_id and its own component. Cite one unambiguous "
     "capture per operand. Contract mechanism uses rule_violation_observed on record_id/"
     "mismatch_count. Change uses artifact_change_observed on producer_manifest. Compare "

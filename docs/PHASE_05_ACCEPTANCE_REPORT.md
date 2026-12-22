@@ -9,7 +9,8 @@ contract failure and a repair HTTP 413. The earlier genuine 25/100 assessment is
 unchanged. Accepted T01 remains independently selected at 100/100.
 
 The original uncommitted nullable-UUID feedback regression and v15 instruction work
-are retained. Typed binding, producer/validator ownership, output scope, mechanism-bound
+are retained in v16, distinguishing the offline correction from the genuine v15 attempt.
+Typed binding, producer/validator ownership, output scope, mechanism-bound
 timing and complete rival controls are explicit. Final-only catalog omission preserves
 every observation and provenance reference. The verifier, scoring policy and thresholds
 are unchanged. A deterministic replay over retained evidence supports 100/100, while
