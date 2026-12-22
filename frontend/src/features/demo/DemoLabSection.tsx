@@ -194,7 +194,7 @@ export function DemoLabSection({
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[#CFD7E0] bg-[#F4F6F8] text-[11px] font-semibold text-[#17212B] tabular-nums">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0E2224] text-[11px] font-semibold text-[#F4F7F7] tabular-nums">
                     {row.step}
                   </span>
                   <StatusMark variant="tag" tone={row.tone}>
