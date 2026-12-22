@@ -87,7 +87,7 @@ class Settings(BaseSettings):
     # Selected default: openai/gpt-oss-120b (production model, 131K ctx, tool use, free tier).
     groq_model: str = "openai/gpt-oss-120b"
     groq_reasoning_effort: Literal["none", "low", "medium", "high"] = "low"
-    groq_response_format: Literal["json_object", "json_schema"] = "json_object"
+    groq_response_format: Literal["json_object", "json_schema"] = "json_schema"
     # Conservative org caps; official free-tier table shows 30 RPM, 1K RPD, 8K TPM, 200K TPD.
     groq_rpm_cap: int = Field(default=5, ge=1, le=600)
     groq_tpm_cap: int = Field(default=8000, ge=1000, le=2000000)

@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
+import re
 import time
 from typing import Any, Literal
 
@@ -46,6 +48,10 @@ from custodian.logging_utils import redact_text
 
 GROQ_ADAPTER_VERSION = "groq-chat-httpx-v1"
 GROQ_SUPPORTED_ACTIONS = ("chat_completions", "function_calling", "structured_outputs")
+_HEX64_RE = re.compile(r"\b[0-9a-f]{64}\b", re.IGNORECASE)
+_UUID_RE = re.compile(
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE
+)
 _RATE_LIMIT_HEADERS = (
     "retry-after",
     "x-ratelimit-limit-requests",
@@ -360,6 +366,47 @@ def _parse_chat_turn(
     )
 
 
+def _strict_schema_node(node: Any) -> Any:
+    """Make compact Pydantic JSON Schema satisfy Groq strict:true rules."""
+    if isinstance(node, dict):
+        result: dict[str, Any] = {}
+        for key, value in node.items():
+            if key in ("title", "default"):
+                continue
+            result[key] = _strict_schema_node(value)
+        props = result.get("properties")
+        if isinstance(props, dict):
+            result["required"] = sorted(props.keys())
+            result["additionalProperties"] = False
+        return result
+    if isinstance(node, list):
+        return [_strict_schema_node(item) for item in node]
+    return node
+
+
+def _strip_duplicate_contract_schema(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Avoid paying prompt tokens twice for Draft schema when sent in response_format."""
+    out: list[dict[str, Any]] = []
+    for msg in messages:
+        content = msg.get("content")
+        if msg.get("role") == "user" and isinstance(content, str) and content.startswith("{"):
+            try:
+                parsed = json.loads(content)
+            except json.JSONDecodeError:
+                parsed = None
+            if (
+                isinstance(parsed, dict)
+                and isinstance(parsed.get("output_contract"), dict)
+                and "schema" in parsed["output_contract"]
+            ):
+                contract = {k: v for k, v in parsed["output_contract"].items() if k != "schema"}
+                updated = {**parsed, "output_contract": contract}
+                out.append({**msg, "content": json.dumps(updated, separators=(",", ":"))})
+                continue
+        out.append(msg)
+    return out
+
+
 def build_groq_request_body(
     *,
     model_id: str,
@@ -371,9 +418,12 @@ def build_groq_request_body(
     response_format: str = "json_object",
 ) -> dict[str, Any]:
     """Serialize one Groq OpenAI-compatible Chat Completions request body."""
+    messages = _flatten_messages(contents, system)
+    if final and response_format == "json_schema":
+        messages = _strip_duplicate_contract_schema(messages)
     body: dict[str, Any] = {
         "model": model_id,
-        "messages": _flatten_messages(contents, system),
+        "messages": messages,
         "temperature": 0.0,
         "max_completion_tokens": output_tokens,
     }
@@ -391,8 +441,8 @@ def build_groq_request_body(
                 "type": "json_schema",
                 "json_schema": {
                     "name": "custodian_draft",
-                    "strict": False,
-                    "schema": Draft.model_json_schema(),
+                    "strict": True,
+                    "schema": _strict_schema_node(Draft.model_json_schema()),
                 },
             }
         else:
@@ -797,6 +847,49 @@ class GroqInvestigationProvider:
             output_tokens=output_tokens,
             reasoning_effort=self.settings.groq_reasoning_effort,
             response_format=self.settings.groq_response_format,
+        )
+
+    def estimate_tokens(
+        self, contents: list[Any], system: str, *, final: bool, output_tokens: int
+    ) -> int:
+        """Estimate model input without counting JSON transport escaping twice.
+
+        This empirical estimate is not a tokenizer. For the qualified GPT-OSS
+        family reserve ASCII at three bytes/token, SHA-256 digests at 36 tokens,
+        UUIDs at 18, and non-ASCII at one UTF-8 byte/token, plus framing headroom.
+        Other models retain the shared conservative serialized-byte fallback.
+        Measured usage remains authoritative and is checked after every response.
+        """
+        from custodian.agent.tools import canonical
+
+        wire = self.serialize_request(contents, system, final=final, output_tokens=output_tokens)
+        if not self.model_id.startswith("openai/gpt-oss-"):
+            return len(canonical(wire).encode("utf-8")) + 1024
+        chunks: list[str] = []
+        for msg in wire.get("messages", []):
+            content = msg.get("content")
+            if isinstance(content, str):
+                chunks.append(content)
+            if msg.get("tool_calls"):
+                chunks.append(canonical(msg["tool_calls"]))
+        if wire.get("tools"):
+            chunks.append(canonical(wire["tools"]))
+        rf = wire.get("response_format")
+        if isinstance(rf, dict) and rf.get("type") == "json_schema":
+            chunks.append(canonical(rf))
+        combined = "\n".join(chunks)
+        hex_count = len(_HEX64_RE.findall(combined))
+        stripped = _HEX64_RE.sub("", combined)
+        uuid_count = len(_UUID_RE.findall(stripped))
+        stripped = _UUID_RE.sub("", stripped)
+        ascii_bytes = sum(character.isascii() for character in stripped)
+        non_ascii_bytes = len(stripped.encode("utf-8")) - ascii_bytes
+        return (
+            math.ceil(ascii_bytes / 3)
+            + non_ascii_bytes
+            + uuid_count * 18
+            + hex_count * 36
+            + 256
         )
 
     async def generate(

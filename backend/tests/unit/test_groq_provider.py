@@ -59,7 +59,7 @@ def test_groq_defaults_preserve_gemini_and_keep_grok_disabled() -> None:
     assert s.groq_daily_cap == 12
     assert s.groq_demo_reserve == 3
     assert s.groq_reasoning_effort == "low"
-    assert s.groq_response_format == "json_object"
+    assert s.groq_response_format == "json_schema"
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None, groq_base_url="https://evil.example.com/v1")
@@ -354,3 +354,67 @@ def test_secret_scan_detects_groq_key_pattern() -> None:
     spec.loader.exec_module(mod)
     sample = "GROQ_API_KEY=" + "gsk_" + "AbCdEfGhIjKlMnOpQrStUvWxYz012345"
     assert any(label == "Groq API key" and pat.search(sample) for label, pat in mod.PATTERNS)
+
+
+def test_groq_estimate_tokens_and_lossless_policy_omission() -> None:
+    from custodian.agent.loop import context_estimate, synthesis_packet
+
+    adapter = GroqInvestigationProvider(_groq_settings())
+    obj_adapter = GroqInvestigationProvider(_groq_settings(groq_response_format="json_object"))
+    uuid_sample = "27123048-2f20-4f2a-9ae6-f11332640988"
+    sha_sample = "a" * 64
+    msg = [{"role": "user", "content": f'{{"id":"{uuid_sample}","sha":"{sha_sample}"}}'}]
+    est_obj = context_estimate(
+        msg, "Return JSON.", with_tools=False, output_tokens=2048, provider=obj_adapter
+    )
+    assert 300 < est_obj < 500
+    est = context_estimate(
+        msg, "Return JSON.", with_tools=False, output_tokens=2048, provider=adapter
+    )
+    assert est > est_obj + 800
+    assert est < 2200
+    est_with_tools = context_estimate(
+        msg, "Use tools.", with_tools=True, output_tokens=2000, provider=adapter
+    )
+    assert est_with_tools > est_obj
+
+    ctx = {
+        "signal": {"signal_id": uuid_sample},
+        "verification_policy": {"sha256": sha_sample, "configuration": {"k": "v"}},
+        "investigation_policy": {"version": "hybrid-v4", "digest": sha_sample},
+    }
+    pkt = json.loads(synthesis_packet(ctx, [], "", repair_required=False))
+    assert pkt["incident_context"] == {"signal": {"signal_id": uuid_sample}}
+    assert "verification_policy" in ctx and "investigation_policy" in ctx
+    assert "output_contract" in pkt and "schema" in pkt["output_contract"]
+
+
+    # Strict json_schema mode avoids duplicating schema in the user message.
+    strict_body = build_groq_request_body(
+        model_id="openai/gpt-oss-120b",
+        contents=[{"role": "user", "content": json.dumps(pkt)}],
+        system="Return JSON.",
+        final=True,
+        output_tokens=2048,
+        reasoning_effort="low",
+        response_format="json_schema",
+    )
+    rf = strict_body["response_format"]["json_schema"]
+    assert rf["strict"] is True
+    assert set(rf["schema"]["required"]) == set(rf["schema"]["properties"].keys())
+    assert rf["schema"]["additionalProperties"] is False
+    user_payload = json.loads(strict_body["messages"][1]["content"])
+    assert "schema" not in user_payload["output_contract"]
+    assert "rules" in user_payload["output_contract"]
+
+def test_groq_estimate_reserves_non_ascii_bytes_and_unknown_model_fallback() -> None:
+    from custodian.agent.loop import context_estimate
+    from custodian.agent.tools import canonical
+
+    adapter = GroqInvestigationProvider(_groq_settings())
+    content = [{"role": "user", "content": "\u4e2d" * 3000}]
+    assert context_estimate(content, "JSON", provider=adapter) > 9000
+    other = GroqInvestigationProvider(_groq_settings(groq_model="unqualified/model"))
+    wire = other.serialize_request(content, "JSON", final=False, output_tokens=2000)
+    assert context_estimate(content, "JSON", provider=other) == len(canonical(wire).encode()) + 1024
+

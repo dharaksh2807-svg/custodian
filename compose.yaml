@@ -61,7 +61,7 @@ services:
       GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
       GROQ_REASONING_EFFORT: ${GROQ_REASONING_EFFORT:-low}
-      GROQ_RESPONSE_FORMAT: ${GROQ_RESPONSE_FORMAT:-json_object}
+      GROQ_RESPONSE_FORMAT: ${GROQ_RESPONSE_FORMAT:-json_schema}
       GROQ_RPM_CAP: ${GROQ_RPM_CAP:-5}
       GROQ_TPM_CAP: ${GROQ_TPM_CAP:-8000}
       GROQ_TPD_CAP: ${GROQ_TPD_CAP:-200000}
@@ -134,7 +134,7 @@ services:
       GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
       GROQ_REASONING_EFFORT: ${GROQ_REASONING_EFFORT:-low}
-      GROQ_RESPONSE_FORMAT: ${GROQ_RESPONSE_FORMAT:-json_object}
+      GROQ_RESPONSE_FORMAT: ${GROQ_RESPONSE_FORMAT:-json_schema}
       GROQ_RPM_CAP: ${GROQ_RPM_CAP:-5}
       GROQ_TPM_CAP: ${GROQ_TPM_CAP:-8000}
       GROQ_TPD_CAP: ${GROQ_TPD_CAP:-200000}

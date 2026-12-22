@@ -59,6 +59,12 @@ def context_estimate(
     output_tokens: int = 2000,
     provider: Any = None,
 ) -> int:
+    if provider is not None and callable(getattr(provider, "estimate_tokens", None)):
+        return int(
+            provider.estimate_tokens(
+                contents, system, final=not with_tools, output_tokens=output_tokens
+            )
+        )
     if provider is not None and callable(getattr(provider, "serialize_request", None)):
         wire = provider.serialize_request(
             contents, system, final=not with_tools, output_tokens=output_tokens
@@ -157,10 +163,17 @@ def synthesis_packet(
     repair_errors: list[dict[str, Any]] | None = None,
 ) -> str:
     # Responses are already sanitized at the gateway. Keep every fact, ID and provenance ref.
+    # Omit host-only immutable policy blobs/hashes from outbound prompts; they remain intact
+    # in app.investigations.context and all exports/verification checks.
+    prompt_context = {
+        k: v
+        for k, v in context.items()
+        if k not in ("verification_policy", "investigation_policy")
+    }
     captures = {capture.call_id: capture for capture in responses}
     observations, strings = compact_context(
         {
-            "incident_context": context,
+            "incident_context": prompt_context,
             "evidence": [model_evidence(capture) for capture in captures.values()],
         }
     )
@@ -390,7 +403,9 @@ class InvestigationLoop:
             getattr(active_provider, "model_id", None)
             or job.get("model_id")
             or self.settings.model_for_provider(
-                active_provider_id if active_provider_id in ("gemini", "grok") else "gemini"
+                active_provider_id
+                if active_provider_id in ("gemini", "grok", "groq")
+                else "gemini"
             )
         )
         transition_used = False
@@ -651,7 +666,11 @@ class InvestigationLoop:
                         "stage": stage,
                         "provider_id": active_provider_id,
                         "model_id": active_model_id,
-                        "method": "serialized_utf8_bytes_plus_1024",
+                        "method": (
+                            "groq_unescaped_bytes_margin_v1"
+                            if active_provider_id == "groq"
+                            else "serialized_utf8_bytes_plus_1024"
+                        ),
                         "estimated_tokens": estimate,
                         "evidence_ids": sorted(str(ref) for ref in evidence),
                         "omitted_evidence_ids": [],
