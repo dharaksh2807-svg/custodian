@@ -22,7 +22,7 @@ from custodian.agent.tool_contracts import ToolResponse
 from custodian.agent.tools import canonical
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v4"
+VERSION = "diagnostic-references-v5"
 THRESHOLD_FIELDS = {
     "completeness_ratio": "completeness",
     "rejection_rate": "rate",
@@ -74,14 +74,17 @@ EXACT_FIELDS = {
 }
 
 
-def reject(code: str) -> DraftRejected:
+def reject(code: str, path: list[str | int] | None = None) -> DraftRejected:
     return DraftRejected(
         [
             issue(
                 "diagnostic_reference",
                 code,
-                [],
-                "Choose supported fact_catalog references and fields, or state missing evidence.",
+                path or [],
+                "Select only choices/times offered by that fact. Graph edges cannot supply "
+                "run status or diagnostic timestamps. If support is insufficient, return "
+                "outcome inconclusive with hypotheses null and explicit missing_evidence. "
+                "Do not set only the rival to null.",
             )
         ]
     )
@@ -132,7 +135,17 @@ def model_schema(
         )
         if labels:
             selection["observation"]["enum"] = labels
-        origins = [row["ref"] for row in catalog.data if row["owner"] is not None]
+        observation_refs = sorted({v["fact"] for v in choices.values() if v["test"] != "time"})
+        time_refs = sorted({v["fact"] for v in choices.values() if v["test"] == "time"})
+        if observation_refs:
+            selection["fact"]["enum"] = observation_refs
+        if time_refs:
+            schema["$defs"]["DiagnosticTimeReference"]["properties"]["fact"]["enum"] = time_refs
+        origins = [
+            row["ref"]
+            for row in catalog.data
+            if row["owner"] is not None and row["ref"] in observation_refs
+        ]
         if origins:
             schema["$defs"]["DiagnosticHypothesis"]["properties"]["origin"]["enum"] = origins
         edges = [row["ref"] for row in catalog.data if row["fact"]["kind"] == "edge"]
@@ -223,7 +236,9 @@ class FactCatalog:
                             "ref": len(self.data),
                             "capture": key,
                             "evidence_id": str(capture.evidence_ids[0]),
-                            "owner": value.get(
+                            "owner": None
+                            if value["kind"] == "edge"
+                            else value.get(
                                 "component",
                                 value.get("component_id", capture.source_refs[0].component_id),
                             ),
@@ -469,15 +484,22 @@ def translate(proposal: DiagnosticProposal, catalog: FactCatalog, context: dict[
         origin = catalog.resolve(proposed.origin)
         claims, selected_facts = [], set()
         for kind, selections in proposed.claims.model_dump().items():
-            for selected in selections:
+            for selection_index, selected in enumerate(selections):
+                path: list[str | int] = [
+                    "hypotheses",
+                    "leading" if index == 0 else "rival",
+                    "claims",
+                    kind,
+                    selection_index,
+                ]
                 if kind == "temporal":
                     cause, effect = selected["cause"], selected["effect"]
-                    for ref in (cause, effect):
+                    for side, ref in (("cause", cause), ("effect", effect)):
                         if (
                             dict(fact=ref["fact"], field=ref["time"], test="time")
                             not in choices.values()
                         ):
-                            raise reject("explicit_time_pair_required")
+                            raise reject("explicit_time_pair_required", [*path, side])
                     values = dict(
                         fact=cause["fact"],
                         field=cause["time"],
@@ -494,7 +516,7 @@ def translate(proposal: DiagnosticProposal, catalog: FactCatalog, context: dict[
                         and value["field"] + " " + value["test"] == selected["observation"]
                     ]
                     if len(matches) != 1:
-                        raise reject("unknown_observation_reference")
+                        raise reject("unknown_observation_reference", [*path, "observation"])
                     values = dict(matches[0])
                 selected_facts.add(values["fact"])
                 values.update(kind=kind, relation=selected["relation"], reason=selected["reason"])

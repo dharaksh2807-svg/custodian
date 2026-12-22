@@ -227,6 +227,13 @@ def test_provider_choices_exclude_invalid_operator_fact_pairs_and_non_edges():
     )
     edges = schema["properties"]["depends_on_edges"]["items"]["enum"]
     assert all(catalog.resolve(ref)["fact"]["kind"] == "edge" for ref in edges)
+    observations = schema["$defs"]["DiagnosticSelection"]["properties"]["fact"]["enum"]
+    times = schema["$defs"]["DiagnosticTimeReference"]["properties"]["fact"]["enum"]
+    origins = schema["$defs"]["DiagnosticHypothesis"]["properties"]["origin"]["enum"]
+    assert set(observations) == {v["fact"] for v in choices.values() if v["test"] != "time"}
+    assert set(times) == {v["fact"] for v in choices.values() if v["test"] == "time"}
+    assert not set(edges) & (set(observations) | set(times) | set(origins))
+    assert all(catalog.resolve(ref)["owner"] is None for ref in edges)
     for choice in choices.values():
         if choice["test"] in (
             "above_threshold",
@@ -267,8 +274,11 @@ def test_dependency_identity_cannot_supply_an_unobserved_status_or_timestamp(rol
     else:
         entry.update(cause=dict(fact=edge, time="end"), effect=dict(fact=0, time="start"))
     claims[role] = [entry]
-    with pytest.raises(DraftRejected):
+    with pytest.raises(DraftRejected) as rejected:
         translate(DiagnosticProposal.model_validate(data), catalog, context)
+    error = rejected.value.issues[0]
+    assert error["path"][:5] == ["hypotheses", "rival", "claims", role, 0]
+    assert "hypotheses null" in error["expected"] and "missing_evidence" in error["expected"]
 
 
 def test_model_cannot_remove_required_rival_during_repair():
@@ -279,3 +289,39 @@ def test_model_cannot_remove_required_rival_during_repair():
     data["hypotheses"]["rival"] = None
     with pytest.raises(ValidationError):
         DiagnosticProposal.model_validate(data)
+
+
+@pytest.mark.parametrize(
+    ("fact_kind", "observation"),
+    [
+        ("metric", "status observed"),
+        ("quality", "output_count observed"),
+        ("run", "violations observed"),
+    ],
+)
+def test_observation_from_another_fact_type_cannot_supply_support(fact_kind, observation):
+    proposal, catalog, context, _ = interface_case()
+    data = proposal.model_dump(mode="json")
+    selection = data["hypotheses"]["leading"]["claims"]["mechanism"][0]
+    selection.update(
+        fact=next(r["ref"] for r in catalog.data if r["fact"]["kind"] == fact_kind),
+        observation=observation,
+    )
+    with pytest.raises(DraftRejected) as rejected:
+        translate(DiagnosticProposal.model_validate(data), catalog, context)
+    assert rejected.value.issues[0]["code"] == "unknown_observation_reference"
+
+
+def test_insufficient_rival_can_abstain_without_fabricating_support():
+    from custodian.evidence.causal import assess_draft
+
+    proposal, catalog, context, snapshot = interface_case()
+    data = proposal.model_dump(mode="json")
+    data.update(
+        outcome="inconclusive",
+        hypotheses=None,
+        missing_evidence=["No compatible upstream status observation for rival"],
+    )
+    draft = translate(DiagnosticProposal.model_validate(data), catalog, context)
+    assert draft.outcome == "inconclusive" and draft.candidates == []
+    assert assess_draft(draft, snapshot).selection.selected_key is None
