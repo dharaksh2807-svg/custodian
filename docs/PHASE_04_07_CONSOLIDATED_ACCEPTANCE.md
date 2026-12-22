@@ -185,3 +185,16 @@ frozen release, case/measurement contract and precise gating.
 G04/G05, formal G06/G07, required independent testing and organizer conditions remain
 unsatisfied. Preserving a truthful abstention passes its safety requirement while
 leaving the successful genuine-diagnosis acceptance criterion open.
+
+## Phase 06 dashboard update (22 December 2026)
+
+The five-section Phase 06 incident-intelligence dashboard (Overview, Live Monitoring,
+Incidents, Data Sources, Demo Lab) and additive read-only projections
+(`/api/v1/platform/history`, `/api/v1/data-sources`, and enriched `/api/v1/platform`
+and `/api/v1/incidents`) have completed technical qualification with zero Gemini calls,
+zero write paths, 318 backend unit/security tests, 213 PostgreSQL 18 integration tests,
+8 frontend tests, Playwright desktop/mobile checks, and inspected screenshots. See
+[Phase 06 acceptance report](PHASE_06_ACCEPTANCE_REPORT.md).
+
+Formal **G06 remains PARTIAL** pending named Member 2 human readability/usability review
+and closure of upstream G04/G05/G07 gates. Overall Phase 04–07 status remains **PARTIAL**.

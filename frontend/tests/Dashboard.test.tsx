@@ -1,9 +1,9 @@
-import { act } from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Dashboard } from "../src/app/Dashboard";
 
 afterEach(() => vi.restoreAllMocks());
+
 it("shows an honest empty state from actual API-shaped responses", async () => {
   vi.stubGlobal(
     "fetch",
@@ -11,9 +11,11 @@ it("shows an honest empty state from actual API-shaped responses", async () => {
       async (url: string) =>
         new Response(
           JSON.stringify(
-            url.endsWith("/incidents")
-              ? { items: [] }
-              : { status: "empty", synthetic: true, metrics: [] },
+            url.includes("/incidents")
+              ? { items: [], total_matching: 0 }
+              : url.includes("/portable")
+                ? { items: [] }
+                : { status: "empty", synthetic: true, metrics: [] },
           ),
           { status: 200 },
         ),
@@ -23,7 +25,9 @@ it("shows an honest empty state from actual API-shaped responses", async () => {
   expect(
     await screen.findByText("No detected incidents in this page."),
   ).toBeInTheDocument();
-  expect(screen.getByText(/Synthetic LogiFlow/)).toBeInTheDocument();
+  expect(
+    screen.getByText(/No portable snapshots have been imported/i),
+  ).toBeInTheDocument();
 });
 
 it("keeps an unverified proposal outside the confirmed-diagnosis view", async () => {
@@ -46,36 +50,172 @@ it("keeps an unverified proposal outside the confirmed-diagnosis view", async ()
       async (url: string) =>
         new Response(
           JSON.stringify(
-            url.endsWith("/incidents")
-              ? { items: [incident] }
-              : url.endsWith("/export")
-                ? {
-                    investigation: {
-                      state: "inconclusive",
-                      termination_code: null,
-                    },
-                    verification: [],
-                    evidence: [],
-                    trace: [],
-                    draft: { summary: "UNVERIFIED PROPOSED CAUSE" },
-                  }
-                : { status: "healthy", synthetic: true, metrics: [] },
+            url.includes("/incidents")
+              ? { items: [incident], total_matching: 1 }
+              : url.includes("/portable")
+                ? { items: [] }
+                : url.endsWith("/export")
+                  ? {
+                      investigation: {
+                        state: "inconclusive",
+                        termination_code: null,
+                      },
+                      verification: [],
+                      evidence: [],
+                      trace: [],
+                      draft: { summary: "UNVERIFIED PROPOSED CAUSE" },
+                    }
+                  : { status: "healthy", synthetic: true, metrics: [] },
           ),
           { status: 200 },
         ),
     ),
   );
   render(<Dashboard />);
-  const review = await screen.findByRole("button", {
-    name: "Review investigation",
-  });
-  await act(async () => {
-    review.click();
-  });
+  expect(
+    await screen.findByRole("button", { name: "Viewing investigation" }),
+  ).toBeInTheDocument();
   expect(
     await screen.findByText("No selected verified root cause."),
   ).toBeInTheDocument();
   expect(
     screen.queryByText("UNVERIFIED PROPOSED CAUSE"),
   ).not.toBeInTheDocument();
+});
+
+it("displays provider-unavailable abstention truthfully and expands evidence links", async () => {
+  const evidenceId = "11111111-1111-1111-1111-111111111111";
+  const incident = {
+    incident_id: "inc-503",
+    title: "contract_validate rejection_rate degradation",
+    severity: "medium",
+    state: "inconclusive",
+    component_id: "contract_validate",
+    metric_name: "rejection_rate",
+    observed: 1,
+    baseline: 0,
+    investigation_id: "job-503",
+    investigation_state: "inconclusive",
+    latest_verification_outcome: "inconclusive",
+    latest_confidence_score: 0,
+    opened_at: "2026-12-22T10:08:25Z",
+  };
+  const exp = {
+    investigation: {
+      investigation_id: "job-503",
+      state: "inconclusive",
+      termination_code: "verification_inconclusive",
+      provider_mode: "live",
+      model_id: "gemini-helium",
+      prompt_version: "investigation-v14",
+    },
+    verification: [
+      {
+        verification_id: "ver-503",
+        result: {
+          retrospective: false,
+          report: {
+            outcome: "inconclusive",
+            severity: "medium",
+            root_cause: null,
+            confidence: {
+              score: 0,
+              band: "low",
+              explanation: "Host-qualified heuristic.",
+              breakdown: { selection: "no_eligible_candidate", candidates: [] },
+            },
+            missing_evidence: ["no_eligible_candidate"],
+            limitations: [],
+            causal_chain: [],
+            alternatives: [],
+            usage: {
+              requests: 2,
+              tool_calls: 1,
+              input_tokens: null,
+              output_tokens: null,
+              time_ms: 3463,
+              provider_mode: "live",
+              prompt_version: "investigation-v14",
+            },
+          },
+          claims: [
+            {
+              claim_id: "c1",
+              state: "unverified",
+              reason: "provider_503",
+              statement: "Synthesis unavailable.",
+              evidence_ids: [evidenceId],
+            },
+          ],
+        },
+      },
+    ],
+    evidence: [
+      {
+        evidence_id: evidenceId,
+        fact_kind: "get_contracts",
+        source_group: "upstream",
+        completeness: "complete",
+        retrieved_at: "2026-12-22T10:08:28Z",
+        facts: { row_count: 1, status: "ok", facts: [] },
+      },
+    ],
+    trace: [
+      {
+        seq: 1,
+        occurred_at: "2026-12-22T10:08:29Z",
+        event_type: "budget_or_provider_stop",
+        safe_payload: { error_code: "provider_503" },
+      },
+    ],
+    provider: [
+      {
+        request_id: "req-1",
+        requested_at: "2026-12-22T10:08:29Z",
+        model_id: "gemini-helium",
+        operation: "generate",
+        status: "error",
+        error_code: "provider_503",
+        input_tokens: null,
+        output_tokens: null,
+        thinking_tokens: null,
+        total_tokens: null,
+      },
+    ],
+  };
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.includes("/incidents")) {
+        return new Response(JSON.stringify({ items: [incident], total_matching: 1 }), {
+          status: 200,
+        });
+      }
+      if (url.endsWith("/export")) {
+        return new Response(JSON.stringify(exp), { status: 200 });
+      }
+      if (url.endsWith("/impact")) {
+        return new Response(
+          JSON.stringify({
+            severity: "medium",
+            severity_basis: "persistent",
+            observed_populations: [],
+            potential_downstream: [],
+            dependencies: [],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200 });
+    }),
+  );
+
+  render(<Dashboard />);
+  expect(await screen.findByText(/Provider unavailable/i)).toBeInTheDocument();
+  expect(screen.getByText(/0\/100 · heuristic/i)).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("tab", { name: /Claims & Rivals/i }));
+  fireEvent.click(await screen.findByRole("link", { name: /ev:11111111/i }));
+  expect(await screen.findByText(/Evidence ID: 11111111/i)).toBeVisible();
 });

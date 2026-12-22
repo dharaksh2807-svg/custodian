@@ -2004,6 +2004,29 @@
     },
     "openapi": "3.1.0",
     "paths": {
+      "/api/v1/data-sources": {
+        "get": {
+          "operationId": "data_sources_api_v1_data_sources_get",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Data Sources Api V1 Data Sources Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          },
+          "summary": "Data Sources",
+          "tags": [
+            "dashboard"
+          ]
+        }
+      },
       "/api/v1/health": {
         "get": {
           "description": "Return process liveness only. Never calls the LLM provider.",
@@ -2057,6 +2080,101 @@
                   }
                 ],
                 "title": "Before"
+              }
+            },
+            {
+              "in": "query",
+              "name": "severity",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "info",
+                      "low",
+                      "medium",
+                      "high",
+                      "critical"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Severity"
+              }
+            },
+            {
+              "in": "query",
+              "name": "component_id",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Component Id"
+              }
+            },
+            {
+              "in": "query",
+              "name": "outcome",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "diagnosed",
+                      "inconclusive",
+                      "unverified",
+                      "open",
+                      "interrupted"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Outcome"
+              }
+            },
+            {
+              "in": "query",
+              "name": "run_scope",
+              "required": false,
+              "schema": {
+                "default": "all",
+                "enum": [
+                  "all",
+                  "active",
+                  "historical"
+                ],
+                "title": "Run Scope",
+                "type": "string"
+              }
+            },
+            {
+              "in": "query",
+              "name": "q",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "maxLength": 120,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Q"
               }
             }
           ],
@@ -2417,6 +2535,70 @@
             }
           },
           "summary": "Platform",
+          "tags": [
+            "dashboard"
+          ]
+        }
+      },
+      "/api/v1/platform/history": {
+        "get": {
+          "operationId": "platform_history_api_v1_platform_history_get",
+          "parameters": [
+            {
+              "in": "query",
+              "name": "limit",
+              "required": false,
+              "schema": {
+                "default": 48,
+                "maximum": 120,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              }
+            },
+            {
+              "in": "query",
+              "name": "run_id",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Run Id"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Platform History Api V1 Platform History Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Platform History",
           "tags": [
             "dashboard"
           ]

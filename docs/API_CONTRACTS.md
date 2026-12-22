@@ -71,3 +71,28 @@ append-only results without rewriting historical drafts, jobs or accounting.
 The OpenAPI exporter retains the original frozen v1 schemas and includes the
 additive endpoints. Readiness lists the implemented verifier separately from the
 deferred Phase 06 dashboard.
+
+## Phase 06 compatible read-only dashboard projections
+
+All dashboard endpoints are strictly `GET`-only, read via `custodian_reader` or
+`custodian_meta` with `read_only = True`, never invoke a provider, and never expose
+DSNs, credentials, API keys, or writer controls.
+
+- `GET /api/v1/platform` retains every prior field and additively exposes `run_id`,
+  `run_first_bucket`, `total_windows`, `processed_row_count`, `row_ceiling`,
+  `event_freshness_seconds`, `components` (per-stage metrics/status), capacity ceilings,
+  and non-sensitive `monitor` counts.
+- `GET /api/v1/platform/history` (`limit` 1–120, optional `run_id`) returns chronological
+  finalized 30-second window metrics, backlog breakdown, ratios, latency, duration,
+  freshness, storage, and retention headroom (`503` when source DB is unconfigured).
+- `GET /api/v1/incidents` retains every prior field and additively supports optional
+  `severity`, `component_id`, `outcome`, `run_scope` (`all`/`active`/`historical`), and
+  `q` filters, returning enriched verification outcome/score/root component, correlated
+  signal counts, `is_active_run`, `active_run_id`, and `total_matching`.
+- `GET /api/v1/data-sources` returns honest connection health (`ok`/`stale`/`empty`/
+  `unconfigured`/`unavailable`), verified `current_user` and `transaction_read_only`,
+  actual `observe.*` `SELECT` grants cast cleanly as JSON string arrays, all 11
+  registered read-only tools, latest artifacts, recent sanitized changes, non-secret
+  runtime policy flags, and explicitly unimplemented/disabled integrations.
+
+See [`PHASE_06_ACCEPTANCE_REPORT.md`](PHASE_06_ACCEPTANCE_REPORT.md) for verification.
