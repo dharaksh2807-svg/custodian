@@ -251,6 +251,15 @@ The strict three-second verifier bound can yield conservative abstention on expe
 Review was performed in the authorized single editing session, with no additional coding
 agent. That provides less independence than a fresh reviewer.
 
+> **22 December 2026 dual-provider addendum:** The Phase 05 evidence verifier, causal
+> checks, and `confidence-h2-v1` scorer remain unchanged and shared across both Gemini
+> and xAI Grok (offline parity verified in `test_dual_provider.py`). Additive `provider`
+> metadata is recorded in `VerificationResult.data` while frozen v1 `DiagnosisReport`
+> remains unchanged. Formal current integrated Phase 05 status remains **PARTIAL**
+> pending genuine Grok/Gemini T02 verification (Grok blocked on missing `XAI_API_KEY`
+> and `XAI_PAID_AUTHORIZED=false`) and independent Member 3 review. See
+> [DUAL_PROVIDER_QUALIFICATION.md](DUAL_PROVIDER_QUALIFICATION.md).
+
 The nine playbooks provide reusable collection strategies. Current source observations,
 mechanism qualification and tests establish a narrower scenario set. Repository/configuration
 adapters, incident bundles, past cases, business/SLA impact, injection flags and broader

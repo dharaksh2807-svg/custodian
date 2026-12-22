@@ -309,6 +309,8 @@ def incidents(
                            j.investigation_id, j.state AS investigation_state,
                            j.request_count, j.tool_count, j.provider_mode,
                            j.prompt_version, j.model_id AS investigation_model_id,
+                           j.requested_provider, j.actual_provider, j.actual_model_id,
+                           j.fallback_enabled, j.provider_transitions,
                            j.input_tokens, j.output_tokens, j.wall_ms,
                            j.termination_code,
                            v.verification_id AS latest_verification_id,
@@ -855,7 +857,38 @@ def data_sources(settings: SettingsDep) -> dict[str, Any]:
                 "tools": tools,
                 "runtime_policy": {
                     "provider_mode": settings.provider_mode,
-                    "provider_model": settings.gemini_model,
+                    "default_provider": settings.default_provider,
+                    "provider_model": settings.model_for_provider(settings.default_provider),
+                    "provider_fallback_enabled": settings.provider_fallback_enabled,
+                    "provider_fallback_provider": settings.provider_fallback_provider,
+                    "providers": [
+                        {
+                            "provider_id": "gemini",
+                            "model": settings.gemini_model,
+                            "configured": settings.is_provider_configured("gemini"),
+                            "paid_authorized": True,
+                            "billing_mode": "free_tier",
+                            "daily_request_cap": settings.gemini_daily_cap,
+                            "demo_reserve": settings.gemini_demo_reserve,
+                            "rpm_cap": settings.gemini_rpm_cap,
+                            "tpm_cap": settings.gemini_tpm_cap,
+                            "supports_token_count": True,
+                            "supports_json_schema": False,
+                        },
+                        {
+                            "provider_id": "grok",
+                            "model": settings.xai_model,
+                            "configured": settings.is_provider_configured("grok"),
+                            "paid_authorized": settings.xai_paid_authorized,
+                            "billing_mode": "prepaid_credits",
+                            "daily_request_cap": settings.xai_daily_cap,
+                            "demo_reserve": settings.xai_demo_reserve,
+                            "rpm_cap": settings.xai_rpm_cap,
+                            "tpm_cap": settings.xai_tpm_cap,
+                            "supports_token_count": False,
+                            "supports_json_schema": True,
+                        },
+                    ],
                     "auto_monitoring_enabled": bool(
                         settings.app_env in {"local", "demo"}
                         and settings.logiflow_reader_dsn
@@ -863,10 +896,14 @@ def data_sources(settings: SettingsDep) -> dict[str, Any]:
                     ),
                     "detect_poll_sec": settings.detect_poll_sec,
                     "auto_investigation_enabled": settings.investigation_enabled,
-                    "daily_request_cap": settings.gemini_daily_cap,
-                    "demo_reserve": settings.gemini_demo_reserve,
-                    "rpm_cap": settings.gemini_rpm_cap,
-                    "tpm_cap": settings.gemini_tpm_cap,
+                    "daily_request_cap": settings.provider_caps(settings.default_provider)[
+                        "daily_cap"
+                    ],
+                    "demo_reserve": settings.provider_caps(settings.default_provider)[
+                        "demo_reserve"
+                    ],
+                    "rpm_cap": settings.provider_caps(settings.default_provider)["rpm_cap"],
+                    "tpm_cap": settings.provider_caps(settings.default_provider)["tpm_cap"],
                     "job_timeout_sec": settings.job_timeout_sec,
                     "job_max_requests": settings.job_max_requests,
                     "job_max_tools": settings.job_max_tools,
@@ -885,6 +922,7 @@ def trace(investigation_id: UUID, settings: SettingsDep) -> dict[str, Any]:
     exported = investigation_export(investigation_id, settings)
     return {
         "investigation_id": investigation_id,
+        "provider_accounting": exported.get("provider_accounting"),
         "trace": exported["trace"],
         "tools": exported["tools"],
         "provider": exported["provider"],

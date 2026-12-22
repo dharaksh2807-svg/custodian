@@ -173,6 +173,11 @@ export interface IncidentItem {
   investigation_id: string | null;
   investigation_state: string | null;
   investigation_model_id?: string | null;
+  requested_provider?: string | null;
+  actual_provider?: string | null;
+  actual_model_id?: string | null;
+  fallback_enabled?: boolean | null;
+  provider_transitions?: ProviderTransition[] | null;
   request_count?: number | null;
   tool_count?: number | null;
   input_tokens?: number | null;
@@ -313,17 +318,66 @@ export interface ToolCallRecord {
   started_at: string;
 }
 
+export interface ProviderTransition {
+  from_provider: string;
+  from_model: string;
+  to_provider: string;
+  to_model: string;
+  reason: string;
+  error_code: string;
+  status_code?: number | null;
+  request_id?: string;
+  stage?: string;
+  occurred_at: string;
+}
+
+export interface ProviderUsageBucket {
+  provider_id: string;
+  models: string[];
+  requests: number;
+  ok_requests: number;
+  error_requests: number;
+  measured_requests: number;
+  estimated_requests: number;
+  unknown_requests: number;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  reasoning_tokens: number | null;
+  cached_tokens: number | null;
+  total_tokens: number | null;
+  cost_in_usd_ticks: number | null;
+  estimated_cost_usd: number | null;
+  cost_sources: string[];
+}
+
+export interface ProviderAccounting {
+  requested_provider: string | null;
+  actual_provider: string | null;
+  actual_model_id: string | null;
+  fallback_enabled: boolean | null;
+  fallback_provider: string | null;
+  provider_transitions: ProviderTransition[] | null;
+  provider_policy_version: string | null;
+  usage_by_provider: Record<string, ProviderUsageBucket>;
+}
+
 export interface ProviderCallRecord {
   request_id: string;
   requested_at: string;
+  provider_id?: string | null;
   model_id: string;
   operation: string;
   status: string | null;
   error_code: string | null;
+  usage_kind?: string | null;
   input_tokens: number | null;
   output_tokens: number | null;
   thinking_tokens: number | null;
+  cached_tokens?: number | null;
   total_tokens: number | null;
+  cost_in_usd_ticks?: number | null;
+  estimated_cost_usd?: number | null;
+  cost_source?: string | null;
   execution_class?: string;
   provider_mode?: string;
   safe_response?: Record<string, unknown> | null;
@@ -338,6 +392,13 @@ export interface InvestigationExport {
     termination_code: string | null;
     provider_mode?: string;
     model_id?: string;
+    requested_provider?: string | null;
+    actual_provider?: string | null;
+    actual_model_id?: string | null;
+    fallback_enabled?: boolean | null;
+    fallback_provider?: string | null;
+    provider_transitions?: ProviderTransition[] | null;
+    provider_policy_version?: string | null;
     prompt_version?: string;
     queued_at?: string;
     start_at?: string | null;
@@ -351,6 +412,7 @@ export interface InvestigationExport {
     execution_class?: string;
     config_hash?: string;
   };
+  provider_accounting?: ProviderAccounting;
   verification: VerificationRecord[];
   evidence: EvidenceRecord[];
   trace: TraceRecord[];
@@ -446,7 +508,23 @@ export interface DataSourcesResponse {
   tools: { name: string; mode: string; summary: string }[];
   runtime_policy: {
     provider_mode: ProviderMode;
+    default_provider?: "gemini" | "grok";
     provider_model: string;
+    provider_fallback_enabled?: boolean;
+    provider_fallback_provider?: "gemini" | "grok" | null;
+    providers?: {
+      provider_id: "gemini" | "grok";
+      model: string;
+      configured: boolean;
+      paid_authorized: boolean;
+      billing_mode: string;
+      daily_request_cap: number;
+      demo_reserve: number;
+      rpm_cap: number;
+      tpm_cap: number;
+      supports_token_count: boolean;
+      supports_json_schema: boolean;
+    }[];
     auto_monitoring_enabled: boolean;
     detect_poll_sec: number;
     auto_investigation_enabled: boolean;

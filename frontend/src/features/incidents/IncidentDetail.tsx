@@ -157,11 +157,13 @@ function classifyTrace(e: TraceRecord): {
           ? "Provider request"
           : e.event_type === "provider_retry"
             ? "Provider retry"
-            : e.event_type === "budget_or_provider_stop"
-              ? "Provider / budget stop"
-              : "Provider result",
+            : e.event_type === "provider_transition"
+              ? "Provider transition"
+              : e.event_type === "budget_or_provider_stop"
+                ? "Provider / budget stop"
+                : "Provider result",
       tone:
-        e.event_type === "provider_retry"
+        e.event_type === "provider_retry" || e.event_type === "provider_transition"
           ? "warn"
           : errCode ||
               (httpStatus !== null && httpStatus >= 400) ||
@@ -173,6 +175,10 @@ function classifyTrace(e: TraceRecord): {
               : "ok",
       detail:
         [
+          typeof p.provider_id === "string" ? p.provider_id : null,
+          typeof p.from_provider === "string" && typeof p.to_provider === "string"
+            ? `${p.from_provider} → ${p.to_provider}`
+            : null,
           typeof p.operation === "string" ? p.operation : null,
           status,
           errCode,
@@ -313,6 +319,38 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
         (p.error_code && /503|unavailable|timeout|rate/i.test(p.error_code)),
     ) ||
     data.trace.some((t) => t.event_type === "budget_or_provider_stop");
+
+  const providerAcct = data.provider_accounting;
+  const actualProvider =
+    providerAcct?.actual_provider ?? data.investigation.actual_provider ?? null;
+  const requestedProvider =
+    providerAcct?.requested_provider ?? data.investigation.requested_provider ?? null;
+  const actualModelId =
+    providerAcct?.actual_model_id ??
+    data.investigation.actual_model_id ??
+    report?.usage.model_id ??
+    data.investigation.model_id ??
+    null;
+  const transitions =
+    providerAcct?.provider_transitions ??
+    data.investigation.provider_transitions ??
+    [];
+  const failedProviderRecord = (data.provider ?? []).find(
+    (p) =>
+      p.status === "error" ||
+      (p.error_code && /503|unavailable|timeout|rate/i.test(p.error_code)),
+  );
+  const failedStatusCode =
+    failedProviderRecord?.safe_response &&
+    typeof failedProviderRecord.safe_response.status_code === "number"
+      ? failedProviderRecord.safe_response.status_code
+      : null;
+  const failedProviderLabel = failedStatusCode
+    ? `HTTP ${failedStatusCode}`
+    : failedProviderRecord?.error_code
+      ? humanizeCode(failedProviderRecord.error_code)
+      : "provider error";
+  const usageBuckets = Object.values(providerAcct?.usage_by_provider ?? {});
 
   const confidenceScore = report?.confidence.score ?? 0;
   const parsedConfidence = parseConfidenceBreakdown(report?.confidence.breakdown);
@@ -470,7 +508,7 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
                 2. AI synthesis unavailable
               </p>
               <p className="mt-0.5 font-medium text-[#111318]">
-                External model returned an error (HTTP 503)
+                External model returned an error ({failedProviderLabel})
               </p>
             </div>
             <div className="px-3 py-2.5">
@@ -563,8 +601,8 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
               </dt>
               <dd className="mt-1 text-[12px] font-medium text-[#111318] tabular-nums">
                 {report
-                  ? `${report.usage.provider_mode} · ${report.usage.requests} req / ${report.usage.tool_calls} tools`
-                  : `${data.investigation.provider_mode ?? "—"} · ${data.investigation.tool_count ?? 0} tools`}
+                  ? `${actualProvider ?? report.usage.provider_mode} · ${report.usage.requests} req / ${report.usage.tool_calls} tools`
+                  : `${actualProvider ?? data.investigation.provider_mode ?? "—"} · ${data.investigation.tool_count ?? 0} tools`}
               </dd>
               <p className="mt-0.5 text-[11px] text-[#5D6673] tabular-nums">
                 {report
@@ -637,11 +675,23 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
                     </h3>
                     <dl className="mt-2 divide-y divide-[#ECEFF2] border-t border-b border-[#ECEFF2] text-xs">
                       <div className="flex justify-between gap-2 py-2">
-                        <dt className="text-[#5D6673]">Model</dt>
+                        <dt className="text-[#5D6673]">Provider &amp; model</dt>
                         <dd className="font-mono text-[#111318]">
-                          {report.usage.model_id ?? data.investigation.model_id ?? "—"}
+                          {actualProvider ? `${actualProvider} · ` : ""}
+                          {actualModelId ?? "—"}
                         </dd>
                       </div>
+                      {requestedProvider && (
+                        <div className="flex justify-between gap-2 py-2">
+                          <dt className="text-[#5D6673]">Requested / fallback</dt>
+                          <dd className="font-mono text-[#111318]">
+                            {requestedProvider}
+                            {providerAcct?.fallback_enabled && providerAcct.fallback_provider
+                              ? ` → ${providerAcct.fallback_provider} (authorized)`
+                              : " (fallback disabled)"}
+                          </dd>
+                        </div>
+                      )}
                       <div className="flex justify-between gap-2 py-2">
                         <dt className="text-[#5D6673]">Prompt version</dt>
                         <dd className="font-mono text-[#111318]">
@@ -691,6 +741,90 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
                     </div>
                   </div>
                 </div>
+
+                {transitions.length > 0 && (
+                  <div>
+                    <h3 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#5D6673]">
+                      Provider transition history ({transitions.length})
+                    </h3>
+                    <div className="mt-2 overflow-x-auto rounded-md border border-[#E3E6EA]">
+                      <table className="w-full text-left text-xs">
+                        <thead className="border-b border-[#ECEFF2] bg-[#FAFBFB] text-[11px] font-medium text-[#5D6673]">
+                          <tr>
+                            <th className="py-2 pl-3 pr-3 font-medium">Transition</th>
+                            <th className="px-2 py-2 font-medium">Reason</th>
+                            <th className="px-2 py-2 font-medium">Stage</th>
+                            <th className="py-2 pl-2 pr-3 font-medium text-right">Time (UTC)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#ECEFF2]">
+                          {transitions.map((tr, i) => (
+                            <tr key={`${tr.request_id ?? i}`}>
+                              <td className="py-2 pl-3 pr-3 font-mono text-[11px] text-[#111318]">
+                                {tr.from_provider} ({tr.from_model}) → {tr.to_provider} ({tr.to_model})
+                              </td>
+                              <td className="px-2 py-2 text-[#92400E]">
+                                {humanizeCode(tr.error_code)}
+                                {tr.status_code ? ` (HTTP ${tr.status_code})` : ""}
+                              </td>
+                              <td className="px-2 py-2 text-[#434B56]">
+                                {tr.stage ?? "—"}
+                              </td>
+                              <td className="py-2 pl-2 pr-3 text-right font-mono text-[11px] text-[#5D6673]">
+                                {formatDateTimeUtc(tr.occurred_at)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {usageBuckets.length > 0 && (
+                  <div>
+                    <h3 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#5D6673]">
+                      Provider usage accounting
+                    </h3>
+                    <div className="mt-2 overflow-x-auto rounded-md border border-[#E3E6EA]">
+                      <table className="w-full min-w-[540px] text-left text-xs tabular-nums">
+                        <thead className="border-b border-[#ECEFF2] bg-[#FAFBFB] text-[11px] font-medium text-[#5D6673]">
+                          <tr>
+                            <th className="py-2 pl-3 pr-3 font-medium">Provider</th>
+                            <th className="px-2 py-2 font-medium text-right">Req (ok/err)</th>
+                            <th className="px-2 py-2 font-medium text-right">Measured / est / unk</th>
+                            <th className="px-2 py-2 font-medium text-right">In / out / cached / rsn</th>
+                            <th className="py-2 pl-2 pr-3 font-medium text-right">Cost (USD)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#ECEFF2]">
+                          {usageBuckets.map((b) => (
+                            <tr key={b.provider_id}>
+                              <td className="py-2 pl-3 pr-3 font-mono text-[11px] text-[#111318]">
+                                {b.provider_id}
+                              </td>
+                              <td className="px-2 py-2 text-right text-[#434B56]">
+                                {b.requests} ({b.ok_requests}/{b.error_requests})
+                              </td>
+                              <td className="px-2 py-2 text-right text-[#434B56]">
+                                {b.measured_requests}/{b.estimated_requests}/{b.unknown_requests}
+                              </td>
+                              <td className="px-2 py-2 text-right font-mono text-[11px] text-[#111318]">
+                                {b.input_tokens ?? "unk"} / {b.output_tokens ?? "unk"} /{" "}
+                                {b.cached_tokens ?? "—"} / {b.reasoning_tokens ?? "—"}
+                              </td>
+                              <td className="py-2 pl-2 pr-3 text-right font-mono text-[11px] text-[#111318]">
+                                {b.estimated_cost_usd !== null
+                                  ? `$${b.estimated_cost_usd.toFixed(6)}`
+                                  : "unknown"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
 
                 {data.verification.length > 0 && (
                   <div>
@@ -1274,6 +1408,13 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
                 },
                 { label: "Policy SHA-256", val: verified?.policy_sha256 ?? "—" },
                 { label: "Config hash", val: data.investigation.config_hash ?? "—" },
+                {
+                  label: "Provider policy version",
+                  val:
+                    providerAcct?.provider_policy_version ??
+                    data.investigation.provider_policy_version ??
+                    "legacy (pre-dual-provider)",
+                },
               ].map((row) => (
                 <div
                   key={row.label}

@@ -341,6 +341,15 @@ def verify_draft(
         ],
         integrity={k: asdict(v) for k, v in snapshot.integrity.items()},
         conflicts=snapshot.conflicts,
+        provider=dict(
+            requested_provider=job.get("requested_provider"),
+            actual_provider=job.get("actual_provider"),
+            actual_model_id=job.get("actual_model_id"),
+            fallback_enabled=job.get("fallback_enabled"),
+            fallback_provider=job.get("fallback_provider"),
+            provider_transitions=job.get("provider_transitions"),
+            provider_policy_version=job.get("provider_policy_version"),
+        ),
         report=projection.model_dump(mode="json"),
     )
     check()

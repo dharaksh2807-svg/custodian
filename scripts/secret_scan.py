@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("Google API key", re.compile(r"AIza[0-9A-Za-z\-_]{30,}")),
+    ("xAI API key", re.compile(r"xai-[0-9A-Za-z\-_]{24,}")),
     ("GitHub token", re.compile(r"gh[pousr]_[0-9A-Za-z]{30,}")),
     ("OpenAI-style key", re.compile(r"sk-[0-9A-Za-z\-_]{24,}")),
     ("Private key block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),

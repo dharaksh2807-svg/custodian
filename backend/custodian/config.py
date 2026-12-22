@@ -10,7 +10,8 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from custodian.agent.credentials import GeminiCredential
+from custodian.agent.credentials import GeminiCredential, GrokCredential
+from custodian.agent.providers import ALLOWED_XAI_BASE_URLS, LiveProviderId
 
 
 class Settings(BaseSettings):
@@ -37,20 +38,44 @@ class Settings(BaseSettings):
     custodian_meta_dsn: SecretStr | None = None
     logiflow_reader_dsn: SecretStr | None = None
 
-    # Provider configuration (Gemini Developer API)
+    # Provider selection and fallback policy (fallback disabled by default)
     provider_mode: Literal["live", "mock"] = "mock"
+    default_provider: LiveProviderId = "gemini"
+    provider_fallback_enabled: bool = False
+    provider_fallback_provider: LiveProviderId | None = None
+    prompt_version: str = "v1"
+
+    # Google Gemini Developer API (API service only, NEVER expose to frontend/CI)
     gemini_api_key: SecretStr | None = None
     # Loaded only by an explicit local owner credential selection. Never mapped to API Compose.
     gemini_alternative_api_key: SecretStr | None = None
     gemini_credential_profiles: list[GeminiCredential] = Field(default_factory=list, max_length=64)
     gemini_model: str = "gemini-helium"
-    prompt_version: str = "v1"
 
-    # Provider budget & safety caps (Phase 00 §G4 / §N2)
+    # Gemini budget & safety caps (Phase 00 §G4 / §N2)
     gemini_rpm_cap: int = Field(default=5, ge=1, le=600)
     gemini_tpm_cap: int = Field(default=50000, ge=1000, le=2000000)
     # Conservative 12-request daily default until account-specific quota is confirmed.
     gemini_daily_cap: int = Field(default=12, ge=1, le=10000)
+    gemini_demo_reserve: int = Field(default=3, ge=1, le=12)
+
+    # xAI Grok API (API service only, NEVER expose to frontend/CI)
+    xai_api_key: SecretStr | None = None
+    xai_credential_profiles: list[GrokCredential] = Field(default_factory=list, max_length=64)
+    xai_base_url: str = "https://api.x.ai/v1"
+    # Selected default: grok-4.3 (1M context, configurable reasoning including none/low,
+    # guaranteed structured outputs & strict tool schemas, $1.25/$0.20/$2.50 per 1M tokens).
+    xai_model: str = "grok-4.3"
+    xai_reasoning_effort: Literal["none", "low", "medium", "high", "xhigh"] = "low"
+    xai_rpm_cap: int = Field(default=5, ge=1, le=600)
+    xai_tpm_cap: int = Field(default=50000, ge=1000, le=2000000)
+    xai_daily_cap: int = Field(default=12, ge=1, le=10000)
+    xai_demo_reserve: int = Field(default=3, ge=1, le=12)
+    # Paid consumption guard: xAI API requires prepaid credits; never spend without opt-in.
+    xai_paid_authorized: bool = False
+    xai_max_spend_usd_per_job: float = Field(default=0.25, gt=0.0, le=2.0)
+
+    # Global combined investigation budget & safety caps (apply across BOTH providers combined)
     max_context_tokens: int = Field(default=24000, ge=500, le=24000)
     max_output_tokens: int = Field(default=2000, ge=128, le=2000)
     synthesis_max_output_tokens: int = Field(default=4096, ge=128, le=4096)
@@ -62,8 +87,6 @@ class Settings(BaseSettings):
     provider_request_timeout_sec: float = Field(default=60.0, ge=1.0, le=60.0)
     provider_max_retries: int = Field(default=1, ge=0, le=1)
     investigation_enabled: bool = False
-    # Unknown quotas never authorize increasing the conservative caps.
-    gemini_demo_reserve: int = Field(default=3, ge=1, le=12)
 
     # Tool & query limits (for Phase 03+)
     tool_sql_timeout_ms: int = Field(default=2000, ge=100, le=10000)
@@ -81,12 +104,27 @@ class Settings(BaseSettings):
     # Optional operator token (remote/hosted only)
     operator_token: SecretStr | None = None
 
-    @field_validator("gemini_model")
+    @field_validator("provider_fallback_provider", mode="before")
+    @classmethod
+    def normalize_empty_fallback_provider(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("gemini_model", "xai_model")
     @classmethod
     def validate_model_name(cls, value: str) -> str:
         cleaned = value.strip()
         if not cleaned or any(ch.isspace() for ch in cleaned):
-            raise ValueError("gemini_model must be a non-empty identifier without whitespace")
+            raise ValueError("model identifier must be non-empty without whitespace")
+        return cleaned
+
+    @field_validator("xai_base_url")
+    @classmethod
+    def validate_xai_base_url(cls, value: str) -> str:
+        cleaned = value.strip().rstrip("/")
+        if cleaned not in ALLOWED_XAI_BASE_URLS:
+            raise ValueError("xai_base_url must be an approved official xAI HTTPS endpoint")
         return cleaned
 
     @model_validator(mode="after")
@@ -94,10 +132,24 @@ class Settings(BaseSettings):
         names = [profile.name for profile in self.gemini_credential_profiles]
         if len(names) != len(set(names)) or set(names) & {"default", "alternative"}:
             raise ValueError("duplicate_or_reserved_credential_profile")
+        xai_names = [profile.name for profile in self.xai_credential_profiles]
+        if len(xai_names) != len(set(xai_names)) or "default" in xai_names:
+            raise ValueError("duplicate_or_reserved_xai_credential_profile")
         if self.gemini_daily_cap > 12 or self.gemini_rpm_cap > 5 or self.gemini_tpm_cap > 50000:
             raise ValueError("Unverified quotas cannot exceed conservative application caps")
+        if self.xai_daily_cap > 12 or self.xai_rpm_cap > 5 or self.xai_tpm_cap > 50000:
+            raise ValueError("Unverified xAI quotas cannot exceed conservative application caps")
         if self.gemini_demo_reserve >= self.gemini_daily_cap:
             raise ValueError("Demo reserve must leave an investigation allowance")
+        if self.xai_demo_reserve >= self.xai_daily_cap:
+            raise ValueError("xAI demo reserve must leave an investigation allowance")
+        if self.provider_fallback_enabled:
+            if self.provider_fallback_provider is None:
+                raise ValueError(
+                    "provider_fallback_provider must be set when provider_fallback_enabled=true"
+                )
+            if self.provider_fallback_provider == self.default_provider:
+                raise ValueError("provider_fallback_provider must differ from default_provider")
         if self.investigation_enabled and self.provider_mode != "live":
             raise ValueError("Automatic investigations require an explicitly enabled live provider")
         if self.provider_request_timeout_sec > self.job_timeout_sec:
@@ -113,25 +165,61 @@ class Settings(BaseSettings):
             raise ValueError("Wildcard CORS origin '*' is prohibited")
         return origins
 
+    def model_for_provider(self, provider_id: LiveProviderId) -> str:
+        return self.xai_model if provider_id == "grok" else self.gemini_model
+
+    def provider_caps(self, provider_id: LiveProviderId) -> dict[str, int]:
+        if provider_id == "grok":
+            return {
+                "rpm_cap": self.xai_rpm_cap,
+                "tpm_cap": self.xai_tpm_cap,
+                "daily_cap": self.xai_daily_cap,
+                "demo_reserve": self.xai_demo_reserve,
+            }
+        return {
+            "rpm_cap": self.gemini_rpm_cap,
+            "tpm_cap": self.gemini_tpm_cap,
+            "daily_cap": self.gemini_daily_cap,
+            "demo_reserve": self.gemini_demo_reserve,
+        }
+
+    def is_provider_configured(self, provider_id: LiveProviderId) -> bool:
+        secret = self.xai_api_key if provider_id == "grok" else self.gemini_api_key
+        if secret is None:
+            return False
+        raw = secret.get_secret_value().strip()
+        return bool(raw) and not raw.startswith(("replace_with_", "PLACEHOLDER"))
+
     @property
     def provider_configured(self) -> bool:
         if self.provider_mode == "mock":
             return True
-        if self.gemini_api_key is None:
-            return False
-        raw = self.gemini_api_key.get_secret_value().strip()
-        return bool(raw) and not raw.startswith("replace_with_")
+        if self.default_provider == "grok":
+            return self.is_provider_configured("grok") and self.xai_paid_authorized
+        return self.is_provider_configured("gemini")
 
     def config_hash(self) -> str:
         """Deterministic SHA-256 hash of non-secret operational configuration."""
         snapshot = {
             "provider_mode": self.provider_mode,
+            "default_provider": self.default_provider,
+            "provider_fallback_enabled": self.provider_fallback_enabled,
+            "provider_fallback_provider": self.provider_fallback_provider,
             "gemini_model": self.gemini_model,
+            "xai_model": self.xai_model,
+            "xai_base_url": self.xai_base_url,
+            "xai_reasoning_effort": self.xai_reasoning_effort,
+            "xai_paid_authorized": self.xai_paid_authorized,
+            "xai_max_spend_usd_per_job": self.xai_max_spend_usd_per_job,
             "prompt_version": self.prompt_version,
             "gemini_rpm_cap": self.gemini_rpm_cap,
             "gemini_tpm_cap": self.gemini_tpm_cap,
             "gemini_daily_cap": self.gemini_daily_cap,
             "gemini_demo_reserve": self.gemini_demo_reserve,
+            "xai_rpm_cap": self.xai_rpm_cap,
+            "xai_tpm_cap": self.xai_tpm_cap,
+            "xai_daily_cap": self.xai_daily_cap,
+            "xai_demo_reserve": self.xai_demo_reserve,
             "investigation_enabled": self.investigation_enabled,
             "max_context_tokens": self.max_context_tokens,
             "max_output_tokens": self.max_output_tokens,

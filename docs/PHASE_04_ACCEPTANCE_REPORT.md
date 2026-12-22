@@ -663,3 +663,13 @@ fixtures expose both a feasible path and a deadline stop. Capacity preflight con
 requires the full eight-request allowance. Actual provider response time shares the
 original live deadline. The scheduled continuation preserves the selected profile and
 requires fresh quota evidence before spending any investigation request.
+
+> **22 December 2026 dual-provider addendum:** Shared provider-independent investigation
+> support now covers both Google Gemini (`gemini-helium`) and xAI Grok (`grok-4.3`
+> default, configurable) with additive migration `012_dual_provider.sql`, independent
+> provider quota ledgers, disabled-by-default single-transition fallback, and combined
+> investigation budgets. Historical `phase-04-pass` remains preserved. Current
+> integrated Phase 04 status remains **PARTIAL** pending genuine T02 verification
+> (`XAI_API_KEY` not configured; `XAI_PAID_AUTHORIZED=false`) and independent named
+> teammate reviews. See
+> [DUAL_PROVIDER_QUALIFICATION.md](DUAL_PROVIDER_QUALIFICATION.md).

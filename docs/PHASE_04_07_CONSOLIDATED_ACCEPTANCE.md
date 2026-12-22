@@ -198,3 +198,24 @@ zero write paths, 318 backend unit/security tests, 213 PostgreSQL 18 integration
 
 Formal **G06 remains PARTIAL** pending named Member 2 human readability/usability review
 and closure of upstream G04/G05/G07 gates. Overall Phase 04–07 status remains **PARTIAL**.
+
+## Dual-provider extension update (22 December 2026)
+
+Custodian now supports both Google Gemini (`gemini-helium`) and xAI Grok (`grok-4.3`
+default, configurable) behind a shared provider contract with additive migration
+`012_dual_provider.sql`, independent provider quota ledgers, explicit single-transition
+fallback (disabled by default; `429`/auth/verification failures never trigger fallback),
+`store: false`, `cost_in_usd_ticks` accounting, `xai-` secret redaction, and minimal
+read-only dashboard provenance. See
+[Dual-provider qualification report](DUAL_PROVIDER_QUALIFICATION.md).
+
+Offline qualification passed (`ruff`, `mypy` 53 files, 332 unit/security tests, 218
+PostgreSQL 18 tests verified across full run + targeted rerun, 9 Vitest tests,
+production build, zero OpenAPI drift, secret scan, additive local migration, and
+Playwright 2 passed / 1 skipped). Retained T01 and historical T02 exports remain intact.
+
+**Genuine Grok qualification and live Grok T02 are BLOCKED** because `XAI_API_KEY` is
+not configured locally and `XAI_PAID_AUTHORIZED` remains `false` (zero Grok requests
+sent). **Phases 04, 05, and 07 remain PARTIAL** pending genuine T02 host-verified
+diagnosis and independent teammate/second-machine testing. Repository visibility
+check noted `dharaksh2807-svg/custodian` is currently `isPrivate: false` (left unchanged).

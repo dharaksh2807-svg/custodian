@@ -16,6 +16,7 @@ from custodian.agent.credentials import credential_revision
 from custodian.agent.execution import Execution
 from custodian.agent.framework import policy_snapshot
 from custodian.agent.prompts import VERSION
+from custodian.agent.providers import PROVIDER_POLICY_VERSION, summarize_provider_accounting
 from custodian.agent.tools import sanitize
 from custodian.config import Settings
 from custodian.db.source_reader import connect
@@ -193,23 +194,36 @@ class Metadata:
                 }
             )
             job = uuid4()
+            live_provider = (
+                execution.provider_id if self.settings.provider_mode == "live" else "mock"
+            )
+            live_model = (
+                self.settings.model_for_provider(execution.provider_id)
+                if self.settings.provider_mode == "live"
+                else "mock-scripted-v1"
+            )
+            fallback_enabled = bool(
+                execution.fallback_enabled and execution.fallback_provider is not None
+            )
+            fallback_provider = execution.fallback_provider if fallback_enabled else None
             conn.execute(
                 """INSERT INTO app.investigations
                 (investigation_id,incident_id,attempt,state,queued_at,cutoff_at,model_id,
                  prompt_version,config_hash,provider_mode,request_count,tool_count,context,
                  request_limit,tool_limit,timeout_seconds,idempotency_key,execution_class,
                  credential_profile,provider_scope,credential_revision,
-                 provider_timeout_seconds,budget_policy_version)
-                VALUES(%s,%s,%s,'queued',%s,%s,%s,%s,%s,%s,0,0,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                 provider_timeout_seconds,budget_policy_version,
+                 requested_provider,actual_provider,actual_model_id,
+                 fallback_enabled,fallback_provider,provider_transitions,provider_policy_version)
+                VALUES(%s,%s,%s,'queued',%s,%s,%s,%s,%s,%s,0,0,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,
+                       %s,%s,%s,%s,%s,'[]'::jsonb,%s)""",
                 (
                     job,
                     incident,
                     prior["attempt"] + 1 if prior else 1,
                     now,
                     now,
-                    self.settings.gemini_model
-                    if self.settings.provider_mode == "live"
-                    else "mock-scripted-v1",
+                    live_model,
                     VERSION,
                     self.settings.config_hash(),
                     self.settings.provider_mode,
@@ -221,9 +235,17 @@ class Metadata:
                     execution.classification,
                     execution.credential_profile,
                     execution.provider_scope,
-                    credential_revision(self.settings, execution.credential_profile),
+                    credential_revision(
+                        self.settings, execution.credential_profile, execution.provider_id
+                    ),
                     self.settings.provider_request_timeout_sec,
                     "investigation-budget-v2",
+                    live_provider,
+                    live_provider,
+                    live_model,
+                    fallback_enabled,
+                    fallback_provider,
+                    PROVIDER_POLICY_VERSION,
                 ),
             )
             self.event(
@@ -232,6 +254,11 @@ class Metadata:
                 "queued",
                 {
                     "incident_id": incident,
+                    "requested_provider": live_provider,
+                    "model_id": live_model,
+                    "fallback_enabled": fallback_enabled,
+                    "fallback_provider": fallback_provider,
+                    "provider_policy_version": PROVIDER_POLICY_VERSION,
                     "execution_class": execution.classification,
                     "credential_profile": execution.credential_profile,
                     "provider_scope": execution.provider_scope,
@@ -327,6 +354,36 @@ class Metadata:
             ).fetchone()
             if changed:
                 self.event(conn, job, "cancel_requested", {})
+
+    def record_provider_transition(
+        self, job: UUID, transition: dict[str, Any]
+    ) -> None:
+        """Persist at most one bounded provider transition while the job is running."""
+        safe_transition = sanitize(safe_json(transition))
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT state,provider_transitions FROM app.investigations "
+                "WHERE investigation_id=%s FOR UPDATE",
+                (job,),
+            ).fetchone()
+            if not row or row["state"] != "running":
+                return
+            existing = list(row["provider_transitions"] or [])
+            if existing:
+                raise InvestigationError("provider_transition_limit_exceeded")
+            updated = [*existing, safe_transition]
+            conn.execute(
+                """UPDATE app.investigations
+                SET actual_provider=%s, actual_model_id=%s, provider_transitions=%s
+                WHERE investigation_id=%s""",
+                (
+                    safe_transition["to_provider"],
+                    safe_transition["to_model"],
+                    Jsonb(updated),
+                    job,
+                ),
+            )
+            self.event(conn, job, "provider_transition", safe_transition)
 
     def _finish(
         self,
@@ -552,11 +609,26 @@ class Metadata:
                     "BY retrieved_at,evidence_id"
                 ),
                 "provider": """SELECT q.*,r.status,r.error_code,r.input_tokens,r.output_tokens,
-                    r.thinking_tokens,r.total_tokens,r.safe_response FROM app.provider_requests q
+                    r.thinking_tokens,r.cached_tokens,r.total_tokens,
+                    coalesce(r.usage_kind,q.usage_kind) AS usage_kind,
+                    r.cost_in_usd_ticks,r.estimated_cost_usd,r.cost_source,
+                    r.safe_response FROM app.provider_requests q
                     LEFT JOIN app.provider_results r USING(request_id) WHERE investigation_id=%s
                     ORDER BY requested_at""",
             }.items():
                 result[name] = safe_json(conn.execute(query, (job,)).fetchall())
+        result["provider_accounting"] = safe_json(
+            {
+                "requested_provider": job_status.get("requested_provider"),
+                "actual_provider": job_status.get("actual_provider"),
+                "actual_model_id": job_status.get("actual_model_id"),
+                "fallback_enabled": job_status.get("fallback_enabled"),
+                "fallback_provider": job_status.get("fallback_provider"),
+                "provider_transitions": job_status.get("provider_transitions"),
+                "provider_policy_version": job_status.get("provider_policy_version"),
+                "usage_by_provider": summarize_provider_accounting(result["provider"]),
+            }
+        )
         for record in result["verification"]:
             if (
                 record["investigation_id"] != str(job)

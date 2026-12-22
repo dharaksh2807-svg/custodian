@@ -11,7 +11,10 @@ from custodian.agent.budget import Budget
 from custodian.agent.credentials import credential_revision, selected_credential
 from custodian.agent.execution import Execution
 from custodian.agent.loop import InvestigationLoop
-from custodian.agent.provider import GeminiInvestigationProvider, InvestigationProvider
+from custodian.agent.provider import (
+    InvestigationProvider,
+    build_investigation_provider,
+)
 from custodian.config import Settings
 from custodian.db.metadata import InvestigationError, Metadata
 
@@ -24,12 +27,18 @@ async def run_once(
     provider: InvestigationProvider | None = None,
     *,
     execution: Execution | None = None,
+    fallback_provider: InvestigationProvider | None = None,
 ) -> bool:
     meta = Metadata(settings)
-    execution = execution or Execution.resolve(meta)
+    execution = execution or Execution.resolve(
+        meta,
+        provider_id=settings.default_provider,
+        fallback_enabled=settings.provider_fallback_enabled,
+        fallback_provider=settings.provider_fallback_provider,
+    )
     execution.authorize(meta)
     if settings.provider_mode == "live" and provider is None:
-        selected_credential(settings, execution.credential_profile)
+        selected_credential(settings, execution.credential_profile, execution.provider_id)
     if job is not None and not execution.matches(meta.status(job)):
         raise InvestigationError("execution_scope_mismatch")
     with meta.runner_lock() as acquired:
@@ -45,16 +54,36 @@ async def run_once(
             )
             return False
         if claimed.get("credential_revision") != credential_revision(
-            settings, execution.credential_profile
+            settings, execution.credential_profile, execution.provider_id
         ):
             meta.finish(
                 claimed["investigation_id"], "interrupted", "credential_configuration_changed"
             )
             return False
+        primary = provider or build_investigation_provider(
+            settings, execution.provider_id, execution
+        )
+        fallback = fallback_provider
+        if (
+            fallback is None
+            and claimed.get("fallback_enabled")
+            and claimed.get("fallback_provider") in ("gemini", "grok")
+            and settings.provider_mode == "live"
+        ):
+            fb_id = claimed["fallback_provider"]
+            if settings.is_provider_configured(fb_id) and (
+                fb_id != "grok" or settings.xai_paid_authorized
+            ):
+                fallback = build_investigation_provider(
+                    settings,
+                    fb_id,
+                    Execution.resolve(meta, execution.classification, "default", provider_id=fb_id),
+                )
         await InvestigationLoop(
             settings,
-            provider or GeminiInvestigationProvider(settings, execution),
+            primary,
             execution=execution,
+            fallback_provider=fallback,
         ).run(claimed)
         return True
 

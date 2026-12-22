@@ -163,8 +163,8 @@ async def get_ready(
             simulator=simulator,
         ),
         provider_mode=ProviderMode(settings.provider_mode),
-        provider_model=settings.gemini_model,
-        daily_request_cap=settings.gemini_daily_cap,
+        provider_model=settings.model_for_provider(settings.default_provider),
+        daily_request_cap=settings.provider_caps(settings.default_provider)["daily_cap"],
         implemented_features=[
             "health_endpoint",
             "readiness_endpoint",

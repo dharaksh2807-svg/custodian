@@ -13,6 +13,7 @@ from psycopg.types.json import Jsonb
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from custodian.agent.credentials import validate_profile_name
+from custodian.agent.providers import LiveProviderId
 from custodian.logging_utils import redact_text
 
 if TYPE_CHECKING:
@@ -21,6 +22,7 @@ if TYPE_CHECKING:
 ExecutionClass = Literal["production", "owner_development", "protected_demo"]
 CredentialProfile = str
 LEGACY_SCOPE = "legacy-unverified"
+XAI_UNVERIFIED_SCOPE = "xai-unverified"
 
 
 class OwnerDenied(ValueError):
@@ -37,15 +39,31 @@ def require_owner(meta: Metadata) -> int:
     return uid
 
 
+def default_scope_for_provider(provider_id: LiveProviderId) -> str:
+    return XAI_UNVERIFIED_SCOPE if provider_id == "grok" else LEGACY_SCOPE
+
+
 @dataclass(frozen=True)
 class Execution:
     classification: ExecutionClass = "production"
     credential_profile: CredentialProfile = "default"
     provider_scope: str = LEGACY_SCOPE
+    provider_id: LiveProviderId = "gemini"
+    fallback_enabled: bool = False
+    fallback_provider: LiveProviderId | None = None
 
     def authorize(self, meta: Metadata) -> None:
         validate_profile_name(self.credential_profile)
-        if self.classification != "production" or self.credential_profile != "default":
+        if self.fallback_enabled and self.fallback_provider is None:
+            raise ValueError("fallback_provider_required")
+        if self.fallback_enabled and self.fallback_provider == self.provider_id:
+            raise ValueError("fallback_provider_matches_primary")
+        if (
+            self.classification != "production"
+            or self.credential_profile != "default"
+            or self.provider_id != "gemini"
+            or self.fallback_enabled
+        ):
             require_owner(meta)
 
     def matches(self, job: dict[str, Any]) -> bool:
@@ -61,44 +79,78 @@ class Execution:
         meta: Metadata,
         classification: ExecutionClass = "production",
         credential_profile: CredentialProfile = "default",
+        *,
+        provider_id: LiveProviderId = "gemini",
+        fallback_enabled: bool = False,
+        fallback_provider: LiveProviderId | None = None,
     ) -> Execution:
-        candidate = cls(classification, credential_profile)
+        candidate = cls(
+            classification=classification,
+            credential_profile=credential_profile,
+            provider_scope=default_scope_for_provider(provider_id),
+            provider_id=provider_id,
+            fallback_enabled=fallback_enabled,
+            fallback_provider=fallback_provider if fallback_enabled else None,
+        )
         candidate.authorize(meta)
         with meta.connect() as conn:
             binding = conn.execute(
                 """SELECT p.project_scope FROM app.provider_credential_bindings b
                 JOIN app.provider_quota_policies p USING(policy_id)
-                WHERE b.credential_profile=%s ORDER BY b.recorded_at DESC,b.binding_id DESC
+                WHERE b.credential_profile=%s AND p.provider_id=%s
+                ORDER BY b.recorded_at DESC,b.binding_id DESC
                 LIMIT 1""",
-                (credential_profile,),
+                (credential_profile, provider_id),
             ).fetchone()
         return cls(
-            classification,
-            credential_profile,
-            binding["project_scope"] if binding else LEGACY_SCOPE,
+            classification=classification,
+            credential_profile=credential_profile,
+            provider_scope=binding["project_scope"]
+            if binding
+            else default_scope_for_provider(provider_id),
+            provider_id=provider_id,
+            fallback_enabled=fallback_enabled,
+            fallback_provider=fallback_provider if fallback_enabled else None,
         )
 
 
 class QuotaSnapshot(BaseModel):
-    """Nonsecret owner-supplied AI Studio evidence. No live discovery is performed."""
+    """Nonsecret owner-supplied provider quota evidence. No live discovery is performed."""
 
     model_config = ConfigDict(extra="forbid")
-    project_number: str = Field(pattern=r"^[0-9]{6,20}$")
-    model_id: Literal["gemini-helium"]
+    provider_id: LiveProviderId = "gemini"
+    project_number: str | None = Field(default=None, pattern=r"^[0-9]{6,20}$")
+    account_id: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_-]{4,48}$")
+    model_id: str = Field(min_length=1, max_length=80)
     rpm: int = Field(ge=0, strict=True)
     tpm: int = Field(ge=0, strict=True)
     rpd: int = Field(ge=0, strict=True)
     observed_daily_used: int = Field(ge=0, strict=True)
     observed_at: AwareDatetime
     metadata_counts_toward_quota: bool = True
-    free_tier_confirmed: Literal[True]
+    free_tier_confirmed: bool = False
+    paid_credits_confirmed: bool = False
     evidence_reference: str = Field(min_length=1, max_length=300)
 
     @model_validator(mode="after")
-    def recent(self) -> QuotaSnapshot:
+    def validate_provider_attestation(self) -> QuotaSnapshot:
         age = datetime.now(UTC) - self.observed_at
         if age < timedelta(0) or age > timedelta(hours=24):
             raise ValueError("quota snapshot must be from the preceding 24 hours")
+        if self.provider_id == "gemini":
+            if self.model_id != "gemini-helium":
+                raise ValueError("gemini quota snapshot must specify gemini-helium")
+            if not self.project_number:
+                raise ValueError("gemini quota snapshot requires project_number")
+            if not self.free_tier_confirmed:
+                raise ValueError("gemini quota snapshot requires free_tier_confirmed=true")
+        else:
+            if not self.account_id:
+                raise ValueError("grok quota snapshot requires account_id")
+            if not self.paid_credits_confirmed:
+                raise ValueError("grok quota snapshot requires paid_credits_confirmed=true")
+            if any(ch.isspace() for ch in self.model_id):
+                raise ValueError("grok model_id cannot contain whitespace")
         return self
 
 
@@ -109,16 +161,25 @@ def record_quota_snapshot(meta: Metadata, path: Path, profile: CredentialProfile
     if path.stat().st_size > 8192:
         raise ValueError("quota_snapshot_too_large")
     snapshot = QuotaSnapshot.model_validate_json(path.read_text())
-    scope = "google-project/" + snapshot.project_number
+    if snapshot.provider_id == "gemini":
+        assert snapshot.project_number is not None
+        scope = "google-project/" + snapshot.project_number
+        tier_flag = snapshot.free_tier_confirmed
+    else:
+        assert snapshot.account_id is not None
+        scope = "xai-account/" + snapshot.account_id
+        tier_flag = snapshot.paid_credits_confirmed
     policy = uuid4()
     with meta.connect() as conn:
         conn.execute(
             """INSERT INTO app.provider_quota_policies
-            (policy_id,project_scope,model_id,rpm,tpm,rpd,observed_daily_used,observed_at,
-            metadata_counts_toward_quota,free_tier_confirmed,evidence_reference,recorded_by_uid)
-            VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,true,%s,%s)""",
+            (policy_id,provider_id,project_scope,model_id,rpm,tpm,rpd,observed_daily_used,
+            observed_at,metadata_counts_toward_quota,free_tier_confirmed,evidence_reference,
+            recorded_by_uid)
+            VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (
                 policy,
+                snapshot.provider_id,
                 scope,
                 snapshot.model_id,
                 snapshot.rpm,
@@ -127,6 +188,7 @@ def record_quota_snapshot(meta: Metadata, path: Path, profile: CredentialProfile
                 snapshot.observed_daily_used,
                 snapshot.observed_at,
                 snapshot.metadata_counts_toward_quota,
+                tier_flag,
                 redact_text(snapshot.evidence_reference),
                 uid,
             ),
@@ -142,7 +204,14 @@ def record_quota_snapshot(meta: Metadata, path: Path, profile: CredentialProfile
             VALUES(clock_timestamp(),'provider_quota_attestation','operator',%s,'recorded',%s)""",
             (
                 str(policy),
-                Jsonb({"project_scope": scope, "credential_profile": profile, "owner_uid": uid}),
+                Jsonb(
+                    {
+                        "provider_id": snapshot.provider_id,
+                        "project_scope": scope,
+                        "credential_profile": profile,
+                        "owner_uid": uid,
+                    }
+                ),
             ),
         )
     return str(policy)

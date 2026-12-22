@@ -20,27 +20,43 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from custodian.agent.credentials import selected_credential
 from custodian.agent.execution import Execution
+from custodian.agent.providers import (
+    CostSource,
+    ErrorCategory,
+    LiveProviderId,
+    ProviderCapabilities,
+    ProviderId,
+    classify_error_category,
+)
 from custodian.config import Settings
 
 
 class ProviderError(Exception):
-    """Structured provider failure with retryability classification."""
+    """Structured provider failure with retryability and fallback classification."""
 
     def __init__(
         self,
         code: str,
         message: str,
         *,
-        retryable: bool = False,
+        retryable: bool | None = None,
         status_code: int | None = None,
         retry_after: float | None = None,
+        provider_id: ProviderId | None = None,
+        fallback_eligible: bool | None = None,
     ) -> None:
         super().__init__(message)
+        category, default_retryable, default_fallback = classify_error_category(code, status_code)
         self.code = code
         self.message = message
-        self.retryable = retryable
+        self.category: ErrorCategory = category
+        self.retryable = default_retryable if retryable is None else retryable
+        self.fallback_eligible = (
+            default_fallback if fallback_eligible is None else fallback_eligible
+        )
         self.status_code = status_code
         self.retry_after = retry_after
+        self.provider_id = provider_id
 
 
 class SmokeMetricRequest(BaseModel):
@@ -201,6 +217,8 @@ class MockProvider(LLMProvider):
 
 class GeminiLiveProvider(LLMProvider):
     """Live Gemini Developer API adapter using the official `google-genai` SDK."""
+
+    provider_id: Literal["gemini"] = "gemini"
 
     def __init__(self, settings: Settings, execution: Execution | None = None) -> None:
         self.execution = execution
@@ -443,6 +461,9 @@ class ProviderTurn:
     text: str = ""
     usage: dict[str, int | None] = field(default_factory=dict)
     finish_reason: str = ""
+    cost_usd: float | None = None
+    cost_source: CostSource | None = None
+    output_tokens_include_reasoning: bool = False
 
 
 class InvestigationProvider(Protocol):
@@ -517,10 +538,28 @@ def investigation_request(
 
 class GeminiInvestigationProvider:
     mode = "live"
+    provider_id: Literal["gemini"] = "gemini"
 
     def __init__(self, settings: Settings, execution: Execution | None = None):
         self.settings = settings
         self.legacy = GeminiLiveProvider(settings, execution)
+        self.model_id = settings.gemini_model
+
+    def capabilities(self) -> ProviderCapabilities:
+        return ProviderCapabilities(
+            provider_id="gemini",
+            model_id=self.model_id,
+            supports_function_calling=True,
+            supports_structured_output=True,
+            supports_json_schema=False,
+            supports_token_count=True,
+            supports_reasoning_control=True,
+            output_tokens_include_reasoning=False,
+            context_window_tokens=1_048_576,
+            supported_apis=("generateContent", "countTokens", "models.get"),
+            data_retention_note="Free tier permits product improvement; paid tier does not "
+            "(paid tier not enabled in Custodian).",
+        )
 
     def user(self, text: str) -> Any:
         from google.genai import types
@@ -633,7 +672,10 @@ class GeminiInvestigationProvider:
                     )
         except (TimeoutError, httpx.TimeoutException) as exc:
             raise ProviderError(
-                "provider_timeout", "Provider request timed out", retryable=True
+                "provider_timeout",
+                "Provider request timed out",
+                retryable=True,
+                provider_id="gemini",
             ) from exc
         except Exception as exc:
             status = getattr(exc, "code", None)
@@ -647,12 +689,22 @@ class GeminiInvestigationProvider:
             headers = getattr(getattr(exc, "response", None), "headers", {})
             retry_header = str(headers.get("Retry-After", ""))
             retry_after = float(retry_header) if retry_header.isdigit() else None
+            code = (
+                "rate_limited"
+                if status == 429
+                else "service_unavailable"
+                if status in {502, 503, 504}
+                else "auth_error"
+                if status in {401, 403}
+                else "provider_error"
+            )
             raise ProviderError(
-                "provider_error",
+                code,
                 detail,
                 retryable=status in {429, 500, 502, 503, 504},
                 status_code=status if isinstance(status, int) else None,
                 retry_after=retry_after,
+                provider_id="gemini",
             ) from exc
         if not response.candidates:
             raise ProviderError("empty_provider_response", "Provider returned no candidate")
@@ -680,4 +732,27 @@ class GeminiInvestigationProvider:
                     "total_tokens": "total_token_count",
                 }.items()
             },
+            cost_usd=0.0 if usage is not None else None,
+            cost_source="free_tier" if usage is not None else "unknown",
+            output_tokens_include_reasoning=False,
         )
+
+
+def build_investigation_provider(
+    settings: Settings,
+    provider_id: LiveProviderId | None = None,
+    execution: Execution | None = None,
+) -> InvestigationProvider:
+    """Extensible factory creating the authorized provider adapter."""
+    target = provider_id or (execution.provider_id if execution else settings.default_provider)
+    if target == "grok":
+        from custodian.agent.grok_provider import GrokInvestigationProvider
+
+        return GrokInvestigationProvider(settings, execution)
+    if target == "gemini":
+        return GeminiInvestigationProvider(settings, execution)
+    raise ProviderError(
+        "unsupported_provider",
+        f"Unsupported investigation provider: {target!r}",
+        retryable=False,
+    )

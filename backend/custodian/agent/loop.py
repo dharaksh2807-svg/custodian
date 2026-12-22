@@ -41,6 +41,7 @@ from custodian.agent.provider import (
     ProviderTurn,
     investigation_request,
 )
+from custodian.agent.providers import LiveProviderId
 from custodian.agent.tool_contracts import ToolResponse
 from custodian.agent.tools import ToolGateway, canonical, compact_schema
 from custodian.config import Settings
@@ -51,11 +52,21 @@ T = TypeVar("T")
 
 
 def context_estimate(
-    contents: list[Any], system: str, *, with_tools: bool = True, output_tokens: int = 2000
+    contents: list[Any],
+    system: str,
+    *,
+    with_tools: bool = True,
+    output_tokens: int = 2000,
+    provider: Any = None,
 ) -> int:
-    wire = investigation_request(
-        contents, system, final=not with_tools, output_tokens=output_tokens
-    )
+    if provider is not None and callable(getattr(provider, "serialize_request", None)):
+        wire = provider.serialize_request(
+            contents, system, final=not with_tools, output_tokens=output_tokens
+        )
+    else:
+        wire = investigation_request(
+            contents, system, final=not with_tools, output_tokens=output_tokens
+        )
     # Empirical fallback, not a tokenizer or mathematical bound. One UTF-8 byte
     # per estimated token plus 1,024 protocol tokens is deliberately conservative
     # for these bounded text/JSON requests, including opaque signature bytes.
@@ -206,9 +217,11 @@ class InvestigationLoop:
         provider: InvestigationProvider,
         *,
         execution: Execution | None = None,
+        fallback_provider: InvestigationProvider | None = None,
     ):
         self.settings = settings
         self.provider = provider
+        self.fallback_provider = fallback_provider
         self.meta = Metadata(settings)
         self.budget = Budget(settings, execution)
 
@@ -315,14 +328,26 @@ class InvestigationLoop:
         operation: str = "generate",
         counted: bool = False,
         synthesis: bool = False,
+        provider_id: Any = None,
+        model_id: str | None = None,
     ) -> UUID:
         """Wait for rolling RPM/TPM expiry within the original monotonic deadline."""
         while True:
             if time.monotonic() >= deadline:
                 raise BudgetStop("deadline")
             try:
+                extra: dict[str, Any] = {}
+                if provider_id is not None:
+                    extra["provider_id"] = provider_id
+                if model_id is not None:
+                    extra["model_id"] = model_id
                 return self.budget.reserve(
-                    job, estimate, operation=operation, counted=counted, synthesis=synthesis
+                    job,
+                    estimate,
+                    operation=operation,
+                    counted=counted,
+                    synthesis=synthesis,
+                    **extra,
                 )
             except BudgetStop as error:
                 if error.code not in ("tpm_budget", "rpm_budget") or error.retry_after_sec is None:
@@ -355,8 +380,22 @@ class InvestigationLoop:
         )
         evidence: dict[UUID, ToolResponse] = {}
         captures: list[ToolResponse] = []
+        active_provider: InvestigationProvider = self.provider
+        active_provider_id: Any = (
+            getattr(active_provider, "provider_id", None)
+            or job.get("requested_provider")
+            or self.budget.execution.provider_id
+        )
+        active_model_id: str = (
+            getattr(active_provider, "model_id", None)
+            or job.get("model_id")
+            or self.settings.model_for_provider(
+                active_provider_id if active_provider_id in ("gemini", "grok") else "gemini"
+            )
+        )
+        transition_used = False
         contents = [
-            self.provider.user(
+            active_provider.user(
                 canonical(
                     job["context"]
                     | {
@@ -380,10 +419,16 @@ class InvestigationLoop:
         host_queries: set[str] = set()
         complete_counts: dict[str, int] = {}
         counter = (
-            getattr(self.provider, "count_tokens", None) if self.provider.mode == "live" else None
+            getattr(active_provider, "count_tokens", None)
+            if active_provider.mode == "live"
+            else None
         )
+        active_live_id: LiveProviderId = "grok" if active_provider_id == "grok" else "gemini"
         construction_limit = (
-            min(2 * self.settings.max_context_tokens, self.settings.gemini_tpm_cap)
+            min(
+                2 * self.settings.max_context_tokens,
+                self.settings.provider_caps(active_live_id)["tpm_cap"],
+            )
             if counter
             else self.settings.max_context_tokens
         )
@@ -444,19 +489,23 @@ class InvestigationLoop:
                 )
                 packet.pop("output_contract")
                 context = packet.pop("incident_context")
-                contents = [self.provider.user(canonical(context | packet))]
+                contents = [active_provider.user(canonical(context | packet))]
             while True:
                 if time.monotonic() >= deadline:
                     raise BudgetStop("deadline")
                 current = self.meta.status(identity)
-                capacity = self.budget.summary() if self.provider.mode == "live" else None
+                capacity = (
+                    self.budget.summary(provider_id=active_live_id, model_id=active_model_id)
+                    if active_provider.mode == "live"
+                    else None
+                )
                 if (
                     capacity is not None
                     and current["request_count"] == 0
                     and (capacity["available"] < 3 or current["request_limit"] < 3)
                 ):
                     raise BudgetStop("insufficient_provider_capacity")
-                synthesis_input = self.provider.user(
+                synthesis_input = active_provider.user(
                     synthesis_packet(
                         collection_context(job["context"], captures),
                         captures,
@@ -469,7 +518,10 @@ class InvestigationLoop:
                     not synthesizing
                     and captures
                     and context_estimate(
-                        contents, system, output_tokens=self.settings.max_output_tokens
+                        contents,
+                        system,
+                        output_tokens=self.settings.max_output_tokens,
+                        provider=active_provider,
                     )
                     > self.settings.max_context_tokens
                 ):
@@ -486,10 +538,13 @@ class InvestigationLoop:
                     )
                     packet.pop("output_contract")
                     context = packet.pop("incident_context")
-                    restarted = [self.provider.user(canonical(context | packet))]
+                    restarted = [active_provider.user(canonical(context | packet))]
                     if (
                         context_estimate(
-                            restarted, system, output_tokens=self.settings.max_output_tokens
+                            restarted,
+                            system,
+                            output_tokens=self.settings.max_output_tokens,
+                            provider=active_provider,
                         )
                         <= construction_limit
                     ):
@@ -506,7 +561,10 @@ class InvestigationLoop:
                         contents = restarted
                         gathering_restarted = True
                 gathering_estimate = context_estimate(
-                    contents, system, output_tokens=self.settings.max_output_tokens
+                    contents,
+                    system,
+                    output_tokens=self.settings.max_output_tokens,
+                    provider=active_provider,
                 )
                 remaining_requests = current["request_limit"] - current["request_count"]
                 if capacity is not None:
@@ -572,6 +630,7 @@ class InvestigationLoop:
                     request_system,
                     with_tools=not final,
                     output_tokens=output_tokens,
+                    provider=active_provider,
                 )
                 estimate = local_estimate
                 # Reject oversized construction before any external request. Do not
@@ -584,6 +643,8 @@ class InvestigationLoop:
                     "context_prepared",
                     {
                         "stage": stage,
+                        "provider_id": active_provider_id,
+                        "model_id": active_model_id,
                         "method": "serialized_utf8_bytes_plus_1024",
                         "estimated_tokens": estimate,
                         "evidence_ids": sorted(str(ref) for ref in evidence),
@@ -625,7 +686,7 @@ class InvestigationLoop:
                 # Smaller packets use the conservative empirical fallback without a
                 # second HTTP operation. Counting has its own quota/deadline reservation.
                 if (
-                    self.provider.mode == "live"
+                    active_provider.mode == "live"
                     and counter
                     and not counted_input
                     and (
@@ -651,6 +712,8 @@ class InvestigationLoop:
                         min(estimate, self.settings.max_context_tokens),
                         deadline,
                         operation="count_tokens",
+                        provider_id=active_live_id,
+                        model_id=active_model_id,
                     )
                     try:
                         counted = await self.guarded(
@@ -697,11 +760,17 @@ class InvestigationLoop:
                             raise BudgetStop("context_budget")
                         complete_counts[fingerprint] = estimate
                 request = await self.reserve(
-                    identity, estimate, deadline, counted=counted_input, synthesis=final
+                    identity,
+                    estimate,
+                    deadline,
+                    counted=counted_input,
+                    synthesis=final,
+                    provider_id=active_live_id,
+                    model_id=active_model_id,
                 )
                 try:
                     turn: ProviderTurn = await self.guarded(
-                        self.provider.generate(
+                        active_provider.generate(
                             request_contents,
                             request_system,
                             final=final,
@@ -722,15 +791,85 @@ class InvestigationLoop:
                         payload={
                             "stage": "synthesis" if final else "gathering",
                             "status_code": error.status_code,
+                            "category": error.category,
+                            "fallback_eligible": error.fallback_eligible,
                             "message": error.message,
                         },
+                        usage_kind="unknown",
                     )
+                    fb = self.fallback_provider
+                    fb_id = getattr(fb, "provider_id", None) if fb is not None else None
+                    fb_model = getattr(fb, "model_id", None) if fb is not None else None
+                    status_after_error = self.meta.status(identity)
+                    can_fallback = (
+                        fb is not None
+                        and bool(job.get("fallback_enabled"))
+                        and fb_id in ("gemini", "grok")
+                        and job.get("fallback_provider") == fb_id
+                        and not transition_used
+                        and error.fallback_eligible
+                        and (deadline - time.monotonic()) > 5.0
+                        and status_after_error["request_count"]
+                        < status_after_error["request_limit"]
+                    )
+                    if can_fallback and fb is not None and fb_id is not None:
+                        target_model = fb_model or self.settings.model_for_provider(fb_id)
+                        transition = {
+                            "from_provider": active_provider_id,
+                            "from_model": active_model_id,
+                            "to_provider": fb_id,
+                            "to_model": target_model,
+                            "reason": error.category,
+                            "error_code": error.code,
+                            "status_code": error.status_code,
+                            "request_id": str(request),
+                            "stage": "synthesis" if final else "gathering",
+                            "occurred_at": datetime.now(UTC).isoformat(),
+                        }
+                        self.meta.record_provider_transition(identity, transition)
+                        transition_used = True
+                        active_provider = fb
+                        active_provider_id = fb_id
+                        active_live_id = fb_id
+                        active_model_id = target_model
+                        counter = (
+                            getattr(active_provider, "count_tokens", None)
+                            if active_provider.mode == "live"
+                            else None
+                        )
+                        construction_limit = (
+                            min(
+                                2 * self.settings.max_context_tokens,
+                                self.settings.provider_caps(active_live_id)["tpm_cap"],
+                            )
+                            if counter
+                            else self.settings.max_context_tokens
+                        )
+                        if not final:
+                            # Never pass opaque provider turns across different providers.
+                            packet = json.loads(
+                                synthesis_packet(
+                                    collection_context(job["context"], captures),
+                                    captures,
+                                    hypotheses,
+                                    repair_required=False,
+                                )
+                            )
+                            packet.pop("output_contract")
+                            ctx = packet.pop("incident_context")
+                            contents = [active_provider.user(canonical(ctx | packet))]
+                            gathering_restarted = True
+                        continue
                     if error.retryable and not retry_used and self.settings.provider_max_retries:
                         retry_used = True
                         delay = max(1, error.retry_after or 1)
                         if delay > 3 or delay >= deadline - time.monotonic():
                             raise BudgetStop("provider_retry_after_exceeds_budget") from error
-                        self.meta.trace(identity, "provider_retry", {"error_code": error.code})
+                        self.meta.trace(
+                            identity,
+                            "provider_retry",
+                            {"error_code": error.code, "provider_id": active_provider_id},
+                        )
                         await self.guarded(asyncio.sleep(delay), identity, deadline)
                         continue
                     raise BudgetStop(error.code) from error
@@ -741,6 +880,8 @@ class InvestigationLoop:
                     request,
                     "ok",
                     usage=turn.usage,
+                    cost_usd=turn.cost_usd,
+                    cost_source=turn.cost_source,
                     payload={
                         "stage": "synthesis" if final else "gathering",
                         "finish_reason": turn.finish_reason,
@@ -757,9 +898,13 @@ class InvestigationLoop:
                 )
                 if (turn.usage.get("input_tokens") or 0) > self.settings.max_context_tokens:
                     raise BudgetStop("reported_context_budget")
-                if (turn.usage.get("output_tokens") or 0) + (
-                    turn.usage.get("thinking_tokens") or 0
-                ) > output_tokens:
+                reported_output = (
+                    (turn.usage.get("output_tokens") or 0)
+                    if turn.output_tokens_include_reasoning
+                    else (turn.usage.get("output_tokens") or 0)
+                    + (turn.usage.get("thinking_tokens") or 0)
+                )
+                if reported_output > output_tokens:
                     raise BudgetStop("reported_output_budget")
                 if not final:
                     contents.append(turn.content)
@@ -786,7 +931,7 @@ class InvestigationLoop:
                             identity, call, deadline, captures, evidence, origin="model"
                         )
                         responses.append(model_evidence(response))
-                    contents.append(self.provider.results(turn.calls, responses))
+                    contents.append(active_provider.results(turn.calls, responses))
                     continue
                 if not final:
                     if turn.finish_reason.endswith("MAX_TOKENS"):

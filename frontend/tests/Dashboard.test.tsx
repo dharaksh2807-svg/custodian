@@ -221,3 +221,196 @@ it("displays provider-unavailable abstention cleanly and jumps to evidence links
   fireEvent.click(await screen.findByRole("link", { name: /ev:11111111/i }));
   expect(await screen.findByText(/ID: 11111111/i)).toBeVisible();
 });
+
+it("displays provider transitions and per-provider usage accounting accurately", async () => {
+  const incident = {
+    incident_id: "inc-fb",
+    title: "contract_validate rejection_rate degradation",
+    severity: "medium",
+    state: "inconclusive",
+    component_id: "contract_validate",
+    metric_name: "rejection_rate",
+    observed: 1,
+    baseline: 0,
+    investigation_id: "job-fb",
+    investigation_state: "inconclusive",
+    latest_verification_outcome: "inconclusive",
+    latest_confidence_score: 0,
+    requested_provider: "gemini",
+    actual_provider: "grok",
+    actual_model_id: "grok-4.3",
+    opened_at: "2026-12-22T12:00:00Z",
+  };
+  const exp = {
+    investigation: {
+      investigation_id: "job-fb",
+      state: "inconclusive",
+      termination_code: "verification_inconclusive",
+      provider_mode: "live",
+      model_id: "gemini-helium",
+      requested_provider: "gemini",
+      actual_provider: "grok",
+      actual_model_id: "grok-4.3",
+      fallback_enabled: true,
+      fallback_provider: "grok",
+      provider_policy_version: "dual-provider-v1",
+      provider_transitions: [
+        {
+          from_provider: "gemini",
+          from_model: "gemini-helium",
+          to_provider: "grok",
+          to_model: "grok-4.3",
+          reason: "unavailable",
+          error_code: "service_unavailable",
+          status_code: 503,
+          stage: "synthesis",
+          occurred_at: "2026-12-22T12:00:05Z",
+        },
+      ],
+      prompt_version: "investigation-v14",
+    },
+    provider_accounting: {
+      requested_provider: "gemini",
+      actual_provider: "grok",
+      actual_model_id: "grok-4.3",
+      fallback_enabled: true,
+      fallback_provider: "grok",
+      provider_policy_version: "dual-provider-v1",
+      provider_transitions: [
+        {
+          from_provider: "gemini",
+          from_model: "gemini-helium",
+          to_provider: "grok",
+          to_model: "grok-4.3",
+          reason: "unavailable",
+          error_code: "service_unavailable",
+          status_code: 503,
+          stage: "synthesis",
+          occurred_at: "2026-12-22T12:00:05Z",
+        },
+      ],
+      usage_by_provider: {
+        gemini: {
+          provider_id: "gemini",
+          models: ["gemini-helium"],
+          requests: 1,
+          ok_requests: 0,
+          error_requests: 1,
+          measured_requests: 0,
+          estimated_requests: 0,
+          unknown_requests: 1,
+          input_tokens: null,
+          output_tokens: null,
+          reasoning_tokens: null,
+          cached_tokens: null,
+          total_tokens: null,
+          cost_in_usd_ticks: null,
+          estimated_cost_usd: null,
+          cost_sources: ["unknown"],
+        },
+        grok: {
+          provider_id: "grok",
+          models: ["grok-4.3"],
+          requests: 1,
+          ok_requests: 1,
+          error_requests: 0,
+          measured_requests: 1,
+          estimated_requests: 0,
+          unknown_requests: 0,
+          input_tokens: 800,
+          output_tokens: 200,
+          reasoning_tokens: 50,
+          cached_tokens: 100,
+          total_tokens: 1000,
+          cost_in_usd_ticks: 14800000,
+          estimated_cost_usd: 0.00148,
+          cost_sources: ["provider_reported"],
+        },
+      },
+    },
+    verification: [
+      {
+        verification_id: "ver-fb",
+        result: {
+          retrospective: false,
+          report: {
+            outcome: "inconclusive",
+            severity: "medium",
+            root_cause: null,
+            confidence: {
+              score: 0,
+              band: "low",
+              explanation: "Host-qualified heuristic.",
+              breakdown: { selection: "no_eligible_candidate", candidates: [] },
+            },
+            missing_evidence: ["upstream_evidence_missing"],
+            limitations: [],
+            causal_chain: [],
+            alternatives: [],
+            usage: {
+              requests: 2,
+              tool_calls: 6,
+              input_tokens: 800,
+              output_tokens: 200,
+              time_ms: 4200,
+              provider_mode: "live",
+              model_id: "gemini-helium",
+              prompt_version: "investigation-v14",
+            },
+          },
+          claims: [],
+        },
+      },
+    ],
+    evidence: [],
+    trace: [],
+    provider: [
+      {
+        request_id: "req-g1",
+        requested_at: "2026-12-22T12:00:05Z",
+        provider_id: "gemini",
+        model_id: "gemini-helium",
+        operation: "generate",
+        status: "error",
+        error_code: "service_unavailable",
+        input_tokens: null,
+        output_tokens: null,
+        thinking_tokens: null,
+        total_tokens: null,
+        safe_response: { status_code: 503 },
+      },
+    ],
+  };
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.includes("/incidents")) {
+        return new Response(JSON.stringify({ items: [incident], total_matching: 1 }), {
+          status: 200,
+        });
+      }
+      if (url.endsWith("/export")) {
+        return new Response(JSON.stringify(exp), { status: 200 });
+      }
+      if (url.endsWith("/impact")) {
+        return new Response(
+          JSON.stringify({
+            severity: "medium",
+            severity_basis: "persistent",
+            observed_populations: [],
+            potential_downstream: [],
+            dependencies: [],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200 });
+    }),
+  );
+
+  render(<Dashboard />);
+  expect(await screen.findByText(/Provider transition history \(1\)/i)).toBeInTheDocument();
+  expect(screen.getByText(/gemini \(gemini-helium\) → grok \(grok-4\.3\)/i)).toBeInTheDocument();
+  expect(screen.getByText(/\$0\.001480/i)).toBeInTheDocument();
+});

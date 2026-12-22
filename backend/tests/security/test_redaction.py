@@ -18,11 +18,15 @@ def test_redact_dsn_password() -> None:
 def test_redact_api_keys_and_tokens() -> None:
     raw = (
         "api_key=AIzaSyDummyFakeKeyForTesting1234567890abcd "
-        "token=ghp_DummyTokenForTesting1234567890123456"
+        "token=ghp_DummyTokenForTesting1234567890123456 "
+        "xai-DummyGrokKeyForTesting1234567890 "
+        "x-goog-api-key: AIzaAnotherDummyKey9876543210"
     )
     sanitized = redact_text(raw)
     assert "AIzaSyDummyFakeKeyForTesting" not in sanitized
     assert "ghp_DummyTokenForTesting" not in sanitized
+    assert "xai-DummyGrokKeyForTesting" not in sanitized
+    assert "AIzaAnotherDummyKey9876543210" not in sanitized
     assert "[REDACTED]" in sanitized
 
 

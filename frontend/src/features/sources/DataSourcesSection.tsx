@@ -356,6 +356,80 @@ export function DataSourcesSection() {
             </Panel>
           </div>
 
+          {/* AI Provider Policy */}
+          {data.runtime_policy.providers && data.runtime_policy.providers.length > 0 && (
+            <Panel className="overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEFF2] px-4 py-3">
+                <div>
+                  <h2 className="text-[14px] font-semibold text-[#111318]">
+                    AI provider policy
+                  </h2>
+                  <p className="text-[11px] text-[#5D6673]">
+                    Default: <span className="font-mono">{data.runtime_policy.default_provider ?? "gemini"}</span> ·{" "}
+                    Fallback:{" "}
+                    {data.runtime_policy.provider_fallback_enabled &&
+                    data.runtime_policy.provider_fallback_provider
+                      ? `authorized → ${data.runtime_policy.provider_fallback_provider}`
+                      : "disabled by default"}
+                  </p>
+                </div>
+                <Tag>No keys exposed</Tag>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[680px] text-left text-xs">
+                  <thead className="border-b border-[#ECEFF2] bg-[#FAFBFB] text-[11px] font-medium text-[#5D6673]">
+                    <tr>
+                      <th className="py-2 pl-4 pr-3 font-medium">Provider</th>
+                      <th className="px-3 py-2 font-medium">Model</th>
+                      <th className="px-3 py-2 font-medium">Credential / billing</th>
+                      <th className="px-3 py-2 font-medium">Capabilities</th>
+                      <th className="py-2 pl-3 pr-4 font-medium text-right">Caps (RPD/RPM/TPM)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ECEFF2]">
+                    {data.runtime_policy.providers.map((p) => (
+                      <tr key={p.provider_id}>
+                        <td className="py-2.5 pl-4 pr-3 font-mono text-[11px] font-medium text-[#111318]">
+                          {p.provider_id}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-[#434B56]">
+                          {p.model}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <StatusMark
+                            tone={
+                              p.configured && p.paid_authorized
+                                ? "ok"
+                                : p.configured
+                                  ? "warn"
+                                  : "neutral"
+                            }
+                          >
+                            {!p.configured
+                              ? "unconfigured"
+                              : !p.paid_authorized
+                                ? "paid not authorized"
+                                : "configured"}
+                          </StatusMark>
+                          <p className="mt-0.5 text-[11px] text-[#5D6673]">
+                            {humanizeCode(p.billing_mode)}
+                          </p>
+                        </td>
+                        <td className="px-3 py-2.5 text-[11px] text-[#434B56]">
+                          {p.supports_json_schema ? "Strict JSON schema" : "JSON mode"} ·{" "}
+                          {p.supports_token_count ? "Count API" : "Conservative estimate"}
+                        </td>
+                        <td className="py-2.5 pl-3 pr-4 text-right font-mono text-[11px] text-[#434B56] tabular-nums">
+                          {p.daily_request_cap}/{p.rpm_cap}/{p.tpm_cap}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Panel>
+          )}
+
           {/* Explicit Unavailable / Not Implemented Matrix */}
           <Panel className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEFF2] px-4 py-3">
