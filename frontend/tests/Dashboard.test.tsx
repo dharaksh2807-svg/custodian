@@ -414,3 +414,236 @@ it("displays provider transitions and per-provider usage accounting accurately",
   expect(screen.getByText(/gemini \(gemini-helium\) → grok \(grok-4\.3\)/i)).toBeInTheDocument();
   expect(screen.getByText(/\$0\.001480/i)).toBeInTheDocument();
 });
+
+it("renders HTTP 400 Groq provider error accurately and shows optional model_diagnostics", async () => {
+  const incident = {
+    incident_id: "inc-t02-groq",
+    title: "contract_validate rejection_rate degradation",
+    severity: "medium",
+    state: "inconclusive",
+    component_id: "contract_validate",
+    metric_name: "rejection_rate",
+    observed: 1,
+    baseline: 0,
+    investigation_id: "job-t02-groq",
+    investigation_state: "inconclusive",
+    latest_verification_outcome: "inconclusive",
+    latest_confidence_score: 0,
+    requested_provider: "groq",
+    actual_provider: "groq",
+    actual_model_id: "openai/gpt-oss-120b",
+    opened_at: "2026-12-22T20:59:35Z",
+  };
+  const exp = {
+    investigation: {
+      investigation_id: "job-t02-groq",
+      state: "inconclusive",
+      termination_code: "verification_inconclusive",
+      provider_mode: "live",
+      requested_provider: "groq",
+      actual_provider: "groq",
+      actual_model_id: "openai/gpt-oss-120b",
+      prompt_version: "investigation-v21",
+    },
+    verification: [
+      {
+        verification_id: "ver-groq-1",
+        result: {
+          retrospective: false,
+          report: {
+            outcome: "inconclusive",
+            severity: "medium",
+            root_cause: null,
+            confidence: {
+              score: 0,
+              band: "low",
+              explanation: "Host-qualified heuristic.",
+              breakdown: { selection: "no_eligible_candidate", candidates: [] },
+            },
+            missing_evidence: ["no_eligible_candidate"],
+            limitations: [],
+            causal_chain: [],
+            alternatives: [],
+            usage: {
+              requests: 2,
+              tool_calls: 8,
+              input_tokens: 4875,
+              output_tokens: 1193,
+              time_ms: 62969,
+              provider_mode: "live",
+              model_id: "openai/gpt-oss-120b",
+              prompt_version: "investigation-v21",
+            },
+          },
+          claims: [],
+        },
+      },
+    ],
+    evidence: [],
+    trace: [],
+    provider: [
+      {
+        request_id: "req-groq-err",
+        requested_at: "2026-12-22T20:59:45Z",
+        provider_id: "groq",
+        model_id: "openai/gpt-oss-120b",
+        operation: "generate",
+        status: "error",
+        error_code: "provider_bad_request",
+        input_tokens: null,
+        output_tokens: null,
+        thinking_tokens: null,
+        total_tokens: null,
+        safe_response: {
+          status_code: 400,
+          message: "Generated JSON does not match the expected schema.",
+        },
+      },
+    ],
+    model_diagnostics: [{ request_id: "req-groq-err", valid: false }],
+  };
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.includes("/incidents")) {
+        return new Response(JSON.stringify({ items: [incident], total_matching: 1 }), {
+          status: 200,
+        });
+      }
+      if (url.endsWith("/export")) {
+        return new Response(JSON.stringify(exp), { status: 200 });
+      }
+      if (url.endsWith("/impact")) {
+        return new Response(
+          JSON.stringify({
+            severity: "medium",
+            severity_basis: "persistent",
+            observed_populations: [],
+            potential_downstream: [],
+            dependencies: [],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200 });
+    }),
+  );
+
+  render(<Dashboard />);
+  expect(await screen.findByText(/2\. AI synthesis error/i)).toBeInTheDocument();
+  expect(screen.queryByText(/Provider unavailable/i)).not.toBeInTheDocument();
+  expect(screen.getByText(/groq \(openai\/gpt-oss-120b\) returned HTTP 400/i)).toBeInTheDocument();
+  expect(screen.getByText(/Generated JSON does not match the expected schema/i)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Latest T02 · Inconclusive · 0\/100 · groq/i })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("tab", { name: /Technical/i }));
+  expect(await screen.findByText(/1 diagnostic record/i)).toBeInTheDocument();
+});
+
+it("updates T02 shortcut dynamically when backend returns a diagnosed T02 investigation", async () => {
+  const acceptedT02 = {
+    incident_id: "inc-t02-ok",
+    title: "contract_validate rejection_rate degradation",
+    severity: "medium",
+    state: "diagnosed",
+    component_id: "contract_validate",
+    metric_name: "rejection_rate",
+    observed: 1,
+    baseline: 0,
+    investigation_id: "job-t02-ok",
+    investigation_state: "diagnosed",
+    latest_verification_outcome: "diagnosed",
+    latest_confidence_score: 92,
+    actual_provider: "groq",
+    opened_at: "2026-12-22T22:00:00Z",
+  };
+  const exp = {
+    investigation: {
+      investigation_id: "job-t02-ok",
+      state: "diagnosed",
+      termination_code: null,
+      provider_mode: "live",
+      actual_provider: "groq",
+      actual_model_id: "openai/gpt-oss-120b",
+      prompt_version: "investigation-v22",
+    },
+    verification: [
+      {
+        verification_id: "ver-ok",
+        result: {
+          retrospective: false,
+          report: {
+            outcome: "diagnosed",
+            severity: "medium",
+            root_cause: {
+              component_id: "source_api",
+              mechanism_code: "contract_mismatch",
+              statement: "source_api emitted incompatible contract v2 payloads.",
+            },
+            confidence: {
+              score: 92,
+              band: "high",
+              explanation: "Host-qualified heuristic.",
+              breakdown: { selection: "source_api", candidates: [] },
+            },
+            missing_evidence: [],
+            limitations: [],
+            causal_chain: [],
+            alternatives: [],
+            usage: {
+              requests: 2,
+              tool_calls: 6,
+              input_tokens: 1200,
+              output_tokens: 300,
+              time_ms: 4100,
+              provider_mode: "live",
+              model_id: "openai/gpt-oss-120b",
+              prompt_version: "investigation-v22",
+            },
+          },
+          claims: [],
+        },
+      },
+    ],
+    evidence: [],
+    trace: [],
+    provider: [],
+  };
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.includes("/incidents")) {
+        return new Response(JSON.stringify({ items: [acceptedT02], total_matching: 1 }), {
+          status: 200,
+        });
+      }
+      if (url.endsWith("/export")) {
+        return new Response(JSON.stringify(exp), { status: 200 });
+      }
+      if (url.endsWith("/impact")) {
+        return new Response(
+          JSON.stringify({
+            severity: "medium",
+            severity_basis: "persistent",
+            observed_populations: [],
+            potential_downstream: [],
+            dependencies: [],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200 });
+    }),
+  );
+
+  render(<Dashboard />);
+  expect(
+    await screen.findByRole("button", { name: /Latest T02 · Verified · 92\/100 · groq/i }),
+  ).toBeInTheDocument();
+  expect(
+    await screen.findByText(/source_api emitted incompatible contract v2 payloads/i),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/503/)).not.toBeInTheDocument();
+});

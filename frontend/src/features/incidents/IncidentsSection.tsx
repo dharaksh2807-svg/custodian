@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchIncidents } from "../../api/client";
 import type { IncidentItem } from "../../types/api";
 import {
-  RETAINED_DEMO_RECORDS,
   formatDateShort,
+  formatIncidentShortcutLabel,
   getEffectiveIncidentStatus,
   humanIncidentTitle,
+  selectKeyIncidents,
   severityRank,
 } from "../../lib/format";
 import { IncidentDetail } from "./IncidentDetail";
@@ -37,6 +38,9 @@ export function IncidentsSection({
 }) {
   const [mode, setMode] = useState<IncidentMode>("incidents");
   const [items, setItems] = useState<IncidentItem[] | null>(
+    initialIncidents ?? null,
+  );
+  const [unfilteredSnapshot, setUnfilteredSnapshot] = useState<IncidentItem[] | null>(
     initialIncidents ?? null,
   );
   const [totalMatching, setTotalMatching] = useState<number>(0);
@@ -94,12 +98,14 @@ export function IncidentsSection({
         if (!controller.signal.aborted) {
           setItems(res.items);
           setTotalMatching(res.total_matching ?? res.items.length);
+          const isUnfiltered = !query && !severity && !outcome && !componentId && runScope === "all";
+          if (isUnfiltered) setUnfilteredSnapshot(res.items);
           setError(null);
           if (!selectedJobRef.current) {
+            const { acceptedT01, latestT02 } = selectKeyIncidents(res.items);
             const preferred =
-              res.items.find(
-                (i) => i.investigation_id === RETAINED_DEMO_RECORDS.t01.jobId,
-              )?.investigation_id ??
+              acceptedT01?.investigation_id ??
+              latestT02?.investigation_id ??
               res.items.find((i) => i.investigation_id)?.investigation_id ??
               null;
             if (preferred) onSelectJob(preferred);
@@ -166,6 +172,11 @@ export function IncidentsSection({
     (componentId ? 1 : 0) +
     (runScope !== "all" ? 1 : 0) +
     (sortOrder !== "newest" ? 1 : 0);
+
+  const { acceptedT01, latestT02 } = useMemo(
+    () => selectKeyIncidents(unfilteredSnapshot ?? items),
+    [unfilteredSnapshot, items],
+  );
 
   const hasFilters = Boolean(
     query || severity || outcome || componentId || runScope !== "all",
@@ -369,33 +380,39 @@ export function IncidentsSection({
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-[#5A6A79]">Jump to:</span>
-                <button
-                  type="button"
-                  onClick={() => onSelectJob(RETAINED_DEMO_RECORDS.t01.jobId)}
-                  className={cn(
-                    "font-medium transition-colors hover:underline",
-                    selectedJobId === RETAINED_DEMO_RECORDS.t01.jobId
-                      ? "text-[#0F6A6E] underline underline-offset-4"
-                      : "text-[#3F4E5E] hover:text-[#0F6A6E]",
-                  )}
-                >
-                  Accepted T01 (100/100)
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onSelectJob(RETAINED_DEMO_RECORDS.t02Latest.jobId)
-                  }
-                  className={cn(
-                    "font-medium transition-colors hover:underline",
-                    selectedJobId === RETAINED_DEMO_RECORDS.t02Latest.jobId
-                      ? "text-[#9E1C36] underline underline-offset-4"
-                      : "text-[#3F4E5E] hover:text-[#9E1C36]",
-                  )}
-                >
-                  Latest T02 (503)
-                </button>
+                {(acceptedT01?.investigation_id || latestT02?.investigation_id) && (
+                  <span className="text-[#5A6A79]">Jump to:</span>
+                )}
+                {acceptedT01?.investigation_id && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectJob(acceptedT01.investigation_id!)}
+                    className={cn(
+                      "font-medium transition-colors hover:underline",
+                      selectedJobId === acceptedT01.investigation_id
+                        ? "text-[#0F6A6E] underline underline-offset-4"
+                        : "text-[#3F4E5E] hover:text-[#0F6A6E]",
+                    )}
+                  >
+                    {formatIncidentShortcutLabel("T01", acceptedT01)}
+                  </button>
+                )}
+                {latestT02?.investigation_id && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectJob(latestT02.investigation_id!)}
+                    className={cn(
+                      "font-medium transition-colors hover:underline",
+                      selectedJobId === latestT02.investigation_id
+                        ? latestT02.latest_verification_outcome === "diagnosed"
+                          ? "text-[#0F6A6E] underline underline-offset-4"
+                          : "text-[#9E1C36] underline underline-offset-4"
+                        : "text-[#3F4E5E] hover:text-[#0F6A6E]",
+                    )}
+                  >
+                    {formatIncidentShortcutLabel("Latest T02", latestT02)}
+                  </button>
+                )}
                 {hasFilters && (
                   <Button variant="link" size="sm" onClick={clearFilters}>
                     Clear filters
@@ -464,11 +481,16 @@ export function IncidentsSection({
                     const isSelected =
                       Boolean(i.investigation_id) &&
                       selectedJobId === i.investigation_id;
-                    const isT01 =
-                      i.investigation_id === RETAINED_DEMO_RECORDS.t01.jobId;
-                    const isT02 =
-                      i.investigation_id ===
-                      RETAINED_DEMO_RECORDS.t02Latest.jobId;
+                    const isT01 = Boolean(
+                      acceptedT01?.investigation_id &&
+                        i.investigation_id === acceptedT01.investigation_id,
+                    );
+                    const isT02 = Boolean(
+                      latestT02?.investigation_id &&
+                        i.investigation_id === latestT02.investigation_id,
+                    );
+                    const providerLabel =
+                      i.actual_provider ?? i.requested_provider ?? null;
                     const clickable = Boolean(i.investigation_id);
 
                     const content = (
@@ -483,8 +505,15 @@ export function IncidentsSection({
                               </span>
                             )}
                             {isT02 && (
-                              <span className="ml-1.5 rounded bg-[#FFF4F5] px-1.5 py-px text-[11px] font-semibold text-[#9E1C36]">
-                                T02
+                              <span
+                                className={cn(
+                                  "ml-1.5 rounded px-1.5 py-px text-[11px] font-semibold",
+                                  eff.tone === "ok"
+                                    ? "bg-[#ECF6F6] text-[#0F6A6E]"
+                                    : "bg-[#FFF4F5] text-[#9E1C36]",
+                                )}
+                              >
+                                Latest T02
                               </span>
                             )}
                           </p>
@@ -493,9 +522,10 @@ export function IncidentsSection({
                           </span>
                         </div>
 
-                        {/* Line 2: Component */}
+                        {/* Line 2: Component + actual provider when present */}
                         <p className="truncate text-[12.5px] text-[#5A6A79]">
                           {i.component_id}
+                          {providerLabel ? ` · ${providerLabel}` : ""}
                         </p>
 
                         {/* Line 3: Verdict status + severity */}

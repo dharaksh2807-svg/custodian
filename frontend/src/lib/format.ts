@@ -309,23 +309,67 @@ export const METRIC_DESCRIPTIONS = {
     "Wall-clock seconds elapsed since the simulator finished committing its latest finalized 30-second window.",
 };
 
+/**
+ * Known retained historical investigation IDs used only as tie-breakers when
+ * selecting the accepted T01 reference or locating historical records.
+ * All displayed status, score, provider, and error details MUST come from live API data.
+ */
 export const RETAINED_DEMO_RECORDS = {
   t01: {
     jobId: "8e91a12e-0989-4966-a939-47800d20dad2",
-    label: "Accepted T01 · Transform filter (v2)",
-    summary:
-      "Retrospective host verification diagnosed normalize_transform at 100/100; original 65/100 abstention remains preserved.",
+    label: "T01 · Transform filter (v2)",
   },
-  t02Latest: {
+  t02Historical: {
     jobId: "27123048-2f20-4f2a-9ae6-f11332640988",
-    label: "Latest T02 · Schema mismatch (HTTP 503)",
-    summary:
-      "8 tools collected under v14/hybrid-v4; synthesis returned HTTP 503 and persisted truthfully as inconclusive (0/100).",
-  },
-  t02Prior: {
-    jobId: "ab83f490-e085-45b0-9125-3974d9ed0b96",
-    label: "Prior T02 attempt (HTTP 503)",
-    summary:
-      "Earlier live attempt where synthesis returned HTTP 503; preserved unchanged as inconclusive (0/100).",
   },
 } as const;
+
+/** Select live T01 and latest T02 investigations from actual backend incident items. */
+export function selectKeyIncidents(items: IncidentItem[] | null | undefined): {
+  acceptedT01: IncidentItem | null;
+  latestT02: IncidentItem | null;
+} {
+  if (!items || items.length === 0) {
+    return { acceptedT01: null, latestT02: null };
+  }
+  const acceptedT01 =
+    items.find((i) => i.investigation_id === RETAINED_DEMO_RECORDS.t01.jobId) ??
+    items.find(
+      (i) =>
+        i.investigation_id &&
+        i.metric_name === "completeness_ratio" &&
+        i.latest_verification_outcome === "diagnosed",
+    ) ??
+    items.find((i) => i.investigation_id && i.metric_name === "completeness_ratio") ??
+    null;
+
+  const t02Candidates = items
+    .filter(
+      (i) =>
+        Boolean(i.investigation_id) &&
+        i.component_id === "contract_validate" &&
+        i.metric_name === "rejection_rate",
+    )
+    .sort((a, b) => {
+      const ta = parseUtc(a.opened_at)?.getTime() ?? 0;
+      const tb = parseUtc(b.opened_at)?.getTime() ?? 0;
+      return tb - ta;
+    });
+
+  return {
+    acceptedT01,
+    latestT02: t02Candidates[0] ?? null,
+  };
+}
+
+/** Build a truthful shortcut label derived strictly from live backend incident metadata. */
+export function formatIncidentShortcutLabel(
+  prefix: string,
+  item: IncidentItem | null,
+): string {
+  if (!item) return prefix;
+  const eff = getEffectiveIncidentStatus(item);
+  const provider =
+    item.actual_provider ?? item.requested_provider ?? null;
+  return [prefix, eff.label, provider].filter(Boolean).join(" · ");
+}

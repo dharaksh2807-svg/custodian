@@ -353,12 +353,40 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
     typeof failedProviderRecord.safe_response.status_code === "number"
       ? failedProviderRecord.safe_response.status_code
       : null;
-  const failedProviderLabel = failedStatusCode
-    ? `HTTP ${failedStatusCode}`
-    : failedProviderRecord?.error_code
+  const isProviderUnavailable = Boolean(
+    failedStatusCode === 503 ||
+      failedStatusCode === 504 ||
+      failedStatusCode === 429 ||
+      (failedProviderRecord?.error_code &&
+        /503|unavailable|timeout|rate/i.test(failedProviderRecord.error_code)) ||
+      (!failedProviderRecord &&
+        data.trace.some((t) => t.event_type === "budget_or_provider_stop")),
+  );
+  const failedProviderName =
+    failedProviderRecord?.provider_id ??
+    actualProvider ??
+    requestedProvider ??
+    null;
+  const failedProviderModel = failedProviderRecord?.model_id ?? null;
+  const failedProviderLabel = [
+    failedStatusCode ? `HTTP ${failedStatusCode}` : null,
+    failedProviderRecord?.error_code
       ? humanizeCode(failedProviderRecord.error_code)
-      : "provider error";
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ") || "provider error";
+  const failedProviderMessage =
+    failedProviderRecord?.safe_response &&
+    typeof failedProviderRecord.safe_response.message === "string"
+      ? failedProviderRecord.safe_response.message.length > 220
+        ? `${failedProviderRecord.safe_response.message.slice(0, 217)}…`
+        : failedProviderRecord.safe_response.message
+      : null;
   const usageBuckets = Object.values(providerAcct?.usage_by_provider ?? {});
+  const modelDiagnostics = Array.isArray(data.model_diagnostics)
+    ? data.model_diagnostics
+    : [];
 
   const confidenceScore = report?.confidence.score ?? 0;
   const parsedConfidence = parseConfidenceBreakdown(report?.confidence.breakdown);
@@ -439,7 +467,7 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
             {report && <SeverityMark severity={report.severity} />}
             {providerFailed && !diagnosed && (
               <StatusMark variant="tag" tone="error">
-                Provider unavailable
+                {isProviderUnavailable ? "Provider unavailable" : "Provider error"}
               </StatusMark>
             )}
             {isRetrospective && <Tag>Retrospective</Tag>}
@@ -509,33 +537,45 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
           Read-only advisory
         </p>
 
-        {/* Truthful 3-stage separation for Provider-Unavailable (HTTP 503) */}
+        {/* Truthful 3-stage separation for provider failures (unavailable vs. request/schema errors) */}
         {providerFailed && !diagnosed && (
-          <div className="mt-5 grid grid-cols-1 gap-4 rounded-lg border-l-[3px] border-l-[#C82845] bg-[#FFF4F5] px-5 py-4 text-[13px] sm:grid-cols-3">
-            <div>
-              <p className="text-[12px] font-semibold text-[#15633A]">
-                1. Evidence collected
-              </p>
-              <p className="mt-0.5 text-[#141E26]">
-                {data.evidence.length} tool snapshots captured
-              </p>
+          <div className="mt-5 space-y-3 rounded-lg border-l-[3px] border-l-[#C82845] bg-[#FFF4F5] px-5 py-4 text-[13px]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <p className="text-[12px] font-semibold text-[#15633A]">
+                  1. Evidence collected
+                </p>
+                <p className="mt-0.5 text-[#141E26]">
+                  {data.evidence.length} tool snapshots captured
+                </p>
+              </div>
+              <div>
+                <p className="text-[12px] font-semibold text-[#9E1C36]">
+                  {isProviderUnavailable
+                    ? "2. AI synthesis unavailable"
+                    : "2. AI synthesis error"}
+                </p>
+                <p className="mt-0.5 text-[#141E26]">
+                  {failedProviderName
+                    ? `${failedProviderName}${failedProviderModel ? ` (${failedProviderModel})` : ""}`
+                    : "External model"}{" "}
+                  returned {failedProviderLabel}
+                </p>
+              </div>
+              <div>
+                <p className="text-[12px] font-semibold text-[#8A4B08]">
+                  3. Verdict
+                </p>
+                <p className="mt-0.5 text-[#141E26]">
+                  Abstained truthfully — not a root cause
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-[12px] font-semibold text-[#9E1C36]">
-                2. AI synthesis unavailable
+            {failedProviderMessage && (
+              <p className="border-t border-[#F5C6CE] pt-2.5 text-[12px] text-[#7F1D2D]">
+                {failedProviderMessage}
               </p>
-              <p className="mt-0.5 text-[#141E26]">
-                External model returned {failedProviderLabel}
-              </p>
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-[#8A4B08]">
-                3. Verdict
-              </p>
-              <p className="mt-0.5 text-[#141E26]">
-                Abstained truthfully — not a root cause
-              </p>
-            </div>
+            )}
           </div>
         )}
 
@@ -1542,6 +1582,14 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
                     data.investigation.provider_policy_version ??
                     "legacy (pre-dual-provider)",
                 },
+                ...(modelDiagnostics.length > 0
+                  ? [
+                      {
+                        label: "Model diagnostics recorded",
+                        val: `${modelDiagnostics.length} diagnostic record${modelDiagnostics.length === 1 ? "" : "s"}`,
+                      },
+                    ]
+                  : []),
               ].map((row) => (
                 <div
                   key={row.label}

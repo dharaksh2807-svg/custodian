@@ -215,15 +215,15 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#F5F7F9] text-[#17212B]">
-      {/* Desktop Deep-Mineral-Spruce Sidebar — fixed to viewport so it never scrolls with page content */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-[228px] lg:flex-col lg:border-r lg:border-[#173235] lg:bg-[#0E2224] lg:text-[#F4F7F7]">
-        <div className="flex h-[56px] items-center gap-2.5 border-b border-[#1A3639] px-4">
+      {/* Desktop Architectural Stone Sidebar — fixed to viewport so it never scrolls with page content */}
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-[228px] lg:flex-col lg:border-r lg:border-[#D8DFE6] lg:bg-[#ECEFF2] lg:text-[#141E26]">
+        <div className="flex h-[56px] items-center gap-2.5 border-b border-[#D8DFE6] px-4">
           {Icons.brand}
           <div className="min-w-0 leading-tight">
-            <h1 className="text-[13.5px] font-semibold tracking-[0.06em] text-[#F4F7F7]">
+            <h1 className="text-[13.5px] font-semibold tracking-[0.05em] text-[#141E26]">
               CUSTODIAN
             </h1>
-            <p className="truncate text-[10.5px] text-[#829A9D]">
+            <p className="truncate text-[11px] text-[#516070]">
               Incident Intelligence
             </p>
           </div>
@@ -233,7 +233,7 @@ export function App() {
           aria-label="Primary navigation"
           className="flex-1 overflow-y-auto px-2.5 py-4 space-y-0.5"
         >
-          <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#829A9D]">
+          <p className="px-2.5 pb-1.5 text-[11px] font-medium text-[#516070]">
             Workspace
           </p>
           {NAV_ITEMS.slice(0, 3).map((item) => {
@@ -245,13 +245,13 @@ export function App() {
                 aria-current={active ? "page" : undefined}
                 onClick={() => navigate(item.id)}
                 className={cn(
-                  "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors duration-150",
+                  "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13.5px] font-medium transition-colors duration-150",
                   active
-                    ? "bg-[#19383B] text-[#F4F7F7] ring-1 ring-inset ring-white/[0.07]"
-                    : "text-[#A4B8BA] hover:bg-[#142E31] hover:text-[#F4F7F7]",
+                    ? "bg-white text-[#141E26] shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#D4DCE4]"
+                    : "text-[#435262] hover:bg-[#E2E7EC] hover:text-[#141E26]",
                 )}
               >
-                <span className={active ? "text-[#E8F1F1]" : "text-[#7D9699]"}>
+                <span className={active ? "text-[#0F6A6E]" : "text-[#5D6D7D]"}>
                   {item.icon}
                 </span>
                 <span>{item.label}</span>
@@ -259,7 +259,7 @@ export function App() {
             );
           })}
 
-          <p className="px-2.5 pb-1.5 pt-5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#829A9D]">
+          <p className="px-2.5 pb-1.5 pt-5 text-[11px] font-medium text-[#516070]">
             Environment
           </p>
           {NAV_ITEMS.slice(3).map((item) => {
@@ -271,13 +271,13 @@ export function App() {
                 aria-current={active ? "page" : undefined}
                 onClick={() => navigate(item.id)}
                 className={cn(
-                  "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors duration-150",
+                  "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13.5px] font-medium transition-colors duration-150",
                   active
-                    ? "bg-[#19383B] text-[#F4F7F7] ring-1 ring-inset ring-white/[0.07]"
-                    : "text-[#A4B8BA] hover:bg-[#142E31] hover:text-[#F4F7F7]",
+                    ? "bg-white text-[#141E26] shadow-[0_1px_2px_rgba(16,24,40,0.06)] ring-1 ring-[#D4DCE4]"
+                    : "text-[#435262] hover:bg-[#E2E7EC] hover:text-[#141E26]",
                 )}
               >
-                <span className={active ? "text-[#E8F1F1]" : "text-[#7D9699]"}>
+                <span className={active ? "text-[#0F6A6E]" : "text-[#5D6D7D]"}>
                   {item.icon}
                 </span>
                 <span>{item.label}</span>
@@ -286,25 +286,25 @@ export function App() {
           })}
         </nav>
 
-        <div className="border-t border-[#1A3639] px-4 py-3.5 text-[11px]">
+        <div className="border-t border-[#D8DFE6] px-4 py-3.5 text-[12px]">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-medium text-[#E8F1F1]">LogiFlow (Synthetic)</p>
+            <p className="font-medium text-[#141E26]">LogiFlow (Synthetic)</p>
             {conn.kind === "connected" && (
-              <span className="font-mono text-[10px] text-[#829A9D]">
+              <span className="font-mono text-[11px] text-[#516070]">
                 v{conn.health.version}
               </span>
             )}
           </div>
-          <p className="mt-1 flex items-center gap-1.5 text-[#9FC5B9]">
+          <p className="mt-1 flex items-center gap-1.5 text-[#15633A]">
             {Icons.lock}
             <span>Read-only · SELECT only</span>
           </p>
           {conn.kind === "connected" && (
-            <p className="mt-1.5 flex items-center gap-1.5 text-[10.5px] text-[#829A9D]">
+            <p className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-[#516070]">
               <span
                 className={cn(
                   "h-1.5 w-1.5 rounded-full",
-                  conn.ready.status === "ready" ? "bg-[#5BB38A]" : "bg-[#D99A4E]",
+                  conn.ready.status === "ready" ? "bg-[#168449]" : "bg-[#C46E12]",
                 )}
                 aria-hidden="true"
               />
@@ -317,7 +317,7 @@ export function App() {
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col bg-[#F5F7F9] lg:pl-[228px]">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col bg-[#F6F8F9] lg:pl-[228px]">
         {/* Crisp Sticky Top Bar */}
         <header className="sticky top-0 z-30 border-b border-[#E0E6EC] bg-white/95 backdrop-blur-sm">
           <div className="flex h-[56px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
@@ -349,9 +349,16 @@ export function App() {
                     {formatAgeSeconds(platform.freshness_seconds)}
                   </span>
                 )}
-                {conn.kind === "connected" && conn.ready.provider_mode === "mock" && (
-                  <span className="rounded bg-[#FFF9EE] px-2 py-0.5 text-[12px] font-medium text-[#8A4B08]">
-                    Mock AI
+                {conn.kind === "connected" && (
+                  <span
+                    className={cn(
+                      "rounded px-2 py-0.5 text-[12px] font-medium",
+                      conn.ready.provider_mode === "mock"
+                        ? "bg-[#FFF9EE] text-[#8A4B08]"
+                        : "bg-[#ECF6F6] text-[#0F6A6E]",
+                    )}
+                  >
+                    {conn.ready.provider_mode === "mock" ? "Mock AI" : "Live AI"}
                   </span>
                 )}
               </div>

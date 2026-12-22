@@ -11,7 +11,6 @@ import type {
 } from "../../types/api";
 import {
   METRIC_DESCRIPTIONS,
-  RETAINED_DEMO_RECORDS,
   formatAgeSeconds,
   formatBucketHm,
   formatBytes,
@@ -20,6 +19,7 @@ import {
   formatNumber,
   getEffectiveIncidentStatus,
   humanIncidentTitle,
+  selectKeyIncidents,
   shortId,
 } from "../../lib/format";
 import { TimeSeriesChart } from "../../components/charts/TimeSeriesChart";
@@ -128,19 +128,18 @@ export function OverviewSection({
           ? "Empty"
           : "Degraded";
 
-  const t01Item = incidents?.find(
-    (i) => i.investigation_id === RETAINED_DEMO_RECORDS.t01.jobId,
-  );
-  const t02Item = incidents?.find(
-    (i) => i.investigation_id === RETAINED_DEMO_RECORDS.t02Latest.jobId,
-  );
+  const { acceptedT01: t01Item, latestT02: t02Item } = selectKeyIncidents(incidents);
   const keyIncidents = [t01Item, t02Item]
     .filter((item): item is IncidentItem => Boolean(item))
+    .filter(
+      (item, idx, arr) =>
+        arr.findIndex((o) => o.incident_id === item.incident_id) === idx,
+    )
     .concat(
       historicalIncidents.filter(
         (i) =>
-          i.investigation_id !== RETAINED_DEMO_RECORDS.t01.jobId &&
-          i.investigation_id !== RETAINED_DEMO_RECORDS.t02Latest.jobId,
+          i.incident_id !== t01Item?.incident_id &&
+          i.incident_id !== t02Item?.incident_id,
       ),
     )
     .slice(0, 5);
@@ -181,15 +180,15 @@ export function OverviewSection({
             <Button size="sm" onClick={() => onNavigate("monitoring")}>
               Live Monitoring
             </Button>
-            <Button
-              size="sm"
-              variant="primary"
-              onClick={() =>
-                onOpenInvestigation(RETAINED_DEMO_RECORDS.t01.jobId)
-              }
-            >
-              Accepted T01 RCA
-            </Button>
+            {t01Item?.investigation_id && (
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() => onOpenInvestigation(t01Item.investigation_id!)}
+              >
+                Accepted T01 RCA
+              </Button>
+            )}
           </>
         }
       />
@@ -444,11 +443,12 @@ export function OverviewSection({
                   )}
                   {keyIncidents.map((item) => {
                     const eff = getEffectiveIncidentStatus(item);
-                    const isT01 =
-                      item.investigation_id === RETAINED_DEMO_RECORDS.t01.jobId;
-                    const isT02 =
-                      item.investigation_id ===
-                      RETAINED_DEMO_RECORDS.t02Latest.jobId;
+                    const isT01 = Boolean(
+                      t01Item?.incident_id && item.incident_id === t01Item.incident_id,
+                    );
+                    const isT02 = Boolean(
+                      t02Item?.incident_id && item.incident_id === t02Item.incident_id,
+                    );
                     return (
                       <tr
                         key={item.incident_id}
@@ -475,8 +475,15 @@ export function OverviewSection({
                               </span>
                             )}
                             {isT02 && (
-                              <span className="rounded bg-[#FFF4F5] px-1.5 py-px text-[11px] font-semibold text-[#9E1C36]">
-                                T02
+                              <span
+                                className={cn(
+                                  "rounded px-1.5 py-px text-[11px] font-semibold",
+                                  eff.tone === "ok"
+                                    ? "bg-[#ECF6F6] text-[#0F6A6E]"
+                                    : "bg-[#FFF4F5] text-[#9E1C36]",
+                                )}
+                              >
+                                Latest T02
                               </span>
                             )}
                           </div>

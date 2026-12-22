@@ -3,14 +3,14 @@
 :root {
   color-scheme: light;
 
-  /* Shell & Surfaces — Deep Mineral Spruce paired with #0F6A6E */
-  --bg-sidebar: #0e2224;
-  --bg-sidebar-hover: #142e31;
-  --bg-sidebar-active: #19383b;
-  --border-sidebar: #1a3639;
-  --text-sidebar-primary: #f4f7f7;
-  --text-sidebar-secondary: #a4b8ba;
-  --text-sidebar-muted: #829a9d;
+  /* Shell & Surfaces — Calm Architectural Stone matching #F6F8F9 & #0F6A6E */
+  --bg-sidebar: #eceff2;
+  --bg-sidebar-hover: #e2e7ec;
+  --bg-sidebar-active: #ffffff;
+  --border-sidebar: #d8dfe6;
+  --text-sidebar-primary: #141e26;
+  --text-sidebar-secondary: #435262;
+  --text-sidebar-muted: #516070;
 
   --bg-canvas: #f6f8f9;
   --bg-surface: #ffffff;
@@ -33,7 +33,7 @@
   --accent-hover: #0b5356;
   --accent-subtle: #ecf6f6;
   --accent-border: #b4d6d8;
-  --accent-on-dark: #9fc5b9;
+  --accent-on-dark: #0f6a6e;
 
   /* Semantic tokens */
   --ok-ink: #15633a;

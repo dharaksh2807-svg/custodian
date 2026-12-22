@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
-import { fetchDataSources } from "../../api/client";
-import type { DataSourcesResponse, NavSection } from "../../types/api";
-import { RETAINED_DEMO_RECORDS, copyToClipboard } from "../../lib/format";
+import { fetchDataSources, fetchIncidents } from "../../api/client";
+import type { DataSourcesResponse, IncidentItem, NavSection } from "../../types/api";
+import {
+  copyToClipboard,
+  getEffectiveIncidentStatus,
+  selectKeyIncidents,
+} from "../../lib/format";
 import {
   Button,
   Icons,
@@ -95,6 +99,9 @@ export function DemoLabSection({
   onOpenInvestigation: (jobId: string) => void;
 }) {
   const [meta, setMeta] = useState<DataSourcesResponse | null>(null);
+  const [recentIncidents, setRecentIncidents] = useState<IncidentItem[] | null>(
+    null,
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -105,10 +112,24 @@ export function DemoLabSection({
       .catch(() => {
         /* Gracefully show unknown dashes if metadata unavailable */
       });
+    void fetchIncidents({ limit: 50 }, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) setRecentIncidents(res.items);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRecentIncidents([]);
+      });
     return () => controller.abort();
   }, []);
 
   const policy = meta?.runtime_policy;
+  const { acceptedT01, latestT02 } = selectKeyIncidents(recentIncidents);
+  const t01Eff = acceptedT01 ? getEffectiveIncidentStatus(acceptedT01) : null;
+  const t02Eff = latestT02 ? getEffectiveIncidentStatus(latestT02) : null;
+  const t01Provider =
+    acceptedT01?.actual_provider ?? acceptedT01?.requested_provider ?? null;
+  const t02Provider =
+    latestT02?.actual_provider ?? latestT02?.requested_provider ?? null;
 
   const steps = [
     {
@@ -123,24 +144,50 @@ export function DemoLabSection({
     },
     {
       step: "2",
-      stage: "Verified outcome",
-      title: RETAINED_DEMO_RECORDS.t01.label,
-      tag: "Retained live Gemini",
-      tone: "ok" as const,
-      desc: RETAINED_DEMO_RECORDS.t01.summary,
-      cta: "Inspect T01 (100/100)",
-      primary: true,
-      onClick: () => onOpenInvestigation(RETAINED_DEMO_RECORDS.t01.jobId),
+      stage: "T01 reference",
+      title: "T01 · Transform filter (v2)",
+      tag: t01Eff
+        ? `${t01Eff.label}${t01Provider ? ` · ${t01Provider}` : ""}`
+        : recentIncidents === null
+          ? "Loading…"
+          : "Unavailable",
+      tone: t01Eff?.tone ?? ("neutral" as const),
+      desc: acceptedT01
+        ? `Latest backend status for ${acceptedT01.component_id} (${acceptedT01.metric_name}): ${t01Eff?.label}${acceptedT01.verification_count ? ` across ${acceptedT01.verification_count} verification${acceptedT01.verification_count === 1 ? "" : "s"}` : ""}.`
+        : recentIncidents === null
+          ? "Loading latest T01 status from the backend API."
+          : "No T01 completeness investigation returned by the backend.",
+      cta: acceptedT01?.investigation_id
+        ? `Inspect T01 (${t01Eff?.shortLabel ?? "open"})`
+        : "Open Incidents",
+      primary: Boolean(acceptedT01?.investigation_id),
+      onClick: () =>
+        acceptedT01?.investigation_id
+          ? onOpenInvestigation(acceptedT01.investigation_id)
+          : onNavigate("incidents"),
     },
     {
       step: "3",
-      stage: "Truthful abstention",
-      title: RETAINED_DEMO_RECORDS.t02Latest.label,
-      tag: "Provider unavailable",
-      tone: "warn" as const,
-      desc: RETAINED_DEMO_RECORDS.t02Latest.summary,
-      cta: "Inspect T02 (0/100)",
-      onClick: () => onOpenInvestigation(RETAINED_DEMO_RECORDS.t02Latest.jobId),
+      stage: "Latest T02",
+      title: "T02 · Schema mismatch (v2)",
+      tag: t02Eff
+        ? `${t02Eff.label}${t02Provider ? ` · ${t02Provider}` : ""}`
+        : recentIncidents === null
+          ? "Loading…"
+          : "Unavailable",
+      tone: t02Eff?.tone ?? ("neutral" as const),
+      desc: latestT02
+        ? `Most recent backend run on ${latestT02.component_id} (${latestT02.metric_name}): ${t02Eff?.label}${latestT02.prompt_version ? ` under ${latestT02.prompt_version}` : ""}${latestT02.termination_code ? ` (${latestT02.termination_code})` : ""}.`
+        : recentIncidents === null
+          ? "Loading latest T02 status from the backend API."
+          : "No T02 contract rejection investigation returned by the backend.",
+      cta: latestT02?.investigation_id
+        ? `Inspect T02 (${t02Eff?.shortLabel ?? "open"})`
+        : "Open Incidents",
+      onClick: () =>
+        latestT02?.investigation_id
+          ? onOpenInvestigation(latestT02.investigation_id)
+          : onNavigate("incidents"),
     },
     {
       step: "4",
@@ -148,7 +195,7 @@ export function DemoLabSection({
       title: "Read-only boundary & unimplemented integrations",
       tag: "Security proof",
       tone: "neutral" as const,
-      desc: "Verify dynamic SELECT-only PostgreSQL grants, closed 11-tool registry, and honest integration limits.",
+      desc: "Verify dynamic SELECT-only PostgreSQL grants, closed read-only tool registry, and honest integration limits.",
       cta: "Open Data Sources",
       onClick: () => onNavigate("sources"),
     },
@@ -194,7 +241,7 @@ export function DemoLabSection({
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0E2224] text-[11px] font-semibold text-[#F4F7F7] tabular-nums">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0F6A6E] text-[11px] font-semibold text-white tabular-nums">
                     {row.step}
                   </span>
                   <StatusMark variant="tag" tone={row.tone}>
