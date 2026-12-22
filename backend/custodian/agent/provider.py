@@ -44,6 +44,7 @@ class ProviderError(Exception):
         retry_after: float | None = None,
         provider_id: ProviderId | None = None,
         fallback_eligible: bool | None = None,
+        diagnostic_output: str | None = None,
     ) -> None:
         super().__init__(message)
         category, default_retryable, default_fallback = classify_error_category(code, status_code)
@@ -57,6 +58,7 @@ class ProviderError(Exception):
         self.status_code = status_code
         self.retry_after = retry_after
         self.provider_id = provider_id
+        self.diagnostic_output = diagnostic_output
 
 
 class SmokeMetricRequest(BaseModel):

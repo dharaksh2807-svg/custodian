@@ -13,6 +13,18 @@ from custodian.agent.tools import canonical, sanitize
 
 Text = Annotated[str, Field(min_length=1, max_length=600)]
 Refs = Annotated[list[UUID], Field(min_length=1, max_length=6)]
+ClaimKind = Literal["symptom", "mechanism", "change", "temporal", "impact", "alternative"]
+MechanismCode = Literal[
+    "filtering",
+    "contract_mismatch",
+    "throttling",
+    "duplication",
+    "mapping",
+    "demand_change",
+    "dependency_failure",
+    "other",
+]
+ClaimRelation = Literal["supports", "contradicts", "context"]
 
 
 class ObservationOperand(Contract):
@@ -34,7 +46,7 @@ class ClaimObject(Contract):
 
 
 class Claim(Contract):
-    kind: Literal["symptom", "mechanism", "change", "temporal", "impact", "alternative"]
+    kind: ClaimKind
     subject: Component
     predicate: Literal[
         "metric_gt",
@@ -50,7 +62,7 @@ class Claim(Contract):
         "sample_value_observed",
     ]
     object: ClaimObject
-    relation: Literal["supports", "contradicts", "context"]
+    relation: ClaimRelation
     evidence_ids: Refs
     statement: Text
 
@@ -58,16 +70,7 @@ class Claim(Contract):
 class Candidate(Contract):
     candidate_key: Annotated[str, Field(pattern=r"^[a-z0-9_]{1,24}$")]
     component_id: Component
-    mechanism_code: Literal[
-        "filtering",
-        "contract_mismatch",
-        "throttling",
-        "duplication",
-        "mapping",
-        "demand_change",
-        "dependency_failure",
-        "other",
-    ]
+    mechanism_code: MechanismCode
     statement: Text
     status: Literal["candidate", "contradicted", "insufficient"]
     claims: list[Claim] = Field(min_length=1, max_length=8)
@@ -125,6 +128,88 @@ class Draft(Contract):
         elif not self.missing_evidence:
             raise ValueError("inconclusive_missing_evidence")
         return self
+
+
+class FactSelection(Contract):
+    """Host-only binding descriptor. Never part of the model-facing schema."""
+
+    kind: ClaimKind
+    fact: Annotated[int, Field(strict=True, ge=0, le=4095)]
+    field: Annotated[str, Field(min_length=1, max_length=80)]
+    test: Literal[
+        "observed",
+        "above_baseline",
+        "below_baseline",
+        "above_threshold",
+        "below_threshold",
+        "ratio",
+        "delta",
+        "precedes",
+    ]
+    other_fact: Annotated[int, Field(strict=True, ge=0, le=4095)] | None = None
+    other_field: Annotated[str, Field(min_length=1, max_length=80)] | None = None
+    relation: ClaimRelation
+    reason: Text
+
+
+class DiagnosticSelection(Contract):
+    fact: Annotated[int, Field(strict=True, ge=0, le=4095)]
+    observation: Annotated[str, Field(min_length=1, max_length=100)]
+    relation: ClaimRelation
+    reason: Text
+
+
+class DiagnosticTimeReference(Contract):
+    fact: Annotated[int, Field(strict=True, ge=0, le=4095)]
+    time: Literal[
+        "start",
+        "end",
+        "bucket_start",
+        "bucket_end",
+        "effective_at",
+        "event_at",
+        "ingested_at",
+        "occurred_at",
+    ]
+
+
+class DiagnosticTemporal(Contract):
+    cause: DiagnosticTimeReference
+    effect: DiagnosticTimeReference
+    relation: ClaimRelation
+    reason: Text
+
+
+class DiagnosticClaims(Contract):
+    symptom: list[DiagnosticSelection] = Field(max_length=8)
+    mechanism: list[DiagnosticSelection] = Field(max_length=8)
+    change: list[DiagnosticSelection] = Field(max_length=8)
+    impact: list[DiagnosticSelection] = Field(max_length=8)
+    temporal: list[DiagnosticTemporal] = Field(max_length=8)
+    alternative: list[DiagnosticSelection] = Field(max_length=8)
+
+
+class DiagnosticHypothesis(Contract):
+    origin: Annotated[int, Field(strict=True, ge=0, le=4095)]
+    mechanism: MechanismCode
+    status: Literal["candidate", "contradicted", "insufficient"]
+    reason: Text
+    claims: DiagnosticClaims
+    missing: list[Text] = Field(max_length=6)
+
+
+class DiagnosticHypotheses(Contract):
+    leading: DiagnosticHypothesis
+    rival: DiagnosticHypothesis
+
+
+class DiagnosticProposal(Contract):
+    outcome: Literal["candidate", "inconclusive"]
+    summary: Text
+    hypotheses: DiagnosticHypotheses | None
+    depends_on_edges: list[Annotated[int, Field(strict=True, ge=0, le=4095)]] = Field(max_length=4)
+    missing_evidence: list[Text] = Field(max_length=8)
+    limitations: list[Text] = Field(min_length=1, max_length=8)
 
 
 # These host-owned rules complement the JSON schema and drive safe repair feedback.

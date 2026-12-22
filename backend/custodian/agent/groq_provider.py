@@ -69,11 +69,7 @@ def _mask_secret(text: str, secret: str) -> str:
 
 
 def _extract_rate_limit_headers(headers: httpx.Headers) -> dict[str, str]:
-    return {
-        name: headers[name][:64]
-        for name in _RATE_LIMIT_HEADERS
-        if headers.get(name)
-    }
+    return {name: headers[name][:64] for name in _RATE_LIMIT_HEADERS if headers.get(name)}
 
 
 def _parse_retry_after(headers: httpx.Headers) -> float | None:
@@ -419,7 +415,12 @@ def build_groq_request_body(
 ) -> dict[str, Any]:
     """Serialize one Groq OpenAI-compatible Chat Completions request body."""
     messages = _flatten_messages(contents, system)
+    supplied_schema = None
     if final and response_format == "json_schema":
+        try:
+            supplied_schema = json.loads(messages[-1]["content"])["output_contract"]["schema"]
+        except (ValueError, KeyError, TypeError):
+            supplied_schema = None
         messages = _strip_duplicate_contract_schema(messages)
     body: dict[str, Any] = {
         "model": model_id,
@@ -436,13 +437,24 @@ def build_groq_request_body(
     if final:
         if response_format == "json_schema":
             from custodian.agent.contracts import Draft
+            from custodian.agent.diagnostic import VERSION, model_schema
+
+            try:
+                proposal = json.loads(messages[-1]["content"])
+            except (ValueError, KeyError, TypeError):
+                proposal = None
+            reference_contract = (
+                isinstance(proposal, dict) and proposal.get("diagnostic_contract") == VERSION
+            )
 
             body["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "custodian_draft",
+                    "name": "custodian_diagnostic" if reference_contract else "custodian_draft",
                     "strict": True,
-                    "schema": _strict_schema_node(Draft.model_json_schema()),
+                    "schema": (supplied_schema or model_schema())
+                    if reference_contract
+                    else _strict_schema_node(Draft.model_json_schema()),
                 },
             }
         else:
@@ -803,6 +815,7 @@ class GroqInvestigationProvider:
 
     mode = "live"
     provider_id: Literal["groq"] = "groq"
+    diagnostic_contract = True
 
     def __init__(
         self,
@@ -884,13 +897,7 @@ class GroqInvestigationProvider:
         stripped = _UUID_RE.sub("", stripped)
         ascii_bytes = sum(character.isascii() for character in stripped)
         non_ascii_bytes = len(stripped.encode("utf-8")) - ascii_bytes
-        return (
-            math.ceil(ascii_bytes / 3)
-            + non_ascii_bytes
-            + uuid_count * 18
-            + hex_count * 36
-            + 256
-        )
+        return math.ceil(ascii_bytes / 3) + non_ascii_bytes + uuid_count * 18 + hex_count * 36 + 256
 
     async def generate(
         self,
@@ -952,7 +959,16 @@ class GroqInvestigationProvider:
         rl_headers = _extract_rate_limit_headers(response.headers)
         self.legacy.last_rate_limit_headers = rl_headers
         if response.status_code != 200:
-            raise _error_from_response(response, self.legacy._api_key)
+            error = _error_from_response(response, self.legacy._api_key)
+            if final and response.status_code == 400:
+                try:
+                    failed = response.json().get("error", {}).get("failed_generation")
+                    if isinstance(failed, str) and len(failed.encode()) <= 24000:
+                        json.loads(failed)
+                        error.diagnostic_output = failed
+                except (ValueError, AttributeError):
+                    pass
+            raise error
         try:
             payload = response.json()
         except ValueError as exc:

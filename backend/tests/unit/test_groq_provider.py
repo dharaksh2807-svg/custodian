@@ -388,7 +388,6 @@ def test_groq_estimate_tokens_and_lossless_policy_omission() -> None:
     assert "verification_policy" in ctx and "investigation_policy" in ctx
     assert "output_contract" in pkt and "schema" in pkt["output_contract"]
 
-
     # Strict json_schema mode avoids duplicating schema in the user message.
     strict_body = build_groq_request_body(
         model_id="openai/gpt-oss-120b",
@@ -407,6 +406,7 @@ def test_groq_estimate_tokens_and_lossless_policy_omission() -> None:
     assert "schema" not in user_payload["output_contract"]
     assert "rules" in user_payload["output_contract"]
 
+
 def test_groq_estimate_reserves_non_ascii_bytes_and_unknown_model_fallback() -> None:
     from custodian.agent.loop import context_estimate
     from custodian.agent.tools import canonical
@@ -418,3 +418,48 @@ def test_groq_estimate_reserves_non_ascii_bytes_and_unknown_model_fallback() -> 
     wire = other.serialize_request(content, "JSON", final=False, output_tokens=2000)
     assert context_estimate(content, "JSON", provider=other) == len(canonical(wire).encode()) + 1024
 
+
+def test_reference_contract_uses_compact_schema_without_internal_verifier_fields() -> None:
+    from custodian.agent.diagnostic import packet
+
+    body = build_groq_request_body(
+        model_id="openai/gpt-oss-120b",
+        contents=[{"role": "user", "content": packet({}, [], "", [])}],
+        system="Investigate",
+        final=True,
+        output_tokens=4096,
+        reasoning_effort="low",
+        response_format="json_schema",
+    )
+    contract = body["response_format"]["json_schema"]
+    assert contract["name"] == "custodian_diagnostic" and contract["strict"]
+    serialized = json.dumps(contract["schema"])
+    for field in ("candidate_key", "record_id", "operands", "pattern", "format", "minItems"):
+        assert field not in serialized
+    assert "cause" in serialized and "effect" in serialized and "origin" in serialized
+
+
+async def test_rejected_public_generation_is_available_for_sanitized_audit_only() -> None:
+    rejected = '{"hypotheses":[{"unexpected":"public output"}]}'
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            400,
+            json={
+                "error": {
+                    "message": "Generated JSON does not match the expected schema",
+                    "failed_generation": rejected,
+                }
+            },
+        )
+
+    adapter = GroqInvestigationProvider(
+        _groq_settings(), async_transport=httpx.MockTransport(handler)
+    )
+    with pytest.raises(ProviderError) as caught:
+        await adapter.generate(
+            [adapter.user("{}")], "JSON", final=True, timeout=1, output_tokens=4096
+        )
+    assert caught.value.diagnostic_output == rejected
+    assert rejected not in str(caught.value)
+    assert caught.value.retryable is False

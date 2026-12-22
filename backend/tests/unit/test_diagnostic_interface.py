@@ -1,0 +1,281 @@
+"""Deterministic diagnostic-interface tests. No external provider calls."""
+
+import copy
+import json
+
+import pytest
+from custodian.agent.contracts import DiagnosticProposal, DraftRejected, FactSelection
+from custodian.agent.diagnostic import FactCatalog, translate
+from custodian.agent.tool_contracts import ToolResponse
+from test_causal_verification import causal_case
+
+
+def selection(kind, fact, field, test="observed", **extra):
+    return dict(
+        kind=kind,
+        fact=fact,
+        field=field,
+        test=test,
+        relation="supports",
+        reason="Deterministic public rationale",
+        **extra,
+    )
+
+
+def proposal_from_fields(description, catalog, context):
+    choices = catalog.observations(context)
+
+    for hypothesis in description["hypotheses"]:
+        component = hypothesis.pop("component")
+        hypothesis["origin"] = next(
+            claim["fact"]
+            for claim in hypothesis["claims"]
+            if catalog.resolve(claim["fact"])["owner"] == component
+        )
+        claims = {
+            kind: []
+            for kind in ("symptom", "mechanism", "change", "impact", "temporal", "alternative")
+        }
+        for selected in hypothesis["claims"]:
+            temporal = selected["test"] == "precedes"
+            entry = dict(relation=selected["relation"], reason=selected["reason"])
+            if temporal:
+                entry.update(
+                    cause=dict(fact=selected["fact"], time=selected["field"]),
+                    effect=dict(fact=selected["other_fact"], time=selected["other_field"]),
+                )
+            else:
+                entry.update(
+                    fact=selected["fact"], observation=selected["field"] + " " + selected["test"]
+                )
+                assert (
+                    dict(fact=selected["fact"], field=selected["field"], test=selected["test"])
+                    in choices.values()
+                )
+            claims[selected["kind"]].append(entry)
+        hypothesis["claims"] = claims
+    description["depends_on_edges"] = [
+        ref for path in description.pop("paths") for ref in path["facts"]
+    ]
+    description["hypotheses"] = dict(
+        zip(("leading", "rival"), description["hypotheses"], strict=True)
+    )
+    return DiagnosticProposal.model_validate(description)
+
+
+def interface_case():
+    _, snapshot = causal_case()
+    catalog = FactCatalog(
+        [ToolResponse.model_validate(e["facts"]) for e in snapshot.data["evidence"]]
+    )
+
+    def find(kind, **fields):
+        return next(
+            row["ref"]
+            for row in catalog.data
+            if row["fact"]["kind"] == kind
+            and all(row["fact"].get(k) == v for k, v in fields.items())
+        )
+
+    metric, count, change = find("metric"), find("count"), find("change")
+    run = find("run", status="partial")
+    control = find("quality", rule_code="contract")
+    description = dict(
+        outcome="candidate",
+        summary="Deterministic reference-only proposal",
+        hypotheses=[
+            dict(
+                component="normalize_transform",
+                mechanism="filtering",
+                status="candidate",
+                reason="Applied revision explains the output loss",
+                missing=[],
+                claims=[
+                    selection("symptom", metric, "value", "below_threshold"),
+                    selection("mechanism", count, "delta", "delta"),
+                    selection("change", change, "sanitized_diff"),
+                    selection("impact", count, "downstream_count"),
+                    selection(
+                        "temporal",
+                        change,
+                        "effective_at",
+                        "precedes",
+                        other_fact=run,
+                        other_field="bucket_end",
+                    ),
+                ],
+            ),
+            dict(
+                component="contract_validate",
+                mechanism="contract_mismatch",
+                status="contradicted",
+                reason="Matched control discriminates the rival",
+                missing=[],
+                claims=[
+                    selection("alternative", control, "violations") | {"relation": "contradicts"}
+                ],
+            ),
+        ],
+        paths=[
+            dict(
+                source="normalize_transform",
+                target="tracking_mart",
+                relation="observed_effect",
+                facts=[find("edge")],
+            )
+        ],
+        missing_evidence=[],
+        limitations=["Deterministic fixture, never live evidence"],
+    )
+    signal = snapshot.data["signal"]
+    context = {"signal": signal | {"thresholds": signal["basis"]["config"]}}
+    return proposal_from_fields(description, catalog, context), catalog, context, snapshot
+
+
+def test_translation_binds_operands_timing_impact_rival_and_deterministic_identifiers():
+    from custodian.evidence.causal import assess_draft
+
+    proposal, catalog, context, snapshot = interface_case()
+    draft = translate(proposal, catalog, context)
+    assert draft == translate(proposal, catalog, context)
+    assert [c.candidate_key for c in draft.candidates] == ["h1", "h2"]
+    metric = draft.candidates[0].claims[0]
+    assert [o.field for o in metric.object.operands] == ["numerator", "denominator"]
+    temporal = draft.candidates[0].claims[-1]
+    assert [o.field for o in temporal.object.operands] == ["effective_at", "bucket_end"]
+    result = assess_draft(draft, snapshot)
+    assert result.selection.selected_key == "h1"
+    assert result.selection.candidates[0].score == 100
+
+
+@pytest.mark.parametrize("defect", ["reference", "field", "path", "rival", "missing_time"])
+def test_translation_never_fills_missing_or_unsupported_support(defect):
+    proposal, catalog, context, _ = interface_case()
+    data = proposal.model_dump(mode="json")
+    claims = data["hypotheses"]["leading"]["claims"]
+    if defect == "reference":
+        claims["symptom"][0]["fact"] = 4095
+    elif defect == "field":
+        claims["symptom"][0]["observation"] = "unknown_field"
+    elif defect == "path":
+        data["depends_on_edges"] = [0]
+    elif defect == "rival":
+        data["hypotheses"]["rival"]["claims"]["alternative"] = []
+    elif defect == "missing_time":
+        claims["temporal"][0]["effect"]["time"] = "effective_at"
+    with pytest.raises(DraftRejected):
+        translate(DiagnosticProposal.model_validate(data), catalog, context)
+
+
+def test_translator_preserves_model_owner_choice_and_host_abstains_for_wrong_owner():
+    from custodian.evidence.causal import assess_draft
+
+    proposal, catalog, context, snapshot = interface_case()
+    proposal.hypotheses.leading.origin = 0
+    draft = translate(proposal, catalog, context)
+    assert draft.candidates[0].component_id == "tracking_mart"
+    assert draft.candidates[0].claims[2].subject == "normalize_transform"
+    assert assess_draft(draft, snapshot).selection.selected_key is None
+
+
+def test_metric_baseline_uses_recorded_calculation_without_storage_projection_rounding():
+    _, catalog, context, _ = interface_case()
+    selected = FactSelection(
+        kind="symptom",
+        fact=0,
+        field="value",
+        test="below_baseline",
+        relation="supports",
+        reason="Recorded baseline",
+    )
+    context["signal"]["baseline"] = "0.666666666666667"
+    context["diagnostic_baseline"] = 2 / 3
+    claim = catalog.claim(selected, context)
+    assert claim["object"]["comparison_value"] == 2 / 3
+    assert claim["object"]["comparison_value"] != float(context["signal"]["baseline"])
+
+
+def test_unknown_foreign_and_alias_references_are_rejected():
+    _, snapshot = causal_case()
+    catalog = FactCatalog(
+        [ToolResponse.model_validate(e["facts"]) for e in snapshot.data["evidence"]]
+    )
+    for reference in (-1, 9999, True, "@0", snapshot.scope.investigation_id):
+        with pytest.raises((DraftRejected, ValueError)):
+            catalog.resolve(reference)
+
+
+def test_model_contract_has_no_internal_identifiers_or_operands():
+    schema = DiagnosticProposal.model_json_schema()
+    text = json.dumps(schema)
+    for internal in ("candidate_key", "record_id", "operands", "comparison_value"):
+        assert internal not in text
+    for mechanical in ('"field"', '"test"', '"other_fact"'):
+        assert mechanical not in text
+
+
+def test_provider_choices_exclude_invalid_operator_fact_pairs_and_non_edges():
+    from custodian.agent.diagnostic import model_schema
+
+    _, catalog, context, _ = interface_case()
+    schema = model_schema(catalog, context)
+    choices = catalog.observations(context)
+    assert set(schema["$defs"]["DiagnosticSelection"]["properties"]["observation"]["enum"]) == set(
+        value["field"] + " " + value["test"]
+        for value in choices.values()
+        if value["test"] != "time"
+    )
+    edges = schema["properties"]["depends_on_edges"]["items"]["enum"]
+    assert all(catalog.resolve(ref)["fact"]["kind"] == "edge" for ref in edges)
+    for choice in choices.values():
+        if choice["test"] in (
+            "above_threshold",
+            "below_threshold",
+            "above_baseline",
+            "below_baseline",
+        ):
+            assert catalog.resolve(choice["fact"])["fact"]["kind"] == "metric"
+    metric = next(row for row in catalog.data if row["fact"]["kind"] == "metric")
+    opposing = {value["test"] for value in choices.values() if value["fact"] == metric["ref"]}
+    assert {"above_threshold", "below_threshold"} <= opposing
+
+
+def test_catalog_is_stable_and_keeps_source_identity_out_of_model_selection():
+    _, snapshot = causal_case()
+    captures = [ToolResponse.model_validate(e["facts"]) for e in snapshot.data["evidence"]]
+    catalog = FactCatalog(captures)
+    assert catalog.data == FactCatalog(captures).data
+    view = json.dumps(catalog.model_view())
+    for capture in captures:
+        assert str(capture.call_id) not in view
+    broken = copy.deepcopy(captures)
+    broken.append(broken[0].model_copy(update={"facts": []}))
+    with pytest.raises(DraftRejected):
+        FactCatalog(broken)
+
+
+@pytest.mark.parametrize("role", ["mechanism", "temporal"])
+def test_dependency_identity_cannot_supply_an_unobserved_status_or_timestamp(role):
+    """Reproduce genuine model attempts to read absent run fields from a graph edge."""
+    proposal, catalog, context, _ = interface_case()
+    data = proposal.model_dump(mode="json")
+    edge = next(row["ref"] for row in catalog.data if row["fact"]["kind"] == "edge")
+    claims = data["hypotheses"]["rival"]["claims"]
+    entry = dict(relation="context", reason="Unobserved upstream failure")
+    if role == "mechanism":
+        entry.update(fact=edge, observation="status observed")
+    else:
+        entry.update(cause=dict(fact=edge, time="end"), effect=dict(fact=0, time="start"))
+    claims[role] = [entry]
+    with pytest.raises(DraftRejected):
+        translate(DiagnosticProposal.model_validate(data), catalog, context)
+
+
+def test_model_cannot_remove_required_rival_during_repair():
+    from pydantic import ValidationError
+
+    proposal, _, _, _ = interface_case()
+    data = proposal.model_dump(mode="json")
+    data["hypotheses"]["rival"] = None
+    with pytest.raises(ValidationError):
+        DiagnosticProposal.model_validate(data)

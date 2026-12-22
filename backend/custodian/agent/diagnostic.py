@@ -1,0 +1,546 @@
+"""Reference-based model proposals translated into the unchanged verification contract."""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+from pathlib import Path
+from typing import Any
+
+from pydantic import ValidationError
+
+from custodian.agent.contracts import (
+    Claim,
+    DiagnosticProposal,
+    Draft,
+    DraftRejected,
+    FactSelection,
+    issue,
+)
+from custodian.agent.tool_contracts import ToolResponse
+from custodian.agent.tools import canonical
+from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
+
+VERSION = "diagnostic-references-v4"
+THRESHOLD_FIELDS = {
+    "completeness_ratio": "completeness",
+    "rejection_rate": "rate",
+    "duplicate_rate": "rate",
+    "source_429_rate": "rate",
+    "invalid_sequence_rate": "invalid_sequence_rate",
+    "freshness_lag_s": "freshness_s",
+}
+IDENTIFIER = re.compile(r"^(?:[0-9a-f]{64}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$", re.I)
+EXACT_FIELDS = {
+    "run": {"status": "error_code_observed"},
+    "log": {"event_code": "error_code_observed", "level": "error_code_observed"},
+    "quality": dict.fromkeys(("rule_code", "violations"), "rule_violation_observed"),
+    "change": dict.fromkeys(
+        (
+            "artifact_id",
+            "previous_artifact_id",
+            "sha256",
+            "version",
+            "effective_at",
+            "sanitized_diff",
+        ),
+        "artifact_change_observed",
+    ),
+    "contract": {
+        "mismatch_count": "rule_violation_observed",
+        **dict.fromkeys(
+            (
+                "artifact_id",
+                "previous_artifact_id",
+                "expected_sha256",
+                "producer_manifest",
+                "previous_manifest",
+            ),
+            "artifact_change_observed",
+        ),
+    },
+    "sample": dict.fromkeys(
+        (
+            "status",
+            "source_version",
+            "status_data_type",
+            "contract_data_type",
+            "event_at",
+            "ingested_at",
+        ),
+        "sample_value_observed",
+    ),
+}
+
+
+def reject(code: str) -> DraftRejected:
+    return DraftRejected(
+        [
+            issue(
+                "diagnostic_reference",
+                code,
+                [],
+                "Choose supported fact_catalog references and fields, or state missing evidence.",
+            )
+        ]
+    )
+
+
+def model_schema(
+    catalog: FactCatalog | None = None, context: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Use a small JSON Schema subset. Complete bounds remain enforced on the host."""
+
+    def convert(node: Any) -> Any:
+        if isinstance(node, list):
+            return [convert(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        result = {
+            key: convert(value)
+            for key, value in node.items()
+            if key
+            not in {
+                "title",
+                "default",
+                "pattern",
+                "format",
+                "minLength",
+                "maxLength",
+                "minimum",
+                "maximum",
+                "minItems",
+                "maxItems",
+            }
+        }
+        if "properties" in result:
+            result["required"] = list(result["properties"])
+            result["additionalProperties"] = False
+        return result
+
+    schema = dict(convert(DiagnosticProposal.model_json_schema()))
+    if catalog is not None:
+        choices = catalog.observations(context or {})
+        selection = schema["$defs"]["DiagnosticSelection"]["properties"]
+        labels = sorted(
+            {
+                value["field"] + " " + value["test"]
+                for value in choices.values()
+                if value["test"] != "time"
+            }
+        )
+        if labels:
+            selection["observation"]["enum"] = labels
+        origins = [row["ref"] for row in catalog.data if row["owner"] is not None]
+        if origins:
+            schema["$defs"]["DiagnosticHypothesis"]["properties"]["origin"]["enum"] = origins
+        edges = [row["ref"] for row in catalog.data if row["fact"]["kind"] == "edge"]
+        if edges:
+            schema["properties"]["depends_on_edges"]["items"]["enum"] = edges
+    return schema
+
+
+def policy() -> dict[str, str]:
+    return {
+        "version": VERSION,
+        "implementation_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "schema_sha256": hashlib.sha256(canonical(model_schema()).encode()).hexdigest(),
+        "contracts_sha256": hashlib.sha256(
+            Path(__file__).with_name("contracts.py").read_bytes()
+        ).hexdigest(),
+        "prompt_sha256": hashlib.sha256(
+            Path(__file__).with_name("prompts.py").read_bytes()
+        ).hexdigest(),
+    }
+
+
+def packet(
+    context: dict[str, Any],
+    captures: list[ToolResponse],
+    hypotheses: str,
+    repair_errors: list[dict[str, Any]],
+) -> str:
+    from custodian.logging_utils import redact_text
+
+    catalog = FactCatalog(captures)
+    from custodian.evidence.causal import MECHANISMS
+
+    signal = context.get("signal", {})
+    signal_id = signal.get("metric_source_ids", {}).get("metric_id")
+    return canonical(
+        {
+            "diagnostic_contract": VERSION,
+            "signal": {
+                key: value
+                for key, value in signal.items()
+                if key not in ("signal_id", "metric_source_ids")
+            }
+            | {
+                "thresholds": context.get("diagnostic_thresholds", signal.get("thresholds", {})),
+                "baseline": context.get("diagnostic_baseline", signal.get("baseline")),
+            },
+            "signal_fact": next(
+                (row["ref"] for row in catalog.data if row["fact"].get("metric_id") == signal_id),
+                None,
+            ),
+            "fact_catalog": catalog.model_view(context),
+            "edge_refs": [row["ref"] for row in catalog.data if row["fact"]["kind"] == "edge"],
+            "mechanisms": MECHANISMS,
+            "coverage": context.get("host_collection", {}),
+            "hypotheses": redact_text(hypotheses),
+            "repair_errors": repair_errors,
+            "output_contract": {"schema": model_schema(catalog, context)},
+        }
+    )
+
+
+class FactCatalog:
+    def __init__(self, captures: list[ToolResponse]):
+        self.data: list[dict[str, Any]] = []
+        self.captures: dict[str, ToolResponse] = {}
+        for capture in captures:
+            key = str(capture.call_id)
+            if key in self.captures:
+                if self.captures[key] != capture:
+                    raise reject("ambiguous_capture")
+                continue
+            self.captures[key] = capture
+            if capture.status not in ("ok", "partial") or not capture.facts:
+                continue
+            if len(capture.evidence_ids) != 1 or len(capture.source_refs) != 1:
+                raise reject("ambiguous_evidence")
+            for typed in capture.facts:
+                fact = typed.model_dump(mode="json")
+                facts = (
+                    [dict(kind="edge", **edge) for edge in fact["edges"]]
+                    if fact["kind"] == "dependency"
+                    else [fact]
+                )
+                for value in facts:
+                    self.data.append(
+                        {
+                            "ref": len(self.data),
+                            "capture": key,
+                            "evidence_id": str(capture.evidence_ids[0]),
+                            "owner": value.get(
+                                "component",
+                                value.get("component_id", capture.source_refs[0].component_id),
+                            ),
+                            "complete": capture.status == "ok" and not capture.truncated,
+                            "fact": value,
+                        }
+                    )
+        if len(self.data) > 4096:
+            raise reject("catalog_size")
+
+    def resolve(self, reference: Any) -> dict[str, Any]:
+        if type(reference) is not int or not 0 <= reference < len(self.data):
+            raise reject("unknown_fact_reference")
+        return self.data[reference]
+
+    def model_view(self, context: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+        aliases: dict[str, str] = {}
+
+        def encode(value: Any) -> Any:
+            if isinstance(value, str):
+                if IDENTIFIER.fullmatch(value):
+                    return aliases.setdefault(value, f"~id{len(aliases)}")
+                return "~" + value if value.startswith("~") else value
+            if isinstance(value, list):
+                return [encode(item) for item in value]
+            if isinstance(value, dict):
+                return {key: encode(value[key]) for key in sorted(value)}
+            return value
+
+        choices = self.observations(context or {})
+        return list(
+            encode(
+                [
+                    {
+                        "ref": row["ref"],
+                        "owner": row["owner"],
+                        "complete": row["complete"],
+                        "scope": (
+                            "signal_window"
+                            if row["fact"].get("pipeline_run_id")
+                            == (context or {})
+                            .get("signal", {})
+                            .get("metric_source_ids", {})
+                            .get("pipeline_run_id")
+                            and row["fact"].get("pipeline_run_id") is not None
+                            else "other_window"
+                            if row["fact"].get("pipeline_run_id") is not None
+                            else "context"
+                        ),
+                        "data": row["fact"],
+                        "choices": [
+                            value["field"] + " " + value["test"]
+                            for value in choices.values()
+                            if value["fact"] == row["ref"] and value["test"] != "time"
+                        ],
+                        "times": [
+                            value["field"]
+                            for value in choices.values()
+                            if value["fact"] == row["ref"] and value["test"] == "time"
+                        ],
+                    }
+                    for row in self.data
+                ]
+            )
+        )
+
+    def record_id(self, row: dict[str, Any]) -> str:
+        value = row["fact"].get(IDENTITIES.get(row["fact"]["kind"], ""))
+        if not isinstance(value, str):
+            raise reject("record_identity_missing")
+        return value
+
+    def observations(self, context: dict[str, Any]) -> dict[str, dict[str, Any]]:
+        """Enumerate supported mechanical bindings, including opposing metric comparisons."""
+        choices: dict[str, dict[str, Any]] = {}
+        for row in self.data:
+            fact = row["fact"]
+            options: list[tuple[str, str]] = []
+            kind = fact["kind"]
+            if row["owner"] is None:
+                continue
+            fields = set(EXACT_FIELDS.get(kind, {}))
+            if kind in ("count", "run", "quality"):
+                fields.update(COUNT_FIELDS)
+            options.extend((field, "observed") for field in sorted(fields & fact.keys()))
+            if kind == "metric":
+                options.extend(
+                    ("value", test)
+                    for test in (
+                        "above_baseline",
+                        "below_baseline",
+                        "above_threshold",
+                        "below_threshold",
+                    )
+                )
+            if kind in ("count", "quality"):
+                options.extend((test, test) for test in ("ratio", "delta"))
+            for field, test in options:
+                try:
+                    selected = FactSelection(
+                        kind="mechanism",
+                        fact=row["ref"],
+                        field=field,
+                        test=test,
+                        relation="context",
+                        reason="Mechanical observation binding",
+                    )
+                    self.claim(selected, context)
+                except (DraftRejected, ValidationError):
+                    continue
+                choices[f"o{len(choices)}"] = {"fact": row["ref"], "field": field, "test": test}
+            for field in sorted(TIME_FIELDS & fact.keys()):
+                try:
+                    operand = self.operand(row, field)
+                    if operand["value"] is None:
+                        continue
+                except DraftRejected:
+                    continue
+                choices[f"o{len(choices)}"] = {"fact": row["ref"], "field": field, "test": "time"}
+        return choices
+
+    def operand(self, row: dict[str, Any], field: str) -> dict[str, Any]:
+        fact = row["fact"]
+        if field not in fact or isinstance(fact[field], (dict, list)):
+            raise reject("unsupported_operand")
+        # Existing verifier operands require an unambiguous identity within the cited capture.
+        matches = [
+            r
+            for r in self.data
+            if r["capture"] == row["capture"]
+            and self.record_id(r) == self.record_id(row)
+            and field in r["fact"]
+        ]
+        if len(matches) != 1:
+            raise reject("ambiguous_operand")
+        return {"record_id": self.record_id(row), "field": field, "value": fact[field]}
+
+    def claim(self, selected: FactSelection, context: dict[str, Any]) -> dict[str, Any]:
+        row = self.resolve(selected.fact)
+        fact, field = row["fact"], selected.field
+        kind = fact["kind"]
+        obj: dict[str, Any] = {"record_id": self.record_id(row), "field": field}
+        refs = [row["evidence_id"]]
+        predicate: str | None
+        if selected.test == "precedes":
+            other = self.resolve(selected.other_fact)
+            if field not in TIME_FIELDS or selected.other_field not in TIME_FIELDS:
+                raise reject("unsupported_time_field")
+            operands = [self.operand(row, field), self.operand(other, selected.other_field)]
+            obj.update(
+                value=operands[0]["value"], comparison_value=operands[1]["value"], operands=operands
+            )
+            refs.append(other["evidence_id"])
+            predicate = "precedes"
+        else:
+            if selected.other_fact is not None or selected.other_field is not None:
+                raise reject("unexpected_secondary_reference")
+            if selected.test in (
+                "above_baseline",
+                "below_baseline",
+                "above_threshold",
+                "below_threshold",
+            ):
+                signal = context.get("signal", {})
+                if kind != "metric" or field not in ("value", fact.get("name")):
+                    raise reject("unbound_metric_baseline")
+                if selected.test.endswith("baseline"):
+                    if fact.get("metric_id") != signal.get("metric_source_ids", {}).get(
+                        "metric_id"
+                    ):
+                        raise reject("unbound_metric_baseline")
+                    baseline = context.get("diagnostic_baseline", signal.get("baseline"))
+                else:
+                    thresholds = context.get("diagnostic_thresholds", signal.get("thresholds", {}))
+                    baseline = thresholds.get(THRESHOLD_FIELDS.get(fact["name"]))
+                if isinstance(baseline, bool) or baseline is None:
+                    raise reject("missing_metric_baseline")
+                try:
+                    baseline = float(baseline)
+                except (ValueError, TypeError):
+                    raise reject("missing_metric_baseline") from None
+                if not math.isfinite(baseline):
+                    raise reject("missing_metric_baseline")
+                obj.update(value=fact["value"], comparison_value=baseline)
+                if fact["denominator"] is not None:
+                    obj["operands"] = [self.operand(row, f) for f in ("numerator", "denominator")]
+                predicate = "metric_gt" if selected.test.startswith("above") else "metric_lt"
+            elif selected.test in ("ratio", "delta"):
+                if kind not in ("count", "quality") or field != selected.test:
+                    raise reject("unsupported_arithmetic")
+                fields = (
+                    ("violations", "total")
+                    if kind == "quality"
+                    else ("downstream_count", "upstream_count")
+                )
+                operands = [self.operand(row, f) for f in fields]
+                left, right = (item["value"] for item in operands)
+                if (
+                    type(left) not in (int, float)
+                    or type(right) not in (int, float)
+                    or (selected.test == "ratio" and right == 0)
+                ):
+                    raise reject("unavailable_arithmetic")
+                obj.update(
+                    value=left / right if selected.test == "ratio" else left - right,
+                    operands=operands,
+                )
+                predicate = "count_" + selected.test
+            else:
+                predicate = EXACT_FIELDS.get(kind, {}).get(field)
+                if (
+                    predicate is None
+                    and kind in ("count", "run", "quality")
+                    and field in COUNT_FIELDS
+                    and field in fact
+                ):
+                    predicate = "count_equal"
+                if predicate is None or field not in fact or isinstance(fact[field], (list, dict)):
+                    raise reject("unsupported_observation")
+                obj["value"] = fact[field]
+        return Claim.model_validate(
+            {
+                "kind": selected.kind,
+                "subject": row["owner"],
+                "predicate": predicate,
+                "object": obj,
+                "relation": selected.relation,
+                "evidence_ids": list(dict.fromkeys(refs)),
+                "statement": selected.reason,
+            }
+        ).model_dump(mode="json")
+
+
+def translate(proposal: DiagnosticProposal, catalog: FactCatalog, context: dict[str, Any]) -> Draft:
+    choices = catalog.observations(context)
+    candidates = []
+    proposals = (
+        [proposal.hypotheses.leading, proposal.hypotheses.rival]
+        if proposal.hypotheses is not None
+        else []
+    )
+    for index, proposed in enumerate(proposals):
+        origin = catalog.resolve(proposed.origin)
+        claims, selected_facts = [], set()
+        for kind, selections in proposed.claims.model_dump().items():
+            for selected in selections:
+                if kind == "temporal":
+                    cause, effect = selected["cause"], selected["effect"]
+                    for ref in (cause, effect):
+                        if (
+                            dict(fact=ref["fact"], field=ref["time"], test="time")
+                            not in choices.values()
+                        ):
+                            raise reject("explicit_time_pair_required")
+                    values = dict(
+                        fact=cause["fact"],
+                        field=cause["time"],
+                        test="precedes",
+                        other_fact=effect["fact"],
+                        other_field=effect["time"],
+                    )
+                else:
+                    matches = [
+                        value
+                        for value in choices.values()
+                        if value["fact"] == selected["fact"]
+                        and value["test"] != "time"
+                        and value["field"] + " " + value["test"] == selected["observation"]
+                    ]
+                    if len(matches) != 1:
+                        raise reject("unknown_observation_reference")
+                    values = dict(matches[0])
+                selected_facts.add(values["fact"])
+                values.update(kind=kind, relation=selected["relation"], reason=selected["reason"])
+                claims.append(catalog.claim(FactSelection.model_validate(values), context))
+        if origin["owner"] is None or proposed.origin not in selected_facts:
+            raise reject("unbound_causal_origin")
+        candidates.append(
+            {
+                "candidate_key": f"h{index + 1}",
+                "component_id": origin["owner"],
+                "mechanism_code": proposed.mechanism,
+                "statement": proposed.reason,
+                "status": proposed.status,
+                "missing_items": proposed.missing,
+                "claims": claims,
+            }
+        )
+    edges = []
+    if len(set(proposal.depends_on_edges)) != len(proposal.depends_on_edges):
+        raise reject("ambiguous_dependency_reference")
+    for reference in proposal.depends_on_edges:
+        row = catalog.resolve(reference)
+        fact = row["fact"]
+        if fact["kind"] != "edge":
+            raise reject("unsupported_dependency_reference")
+        edges.append(
+            {
+                "from_component": fact["upstream_id"],
+                "to_component": fact["downstream_id"],
+                "relation": "depends_on",
+                "evidence_ids": [row["evidence_id"]],
+            }
+        )
+    try:
+        return Draft.model_validate(
+            {
+                "schema_version": "draft-2",
+                "outcome": proposal.outcome,
+                "summary": proposal.summary,
+                "candidates": candidates,
+                "causal_edges": edges,
+                "missing_evidence": proposal.missing_evidence,
+                "limitations": proposal.limitations,
+            }
+        )
+    except ValidationError as error:
+        from custodian.agent.contracts import schema_issues
+
+        raise DraftRejected(schema_issues(error)) from None

@@ -1,5 +1,46 @@
 # Phase 04 acceptance report
 
+## Reference-interface remediation checkpoint, 22 December 2026
+
+**PARTIAL.** The model-facing proposal is separate from internal draft-2. The host
+assigns candidate IDs and binds explicitly selected fact/observation references to
+captured identities, operands, ownership, timestamps and dependency edges. Leading
+and rival hypotheses remain model-selected. Missing or unsupported references fail
+closed. Original public outputs, translation results and immutable policy/provenance
+are retained in the append-only audit ledger and export. Gemini retains its existing
+contract. The independent verifier, confidence policy and investigation limits are unchanged.
+
+Genuine Groq T02 `6c5f413e-259c-4a99-b392-e4c803142575` remains inconclusive at
+0/100 after eight tools and two operations in 62.983 seconds. The first proposal
+identified the source contract change, but its dependency-failure rival claimed a run
+status and timestamp from a graph edge. Translation rejected that absent support.
+The repair made the required rival null and Groq returned HTTP 400. No complete
+internal draft or selected diagnosis exists. Measured usage is 4,875 input and 1,193
+output tokens. Unknown repair usage remains conservatively reserved.
+
+Independent reader queries confirm a producer manifest change from string status /
+contract version 1 to object status / version 2 against the unchanged validator
+contract. The affected population contains 90 source rows, 90 rejections and zero
+normalized output. Three preceding fresh healthy windows, retention and storage
+headroom passed preflight. All fifteen source-view checksums match across execution.
+
+Qualification covers 120 focused unit cases, three isolated PostgreSQL cases, lint,
+types, contract and secret checks, and the actual desktop/mobile report projection.
+Representative offline responses over two retained genuine T02 evidence sets reach
+100/100. These fixtures are separate from live acceptance. Retained genuine T01 still
+replays at 100/100 and historical exports are unchanged. API JSON, readable report,
+trace and export accurately project the inconclusive result.
+
+Seven additional external operations were used, bringing the aggregate to 14/15.
+The one remaining operation is below the unchanged three-request admission floor.
+All three demo reserves, original phase tags, scorer/plan and gap proposal are
+preserved. The continuation remains PAUSED. Private execution artifacts are retained
+under `.local/diagnostic-interface/`. Exact-commit CI and the release identity are
+recorded by the annotated `post-g05-diagnostic-interface-partial` tag.
+
+A genuine selected T02 and independent Member 2 L09, Member 3 L12 and owner L13
+reviews remain mandatory. No complete G04 acceptance is claimed.
+
 ## Final bounded v16 checkpoint, 22 December 2026
 
 **PARTIAL.** Genuine T02 `82ec1727-59ea-4707-a0ed-7afc3f936387` collected eight tools

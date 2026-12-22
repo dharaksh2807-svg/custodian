@@ -193,6 +193,11 @@ class Metadata:
                     "verification_policy": verification_policy(),
                 }
             )
+            from custodian.agent.diagnostic import policy as diagnostic_policy
+
+            context["diagnostic_thresholds"] = safe_json(signal["basis"].get("config", {}))
+            context["diagnostic_baseline"] = safe_json(signal["basis"].get("baseline"))
+            context["diagnostic_policy"] = diagnostic_policy()
             job = uuid4()
             live_provider = (
                 execution.provider_id if self.settings.provider_mode == "live" else "mock"
@@ -355,9 +360,7 @@ class Metadata:
             if changed:
                 self.event(conn, job, "cancel_requested", {})
 
-    def record_provider_transition(
-        self, job: UUID, transition: dict[str, Any]
-    ) -> None:
+    def record_provider_transition(self, job: UUID, transition: dict[str, Any]) -> None:
         """Persist at most one bounded provider transition while the job is running."""
         safe_transition = sanitize(safe_json(transition))
         with self.connect() as conn:
@@ -518,6 +521,96 @@ class Metadata:
                 (job, draft["schema_version"], code, Jsonb(draft), Jsonb(claims)),
             )
 
+    def record_model_diagnostic(
+        self,
+        job: UUID,
+        request: UUID,
+        raw: str,
+        catalog: list[dict[str, Any]],
+        draft: dict[str, Any] | None,
+        errors: list[dict[str, Any]],
+        bindings: dict[str, dict[str, Any]] | None = None,
+    ) -> None:
+        """Preserve model output and translation in the existing append-only audit ledger."""
+        import hashlib
+        import json
+
+        from custodian.agent.diagnostic import policy as diagnostic_policy
+        from custodian.agent.tools import canonical
+        from custodian.logging_utils import redact_text
+        from custodian.security import mask
+
+        def redact_keys(value: Any) -> Any:
+            if isinstance(value, dict):
+                return {redact_text(key): redact_keys(item) for key, item in value.items()}
+            if isinstance(value, list):
+                return [redact_keys(item) for item in value]
+            return value
+
+        try:
+            if len(raw.encode()) > 24000:
+                raise ValueError("diagnostic_output_size")
+            parsed = json.loads(raw)
+            original = redact_keys(mask(parsed))
+            # Validate finite JSON before choosing a representation for persistence.
+            safe_text = canonical(original)
+            verbatim = original == parsed and redact_text(raw) == raw
+            model_text = raw if verbatim else safe_text
+        except (ValueError, TypeError, RecursionError):
+            original = {"invalid_json_sha256": hashlib.sha256(raw.encode()).hexdigest()}
+            model_text, verbatim = None, False
+        details = {
+            "investigation_id": str(job),
+            "request_id": str(request),
+            "policy": diagnostic_policy(),
+            "model_output": original,
+            "model_text": model_text,
+            "model_text_is_verbatim": verbatim,
+            "original_text_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+            "sanitization": "recursive_secret_and_pii_mask_v1",
+            "catalog": catalog,
+            "observation_bindings": bindings or {},
+            "translated_draft": draft,
+            "errors": errors,
+            "translated_draft_sha256": hashlib.sha256(canonical(draft).encode()).hexdigest(),
+        }
+        details = mask(details)
+        details["provenance_sha256"] = hashlib.sha256(canonical(details).encode()).hexdigest()
+        if len(canonical(details).encode()) > 250000:
+            raise InvestigationError("diagnostic_provenance_size")
+        with self.connect() as conn:
+            owner = conn.execute(
+                "SELECT q.request_id,j.state,j.context FROM app.provider_requests q "
+                "JOIN app.investigations j USING(investigation_id) "
+                "WHERE q.request_id=%s AND q.investigation_id=%s FOR UPDATE OF j",
+                (request, job),
+            ).fetchone()
+            if not owner or owner["state"] != "running":
+                raise InvestigationError("diagnostic_request_scope")
+            if owner["context"].get("diagnostic_policy") != details["policy"]:
+                raise InvestigationError("diagnostic_policy_changed")
+            prior = conn.execute(
+                "SELECT details FROM app.audit_events WHERE investigation_id=%s "
+                "AND action='model_diagnostic' AND target=%s",
+                (job, str(request)),
+            ).fetchone()
+            if prior:
+                if prior["details"] != details:
+                    raise InvestigationError("diagnostic_record_immutable")
+                return
+            allowed = conn.execute(
+                "SELECT evidence_id,call_id FROM app.evidence WHERE investigation_id=%s", (job,)
+            ).fetchall()
+            pairs = {(str(row["evidence_id"]), str(row["call_id"])) for row in allowed}
+            if any((row["evidence_id"], row["capture"]) not in pairs for row in catalog):
+                raise InvestigationError("diagnostic_evidence_scope")
+            conn.execute(
+                """INSERT INTO app.audit_events
+                (occurred_at,action,actor_type,investigation_id,target,outcome,details)
+                VALUES(clock_timestamp(),'model_diagnostic','agent',%s,%s,%s,%s)""",
+                (job, str(request), "rejected" if errors else "translated", Jsonb(details)),
+            )
+
     @staticmethod
     def _insert_verification(
         conn: psycopg.Connection[dict[str, Any]], job: UUID, verification: VerificationResult
@@ -635,4 +728,22 @@ class Metadata:
                 or digest(record["result"]) != record["result_sha256"]
             ):
                 raise InvestigationError("verification_integrity")
+        with self.connect() as conn:
+            conn.read_only = True
+            diagnostics = safe_json(
+                conn.execute(
+                    """SELECT audit_id,occurred_at,target,outcome,details FROM app.audit_events
+                WHERE investigation_id=%s AND action='model_diagnostic' ORDER BY audit_id""",
+                    (job,),
+                ).fetchall()
+            )
+        if diagnostics:
+            for row in diagnostics:
+                details = row["details"]
+                body = {key: value for key, value in details.items() if key != "provenance_sha256"}
+                if digest(body) != details["provenance_sha256"]:
+                    raise InvestigationError("diagnostic_provenance_integrity")
+                if digest(details["translated_draft"]) != details["translated_draft_sha256"]:
+                    raise InvestigationError("diagnostic_translation_integrity")
+            result["model_diagnostics"] = diagnostics
         return result

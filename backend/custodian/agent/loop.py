@@ -14,9 +14,12 @@ from datetime import UTC, datetime
 from typing import Any, TypeVar
 from uuid import UUID
 
+from pydantic import ValidationError
+
 from custodian.agent.budget import Budget, BudgetStop
 from custodian.agent.contracts import (
     RULES,
+    DiagnosticProposal,
     Draft,
     DraftRejected,
     inconclusive,
@@ -33,7 +36,7 @@ from custodian.agent.framework import (
     request_key,
     validate_policy,
 )
-from custodian.agent.prompts import synthesis_prompt, system_prompt
+from custodian.agent.prompts import diagnostic_prompt, synthesis_prompt, system_prompt
 from custodian.agent.provider import (
     FunctionRequest,
     InvestigationProvider,
@@ -169,7 +172,14 @@ def synthesis_packet(
     prompt_context = {
         k: v
         for k, v in context.items()
-        if k not in ("verification_policy", "investigation_policy")
+        if k
+        not in (
+            "verification_policy",
+            "investigation_policy",
+            "diagnostic_policy",
+            "diagnostic_thresholds",
+            "diagnostic_baseline",
+        )
     }
     if not include_tool_catalog:
         # Final synthesis has no tools. Their catalogs stay in gathering and the
@@ -410,9 +420,7 @@ class InvestigationLoop:
             getattr(active_provider, "model_id", None)
             or job.get("model_id")
             or self.settings.model_for_provider(
-                active_provider_id
-                if active_provider_id in ("gemini", "grok", "groq")
-                else "gemini"
+                active_provider_id if active_provider_id in ("gemini", "grok", "groq") else "gemini"
             )
         )
         transition_used = False
@@ -543,6 +551,24 @@ class InvestigationLoop:
                         include_tool_catalog=False,
                     )
                 )
+                reference_contract = bool(
+                    job["context"].get("diagnostic_policy")
+                    and getattr(active_provider, "diagnostic_contract", False)
+                )
+                if reference_contract:
+                    from custodian.agent.diagnostic import packet
+                    from custodian.agent.diagnostic import policy as diagnostic_policy
+
+                    if job["context"]["diagnostic_policy"] != diagnostic_policy():
+                        raise BudgetStop("diagnostic_policy_changed")
+                    synthesis_input = active_provider.user(
+                        packet(
+                            collection_context(job["context"], captures),
+                            captures,
+                            hypotheses,
+                            repair_errors,
+                        )
+                    )
                 if (
                     not synthesizing
                     and captures
@@ -648,7 +674,11 @@ class InvestigationLoop:
                 request_system = system
                 if final:
                     request_contents = [synthesis_input]
-                    request_system = final_system
+                    request_system = (
+                        diagnostic_prompt(self.settings.synthesis_max_output_tokens)
+                        if reference_contract
+                        else final_system
+                    )
                 output_tokens = (
                     self.settings.synthesis_max_output_tokens
                     if final
@@ -830,6 +860,26 @@ class InvestigationLoop:
                         },
                         usage_kind="unknown",
                     )
+                    if final and reference_contract and error.diagnostic_output is not None:
+                        from custodian.agent.diagnostic import FactCatalog
+
+                        failed_catalog = FactCatalog(captures)
+                        self.meta.record_model_diagnostic(
+                            identity,
+                            request,
+                            error.diagnostic_output,
+                            failed_catalog.data,
+                            None,
+                            [
+                                issue(
+                                    "provider_schema",
+                                    error.code,
+                                    [],
+                                    "Provider rejected the proposal.",
+                                )
+                            ],
+                            bindings=failed_catalog.observations(job["context"]),
+                        )
                     fb = self.fallback_provider
                     fb_id = getattr(fb, "provider_id", None) if fb is not None else None
                     fb_model = getattr(fb, "model_id", None) if fb is not None else None
@@ -979,6 +1029,11 @@ class InvestigationLoop:
                     # Readiness/hypotheses are untrusted text, never a final diagnosis.
                     synthesizing = True
                     continue
+                if reference_contract:
+                    from custodian.agent.diagnostic import FactCatalog, translate
+
+                    catalog = FactCatalog(captures)
+                translated = None
                 try:
                     if turn.finish_reason.endswith("MAX_TOKENS"):
                         raise DraftRejected(
@@ -991,12 +1046,50 @@ class InvestigationLoop:
                                 )
                             ]
                         )
+                    raw_draft = turn.text
+                    if reference_contract:
+                        if len(turn.text.encode()) > 24000:
+                            raise DraftRejected(
+                                [
+                                    issue(
+                                        "diagnostic_contract",
+                                        "proposal_size",
+                                        [],
+                                        "Maximum proposal size is 24000 UTF-8 bytes.",
+                                    )
+                                ]
+                            )
+                        try:
+                            proposal = DiagnosticProposal.model_validate_json(turn.text)
+                            translated = translate(proposal, catalog, job["context"])
+                        except ValidationError:
+                            raise DraftRejected(
+                                [
+                                    issue(
+                                        "diagnostic_contract",
+                                        "invalid_proposal",
+                                        [],
+                                        "Return the proposal schema using fact_catalog integers.",
+                                    )
+                                ]
+                            ) from None
+                        raw_draft = translated.model_dump_json()
                     draft, claims = validate_draft(
-                        turn.text,
+                        raw_draft,
                         evidence,
                         foreign_evidence=lambda refs: self.meta.foreign_evidence(identity, refs),
                     )
                 except DraftRejected as error:
+                    if reference_contract:
+                        self.meta.record_model_diagnostic(
+                            identity,
+                            request,
+                            turn.text,
+                            catalog.data,
+                            translated.model_dump(mode="json") if translated is not None else None,
+                            error.issues,
+                            bindings=catalog.observations(job["context"]),
+                        )
                     repair_errors = error.issues
                     self.meta.trace(
                         identity,
@@ -1012,6 +1105,16 @@ class InvestigationLoop:
                     repair_used = True
                     # Do not repeat arbitrary provider output or validation input in prompts/audit.
                     continue
+                if reference_contract:
+                    self.meta.record_model_diagnostic(
+                        identity,
+                        request,
+                        turn.text,
+                        catalog.data,
+                        draft.model_dump(mode="json"),
+                        [],
+                        bindings=catalog.observations(job["context"]),
+                    )
                 state = "draft_complete" if draft.outcome == "candidate" else "inconclusive"
                 await self.guarded(
                     self.complete(
