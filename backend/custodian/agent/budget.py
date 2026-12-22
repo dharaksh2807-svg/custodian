@@ -84,6 +84,8 @@ class Budget:
             count(*) FILTER(WHERE q.requested_at>=%(day_start)s
                 AND q.execution_class='legacy_shared') AS legacy_shared_requests,
             count(*) FILTER(WHERE q.requested_at>clock_timestamp()-interval '60 seconds') AS rpm,
+            coalesce(sum(coalesce(r.total_tokens,q.input_reserved+q.output_reserved))
+                FILTER(WHERE q.requested_at>=%(day_start)s),0) AS tpd,
             extract(epoch FROM (
                 min(q.requested_at) FILTER(
                     WHERE q.requested_at>clock_timestamp()-interval '60 seconds')
@@ -163,9 +165,10 @@ class Budget:
             "rpm_cap": min(caps["rpm_cap"], policy["rpm"]) if policy else caps["rpm_cap"],
             "tpm_cap": min(caps["tpm_cap"], policy["tpm"]) if policy else caps["tpm_cap"],
             "metadata_counts_toward_quota": metadata_counted,
-            "paid_authorized": True
-            if target_provider == "gemini"
-            else self.settings.xai_paid_authorized,
+            "paid_authorized": (
+                self.settings.xai_paid_authorized if target_provider == "grok" else True
+            ),
+            "tpd_cap": self.settings.groq_tpd_cap if target_provider == "groq" else None,
         }
 
     def summary(
@@ -208,14 +211,14 @@ class Budget:
             else self.settings.max_output_tokens
         )
         output_reserved = generation_output if operation == "generate" else 0
+        target_provider: LiveProviderId = provider_id or self.execution.provider_id
         reserved_input = (
             input_estimate
-            if counted
+            if counted or (target_provider == "groq" and operation == "generate")
             else (
                 self.settings.max_context_tokens if operation in ("generate", "count_tokens") else 0
             )
         )
-        target_provider: LiveProviderId = provider_id or self.execution.provider_id
         self.execution.authorize(self.meta)
         with self.meta.connect() as conn:
             conn.execute("SELECT pg_advisory_xact_lock(%s)", (QUOTA_LOCK,))
@@ -255,11 +258,17 @@ class Budget:
                     raise BudgetStop("paid_provider_not_authorized")
                 if operation == "generate":
                     expected_available = (
-                        f"xai/{model}" if target_provider == "grok" else f"models/{model}"
+                        f"xai/{model}"
+                        if target_provider == "grok"
+                        else f"groq/{model}"
+                        if target_provider == "groq"
+                        else f"models/{model}"
                     )
                     allowed_scopes = (
                         (request_scope, "xai-unverified")
                         if target_provider == "grok"
+                        else (request_scope, "groq-unverified")
+                        if target_provider == "groq"
                         else (request_scope, "legacy-unverified")
                     )
                     verified = conn.execute(
@@ -323,6 +332,12 @@ class Budget:
                         if reserved_input <= capacity["tpm_cap"]
                         else None,
                     )
+                if (
+                    target_provider == "groq"
+                    and capacity["tpd_cap"] is not None
+                    and capacity["tpd"] + reserved_input + output_reserved > capacity["tpd_cap"]
+                ):
+                    raise BudgetStop("tpd_budget")
             request = uuid4()
             req_usage_kind: UsageKind = (
                 "estimated" if operation in ("generate", "count_tokens") else "unknown"
@@ -482,6 +497,9 @@ class Budget:
         target_model = model_id or self.settings.model_for_provider(provider_id)
         if provider_id == "grok":
             if name != f"xai/{target_model}" or "responses" not in actions:
+                raise BudgetStop("model_verification_failed")
+        elif provider_id == "groq":
+            if name != f"groq/{target_model}" or "chat_completions" not in actions:
                 raise BudgetStop("model_verification_failed")
         else:
             if name != "models/" + target_model or "generateContent" not in actions:

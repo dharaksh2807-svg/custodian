@@ -13,6 +13,7 @@ from custodian.agent.budget import Budget
 from custodian.agent.credentials import profile_status, selected_credential
 from custodian.agent.execution import Execution, record_quota_snapshot
 from custodian.agent.grok_provider import GrokLiveProvider
+from custodian.agent.groq_provider import GroqLiveProvider
 from custodian.agent.provider import GeminiLiveProvider
 from custodian.config import Settings
 from custodian.db.metadata import Metadata
@@ -48,8 +49,8 @@ def main() -> int:
         choices=["production", "owner_development", "protected_demo"],
         default="production",
     )
-    parser.add_argument("--provider", choices=["gemini", "grok"], default=None)
-    parser.add_argument("--fallback-provider", choices=["gemini", "grok"], default=None)
+    parser.add_argument("--provider", choices=["gemini", "grok", "groq"], default=None)
+    parser.add_argument("--fallback-provider", choices=["gemini", "grok", "groq"], default=None)
     parser.add_argument(
         "--allow-fallback",
         action="store_true",
@@ -111,6 +112,10 @@ def main() -> int:
                 grok = GrokLiveProvider(settings, execution)
                 verified = grok.verify_configured_model(settings.provider_request_timeout_sec)
                 result = verified | {"quota": budget.summary(provider_id="grok")}
+            elif target_provider == "groq":
+                groq = GroqLiveProvider(settings, execution)
+                verified = groq.verify_configured_model(settings.provider_request_timeout_sec)
+                result = verified | {"quota": budget.summary(provider_id="groq")}
             else:
                 request = budget.reserve(
                     None,

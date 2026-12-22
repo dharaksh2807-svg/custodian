@@ -888,6 +888,19 @@ def data_sources(settings: SettingsDep) -> dict[str, Any]:
                             "supports_token_count": False,
                             "supports_json_schema": True,
                         },
+                        {
+                            "provider_id": "groq",
+                            "model": settings.groq_model,
+                            "configured": settings.is_provider_configured("groq"),
+                            "paid_authorized": True,
+                            "billing_mode": "free_tier",
+                            "daily_request_cap": settings.groq_daily_cap,
+                            "demo_reserve": settings.groq_demo_reserve,
+                            "rpm_cap": settings.groq_rpm_cap,
+                            "tpm_cap": settings.groq_tpm_cap,
+                            "supports_token_count": False,
+                            "supports_json_schema": True,
+                        },
                     ],
                     "auto_monitoring_enabled": bool(
                         settings.app_env in {"local", "demo"}

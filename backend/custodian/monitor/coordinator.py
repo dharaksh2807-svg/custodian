@@ -67,7 +67,7 @@ async def run_once(
         if (
             fallback is None
             and claimed.get("fallback_enabled")
-            and claimed.get("fallback_provider") in ("gemini", "grok")
+            and claimed.get("fallback_provider") in ("gemini", "grok", "groq")
             and settings.provider_mode == "live"
         ):
             fb_id = claimed["fallback_provider"]

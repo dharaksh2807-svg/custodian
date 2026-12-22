@@ -464,6 +464,7 @@ class ProviderTurn:
     cost_usd: float | None = None
     cost_source: CostSource | None = None
     output_tokens_include_reasoning: bool = False
+    rate_limit_headers: dict[str, str] = field(default_factory=dict)
 
 
 class InvestigationProvider(Protocol):
@@ -745,6 +746,10 @@ def build_investigation_provider(
 ) -> InvestigationProvider:
     """Extensible factory creating the authorized provider adapter."""
     target = provider_id or (execution.provider_id if execution else settings.default_provider)
+    if target == "groq":
+        from custodian.agent.groq_provider import GroqInvestigationProvider
+
+        return GroqInvestigationProvider(settings, execution)
     if target == "grok":
         from custodian.agent.grok_provider import GrokInvestigationProvider
 

@@ -83,7 +83,7 @@ def test_fresh_schema_and_repeat_migration() -> None:
         assert conn.execute("SELECT count(*) FROM pg_tables WHERE schemaname='app'").fetchone() == (
             21,
         )
-        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (12,)
+        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (13,)
 
 
 def test_checksum_and_inconsistent_history(tmp_path: Path) -> None:

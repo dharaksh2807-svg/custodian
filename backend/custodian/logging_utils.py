@@ -28,6 +28,7 @@ _SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(?i)bearer\s+[a-z0-9._~+/-]+=*"),
     re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
     re.compile(r"(AIza[0-9A-Za-z\-_]{20,})"),
+    re.compile(r"(gsk_[0-9A-Za-z\-_]{16,})"),
     re.compile(r"(xai-[0-9A-Za-z\-_]{16,})"),
     re.compile(r"(gh[pousr]_[0-9A-Za-z]{20,})"),
     re.compile(r"(sk-[0-9A-Za-z\-_]{16,})"),

@@ -11,8 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Literal
 
-ProviderId = Literal["gemini", "grok", "mock"]
-LiveProviderId = Literal["gemini", "grok"]
+ProviderId = Literal["gemini", "grok", "groq", "mock"]
+LiveProviderId = Literal["gemini", "grok", "groq"]
 UsageKind = Literal["measured", "estimated", "unknown"]
 CostSource = Literal["provider_reported", "estimated_list_price", "free_tier", "unknown"]
 ErrorCategory = Literal[
@@ -29,13 +29,29 @@ ErrorCategory = Literal[
 ]
 
 PROVIDER_POLICY_VERSION = "dual-provider-v1"
-SUPPORTED_LIVE_PROVIDERS: tuple[LiveProviderId, ...] = ("gemini", "grok")
+SUPPORTED_LIVE_PROVIDERS: tuple[LiveProviderId, ...] = ("gemini", "grok", "groq")
 ALLOWED_XAI_BASE_URLS: frozenset[str] = frozenset(
     {
         "https://api.x.ai/v1",
         "https://us.api.x.ai/v1",
     }
 )
+ALLOWED_GROQ_BASE_URLS: frozenset[str] = frozenset(
+    {
+        "https://api.groq.com/openai/v1",
+    }
+)
+# Official Groq list prices (USD per 1M tokens) for Developer plan reference only.
+# Source: https://console.groq.com/docs/models.md (verified December 2026).
+# Free tier requests are billed $0; exact org tier is attested in quota snapshot.
+GROQ_MODEL_PRICING_PER_1M: dict[str, dict[str, float]] = {
+    "openai/gpt-oss-120b": {"input": 0.15, "output": 0.60},
+    "openai/gpt-oss-20b": {"input": 0.075, "output": 0.30},
+}
+GROQ_MODELS_NO_PARALLEL_TOOLS: frozenset[str] = frozenset(
+    {"openai/gpt-oss-120b", "openai/gpt-oss-20b", "openai/gpt-oss-safeguard-20b"}
+)
+GROQ_MODELS_ALLOWING_NONE_REASONING: frozenset[str] = frozenset({"qwen/qwen3.8-27b"})
 USD_TICKS_PER_DOLLAR = 10_000_000_000
 MAX_PROVIDER_TRANSITIONS = 1
 
@@ -166,6 +182,27 @@ def estimate_xai_worst_case_usd(
     return cost if source == "estimated_list_price" else None
 
 
+def groq_model_cost_usd(
+    model_id: str,
+    *,
+    input_tokens: int | None,
+    output_tokens: int | None,
+    free_tier: bool = True,
+) -> tuple[float | None, CostSource]:
+    """Return (cost_usd, cost_source) for Groq usage without fabricating unknowns."""
+    if input_tokens is None or output_tokens is None:
+        return None, "unknown"
+    if free_tier:
+        return 0.0, "free_tier"
+    pricing = GROQ_MODEL_PRICING_PER_1M.get(model_id)
+    if pricing is None:
+        return None, "unknown"
+    cost = (
+        max(0, input_tokens) * pricing["input"] + max(0, output_tokens) * pricing["output"]
+    ) / 1_000_000.0
+    return round(cost, 6), "estimated_list_price"
+
+
 def classify_error_category(
     code: str, status_code: int | None = None
 ) -> tuple[ErrorCategory, bool, bool]:
@@ -178,12 +215,13 @@ def classify_error_category(
         return "rate_limited", True, False
     if status_code in (401, 403) or code in ("auth_error", "paid_provider_not_authorized"):
         return "auth", False, False
-    if status_code in (400, 404, 422) or code in (
+    if status_code in (400, 404, 413, 422) or code in (
         "invalid_tool_name",
         "invalid_tool_args",
         "malformed_function_call",
         "invalid_synthesis_context",
         "model_verification_failed",
+        "context_budget",
     ):
         return "bad_request", False, False
     if code in ("unconfigured", "credential_unavailable", "credential_not_authorized"):
@@ -238,6 +276,8 @@ def summarize_provider_accounting(
                 provider_id = "mock"
             elif model_id.startswith("grok"):
                 provider_id = "grok"
+            elif "/" in model_id or model_id.startswith("llama-"):
+                provider_id = "groq"
             else:
                 provider_id = "gemini"
         bucket = by_provider.setdefault(

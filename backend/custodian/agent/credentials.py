@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 PROFILE_PATTERN = r"^[a-z][a-z0-9_]{0,47}$"
 ProfileName = Annotated[str, Field(pattern=PROFILE_PATTERN)]
-CredentialProviderId = Literal["gemini", "grok"]
+CredentialProviderId = Literal["gemini", "grok", "groq"]
 
 
 def validate_profile_name(name: str) -> str:
@@ -60,12 +60,49 @@ class GrokCredential(BaseModel):
         return bool(value) and not value.startswith(("replace_with_", "PLACEHOLDER"))
 
 
-ProviderCredential = GeminiCredential | GrokCredential
+class GroqCredential(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    name: ProfileName
+    api_key: SecretStr | None = None
+    authorized: bool = Field(default=False, strict=True)
+    enabled: bool = Field(default=True, strict=True)
+    provider: Literal["groq"] = "groq"
+    model: str = "openai/gpt-oss-120b"
+    org_id: str | None = Field(default=None, max_length=64)
+
+    @field_validator("model")
+    @classmethod
+    def validate_model(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned or any(ch.isspace() for ch in cleaned):
+            raise ValueError("groq model must be a non-empty identifier without whitespace")
+        return cleaned
+
+    @property
+    def configured(self) -> bool:
+        value = self.api_key.get_secret_value().strip() if self.api_key else ""
+        return bool(value) and not value.startswith(("replace_with_", "PLACEHOLDER"))
+
+
+ProviderCredential = GeminiCredential | GrokCredential | GroqCredential
 
 
 def credential_registry(
     settings: Settings, provider_id: CredentialProviderId = "gemini"
 ) -> dict[str, ProviderCredential]:
+    if provider_id == "groq":
+        groq_registry: dict[str, ProviderCredential] = {
+            "default": GroqCredential(
+                name="default",
+                api_key=settings.groq_api_key,
+                authorized=True,
+                model=settings.groq_model,
+                org_id=settings.groq_org_id,
+            ),
+        }
+        for groq_profile in settings.groq_credential_profiles:
+            groq_registry[groq_profile.name] = groq_profile
+        return groq_registry
     if provider_id == "grok":
         grok_registry: dict[str, ProviderCredential] = {
             "default": GrokCredential(
@@ -137,7 +174,11 @@ def profile_status(
         execution = Execution.resolve(meta, "owner_development", name, provider_id=provider_id)
         quota = Budget(settings, execution).summary()
         expected_available = (
-            f"xai/{profile.model}" if provider_id == "grok" else f"models/{profile.model}"
+            f"xai/{profile.model}"
+            if provider_id == "grok"
+            else f"groq/{profile.model}"
+            if provider_id == "groq"
+            else f"models/{profile.model}"
         )
         with meta.connect() as conn:
             model_verified = bool(
@@ -147,7 +188,7 @@ def profile_status(
                 WHERE v.model_id=%s AND v.available_name=%s
                 AND q.credential_profile=%s
                 AND (q.provider_id=%s OR (q.provider_id IS NULL AND %s='gemini'))
-                AND q.provider_scope IN (%s,'legacy-unverified','xai-unverified')
+                AND q.provider_scope IN (%s,'legacy-unverified','xai-unverified','groq-unverified')
                 AND v.verified_at>clock_timestamp()-interval '24 hours' LIMIT 1""",
                     (
                         profile.model,
@@ -191,7 +232,7 @@ def profile_status(
                 "enabled": profile.enabled,
                 "authorized": profile.authorized,
                 "paid_authorized": (
-                    True if provider_id == "gemini" else settings.xai_paid_authorized
+                    settings.xai_paid_authorized if provider_id == "grok" else True
                 ),
                 "model_verified": model_verified,
                 "status": state,

@@ -1,0 +1,356 @@
+"""Targeted offline unit tests for GroqCloud (console.groq.com) integration.
+
+Clearly labelled mocked/deterministic tests; NO live Groq requests are issued.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+from custodian.agent.credentials import credential_registry, selected_credential
+from custodian.agent.execution import QuotaSnapshot
+from custodian.agent.groq_provider import (
+    GroqInvestigationProvider,
+    GroqLiveProvider,
+    build_groq_request_body,
+    groq_tools_payload,
+)
+from custodian.agent.provider import (
+    FunctionRequest,
+    ProviderError,
+    build_investigation_provider,
+)
+from custodian.agent.providers import groq_model_cost_usd, summarize_provider_accounting
+from custodian.config import Settings
+from custodian.logging_utils import redact_text
+from pydantic import SecretStr, ValidationError
+
+FAKE_GROQ_KEY = "gsk_" + "FakeOfflineTestGroqKey0123456789abcd"
+
+
+def _groq_settings(**overrides: Any) -> Settings:
+    base: dict[str, Any] = {
+        "_env_file": None,
+        "app_env": "test",
+        "provider_mode": "live",
+        "default_provider": "groq",
+        "groq_api_key": SecretStr(FAKE_GROQ_KEY),
+        "groq_model": "openai/gpt-oss-120b",
+    }
+    base.update(overrides)
+    return Settings(**base)
+
+
+@pytest.mark.unit
+def test_groq_defaults_preserve_gemini_and_keep_grok_disabled() -> None:
+    s = Settings(_env_file=None, app_env="test")
+    assert s.default_provider == "gemini"
+    assert s.xai_paid_authorized is False
+    assert s.provider_fallback_enabled is False
+    assert s.groq_model == "openai/gpt-oss-120b"
+    assert s.groq_tpm_cap == 8000
+    assert s.groq_tpd_cap == 200000
+    assert s.groq_rpm_cap == 5
+    assert s.groq_daily_cap == 12
+    assert s.groq_demo_reserve == 3
+    assert s.groq_reasoning_effort == "low"
+    assert s.groq_response_format == "json_object"
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, groq_base_url="https://evil.example.com/v1")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, groq_daily_cap=13)
+    assert isinstance(
+        build_investigation_provider(_groq_settings(), "groq"), GroqInvestigationProvider
+    )
+
+
+@pytest.mark.unit
+def test_groq_request_serialization_hides_reasoning_and_disables_parallel_for_gpt_oss() -> None:
+    tools = groq_tools_payload()
+    assert len(tools) == 11
+    for tool in tools:
+        assert tool["type"] == "function"
+        assert tool["function"]["parameters"]["type"] == "object"
+
+    gather = build_groq_request_body(
+        model_id="openai/gpt-oss-120b",
+        contents=[{"role": "user", "content": "Investigate"}],
+        system="System",
+        final=False,
+        output_tokens=2000,
+        reasoning_effort="none",  # GPT-OSS does not allow 'none'; clamps to 'low'.
+    )
+    assert gather["reasoning_effort"] == "low"
+    assert gather["reasoning_format"] == "hidden"
+    assert gather["parallel_tool_calls"] is False
+    assert gather["max_completion_tokens"] == 2000
+    assert len(gather["tools"]) == 11
+
+    synth = build_groq_request_body(
+        model_id="openai/gpt-oss-120b",
+        contents=[{"role": "user", "content": "Synthesize"}],
+        system="Synth",
+        final=True,
+        output_tokens=4096,
+        reasoning_effort="low",
+        response_format="json_object",
+    )
+    assert synth["response_format"] == {"type": "json_object"}
+    assert synth["reasoning_format"] == "hidden"
+    assert "tools" not in synth
+
+    qwen = build_groq_request_body(
+        model_id="qwen/qwen3.8-27b",
+        contents=[{"role": "user", "content": "Investigate"}],
+        system="System",
+        final=False,
+        output_tokens=2000,
+        reasoning_effort="none",
+    )
+    assert qwen["reasoning_effort"] == "none"
+    assert qwen["parallel_tool_calls"] is True
+
+
+@pytest.mark.unit
+async def test_groq_tool_call_usage_headers_and_hidden_reasoning() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers["authorization"] == f"Bearer {FAKE_GROQ_KEY}"
+        return httpx.Response(
+            200,
+            headers={
+                "x-ratelimit-remaining-requests": "999",
+                "x-ratelimit-remaining-tokens": "6500",
+                "x-ratelimit-reset-tokens": "10s",
+            },
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "tool_calls",
+                        "message": {
+                            "role": "assistant",
+                            "content": None,
+                            "reasoning": "HIDDEN_PRIVATE_REASONING_TOKEN",
+                            "tool_calls": [
+                                {
+                                    "id": "call_groq_1",
+                                    "type": "function",
+                                    "function": {
+                                        "name": "get_metrics",
+                                        "arguments": '{"component_id":"tracking_mart"}',
+                                    },
+                                }
+                            ],
+                        },
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": 900,
+                    "completion_tokens": 120,
+                    "total_tokens": 1020,
+                    "prompt_tokens_details": {"cached_tokens": 200},
+                    "completion_tokens_details": {"reasoning_tokens": 45},
+                },
+            },
+        )
+
+    provider = GroqInvestigationProvider(
+        _groq_settings(), async_transport=httpx.MockTransport(handler)
+    )
+    turn = await provider.generate(
+        [provider.user("signal")], "system", final=False, timeout=10.0, output_tokens=2000
+    )
+    assert turn.calls == [
+        FunctionRequest(
+            name="get_metrics",
+            arguments={"component_id": "tracking_mart"},
+            provider_call_id="call_groq_1",
+        )
+    ]
+    assert "HIDDEN_PRIVATE_REASONING_TOKEN" not in turn.text
+    assert "reasoning" not in turn.content
+    assert turn.output_tokens_include_reasoning is True
+    assert turn.usage["input_tokens"] == 900
+    assert turn.usage["output_tokens"] == 120
+    assert turn.usage["cached_tokens"] == 200
+    assert turn.usage["reasoning_tokens"] == 45
+    assert turn.cost_usd == 0.0
+    assert turn.cost_source == "free_tier"
+    assert turn.rate_limit_headers["x-ratelimit-remaining-tokens"] == "6500"
+    assert provider.results(turn.calls, [{"ok": True}]) == [
+        {
+            "role": "tool",
+            "tool_call_id": "call_groq_1",
+            "name": "get_metrics",
+            "content": '{"ok":true}',
+        }
+    ]
+
+
+@pytest.mark.unit
+async def test_groq_errors_mask_keys_and_classify_429_413_503() -> None:
+    cases = [
+        (429, "rate_limited", True, False, {"retry-after": "2"}),
+        (413, "context_budget", False, False, {}),
+        (503, "service_unavailable", True, True, {}),
+        (401, "auth_error", False, False, {}),
+        (400, "provider_bad_request", False, False, {}),
+    ]
+    for status, expected_code, retryable, fb_eligible, headers in cases:
+
+        def handler(
+            _request: httpx.Request, code: int = status, hdrs: dict[str, str] = headers
+        ) -> httpx.Response:
+            return httpx.Response(
+                code,
+                headers=hdrs,
+                json={"error": {"message": f"Groq error with {FAKE_GROQ_KEY}"}},
+            )
+
+        provider = GroqInvestigationProvider(
+            _groq_settings(), async_transport=httpx.MockTransport(handler)
+        )
+        with pytest.raises(ProviderError) as exc:
+            await provider.generate(
+                [provider.user("x")], "sys", final=True, timeout=5.0, output_tokens=500
+            )
+        assert exc.value.code == expected_code
+        assert exc.value.retryable is retryable
+        assert exc.value.fallback_eligible is fb_eligible
+        assert FAKE_GROQ_KEY not in exc.value.message
+        assert "[REDACTED]" in exc.value.message
+
+    assert "[REDACTED]" in redact_text(FAKE_GROQ_KEY)
+    assert FAKE_GROQ_KEY not in redact_text(FAKE_GROQ_KEY)
+
+
+@pytest.mark.unit
+def test_groq_smoke_profiles_pricing_and_quota_snapshot() -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if request.method == "GET" and request.url.path.endswith("/models"):
+            return httpx.Response(
+                200, json={"data": [{"id": "openai/gpt-oss-120b"}, {"id": "openai/gpt-oss-20b"}]}
+            )
+        if calls == 2:
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [
+                        {
+                            "finish_reason": "tool_calls",
+                            "message": {
+                                "role": "assistant",
+                                "tool_calls": [
+                                    {
+                                        "id": "t1",
+                                        "type": "function",
+                                        "function": {
+                                            "name": "get_smoke_test_metric",
+                                            "arguments": '{"metric_name":"synthetic_health_ping"}',
+                                        },
+                                    }
+                                ],
+                            },
+                        }
+                    ],
+                    "usage": {"prompt_tokens": 40, "completion_tokens": 20, "total_tokens": 60},
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {
+                            "role": "assistant",
+                            "content": json.dumps(
+                                {
+                                    "metric_name": "synthetic_health_ping",
+                                    "observed_value": 42.0,
+                                    "unit": "ratio",
+                                    "status": "ok",
+                                }
+                            ),
+                        },
+                    }
+                ],
+                "usage": {"prompt_tokens": 60, "completion_tokens": 25, "total_tokens": 85},
+            },
+        )
+
+    live = GroqLiveProvider(_groq_settings(), transport=httpx.MockTransport(handler))
+    assert "openai/gpt-oss-120b" in live.list_available_models()
+    smoke = live.run_smoke_function_call(metric_name="synthetic_health_ping", timeout_sec=5.0)
+    assert smoke.structured_response.observed_value == 42.0
+    assert smoke.input_tokens == 100
+    assert smoke.total_tokens == 145
+
+    # Explicit A/B/C/D credential profiles require explicit authorization (no auto-rotation).
+    s = _groq_settings(
+        groq_credential_profiles=[
+            {
+                "name": f"groq_{label}",
+                "api_key": "gsk_" + f"DummyProfileKey{label.upper()}0123456789abcd",
+                "authorized": label == "a",
+                "enabled": True,
+                "org_id": f"org_{label}",
+            }
+            for label in ("a", "b", "c", "d")
+        ]
+    )
+    assert selected_credential(s, "groq_a", provider_id="groq").authorized is True
+    with pytest.raises(ValueError, match="credential_not_authorized"):
+        selected_credential(s, "groq_b", provider_id="groq")
+    assert len(credential_registry(s, provider_id="groq")) == 5
+
+    # Pricing & summary.
+    assert groq_model_cost_usd(
+        "openai/gpt-oss-120b", input_tokens=1000, output_tokens=500, free_tier=True
+    ) == (0.0, "free_tier")
+    assert groq_model_cost_usd(
+        "openai/gpt-oss-120b", input_tokens=1_000_000, output_tokens=1_000_000, free_tier=False
+    ) == (0.75, "estimated_list_price")
+    summary = summarize_provider_accounting(
+        [{"model_id": "openai/gpt-oss-120b", "status": "ok", "input_tokens": 100}]
+    )
+    assert "groq" in summary
+
+    # QuotaSnapshot requires org_id + free_tier_confirmed=True for Groq.
+    snap = QuotaSnapshot(
+        provider_id="groq",
+        org_id="org_01test",
+        model_id="openai/gpt-oss-120b",
+        rpm=30,
+        tpm=8000,
+        rpd=1000,
+        tpd=200000,
+        observed_daily_used=0,
+        observed_at=datetime.now(UTC),
+        free_tier_confirmed=True,
+        evidence_reference="unit-test-groq-limits",
+    )
+    assert snap.org_id == "org_01test"
+
+
+@pytest.mark.security
+def test_secret_scan_detects_groq_key_pattern() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "secret_scan", Path(__file__).resolve().parents[3] / "scripts" / "secret_scan.py"
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    sample = "GROQ_API_KEY=" + "gsk_" + "AbCdEfGhIjKlMnOpQrStUvWxYz012345"
+    assert any(label == "Groq API key" and pat.search(sample) for label, pat in mod.PATTERNS)

@@ -10,8 +10,12 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from custodian.agent.credentials import GeminiCredential, GrokCredential
-from custodian.agent.providers import ALLOWED_XAI_BASE_URLS, LiveProviderId
+from custodian.agent.credentials import GeminiCredential, GrokCredential, GroqCredential
+from custodian.agent.providers import (
+    ALLOWED_GROQ_BASE_URLS,
+    ALLOWED_XAI_BASE_URLS,
+    LiveProviderId,
+)
 
 
 class Settings(BaseSettings):
@@ -75,6 +79,22 @@ class Settings(BaseSettings):
     xai_paid_authorized: bool = False
     xai_max_spend_usd_per_job: float = Field(default=0.25, gt=0.0, le=2.0)
 
+    # GroqCloud API (console.groq.com; free-tier secondary provider, NEVER expose to frontend/CI)
+    groq_api_key: SecretStr | None = None
+    groq_org_id: str | None = None
+    groq_credential_profiles: list[GroqCredential] = Field(default_factory=list, max_length=64)
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    # Selected default: openai/gpt-oss-120b (production model, 131K ctx, tool use, free tier).
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_reasoning_effort: Literal["none", "low", "medium", "high"] = "low"
+    groq_response_format: Literal["json_object", "json_schema"] = "json_object"
+    # Conservative org caps; official free-tier table shows 30 RPM, 1K RPD, 8K TPM, 200K TPD.
+    groq_rpm_cap: int = Field(default=5, ge=1, le=600)
+    groq_tpm_cap: int = Field(default=8000, ge=1000, le=2000000)
+    groq_tpd_cap: int = Field(default=200000, ge=1000, le=10000000)
+    groq_daily_cap: int = Field(default=12, ge=1, le=10000)
+    groq_demo_reserve: int = Field(default=3, ge=1, le=12)
+
     # Global combined investigation budget & safety caps (apply across BOTH providers combined)
     max_context_tokens: int = Field(default=24000, ge=500, le=24000)
     max_output_tokens: int = Field(default=2000, ge=128, le=2000)
@@ -111,13 +131,28 @@ class Settings(BaseSettings):
             return None
         return value
 
-    @field_validator("gemini_model", "xai_model")
+    @field_validator("gemini_model", "xai_model", "groq_model")
     @classmethod
     def validate_model_name(cls, value: str) -> str:
         cleaned = value.strip()
         if not cleaned or any(ch.isspace() for ch in cleaned):
             raise ValueError("model identifier must be non-empty without whitespace")
         return cleaned
+
+    @field_validator("groq_base_url")
+    @classmethod
+    def validate_groq_base_url(cls, value: str) -> str:
+        cleaned = value.strip().rstrip("/")
+        if cleaned not in ALLOWED_GROQ_BASE_URLS:
+            raise ValueError("groq_base_url must be the approved official Groq HTTPS endpoint")
+        return cleaned
+
+    @field_validator("groq_org_id", mode="before")
+    @classmethod
+    def normalize_empty_groq_org(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
     @field_validator("xai_base_url")
     @classmethod
@@ -135,14 +170,21 @@ class Settings(BaseSettings):
         xai_names = [profile.name for profile in self.xai_credential_profiles]
         if len(xai_names) != len(set(xai_names)) or "default" in xai_names:
             raise ValueError("duplicate_or_reserved_xai_credential_profile")
+        groq_names = [profile.name for profile in self.groq_credential_profiles]
+        if len(groq_names) != len(set(groq_names)) or "default" in groq_names:
+            raise ValueError("duplicate_or_reserved_groq_credential_profile")
         if self.gemini_daily_cap > 12 or self.gemini_rpm_cap > 5 or self.gemini_tpm_cap > 50000:
             raise ValueError("Unverified quotas cannot exceed conservative application caps")
         if self.xai_daily_cap > 12 or self.xai_rpm_cap > 5 or self.xai_tpm_cap > 50000:
             raise ValueError("Unverified xAI quotas cannot exceed conservative application caps")
+        if self.groq_daily_cap > 12 or self.groq_rpm_cap > 5 or self.groq_tpm_cap > 50000:
+            raise ValueError("Unverified Groq quotas cannot exceed conservative application caps")
         if self.gemini_demo_reserve >= self.gemini_daily_cap:
             raise ValueError("Demo reserve must leave an investigation allowance")
         if self.xai_demo_reserve >= self.xai_daily_cap:
             raise ValueError("xAI demo reserve must leave an investigation allowance")
+        if self.groq_demo_reserve >= self.groq_daily_cap:
+            raise ValueError("Groq demo reserve must leave an investigation allowance")
         if self.provider_fallback_enabled:
             if self.provider_fallback_provider is None:
                 raise ValueError(
@@ -166,7 +208,11 @@ class Settings(BaseSettings):
         return origins
 
     def model_for_provider(self, provider_id: LiveProviderId) -> str:
-        return self.xai_model if provider_id == "grok" else self.gemini_model
+        if provider_id == "grok":
+            return self.xai_model
+        if provider_id == "groq":
+            return self.groq_model
+        return self.gemini_model
 
     def provider_caps(self, provider_id: LiveProviderId) -> dict[str, int]:
         if provider_id == "grok":
@@ -176,6 +222,13 @@ class Settings(BaseSettings):
                 "daily_cap": self.xai_daily_cap,
                 "demo_reserve": self.xai_demo_reserve,
             }
+        if provider_id == "groq":
+            return {
+                "rpm_cap": self.groq_rpm_cap,
+                "tpm_cap": self.groq_tpm_cap,
+                "daily_cap": self.groq_daily_cap,
+                "demo_reserve": self.groq_demo_reserve,
+            }
         return {
             "rpm_cap": self.gemini_rpm_cap,
             "tpm_cap": self.gemini_tpm_cap,
@@ -184,7 +237,13 @@ class Settings(BaseSettings):
         }
 
     def is_provider_configured(self, provider_id: LiveProviderId) -> bool:
-        secret = self.xai_api_key if provider_id == "grok" else self.gemini_api_key
+        secret = (
+            self.xai_api_key
+            if provider_id == "grok"
+            else self.groq_api_key
+            if provider_id == "groq"
+            else self.gemini_api_key
+        )
         if secret is None:
             return False
         raw = secret.get_secret_value().strip()
@@ -196,6 +255,8 @@ class Settings(BaseSettings):
             return True
         if self.default_provider == "grok":
             return self.is_provider_configured("grok") and self.xai_paid_authorized
+        if self.default_provider == "groq":
+            return self.is_provider_configured("groq")
         return self.is_provider_configured("gemini")
 
     def config_hash(self) -> str:
@@ -220,6 +281,15 @@ class Settings(BaseSettings):
             "xai_tpm_cap": self.xai_tpm_cap,
             "xai_daily_cap": self.xai_daily_cap,
             "xai_demo_reserve": self.xai_demo_reserve,
+            "groq_model": self.groq_model,
+            "groq_base_url": self.groq_base_url,
+            "groq_reasoning_effort": self.groq_reasoning_effort,
+            "groq_response_format": self.groq_response_format,
+            "groq_rpm_cap": self.groq_rpm_cap,
+            "groq_tpm_cap": self.groq_tpm_cap,
+            "groq_tpd_cap": self.groq_tpd_cap,
+            "groq_daily_cap": self.groq_daily_cap,
+            "groq_demo_reserve": self.groq_demo_reserve,
             "investigation_enabled": self.investigation_enabled,
             "max_context_tokens": self.max_context_tokens,
             "max_output_tokens": self.max_output_tokens,

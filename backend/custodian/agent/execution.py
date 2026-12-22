@@ -23,6 +23,7 @@ ExecutionClass = Literal["production", "owner_development", "protected_demo"]
 CredentialProfile = str
 LEGACY_SCOPE = "legacy-unverified"
 XAI_UNVERIFIED_SCOPE = "xai-unverified"
+GROQ_UNVERIFIED_SCOPE = "groq-unverified"
 
 
 class OwnerDenied(ValueError):
@@ -40,7 +41,11 @@ def require_owner(meta: Metadata) -> int:
 
 
 def default_scope_for_provider(provider_id: LiveProviderId) -> str:
-    return XAI_UNVERIFIED_SCOPE if provider_id == "grok" else LEGACY_SCOPE
+    if provider_id == "grok":
+        return XAI_UNVERIFIED_SCOPE
+    if provider_id == "groq":
+        return GROQ_UNVERIFIED_SCOPE
+    return LEGACY_SCOPE
 
 
 @dataclass(frozen=True)
@@ -121,10 +126,12 @@ class QuotaSnapshot(BaseModel):
     provider_id: LiveProviderId = "gemini"
     project_number: str | None = Field(default=None, pattern=r"^[0-9]{6,20}$")
     account_id: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_-]{4,48}$")
+    org_id: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_-]{4,64}$")
     model_id: str = Field(min_length=1, max_length=80)
     rpm: int = Field(ge=0, strict=True)
     tpm: int = Field(ge=0, strict=True)
     rpd: int = Field(ge=0, strict=True)
+    tpd: int | None = Field(default=None, ge=0, strict=True)
     observed_daily_used: int = Field(ge=0, strict=True)
     observed_at: AwareDatetime
     metadata_counts_toward_quota: bool = True
@@ -144,6 +151,13 @@ class QuotaSnapshot(BaseModel):
                 raise ValueError("gemini quota snapshot requires project_number")
             if not self.free_tier_confirmed:
                 raise ValueError("gemini quota snapshot requires free_tier_confirmed=true")
+        elif self.provider_id == "groq":
+            if not self.org_id:
+                raise ValueError("groq quota snapshot requires org_id")
+            if not self.free_tier_confirmed:
+                raise ValueError("groq quota snapshot requires free_tier_confirmed=true")
+            if any(ch.isspace() for ch in self.model_id):
+                raise ValueError("groq model_id cannot contain whitespace")
         else:
             if not self.account_id:
                 raise ValueError("grok quota snapshot requires account_id")
@@ -164,6 +178,10 @@ def record_quota_snapshot(meta: Metadata, path: Path, profile: CredentialProfile
     if snapshot.provider_id == "gemini":
         assert snapshot.project_number is not None
         scope = "google-project/" + snapshot.project_number
+        tier_flag = snapshot.free_tier_confirmed
+    elif snapshot.provider_id == "groq":
+        assert snapshot.org_id is not None
+        scope = "groq-org/" + snapshot.org_id
         tier_flag = snapshot.free_tier_confirmed
     else:
         assert snapshot.account_id is not None

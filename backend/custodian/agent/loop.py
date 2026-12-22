@@ -423,7 +423,13 @@ class InvestigationLoop:
             if active_provider.mode == "live"
             else None
         )
-        active_live_id: LiveProviderId = "grok" if active_provider_id == "grok" else "gemini"
+        active_live_id: LiveProviderId = (
+            "groq"
+            if active_provider_id == "groq"
+            else "grok"
+            if active_provider_id == "grok"
+            else "gemini"
+        )
         construction_limit = (
             min(
                 2 * self.settings.max_context_tokens,
@@ -804,7 +810,7 @@ class InvestigationLoop:
                     can_fallback = (
                         fb is not None
                         and bool(job.get("fallback_enabled"))
-                        and fb_id in ("gemini", "grok")
+                        and fb_id in ("gemini", "grok", "groq")
                         and job.get("fallback_provider") == fb_id
                         and not transition_used
                         and error.fallback_eligible
@@ -894,6 +900,11 @@ class InvestigationLoop:
                             for c in turn.calls
                         ],
                         "text_received": bool(turn.text),
+                        **(
+                            {"rate_limit_headers": turn.rate_limit_headers}
+                            if turn.rate_limit_headers
+                            else {}
+                        ),
                     },
                 )
                 if (turn.usage.get("input_tokens") or 0) > self.settings.max_context_tokens:
