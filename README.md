@@ -11,12 +11,17 @@ this Level 1 workflow.
 ## Qualification status
 
 G04 and G05 are released. Retained genuine T01 has a separate selected host assessment
-at 100/100, with its original abstention preserved. The latest genuine T02 collected
-typed contract evidence but both synthesis generations returned HTTP 503. Its result
-remains inconclusive. Current hybrid-v4 retry-count reuse has offline qualification.
+at 100/100, with its original abstention preserved. Genuine T02 attempts collected
+typed contract evidence but synthesis returned HTTP 503. The latest checkpoint used
+one count and one generation, then stopped without an availability retry. It remains inconclusive. Current hybrid-v4 retry-count reuse has offline qualification.
 Nine broad failure classes have playbooks and portable evidence inventories. Class-wide
 Gemini qualification remains incomplete. See the consolidated report for actual scope,
 measurements and release identity. [Completion report](docs/LEVEL1_COMPLETION_REPORT.md)
+
+Current formal Phases 00–07 acceptance remains PARTIAL, with genuine T02, named
+independent reviews and second-machine testing outstanding. The main project is
+not declared complete. [Acceptance matrix](docs/PHASE_04_07_CONSOLIDATED_ACCEPTANCE.md),
+[Phase 08 handover](docs/PHASE_08_INDEPENDENT_EVALUATION_HANDOVER.md)
 
 ## Start locally
 
