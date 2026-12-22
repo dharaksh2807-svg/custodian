@@ -177,9 +177,12 @@ async def get_ready(
             "anomaly_detector_and_tools_phase_03",
             "autonomous_investigation_agent_phase_04",
             "evidence_verifier_and_confidence_phase_05",
+            "investigation_dashboard_phase_06",
         ],
         pending_features=[
-            "investigation_dashboard_phase_06",
+            "genuine_t02_integrated_acceptance",
+            "broad_nine_class_qualification",
+            "organizer_bundle_interoperability",
         ],
         as_of=datetime.now(UTC),
     )

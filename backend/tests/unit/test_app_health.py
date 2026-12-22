@@ -81,9 +81,9 @@ def test_not_found_uses_structured_error_envelope() -> None:
 
 
 @pytest.mark.unit
-def test_unimplemented_future_route_not_faked() -> None:
+def test_level2_route_remains_unimplemented() -> None:
     app = create_app(Settings(app_env="test", provider_mode="mock"))
     client = TestClient(app)
 
-    response = client.get("/api/v1/incidents")
+    response = client.get("/api/v1/remediations")
     assert response.status_code == 404

@@ -132,7 +132,7 @@ async def test_sdk_manual_mode_zero_hidden_retries_and_opaque_content(
     config = recorded[1]["config"]
     assert config.automatic_function_calling.disable
     assert config.max_output_tokens == 2000
-    assert len(config.tools[0].function_declarations) == 10
+    assert len(config.tools[0].function_declarations) == 11
     assert not config.thinking_config.include_thoughts
     linked = provider.results(turn.calls, [{"status": "empty"}])
     await provider.generate(
@@ -194,7 +194,7 @@ async def test_sdk_serializes_fresh_synthesis_without_function_protocol(
         output_tokens=4096,
     )
     assert len(requests) == 3
-    assert len(requests[0]["tools"][0]["functionDeclarations"]) == 10
+    assert len(requests[0]["tools"][0]["functionDeclarations"]) == 11
     paired = requests[1]["contents"]
     assert paired[1]["parts"][0]["functionCall"]["id"] == "wire-1"
     assert paired[2]["parts"][0]["functionResponse"]["id"] == "wire-1"

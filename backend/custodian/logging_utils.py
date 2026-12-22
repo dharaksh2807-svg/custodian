@@ -15,6 +15,16 @@ correlation_id_var: contextvars.ContextVar[str] = contextvars.ContextVar(
 )
 
 _SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(
+        r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----[\s\S]*?"
+        r"(?:-----END (?:[A-Z]+ )?PRIVATE KEY-----|$)"
+    ),
+    re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
+    re.compile(r"(?<!\w)(?:\+\d{1,3}[ -])?\(?\d{3}\)?[ -]\d{3}[ -]\d{4}\b"),
+    re.compile(
+        r"(?i)(?:full_name|street_address)\s*[:=]\s*"
+        r"(?:\"[^\"]*\"|'[^']*'|[^\n,;]{1,240})"
+    ),
     re.compile(r"(?i)bearer\s+[a-z0-9._~+/-]+=*"),
     re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
     re.compile(r"(AIza[0-9A-Za-z\-_]{20,})"),

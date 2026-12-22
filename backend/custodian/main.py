@@ -14,7 +14,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from custodian.api.dashboard import router as dashboard_router
 from custodian.api.errors import register_exception_handlers
+from custodian.api.history import router as history_router
+from custodian.api.portable import router as portable_router
 from custodian.api.routes import router as api_v1_router
 from custodian.api.signals import router as signals_router
 from custodian.config import Settings, get_settings
@@ -77,8 +80,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=resolved.app_version,
         description=(
             "Evidence-verified, read-only agentic incident investigation platform. "
-            "Phase 01 implements health, readiness, configuration validation, and "
-            "frozen v1 contract definitions only."
+            "Bounded investigation, canonical verification, immutable reports and a "
+            "read-only operational dashboard."
         ),
         openapi_url="/api/v1/openapi.json" if resolved.app_env != "demo" else None,
         docs_url="/api/v1/docs" if resolved.app_env in {"local", "test"} else None,
@@ -113,6 +116,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_exception_handlers(app)
     app.include_router(api_v1_router)
     app.include_router(signals_router)
+    app.include_router(dashboard_router)
+    app.include_router(portable_router)
+    app.include_router(history_router)
 
     # Serve compiled frontend SPA when present (single-process production/local container).
     dist_dir = Path(__file__).resolve().parents[2] / "frontend" / "dist"

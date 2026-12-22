@@ -1,5 +1,18 @@
 # Local owner execution and provider quotas
 
+## Consolidated checkpoint, 22 December 2026
+
+The latest fresh T02 used four provider operations after one required model lookup.
+Both synthesis generations returned HTTP 503. Five SDK operations are accounted, with
+one unattributed UI operation conservatively reserved against the aggregate eight.
+The latest ledger retains eleven development requests outside all three demo requests.
+Only two checkpoint operations are safely usable, below the unchanged three-request
+admission floor. No further live attempt is admitted. Hybrid-v4 exact-request count
+reuse has offline qualification. The original continuation remains PAUSED with identity,
+time, prompt and target thread preserved. Earlier quota counts below are historical.
+[Complete current evidence and limits](LEVEL1_COMPLETION_REPORT.md)
+
+
 ## Latest hybrid acceptance
 
 The owner authorized the hybrid framework and one genuine T01 after offline qualification

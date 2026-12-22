@@ -10,6 +10,7 @@ from typing import Any
 from custodian.agent.provider import FunctionRequest
 from custodian.agent.tool_contracts import (
     ChangeFact,
+    ContractFact,
     CountFact,
     DependencyFact,
     LogFact,
@@ -40,10 +41,11 @@ CONTRACT_REVISION_DOMAINS = ("contract", "source")
 
 def policy_snapshot() -> dict[str, Any]:
     policy = {
-        "version": "hybrid-v2",
+        "version": "hybrid-v4",
+        "count_reuse": "same_investigation_exact_complete_request_sha256",
         "initial_call_limit": 6,
         "targeted_call_limit": 2,
-        "readiness_policy": "observed-categories-v2",
+        "readiness_policy": "observed-categories-v3",
         "playbooks": {key: list(value) for key, value in PLAYBOOKS.items()},
         "domain_aliases": DOMAINS.copy(),
         "contract_revision_domains": list(CONTRACT_REVISION_DOMAINS),
@@ -233,6 +235,16 @@ def readiness(context: dict[str, Any], captures: list[ToolResponse]) -> Readines
         "revisions": bool(revision_targets) and revision_targets <= revision_queries,
         "mechanism": bool(mechanism),
     }
+    if playbook(context, captures) == "contract":
+        observed["typed_contract"] = any(
+            isinstance(f, ContractFact)
+            and f.bucket_start == start
+            and f.bucket_end == end
+            and f.total > 0
+            and f.expected_schema
+            and f.previous_manifest
+            for f in complete
+        )
     missing = tuple(name for name, present in observed.items() if not present)
     limitations = tuple(
         "No complete matching " + rule + " observation"
@@ -298,6 +310,10 @@ def next_requests(
         ]
     if "mechanism" in missing:
         core["get_source_requests"] = [query(context, "get_source_requests", c) for c in sources]
+    if "typed_contract" in missing:
+        core["get_contracts"] = [
+            query(context, "get_contracts", c, wide=True, limit=3) for c in sources
+        ]
     for tool in PLAYBOOKS[name]:
         candidates.extend(core.pop(tool, []))
     candidates.extend(q for values in core.values() for q in values)

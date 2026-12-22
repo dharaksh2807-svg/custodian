@@ -47,7 +47,7 @@ def apply(conn: psycopg.Connection[tuple[Any, ...]], directory: Path) -> None:
             )
 
 
-def main() -> None:
+def main(*, preserve_existing: bool = False) -> None:
     admin = make_conninfo(
         host="db",
         user="bootstrap_owner",
@@ -61,7 +61,10 @@ def main() -> None:
             password = os.environ[variable]
             if not password or password.startswith("replace_with_"):
                 raise ValueError("runtime role password must be configured")
-            if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (role,)).fetchone():
+            exists = conn.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (role,)).fetchone()
+            if exists and preserve_existing:
+                raise ValueError("concurrent bootstrap detected. Retry the additive upgrade")
+            if not exists:
                 conn.execute(sql.SQL("CREATE ROLE {} LOGIN").format(sql.Identifier(role)))
             conn.execute(
                 sql.SQL(
@@ -142,5 +145,49 @@ def main() -> None:
     print("Migrations verified for logiflow and custodian")
 
 
+def upgrade() -> None:
+    """Fresh bootstrap or additive upgrade, preserving every existing role credential."""
+    admin = make_conninfo(
+        host="db",
+        user="bootstrap_owner",
+        dbname="postgres",
+        password=os.environ["POSTGRES_BOOTSTRAP_PASSWORD"],
+    )
+    with psycopg.connect(admin, autocommit=True) as conn:
+        conn.execute("SELECT pg_advisory_lock(281701)")
+        roles = conn.execute(
+            "SELECT rolname,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls "
+            "FROM pg_roles WHERE rolname=ANY(%s)",
+            (list(ROLES),),
+        ).fetchall()
+        if not roles:
+            # The bootstrap uses a separate connection and the same session lock.
+            # Release it first. The bootstrap refuses pre-existing roles if another
+            # initializer won the race, so no existing password can be overwritten.
+            conn.execute("SELECT pg_advisory_unlock(281701)")
+            main(preserve_existing=True)
+            return
+        memberships = conn.execute(
+            "SELECT 1 FROM pg_auth_members WHERE member IN "
+            "(SELECT oid FROM pg_roles WHERE rolname=ANY(%s)) LIMIT 1",
+            (list(ROLES),),
+        ).fetchone()
+        if len(roles) != len(ROLES) or any(any(r[1:]) for r in roles) or memberships:
+            raise ValueError("existing runtime roles require owner review")
+        for database in ("logiflow", "custodian"):
+            with psycopg.connect(make_conninfo(admin, dbname=database)) as target:
+                apply(target, MIGRATIONS / database)
+        conn.execute("SELECT pg_advisory_unlock(281701)")
+    print("Additive migrations verified. Existing credentials preserved.")
+
+
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Offline database migration owner")
+    parser.add_argument("--preserve-credentials", action="store_true")
+    args = parser.parse_args()
+    if args.preserve_credentials:
+        upgrade()
+    else:
+        main()

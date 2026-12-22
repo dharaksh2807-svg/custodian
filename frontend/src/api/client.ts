@@ -1,6 +1,6 @@
 import type { HealthResponse, ReadyResponse } from "../types/api";
 
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
+export const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
 
 export class ApiClientError extends Error {
   readonly status: number;

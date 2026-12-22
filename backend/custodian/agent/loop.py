@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
 import json
 import threading
 import time
@@ -41,7 +42,7 @@ from custodian.agent.provider import (
     investigation_request,
 )
 from custodian.agent.tool_contracts import ToolResponse
-from custodian.agent.tools import ToolGateway, canonical
+from custodian.agent.tools import ToolGateway, canonical, compact_schema
 from custodian.config import Settings
 from custodian.db.metadata import Metadata
 from custodian.logging_utils import redact_text
@@ -68,6 +69,7 @@ def model_evidence(response: ToolResponse) -> dict[str, Any]:
         k: payload[k]
         for k in (
             "schema_version",
+            "security_flags",
             "call_id",
             "status",
             "evidence_ids",
@@ -151,12 +153,7 @@ def synthesis_packet(
             "evidence": [model_evidence(capture) for capture in captures.values()],
         }
     )
-    schema = Draft.model_json_schema()
-    # Generated display titles add tokens but carry no validation constraints.
-    for model_schema in [schema, *schema.get("$defs", {}).values()]:
-        model_schema.pop("title", None)
-        for field in model_schema.get("properties", {}).values():
-            field.pop("title", None)
+    schema = compact_schema(Draft.model_json_schema())
     return canonical(
         {
             **observations,
@@ -381,6 +378,7 @@ class InvestigationLoop:
         gathering_restarted = False
         policy = job["context"].get("investigation_policy")
         host_queries: set[str] = set()
+        complete_counts: dict[str, int] = {}
         counter = (
             getattr(self.provider, "count_tokens", None) if self.provider.mode == "live" else None
         )
@@ -601,13 +599,35 @@ class InvestigationLoop:
                     },
                 )
                 required_count = estimate > self.settings.max_context_tokens
-                counted_input = False
+                fingerprint = hashlib.sha256(
+                    canonical(
+                        investigation_request(
+                            request_contents,
+                            request_system,
+                            final=final,
+                            output_tokens=output_tokens,
+                        )
+                    ).encode()
+                ).hexdigest()
+                counted_input = fingerprint in complete_counts
+                if counted_input:
+                    estimate = complete_counts[fingerprint]
+                    self.meta.trace(
+                        identity,
+                        "complete_count_reused",
+                        {
+                            "request_sha256": fingerprint,
+                            "reserved_input": estimate,
+                            "scope": "same_investigation_exact_request",
+                        },
+                    )
                 # Near the ceiling, verify the entire body using provider tokenization.
                 # Smaller packets use the conservative empirical fallback without a
                 # second HTTP operation. Counting has its own quota/deadline reservation.
                 if (
                     self.provider.mode == "live"
                     and counter
+                    and not counted_input
                     and (
                         required_count
                         or (
@@ -675,6 +695,7 @@ class InvestigationLoop:
                         counted_input = True
                         if estimate > self.settings.max_context_tokens:
                             raise BudgetStop("context_budget")
+                        complete_counts[fingerprint] = estimate
                 request = await self.reserve(
                     identity, estimate, deadline, counted=counted_input, synthesis=final
                 )

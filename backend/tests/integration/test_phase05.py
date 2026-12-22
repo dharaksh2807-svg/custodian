@@ -432,3 +432,109 @@ def test_restart_with_durable_draft_never_replaces_it(verified: Any) -> None:
     assert result["draft"][0]["draft"] == proposed
     assert result["investigation"]["state"] == "interrupted"
     assert result["investigation"]["termination_code"] == "service_restart"
+
+
+async def test_dashboard_projects_actual_persisted_report_and_source(verified: Any) -> None:
+    settings, meta, job = await completed(verified)
+    original = meta.export(job)
+    with TestClient(create_app(settings)) as client:
+        listed = client.get("/api/v1/incidents")
+        assert listed.status_code == 200
+        assert any(i["investigation_id"] == str(job) for i in listed.json()["items"])
+        platform = client.get("/api/v1/platform")
+        assert platform.status_code == 200
+        assert platform.json()["synthetic"] is True
+        assert platform.json()["metrics"]
+        trace = client.get(f"/api/v1/investigations/{job}/trace")
+        assert trace.status_code == 200 and trace.json()["trace"] == original["trace"]
+        human = client.get(f"/api/v1/investigations/{job}/report.txt")
+        assert human.status_code == 200 and "No selected verified root cause" in human.text
+        assert str(job) in human.text
+    assert meta.export(job) == original
+
+
+async def test_impact_history_and_portable_api_are_read_only(
+    verified: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from custodian.evidence.ledger import digest
+    from custodian.portable_workflow import persist
+
+    settings, meta, job = await completed(verified)
+    before = meta.export(job)
+    monkeypatch.setattr("custodian.config.Settings", lambda: settings)
+    case_id = uuid4()
+    value = {
+        "schema_version": "portable-report-1",
+        "case_id": str(case_id),
+        "outcome": "inconclusive",
+        "provenance": "synthetic",
+        "playbook": "generic",
+        "usage": {"provider_requests": 0},
+        "evidence": {"observations": []},
+    }
+    assert persist(value) == value
+    changed = dict(value, outcome="diagnosed")
+    assert persist(changed) == value
+    with TestClient(create_app(settings)) as client:
+        context = client.get(f"/api/v1/investigations/{job}/impact")
+        assert context.status_code == 200
+        assert context.json()["business_impact"] is None
+        assert context.json()["sla_breach"] is None
+        assert context.json()["snapshot_sha256"]
+        assert client.get("/api/v1/past-incidents?domain=transformation").status_code == 200
+        assert client.get("/api/v1/past-incidents?domain=../write").status_code == 422
+        assert client.get(f"/api/v1/portable/{case_id}").json() == value
+        assert client.get(f"/api/v1/portable/{case_id}/report.txt").status_code == 200
+        assert client.post("/api/v1/portable", json=value).status_code == 405
+        assert client.get("/api/v1/portable").json()["items"]
+    assert meta.export(job) == before
+    with meta.connect() as conn:
+        assert conn.execute(
+            "SELECT result_sha256 FROM app.portable_cases WHERE case_id=%s", (case_id,)
+        ).fetchone()["result_sha256"] == digest(value)
+    for operation in (
+        "UPDATE app.portable_cases SET result='{}' WHERE case_id=%s",
+        "DELETE FROM app.portable_cases WHERE case_id=%s",
+    ):
+        with pytest.raises(psycopg.errors.InsufficientPrivilege), meta.connect() as conn:
+            conn.execute(operation, (case_id,))
+
+
+async def test_portable_cli_respects_the_shared_investigation_runner(
+    verified: Any, tmp_path: Any
+) -> None:
+    import os
+    import subprocess
+    import sys
+
+    settings, _ = verified
+    meta = Metadata(settings)
+    assert settings.custodian_meta_dsn
+    with meta.runner_lock() as acquired:
+        assert acquired
+        result = subprocess.run(  # noqa: S603
+            [
+                sys.executable,
+                "-m",
+                "custodian.portable",
+                "--root",
+                str(tmp_path),
+                "--manifest",
+                "bundle.json",
+                "--investigate",
+                "--persist",
+            ],
+            env=dict(
+                os.environ,
+                CUSTODIAN_META_DSN=settings.custodian_meta_dsn.get_secret_value(),
+                PROVIDER_MODE="mock",
+                APP_ENV="test",
+            ),
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    assert result.returncode != 0
+    assert "investigation_runner_busy" in result.stderr
+    assert "snapshot_read_denied" not in result.stderr

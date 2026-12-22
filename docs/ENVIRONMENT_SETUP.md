@@ -1,5 +1,22 @@
 # Environment Setup Guide
 
+## Current one-command path
+
+Run `python3 scripts/setup_local.py` from the root with Docker and Compose running.
+Fresh setup generates role-separated random credentials in a new mode-0600 `.env`.
+Existing files remain byte-for-byte unchanged. The offline `--preserve-credentials`
+upgrade verifies migration checksums and adds only unapplied migrations to existing
+installations. It never alters an existing role password. Partial or elevated runtime
+role sets fail closed. Fresh bootstrap and schema changes remain bootstrap-owner-only.
+Automatic investigations are disabled for this startup, preserving quota. Readiness
+waits are bounded. No volume deletion or reset forms part of this path.
+
+The clean-install qualification used a separate `custodian-level1-install-check`
+project at port 18080. Both first startup and repeat startup passed. This is local
+clean-volume testing on the development machine. Independent second-machine testing
+remains pending. Earlier machine profiles and bootstrap instructions below are
+historical setup records.
+
 ## Verified Local Machine Profile
 
 - Platform: macOS 26.5.2, Apple Silicon (`arm64`, Apple M5, 16 GB unified memory)

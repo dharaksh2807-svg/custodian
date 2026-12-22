@@ -15,6 +15,22 @@ This is the implementation contract, not a claim of a completed system. All tabl
 
 Owner requirements reconciliation, 21 December 2026 IST, 20 December UTC. The complete detailed statement supplied by the owner is preserved verbatim in `docs/HACKATHON_PROBLEM_STATEMENT.md` with independently unauthenticated provenance. It supplements the public-source summary originally used here. `docs/REQUIREMENTS_RECONCILIATION.md` maps its detailed obligations to actual code and evidence, identifies material Level 1 gaps and records unresolved level-split/interface questions. Owner review is required before additional implementation changes Phase 05 scope. The proposed 300/60 investigation budget remains a review recommendation. Existing approved budget ceilings and phase gates continue to apply. Only the explicitly approved operational retention amendment below is implemented in this task.
 
+### Consolidated owner amendment, 22 December 2026
+
+The owner authorizes completion of the remaining Level 1 prerequisites, requirements
+reconciliation, Phase 06 and Phases 07–10 through submission preparation. Use connected
+vertical slices and the established evidence/security gates. The typed contract extension
+adds simulator-owned expected-schema and observed-population records through an additive
+migration and a bounded SELECT-only tool. Previous manifests and source-origin proof must
+remain traceable. Historical observations are never backfilled with invented contract facts.
+Portable snapshot formats are owner-defined assumptions until an organizer interface is
+confirmed. Existing request, token, 300/60, tool, quota and storage safeguards remain in force.
+Eight additional external operations are authorized in aggregate for T02 qualification,
+with all three protected demo requests preserved. The original continuation stays PAUSED.
+Level 2, paid provisioning, extra agents, destructive resets, external submission and access
+changes remain outside this authorization. This amendment records scope authorization,
+while release and coverage claims require actual qualification.
+
 ### Executive decision
 
 Build one runnable, local-first incident-investigation application for a continuously operating synthetic logistics data pipeline named **LogiFlow**. A real detector consumes observed metrics; a bounded Gemini tool-calling agent autonomously investigates using read-only typed queries; a deterministic evidence validator evaluates claims; the dashboard exposes the actual evidence, causal chain, alternatives, limitations, severity, confidence score and investigation trace. Provide one-command setup and independent evaluation. No remediation or production changes.

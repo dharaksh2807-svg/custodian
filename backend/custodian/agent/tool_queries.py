@@ -28,8 +28,11 @@ REQUESTS = """WITH scoped AS (
  ARRAY(SELECT request_id FROM scoped ORDER BY occurred_at,request_id LIMIT %s)
  AS sample_request_ids FROM scoped"""
 CHANGES = """SELECT c.change_id,c.effective_at,c.component_id,c.previous_artifact_id,
- c.artifact_id,a.version,a.sha256,a.sanitized_diff FROM observe.changes c
+ c.artifact_id,a.version,a.sha256,a.sanitized_diff,
+ previous.sanitized_diff AS previous_manifest,previous.sha256 AS previous_sha256
+ FROM observe.changes c
  JOIN observe.artifacts a USING(artifact_id)
+ LEFT JOIN observe.artifacts previous ON previous.artifact_id=c.previous_artifact_id
  WHERE c.run_id=%s AND c.component_id=%s AND c.effective_at>=%s AND c.effective_at<%s
  AND c.effective_at<=%s AND (%s::text IS NULL OR a.artifact_kind=%s)
  ORDER BY c.effective_at,c.change_id LIMIT %s"""
@@ -155,3 +158,18 @@ QUALITY_SEQUENCE = """WITH ordered AS (
  AND p.finished_at<=%s AND p.status<>'running'
  GROUP BY p.pipeline_run_id,p.bucket_start,2
  ORDER BY p.bucket_start,2,p.pipeline_run_id LIMIT %s"""
+
+CONTRACTS = """SELECT o.*,p.bucket_start,p.bucket_end,c.component_id,c.change_id,
+ c.effective_at,c.artifact_id,c.previous_artifact_id,a.sanitized_diff AS producer_manifest,
+ previous.sanitized_diff AS previous_manifest
+ FROM observe.contract_observations o
+ JOIN observe.pipeline_runs p USING(run_id,pipeline_run_id)
+ JOIN LATERAL (SELECT * FROM observe.changes changes
+  WHERE changes.run_id=p.run_id AND changes.component_id=%s
+   AND changes.effective_at<=p.bucket_start
+  ORDER BY changes.effective_at DESC,changes.change_id LIMIT 1) c ON true
+ JOIN observe.artifacts a ON a.artifact_id=c.artifact_id
+ LEFT JOIN observe.artifacts previous ON previous.artifact_id=c.previous_artifact_id
+ WHERE c.artifact_id=o.producer_artifact_id AND p.run_id=%s
+ AND p.bucket_start>=%s AND p.bucket_end<=%s AND p.finished_at<=%s
+ ORDER BY p.bucket_start DESC,p.pipeline_run_id LIMIT %s"""

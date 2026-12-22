@@ -22,6 +22,7 @@ from custodian.agent.tool_contracts import (
     ARGUMENTS,
     ChangesArgs,
     Contract,
+    ContractsArgs,
     CountsArgs,
     DependenciesArgs,
     EvidenceArgs,
@@ -39,6 +40,7 @@ from custodian.agent.tool_contracts import (
 from custodian.db.source_reader import connect, windows
 from custodian.logging_utils import redact_text
 from custodian.monitor.catalog import CATALOG, metrics
+from custodian.security import mask, security_flags
 
 MAX_BYTES = 8192
 
@@ -55,16 +57,30 @@ def sanitize(value: Any) -> Any:
     if isinstance(value, str):
         return redact_text(value)[:240]
     if isinstance(value, dict):
-        return {k: sanitize(v) for k, v in value.items()}
+        return {k: sanitize(v) for k, v in mask(value).items()}
     if isinstance(value, list):
         return [sanitize(v) for v in value]
+    return value
+
+
+def compact_schema(value: Any) -> Any:
+    """Remove generated display annotations, preserving every validation constraint."""
+    if isinstance(value, dict):
+        return {
+            key: compact_schema(item)
+            for key, item in value.items()
+            if key != "title" or not isinstance(item, str)
+        }
+    if isinstance(value, list):
+        return [compact_schema(item) for item in value]
     return value
 
 
 def declarations() -> list[dict[str, Any]]:
     """Phase 04 can expose these declarations without a scenario-specific selector."""
     return [
-        {"name": name, "parameters": model.model_json_schema()} for name, model in ARGUMENTS.items()
+        {"name": name, "parameters": compact_schema(model.model_json_schema())}
+        for name, model in ARGUMENTS.items()
     ]
 
 
@@ -137,6 +153,7 @@ class ToolGateway:
                 template = f"{name}/v3" if name in ("get_quality", "get_metrics") else f"{name}/v2"
                 source_group = {
                     "get_source_requests": "upstream",
+                    "get_contracts": "upstream",
                     "get_pipeline_runs": "run_quality",
                     "get_logs": "run_quality",
                     "get_quality": "run_quality",
@@ -262,6 +279,9 @@ class ToolGateway:
                                 )
                             ]
                     response.evidence_ids = [uuid4()]
+                    response.security_flags = security_flags(
+                        canonical(response.model_dump(mode="json"))
+                    )
                     payload = response.model_dump(mode="json")
                     sanitized = sanitize(payload)
                     if sanitized != payload:
@@ -413,6 +433,7 @@ class ToolGateway:
     ) -> tuple[list[Any], list[str], bool]:
         from custodian.agent.tool_contracts import (
             ChangeFact,
+            ContractFact,
             CountFact,
             DependencyFact,
             LogFact,
@@ -441,6 +462,25 @@ class ToolGateway:
                 ),
             ).fetchall()
             return [RunFact(**r) for r in rows], ["observe.pipeline_runs"], False
+        if isinstance(args, ContractsArgs):
+            rows = conn.execute(
+                sql.CONTRACTS,
+                (args.component_id, run, args.start_at, args.end_at, cutoff, args.limit),
+            ).fetchall()
+            for row in rows:
+                row.pop("run_id")
+                row.pop("producer_artifact_id")
+            # The deterministic latest-window limit is deliberate, never value-selected.
+            return (
+                [ContractFact(**r) for r in rows],
+                [
+                    "observe.contract_observations",
+                    "observe.pipeline_runs",
+                    "observe.changes",
+                    "observe.artifacts",
+                ],
+                False,
+            )
         if isinstance(args, QualityArgs):
             allowed = {
                 "contract_validate": {"contract"},
@@ -600,7 +640,13 @@ class ToolGateway:
             ).fetchall()
             return (
                 [
-                    ChangeFact(**sanitize(r), truncated=len(r["sanitized_diff"] or "") > 240)
+                    ChangeFact(
+                        **sanitize(r),
+                        truncated=max(
+                            len(r["sanitized_diff"] or ""), len(r["previous_manifest"] or "")
+                        )
+                        > 240,
+                    )
                     for r in rows
                 ],
                 ["observe.changes", "observe.artifacts"],

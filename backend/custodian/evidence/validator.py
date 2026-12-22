@@ -20,6 +20,7 @@ IDENTITIES = {
     "log": "log_id",
     "edge": "edge_id",
     "sample": "record_id",
+    "contract": "record_id",
 }
 COUNT_FIELDS = frozenset(
     (
@@ -357,6 +358,14 @@ def evaluate(
             "version",
             "effective_at",
             "sanitized_diff",
+        },
+        ("rule_violation_observed", "contract"): {"mismatch_count", "differences"},
+        ("artifact_change_observed", "contract"): {
+            "artifact_id",
+            "previous_artifact_id",
+            "expected_sha256",
+            "producer_manifest",
+            "previous_manifest",
         },
         ("edge_observed", "edge"): {"upstream_id", "downstream_id", "relation"},
         ("sample_value_observed", "sample"): {

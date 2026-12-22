@@ -106,7 +106,7 @@ services:
 
   migrate:
     build: .
-    command: ["python", "-m", "logiflow.migrate"]
+    command: ["python", "-m", "logiflow.migrate", "--preserve-credentials"]
     restart: "no"
     depends_on:
       db:

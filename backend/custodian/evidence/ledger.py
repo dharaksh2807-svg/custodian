@@ -49,12 +49,23 @@ VIEWS = {
     "get_logs": frozenset(("logs",)),
     "get_source_requests": frozenset(("source_requests",)),
     "get_changes": frozenset(("changes", "artifacts")),
+    "get_contracts": frozenset(("contract_observations", "pipeline_runs", "changes", "artifacts")),
     "get_dependencies": frozenset(("edges",)),
 }
 KINDS = dict(
     zip(
         VIEWS,
-        ("metric", "run", "count", "quality", "log", "requests", "change", "dependency"),
+        (
+            "metric",
+            "run",
+            "count",
+            "quality",
+            "log",
+            "requests",
+            "change",
+            "contract",
+            "dependency",
+        ),
         strict=True,
     )
 )
@@ -63,6 +74,7 @@ GROUPS = {
     "get_quality": "run_quality",
     "get_logs": "run_quality",
     "get_changes": "changes",
+    "get_contracts": "upstream",
     "get_dependencies": "dependency",
     "get_source_requests": "upstream",
     "compare_counts": "count_reconciliation",
@@ -152,7 +164,7 @@ def fact_issues(
         issues.add("fact_scope")
     if component is not None and component not in scope.components:
         issues.add("fact_scope")
-    if kind in ("metric", "run"):
+    if kind in ("metric", "run", "contract"):
         left, right = ("start", "end") if kind == "metric" else ("bucket_start", "bucket_end")
         if not start <= utc(fact[left]) < utc(fact[right]) <= end <= scope.cutoff:
             issues.add("fact_scope")
@@ -201,6 +213,19 @@ def fact_issues(
         "sample": ("event_at", "ingested_at"),
     }.get(kind, ())
     if any(utc(fact[k]) > scope.cutoff for k in time_fields):
+        issues.add("fact_scope")
+    if kind == "contract" and (
+        fact["expected_sha256"] != digest(fact["expected_schema"])
+        or not 0 <= fact["producer_match_count"] <= fact["total"]
+        or not 0 <= fact["mismatch_count"] <= fact["rejected_count"] <= fact["total"]
+        or any(n < 0 or n > fact["total"] for n in fact["differences"].values())
+        or any(
+            sum(types.values()) != fact["total"] or any(n < 0 for n in types.values())
+            for types in fact["observed_types"].values()
+        )
+    ):
+        issues.add("fact_arithmetic")
+    if kind == "contract" and utc(fact["effective_at"]) > utc(fact["bucket_start"]):
         issues.add("fact_scope")
     if kind == "change" and not start <= utc(fact["effective_at"]) < end:
         issues.add("fact_scope")
@@ -386,6 +411,8 @@ def observation_key(fact: dict[str, Any], reference: dict[str, Any]) -> str:
         ),
         None,
     )
+    if kind == "contract":
+        identity = fact["record_id"]
     grain = {
         k: reference["predicates"][k]
         for k in ("stage", "stage_a", "stage_b", "group_by")

@@ -11,7 +11,7 @@ setup:
 	@echo "Setup complete. Copy .env.example to .env and fill local values."
 
 up:
-	docker compose up --build -d
+	python3 scripts/setup_local.py
 
 down:
 	docker compose down
@@ -41,9 +41,9 @@ secret-scan:
 test-e2e:
 	npm --prefix e2e run test:e2e
 
-# Complete Phase 01 automated verification gate (no live Gemini API calls)
+# Complete local static/unit/frontend verification gate (no live Gemini API calls)
 check: lint typecheck test-backend test-frontend build contracts-check secret-scan
-	@echo "Phase 01 automated check passed."
+	@echo "Local automated checks passed."
 
 # Explicit opt-in live Gemini API smoke test (consumes real provider quota)
 live-smoke:

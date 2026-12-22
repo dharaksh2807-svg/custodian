@@ -32,6 +32,39 @@ This file governs all AI coding agents and automated contributors working in thi
 - Do not introduce agent frameworks, vector databases, external orchestration platforms, Redis, Kafka, or unnecessary dependencies.
 - DuckDB Time Machine replay is P1 optional and disabled in Phase 01.
 
+## Consolidated Level 1 authorization
+
+Owner authorization, 22 December 2026. The consolidated completion request authorizes
+missing internal prerequisites, the typed expected-contract/source-origin verification
+slice, portable evidence and mandatory requirements work, Phase 06 dashboard and
+Phases 07–10 integration, evaluation, remediation of defects and submission preparation.
+Continue dependency-aware vertical slices without repeated approval requests for internal
+implementation. Preserve main-only single-editor work, historical records and tags,
+all existing budgets and three demo reserves. T02 has an aggregate ceiling of eight new
+external requests across counting, lookup, generation, retry and repair, subject to fresh
+quota. Keep the original continuation PAUSED. No additional agents, paid provisioning,
+destructive resets, automatic credential switching, Level 2 or external submission/access
+changes are authorized. Earlier statements requiring separate authorization for these
+Level 1 phases describe historical gates. Current implementation and qualification remain
+subject to measured acceptance, without claiming unexecuted independent testing.
+
+## Consolidated checkpoint disposition
+
+22 December 2026. Typed expected-contract/source-origin verification, portable evidence,
+scoped impact, security projection, actual Phase 06 dashboard, integration/evaluation
+and submission materials are implemented under the consolidated authorization.
+Release qualification is recorded in `docs/LEVEL1_COMPLETION_REPORT.md`. Overall status
+remains PARTIAL. Genuine T02 `ab83f490-e085-45b0-9125-3974d9ed0b96` collected eight tools
+but both synthesis generations returned HTTP 503. Five new SDK operations were used,
+including one model lookup. One unattributed UI operation is conservatively reserved
+against the aggregate eight, leaving two safely usable checkpoint operations below the
+existing three-request admission floor. No further live call is admitted. The ledger
+retains eleven development requests outside all three protected demos. Retained T01,
+historical exports, phase tags and the uncommitted gap proposal remain preserved.
+The original continuation is PAUSED. Broader class acceptance, organizer questions,
+independent testing and owner submission decisions remain open. Earlier counts and
+phase-gate statements below are dated historical records.
+
 ## Current Phase Status
 
 - Phase 01 technical foundation accepted at `phase-01-pass`. Owner confirmed team registration.

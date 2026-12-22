@@ -1,5 +1,30 @@
 # Requirements reconciliation and revised execution roadmap
 
+## Consolidated implementation addendum, 22 December 2026
+
+The owner authorized the consolidated remaining Level 1 scope, Phase 06 and Phases
+07–10. Earlier review-only gates below are historical. The typed expected-contract
+slice, connected portable snapshot workflow, coarse past-case retrieval, scoped impact,
+security projection, actual dashboard/exports and submission preparation are implemented.
+M05–M19 and M25–M38 now have the qualified coverage and explicit limitations in the
+consolidated completion report. Original matrix rows below remain a dated baseline.
+
+Fresh genuine T02 collected the required typed source evidence but both synthesis
+operations returned HTTP 503. Its immutable result remains inconclusive. Retained
+T01's separate selected 100/100 host assessment and original abstention remain intact.
+Nine inventories and a narrow portable mechanism have deterministic evaluation.
+Class-wide genuine/cloud and hidden-incident acceptance remain unestablished. Repository
+snapshots support bounded reads. Arbitrary program semantics remain unsupported.
+Scoped SLA/ownership metadata is optional and unknown when absent. Past-case similarity
+is exact domain overlap only, with no current-claim authority.
+
+The Level 1 implementation and submission-preparation record is PARTIAL. Remaining
+organizer Q1–Q8, independent teammate/second-machine evaluation, safe genuine T02
+admission and owner submission/license decisions remain explicit. The original gap
+proposal is preserved unmodified and excluded from the commit. Level 2 remains outside
+scope. [Consolidated measured report](LEVEL1_COMPLETION_REPORT.md)
+
+
 Reviewed 21 December 2026 IST, 20 December UTC. Repository `dharaksh2807-svg/custodian`, `main`, HEAD `27273261596d687469738b02bd4233b45e162ea8`, with unreleased Phase 04 and separately preserved Phase 05 work. This is a requirements review and roadmap. Additional implementation that changes Phase 05 scope requires owner review of this matrix.
 
 ## Reference authority and provenance

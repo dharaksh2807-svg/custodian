@@ -17,6 +17,7 @@ def test_exact_registry() -> None:
         "get_logs",
         "get_source_requests",
         "get_changes",
+        "get_contracts",
         "get_dependencies",
         "get_event_samples",
         "get_evidence",
@@ -110,3 +111,23 @@ def test_legacy_quality_fact_retains_unknown_component() -> None:
         }
     )
     assert fact.component_id is None
+
+
+def test_tool_declarations_omit_display_titles_but_keep_validation_constraints() -> None:
+    def check(node: object) -> None:
+        if isinstance(node, dict):
+            assert not isinstance(node.get("title"), str)
+            for value in node.values():
+                check(value)
+        elif isinstance(node, list):
+            for value in node:
+                check(value)
+
+    for declaration in declarations():
+        check(declaration["parameters"])
+    assert (
+        next(d for d in declarations() if d["name"] == "get_contracts")["parameters"]["properties"][
+            "limit"
+        ]["maximum"]
+        == 3
+    )

@@ -1998,7 +1998,7 @@
       }
     },
     "info": {
-      "description": "Evidence-verified, read-only agentic incident investigation platform. Phase 01 implements health, readiness, configuration validation, and frozen v1 contract definitions only.",
+      "description": "Evidence-verified, read-only agentic incident investigation platform. Bounded investigation, canonical verification, immutable reports and a read-only operational dashboard.",
       "title": "CUSTODIAN API",
       "version": "0.1.0"
     },
@@ -2023,6 +2023,70 @@
           "summary": "Process liveness check (no external calls)",
           "tags": [
             "foundation"
+          ]
+        }
+      },
+      "/api/v1/incidents": {
+        "get": {
+          "operationId": "incidents_api_v1_incidents_get",
+          "parameters": [
+            {
+              "in": "query",
+              "name": "limit",
+              "required": false,
+              "schema": {
+                "default": 50,
+                "maximum": 100,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              }
+            },
+            {
+              "in": "query",
+              "name": "before",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Before"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Incidents Api V1 Incidents Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Incidents",
+          "tags": [
+            "dashboard"
           ]
         }
       },
@@ -2071,6 +2135,51 @@
           ]
         }
       },
+      "/api/v1/investigations/{investigation_id}/impact": {
+        "get": {
+          "operationId": "impact_api_v1_investigations__investigation_id__impact_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Impact Api V1 Investigations  Investigation Id  Impact Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Impact",
+          "tags": [
+            "dashboard"
+          ]
+        }
+      },
       "/api/v1/investigations/{investigation_id}/report": {
         "get": {
           "operationId": "get_investigation_report_api_v1_investigations__investigation_id__report_get",
@@ -2114,6 +2223,94 @@
           ]
         }
       },
+      "/api/v1/investigations/{investigation_id}/report.txt": {
+        "get": {
+          "operationId": "readable_report_api_v1_investigations__investigation_id__report_txt_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Readable Report",
+          "tags": [
+            "dashboard"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/trace": {
+        "get": {
+          "operationId": "trace_api_v1_investigations__investigation_id__trace_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Trace Api V1 Investigations  Investigation Id  Trace Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Trace",
+          "tags": [
+            "dashboard"
+          ]
+        }
+      },
       "/api/v1/investigations/{investigation_id}/verification": {
         "get": {
           "operationId": "get_verification_api_v1_investigations__investigation_id__verification_get",
@@ -2154,6 +2351,185 @@
           "summary": "Get Verification",
           "tags": [
             "foundation"
+          ]
+        }
+      },
+      "/api/v1/past-incidents": {
+        "get": {
+          "operationId": "history_api_v1_past_incidents_get",
+          "parameters": [
+            {
+              "in": "query",
+              "name": "domain",
+              "required": true,
+              "schema": {
+                "pattern": "^[a-z_]{1,32}$",
+                "title": "Domain",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response History Api V1 Past Incidents Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "History",
+          "tags": [
+            "history"
+          ]
+        }
+      },
+      "/api/v1/platform": {
+        "get": {
+          "operationId": "platform_api_v1_platform_get",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Platform Api V1 Platform Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          },
+          "summary": "Platform",
+          "tags": [
+            "dashboard"
+          ]
+        }
+      },
+      "/api/v1/portable": {
+        "get": {
+          "operationId": "cases_api_v1_portable_get",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Cases Api V1 Portable Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          },
+          "summary": "Cases",
+          "tags": [
+            "portable"
+          ]
+        }
+      },
+      "/api/v1/portable/{case_id}": {
+        "get": {
+          "operationId": "report_api_v1_portable__case_id__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "case_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Case Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Report Api V1 Portable  Case Id  Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Report",
+          "tags": [
+            "portable"
+          ]
+        }
+      },
+      "/api/v1/portable/{case_id}/report.txt": {
+        "get": {
+          "operationId": "readable_api_v1_portable__case_id__report_txt_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "case_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Case Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Readable",
+          "tags": [
+            "portable"
           ]
         }
       },

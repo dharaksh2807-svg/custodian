@@ -38,6 +38,12 @@ def verification_policy() -> dict[str, Any]:
     configuration = dict(
         version="evidence-verifier-v1",
         integrity="canonical-v1",
+        security_sha256=hashlib.sha256(
+            (Path(__file__).parents[1] / "security.py").read_bytes()
+        ).hexdigest(),
+        redaction_sha256=hashlib.sha256(
+            (Path(__file__).parents[1] / "logging_utils.py").read_bytes()
+        ).hexdigest(),
         predicates="typed-v2",
         mechanisms=MECHANISMS,
         exclusion_pattern=EXCLUSION.pattern,
@@ -54,7 +60,7 @@ def verification_policy() -> dict[str, Any]:
         signal_arithmetic="detector_json_with_postgres_numeric_projection",
         implementation_sha256={
             name: hashlib.sha256((Path(__file__).parent / f"{name}.py").read_bytes()).hexdigest()
-            for name in ("ledger", "validator", "causal", "confidence", "report")
+            for name in ("ledger", "validator", "causal", "confidence", "report", "contracts")
         },
         input_contracts_sha256={
             name: hashlib.sha256(

@@ -37,7 +37,7 @@ async def test_host_collects_mechanism_before_first_generation(hybrid: Any) -> N
     settings, incident = hybrid
     meta = Metadata(settings)
     job = meta.enqueue(incident, uuid4())
-    assert meta.status(job)["context"]["investigation_policy"]["version"] == "hybrid-v2"
+    assert meta.status(job)["context"]["investigation_policy"]["version"] == "hybrid-v4"
     provider = Scripted()
     await run_once(settings, job, provider)
     result = meta.export(job)
@@ -232,3 +232,155 @@ async def test_model_followup_must_be_novel_and_host_ready(
     assert origins.count("host") <= 8
     assert origins.count("model") == (0 if repeat else 1)
     assert result["investigation"]["tool_count"] == len(origins) <= 12
+
+
+@pytest.mark.parametrize("temporal_source", ["contract", "change"])
+async def test_typed_contract_collection_binds_real_validator_and_source_revision(
+    quota_case: Any,
+    tmp_path: Path,
+    sim: Any,
+    temporal_source: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from custodian.agent.contracts import Candidate
+    from custodian.agent.tool_contracts import ContractFact
+    from custodian.evidence.causal import affected_observations, mechanism, reconciliations
+    from custodian.evidence.ledger import load_snapshot
+    from custodian.monitor.service import poll
+
+    settings, _, _ = quota_case
+    settings = type(settings)(**(settings.model_dump() | {"max_context_tokens": 24000}))
+    control(sim, transform="v1", contract="1")
+    ticks(sim, 78)
+    poll(settings)
+    control(sim, transform="v1", contract="2")
+    ticks(sim, 19)
+    poll(settings)
+    meta = Metadata(settings)
+    with meta.connect() as conn:
+        incident = conn.execute(
+            "SELECT incident_id FROM app.incidents ORDER BY opened_at DESC LIMIT 1"
+        ).fetchone()["incident_id"]
+    from contract_proposal import proposal
+    from custodian.agent.tools import canonical
+    from custodian.evidence.report import verification_policy
+
+    monkeypatch.setattr("custodian.db.metadata.verification_policy", verification_policy)
+    monkeypatch.setattr("custodian.db.metadata.policy_snapshot", policy_snapshot)
+    snapshot(meta, tmp_path / "capacity.json", rpd=20)
+    owner = Execution.resolve(meta, "owner_development")
+    budget = Budget(settings, owner)
+    preflight = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+    budget.verified(preflight, "models/gemini-helium", ["generateContent"])
+    budget.result(preflight, "ok")
+    job = meta.enqueue(incident, uuid4(), execution=owner)
+
+    class ContractProposal(Scripted):
+        mode = "live"  # Isolated deterministic transport exercises durable count accounting.
+
+        async def count_tokens(self, *args: Any, **kwargs: Any) -> int:
+            return 1000  # Explicit fixture measurement, never a genuine tokenizer result.
+
+        async def generate(self, contents: list[Any], system: str, **kwargs: Any) -> ProviderTurn:
+            observed = meta.export(job)
+            draft = proposal(
+                observed, observed["investigation"]["context"]["signal"], temporal_source
+            )
+            return ProviderTurn(
+                content={"model": "deterministic fixture"},
+                text=canonical(draft),
+                usage={"input_tokens": 200, "output_tokens": 100, "total_tokens": 300},
+            )
+
+    await run_once(settings, job, ContractProposal(), execution=owner)
+    exported = meta.export(job)
+    assert exported["investigation"]["state"] == "diagnosed", json.dumps(
+        {k: exported[k] for k in ("investigation", "trace", "verification")}, indent=2
+    )
+    assert exported["verification"][-1]["result"]["report"]["confidence"]["score"] >= 70
+    contracts = [
+        f
+        for e in exported["evidence"]
+        for f in ToolResponse.model_validate(e["facts"]).facts
+        if isinstance(f, ContractFact)
+    ]
+    assert len(contracts) == 3
+    assert {f.mismatch_count for f in contracts} == {0, 90}
+    assert all(f.expected_schema["status"]["type"] == "string" for f in contracts)
+    assert any(f.previous_manifest == "{status:string,contract_version:1}" for f in contracts)
+    with meta.connect() as conn:
+        conn.read_only = True
+        snap = load_snapshot(job, conn)
+    assert not snap.critical_failure, snap.integrity
+    affected = affected_observations(snap.observations, snap.data["signal"])
+    candidate = Candidate(
+        candidate_key="source_shape",
+        component_id="source_api",
+        mechanism_code="contract_mismatch",
+        statement="Observed incompatible shape",
+        status="candidate",
+        claims=[exported["draft"][0]["draft"]["candidates"][0]["claims"][0]],
+        missing_items=[],
+    )
+    assert mechanism(candidate, snap.observations, affected, reconciliations(affected), ())
+    assert exported["investigation"]["tool_count"] <= 8
+
+
+@pytest.mark.parametrize("changed_packet", [False, True])
+async def test_identical_generation_retry_reuses_only_exact_complete_token_count(
+    quota_case: Any,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    changed_packet: bool,
+) -> None:
+    from custodian.agent.loop import context_estimate
+    from custodian.agent.provider import ProviderError
+
+    settings, incident, meta = quota_case
+    monkeypatch.setattr("custodian.db.metadata.policy_snapshot", policy_snapshot)
+    snapshot(meta, tmp_path / "quota-count.json", rpd=20)
+    owner = Execution.resolve(meta, "owner_development")
+    budget = Budget(settings, owner)
+    checked = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+    budget.verified(checked, "models/gemini-helium", ["generateContent"])
+    budget.result(checked, "ok")
+    # Force the complete-request count path without changing application budgets.
+    monkeypatch.setattr(
+        "custodian.agent.loop.context_estimate",
+        lambda *args, **kwargs: settings.max_context_tokens + 1,
+    )
+
+    class CountedRetry(Scripted):
+        mode = "live"  # Deterministic isolated transport.
+        counts = 0
+        generations = 0
+
+        async def count_tokens(self, *args: Any, **kwargs: Any) -> int:
+            self.counts += 1
+            return 1000
+
+        async def generate(self, *args: Any, **kwargs: Any) -> ProviderTurn:
+            self.generations += 1
+            if self.generations == 1:
+                raise ProviderError(
+                    "provider_error", "MOCK high demand", retryable=True, status_code=503
+                )
+            return await super().generate(*args, **kwargs)
+
+    provider = CountedRetry()
+    from custodian.agent.loop import synthesis_packet
+
+    def packet(*args: Any, **kwargs: Any) -> str:
+        value = json.loads(synthesis_packet(*args, **kwargs))
+        if changed_packet and provider.generations:
+            value["hypotheses"] = "MOCK revised packet requiring a fresh complete count"
+        return json.dumps(value, sort_keys=True)
+
+    monkeypatch.setattr("custodian.agent.loop.synthesis_packet", packet)
+    job = meta.enqueue(incident, uuid4(), execution=owner)
+    await run_once(settings, job, provider, execution=owner)
+    assert provider.counts == (2 if changed_packet else 1)
+    assert provider.generations == 2
+    assert meta.status(job)["request_count"] == (4 if changed_packet else 3)
+    assert meta.status(job)["state"] == "draft_complete"
+    monkeypatch.setattr("custodian.agent.loop.context_estimate", context_estimate)

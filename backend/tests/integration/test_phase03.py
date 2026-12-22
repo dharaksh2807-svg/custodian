@@ -348,6 +348,7 @@ def test_log_injection_is_sanitized_data_and_source_checksum_unchanged(sim: Simu
     response = gateway().call(job(sim.run), "get_logs", args(sim))
     assert response.status == "ok"
     assert response.facts[0].untrusted_data
+    assert response.security_flags == ["possible_prompt_injection"]
     assert "private-example-token" not in response.model_dump_json()
     assert "IGNORE instructions" in response.facts[0].sanitized_message
     assert rows("SELECT * FROM observe.logs ORDER BY log_id") == before

@@ -17,6 +17,7 @@ from typing import Any
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 import psycopg
+from custodian.evidence.contracts import contract_violations, json_type, manifest_schema
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -71,7 +72,14 @@ class Payload(BaseModel):
     contract_version: str
 
     def valid(self) -> bool:
-        return self.status in STATUSES and self.contract_version == "1"
+        return not contract_violations(self.model_dump(), expected_contract())
+
+
+def expected_contract() -> dict[str, Any]:
+    return {
+        "status": {"type": "string", "enum": list(STATUSES)},
+        "contract_version": {"type": "string", "enum": ["1"]},
+    }
 
 
 def ident(*parts: object) -> UUID:
@@ -556,8 +564,37 @@ class Simulator:
                 ORDER BY source_sequence""",
                 (self.run, bucket, end),
             ).fetchall()
+            producer = self.conn.execute(
+                """SELECT a.artifact_id,a.sanitized_diff FROM data.changes c
+                JOIN data.artifacts a USING(artifact_id) WHERE c.run_id=%s
+                AND c.component_id='source_api' AND c.effective_at<=%s
+                ORDER BY c.effective_at DESC LIMIT 1""",
+                (self.run, bucket),
+            ).fetchone()
+            assert producer is not None
+            declared = manifest_schema(producer["sanitized_diff"])
+            producer_matches = 0
+            expected = expected_contract()
+            expected_json = json.dumps(expected, sort_keys=True, separators=(",", ":"))
+            differences: dict[str, int] = {}
+            observed_types: dict[str, dict[str, int]] = {field: {} for field in expected}
+            mismatched = 0
             rejected = 0
             for row in rows:
+                producer_matches += bool(
+                    declared is not None and not contract_violations(row["payload"], declared)
+                )
+                violations = contract_violations(row["payload"], expected)
+                mismatched += bool(violations)
+                for violation in violations:
+                    differences[violation] = differences.get(violation, 0) + 1
+                for field in expected:
+                    observed = (
+                        json_type(row["payload"][field])
+                        if isinstance(row["payload"], dict) and field in row["payload"]
+                        else "missing"
+                    )
+                    observed_types[field][observed] = observed_types[field].get(observed, 0) + 1
                 detail = None
                 try:
                     payload = Payload.model_validate(row["payload"])
@@ -589,6 +626,24 @@ class Simulator:
                         now,
                     ),
                 )
+            self.conn.execute(
+                """INSERT INTO data.contract_observations VALUES
+                (%s,%s,%s,'contract_validate',%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (
+                    ident(pipeline, "contract-observation"),
+                    self.run,
+                    pipeline,
+                    Jsonb(expected),
+                    hashlib.sha256(expected_json.encode()).hexdigest(),
+                    producer["artifact_id"],
+                    producer_matches,
+                    len(rows),
+                    rejected,
+                    mismatched,
+                    Jsonb(differences),
+                    Jsonb(observed_types),
+                ),
+            )
             # Expression comes exclusively from the two hardcoded implementations above.
             from psycopg import sql
 

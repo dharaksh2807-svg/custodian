@@ -70,20 +70,20 @@ def rows(query: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
 
 def test_fresh_schema_and_repeat_migration() -> None:
     with psycopg.connect(dsn()) as conn:
-        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (4,)
+        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (5,)
         assert conn.execute(
             "SELECT count(*) FROM pg_tables WHERE schemaname='data'"
-        ).fetchone() == (17,)
+        ).fetchone() == (18,)
         assert conn.execute(
             "SELECT count(*) FROM pg_views WHERE schemaname='observe'"
-        ).fetchone() == (14,)
+        ).fetchone() == (15,)
         indexes = conn.execute("SELECT count(*) FROM pg_indexes WHERE schemaname='data'").fetchone()
         assert indexes and indexes[0] >= 40
     with psycopg.connect(dsn(database="custodian")) as conn:
         assert conn.execute("SELECT count(*) FROM pg_tables WHERE schemaname='app'").fetchone() == (
-            20,
+            21,
         )
-        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (10,)
+        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (11,)
 
 
 def test_checksum_and_inconsistent_history(tmp_path: Path) -> None:
@@ -497,3 +497,44 @@ def test_filtered_duplicate_reconciliation(sim: Simulator) -> None:
     assert result[-1]["actual_output"] == 60
     assert result[-1]["actual_duplicates"] == 0
     assert result[-1]["filtered"] == 31
+
+
+def test_additive_upgrade_preserves_existing_credentials_and_history() -> None:
+    from logiflow.migrate import upgrade
+
+    with psycopg.connect(dsn(database="postgres")) as conn:
+        before = conn.execute(
+            "SELECT rolname,rolpassword FROM pg_authid ORDER BY rolname"
+        ).fetchall()
+    histories = {}
+    for database in ("logiflow", "custodian"):
+        with psycopg.connect(dsn(database=database)) as conn:
+            histories[database] = conn.execute(
+                "SELECT * FROM migration.schema_migrations ORDER BY version"
+            ).fetchall()
+    upgrade()
+    with psycopg.connect(dsn(database="postgres")) as conn:
+        assert (
+            conn.execute("SELECT rolname,rolpassword FROM pg_authid ORDER BY rolname").fetchall()
+            == before
+        )
+    for database in histories:
+        with psycopg.connect(dsn(database=database)) as conn:
+            assert (
+                conn.execute(
+                    "SELECT * FROM migration.schema_migrations ORDER BY version"
+                ).fetchall()
+                == histories[database]
+            )
+
+
+def test_additive_upgrade_refuses_unexpected_runtime_memberships() -> None:
+    from logiflow.migrate import upgrade
+
+    with psycopg.connect(dsn(database="postgres"), autocommit=True) as conn:
+        conn.execute("GRANT custodian_meta TO custodian_reader")
+        try:
+            with pytest.raises(ValueError, match="owner review"):
+                upgrade()
+        finally:
+            conn.execute("REVOKE custodian_meta FROM custodian_reader")

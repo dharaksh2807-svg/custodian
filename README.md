@@ -1,104 +1,109 @@
 # CUSTODIAN
 
-Evidence-verified, read-only agentic incident investigation platform being developed for the **IIT Madras × FedEx SMART Center Shaastra Hackathon 2027**.
+Evidence-verified, read-only incident intelligence for a live synthetic data platform.
 
-> Phase 04 G04 remains PARTIAL with T02 accepted. The owner-approved 4,096-token synthesis/repair ceiling passed 141 unit/security tests, 169 PostgreSQL tests, four frontend tests and Playwright. T01 awaits sufficient fresh verified quota on the selected `alternative_3`. The post-reset continuation is scheduled for 21 December 2026 at 13:45 IST. See the [complete acceptance report](docs/PHASE_04_ACCEPTANCE_REPORT.md).
-> **Synthetic data disclosure:** The monitored LogiFlow platform (Phase 02+) uses entirely synthetic logistics telemetry. No real customer data or proprietary FedEx records are used.
+Custodian observes LogiFlow, groups abnormal signals, collects bounded evidence,
+requests an autonomous Gemini diagnosis, and independently verifies its claims,
+causal mechanism and confidence. The dashboard exposes the immutable assessment,
+citations, alternatives, uncertainty and actual execution usage. Human review ends
+this Level 1 workflow.
 
-## Scope & Architecture
+## Qualification status
 
-Authoritative specification: [`docs/PHASE_00_MASTER_TECHNICAL_BLUEPRINT.md`](docs/PHASE_00_MASTER_TECHNICAL_BLUEPRINT.md).
+G04 and G05 are released. Retained genuine T01 has a separate selected host assessment
+at 100/100, with its original abstention preserved. The latest genuine T02 collected
+typed contract evidence but both synthesis generations returned HTTP 503. Its result
+remains inconclusive. Current hybrid-v4 retry-count reuse has offline qualification.
+Nine broad failure classes have playbooks and portable evidence inventories. Class-wide
+Gemini qualification remains incomplete. See the consolidated report for actual scope,
+measurements and release identity. [Completion report](docs/LEVEL1_COMPLETION_REPORT.md)
 
-- **Frontend:** React 19 + TypeScript + Vite (Node.js 22 LTS), Tailwind CSS v4, minimal UI primitives, Vitest, Playwright.
-- **Backend:** Python 3.12, FastAPI, Pydantic v2, Uvicorn, psycopg 3, official Google Gen AI SDK (`google-genai`), Pytest, Ruff, mypy.
-- **Database:** PostgreSQL 18 (local-first via Docker Compose, internal network only).
-- **Agent architecture:** Custom bounded tool-calling interface (no agent framework, no vector DB, no remediation execution).
-- **Git workflow:** Single developer (`Dharaksh Kataria`), private repository, `main`-only workflow.
+## Start locally
 
-## Implemented in Phase 01
-
-- Repository layout aligned with Blueprint §M1.
-- FastAPI app factory with lifespan, correlation IDs (`X-Request-ID`), structured JSON logging with credential redaction, safe error envelopes, CORS allowlist, and OpenAPI generation.
-- `GET /api/v1/health` (liveness) and `GET /api/v1/ready` (honest dependency readiness reporting `503 degraded` when databases/provider are unconfigured or unavailable).
-- Frozen API v1 Pydantic contracts (`docs/openapi_v1.json`) with strict unknown-field rejection, UTC RFC3339 timestamps, UUIDs, explicit enums, and contract drift checking.
-- Minimal provider interface (`LLMProvider`), deterministic test provider (`MockProvider`), and live Gemini adapter (`GeminiLiveProvider`) with explicit opt-in smoke script.
-- Minimal React + TypeScript + Vite foundation screen displaying real backend connectivity and Phase 01 vs Phase 02+ status.
-- Docker Compose configuration with internal PostgreSQL network, role separation boundary plan, and isolated service environment boundaries.
-- GitHub Actions CI workflow (`.github/workflows/ci.yml`) with zero live API calls.
-
-## Implemented in Phase 02
-
-- Checksummed migrations for both databases and restricted PostgreSQL roles.
-- Continuous persisted logistics intake, transactional processing, fourteen curated observation views and independently reconciled metrics.
-- Operator-only transformation/schema sample faults, recovery, volume control, retention backpressure and safe per-run reset.
-- Real PostgreSQL integration/security CI and a sanitized read-only evidence export.
-
-See [`docs/SIMULATOR_RUNBOOK.md`](docs/SIMULATOR_RUNBOOK.md), [`docs/LOGIFLOW_DATA_PLATFORM.md`](docs/LOGIFLOW_DATA_PLATFORM.md) and [`docs/DATABASE_SECURITY.md`](docs/DATABASE_SECURITY.md).
-
-## Implemented in Phase 03
-
-- Fourteen derived G2 metrics, twelve-window median/MAD baseline, persistence, severity, recovery, correlation and durable signal deduplication.
-- Ten strictly typed read-only tools with scoped, sanitized, reproducible evidence and immutable investigation cutoff.
-- Actual source throttling/queue recovery, duplicate intake with clean and broken aggregation paths, and status-mapping corruption.
-- Five-second background detector and paginated `GET /api/v1/signals`. The operator can also run `make verify-detector`.
-
-## Phase 04 investigation controls
-
-The owner-approved input ceiling is 24,000 tokens per request, with a 60-second provider
-timeout inside the 300-second investigation deadline. Gathering has a 2,000-token combined
-output/thinking ceiling, with 4,096 for synthesis and its single repair. Complete-request packing, counting
-policy and quota accounting are documented in `docs/OWNER_DEVELOPMENT.md`.
-
-The local CLI accepts incident and investigation UUIDs. Each live request is reserved in
-PostgreSQL before dispatch. Production retains its twelve-request daily configuration and
-three-request reserve. Owner development uses a separate local OS-owner execution path
-and shares provider capacity accounting and safeguards. Quota usage survives restarts.
-See [`docs/OWNER_DEVELOPMENT.md`](docs/OWNER_DEVELOPMENT.md) for enrollment, verified
-provider capacity, protected demo execution and manual credential selection.
+Install Docker with Compose and Python 3. Run from the repository root.
 
 ```sh
-docker compose exec -T api python -m custodian.cli quota
-docker compose exec -T api python -m custodian.cli incidents
-# Explicit detector poll when required. A competing poll returns status=busy.
-docker compose exec -T api python -m custodian.monitor.service
-# Verify the existing configured model through the provider. Consumes one request.
-docker compose exec -T api python -m custodian.cli verify-model --live
-# Replace the placeholder with a real detector-created incident UUID.
-docker compose exec -T api python -m custodian.cli run --live --incident INCIDENT_UUID
-docker compose exec -T api python -m custodian.cli show --job INVESTIGATION_UUID
-docker compose exec -T api python -m custodian.cli cancel --job INVESTIGATION_UUID
-make check-phase04
+python3 scripts/setup_local.py
 ```
 
-`incidents` reads persisted metadata and can run during detector polling. `enqueue --live`
-accepts the same incident and an optional `--idempotency-key` UUID. `run --live --job`
-executes an existing queued job. `--max-requests` can lower the per-job maximum of eight.
-Source observations must be fresh and within the immutable job window. Expired observations
-produce a bounded error. A retry creates a new attempt and retains prior attempts.
+Open [the local dashboard](http://127.0.0.1:8000). Fresh setup generates private
+mode-0600 credentials and starts PostgreSQL 18, the simulator and the API with compiled
+React UI. A repeated startup preserves `.env`, database volumes, credentials and
+migration history. Automatic investigations are disabled for this startup. Mock mode
+requires no Gemini key. Observe at least three complete windows before evaluation.
+Existing installations keep their configured port and provider mode.
 
-Set `PROVIDER_MODE=live` and `INVESTIGATION_ENABLED=true` to opt into the background
-coordinator, after verifying the model and reviewing available quota. The coordinator runs
-one investigation globally with at most three queued jobs. The default requires an explicit
-CLI live trigger. Drafts retain unverified claim status pending Phase 05.
+Docker data remains local. Stop containers with `docker compose stop`. Setup never
+removes volumes or evidence. Additive existing-installation upgrades use
+`python -m logiflow.migrate --preserve-credentials` through the offline migration
+service. [Environment and roles](docs/ENVIRONMENT_SETUP.md)
 
-## Pending Phase 05+
+## Portable evidence and a zero-provider demonstration
 
-- T01 live diagnosis and final Phase 04 closure remain pending. T02 has passed independent source review.
-- Evidence verifier and heuristic confidence engine (Phase 05).
-- Full investigation dashboard (Phase 06).
-- DuckDB Time Machine replay (optional P1, disabled by default).
-- Level 2 remediation recommendations / approval package (prohibited until qualification).
+The owner-defined bundle schema supports bounded repository/configuration snapshots,
+logs, history and structured telemetry. Its local adapter can verify an instrumented
+precondition failure with a compatible baseline, bound downstream failure, controls
+and independent rival checks. Unsupported or ambiguous mechanisms abstain.
 
-## Quick Commands
-
-```bash
-make setup            # Create backend venv + install locked frontend deps
-make check-phase03    # Foundation, detector and tool checks plus isolated PostgreSQL acceptance
-make check            # Run lint, mypy, backend/frontend tests, build, contract & secret scans
-make live-smoke       # Explicit opt-in live Gemini API smoke test (requires GEMINI_API_KEY)
-make up               # Start Docker Compose stack (requires running Docker daemon + .env)
-make down             # Stop Docker Compose stack
-make test-e2e         # Run Playwright foundation smoke test against running server
+```sh
+docker compose run --rm --no-deps \
+  -v "$PWD/examples/portable/precondition:/snapshot:ro" \
+  --entrypoint python api -m custodian.portable \
+  --root /snapshot --manifest bundle.json --investigate --persist
 ```
 
-See [`docs/ENVIRONMENT_SETUP.md`](docs/ENVIRONMENT_SETUP.md) and [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md) for details.
+This public example is synthetic and uses zero provider requests. Refresh the dashboard
+to review the appended snapshot assessment. Its JSON contains the observations,
+provenance, claim operands, trace and host confidence. Cloud exports are supplied
+telemetry. Direct GCP integration remains unqualified. [Portable format and extension guide](docs/PORTABLE_EVIDENCE.md)
+
+## Development and offline qualification
+
+Use Python 3.12, Node.js 22 and Docker. Dependencies are pinned in the backend and npm
+lockfiles. These commands consume zero Gemini requests.
+
+```sh
+uv venv --python python3.12 backend/.venv
+uv pip install --python backend/.venv/bin/python -r backend/requirements.lock
+uv pip install --python backend/.venv/bin/python --no-deps -e backend
+npm --prefix frontend ci --no-audit --no-fund
+make check
+scripts/test_postgres.sh
+npm --prefix e2e ci --no-audit --no-fund
+npx --prefix e2e playwright install chromium
+make test-e2e
+backend/.venv/bin/python scripts/evaluate_level1.py --output .local/evaluation.json
+```
+
+The PostgreSQL suite uses its fixed disposable tmpfs project. Its reset fixtures remain
+outside the deployed image. Browser checks support `E2E_BASE_URL`, `E2E_JOB_ID` and
+`E2E_PORTABLE_CASE_ID` for actual retained data. Data-dependent browser cases explicitly
+skip when those records are absent. [Independent evaluation guide](docs/LEVEL1_EVALUATION.md)
+
+## Runtime boundaries
+
+- Source access uses fixed parameterized SELECT queries on curated views. Simulator,
+  reader, metadata and offline bootstrap credentials remain separated.
+- Investigations retain 300-second deadlines, 60-second clipped provider timeouts,
+  eight external operations, twelve tools, 24,000 input tokens, existing gathering
+  output and 4,096 synthesis/thinking limits. Quota, cancellation, queue and three-demo
+  protections remain enforced.
+- Canonical hashes bind sanitized observations. Every selected material claim requires
+  typed operands and causal qualification. Confidence is a host-calculated heuristic.
+- Snapshot paths refuse traversal, symlinks, hardlinks, special files and outbound URLs.
+  Imported snapshots have no provider-dispatch adapter. Recognizable secrets and
+  structured sensitive fields are masked. Injection flags remain heuristic.
+- The original continuation remains paused. New live requests require safe admission,
+  current authorized quota and sufficient remaining checkpoint allowance.
+
+## Submission materials
+
+Use the four-page design, demonstration sequence, usage declaration, coverage matrix
+and owner checklist. Private JSON/text reports and traces are prepared separately
+under ignored local submission output. External submission, repository visibility and
+access remain owner actions. [Submission guide](docs/LEVEL1_SUBMISSION.md),
+[design source](docs/LEVEL1_DESIGN.md), [third-party notices](docs/THIRD_PARTY_NOTICES.md)
+
+Original project source remains private under the owner's existing rights. Third-party
+components retain their declared licenses. The owner must choose any redistribution
+license and confirm organizer compatibility before sharing.

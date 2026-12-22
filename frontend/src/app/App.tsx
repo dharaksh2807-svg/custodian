@@ -1,3 +1,4 @@
+import { Dashboard } from "./Dashboard";
 import { useCallback, useEffect, useState } from "react";
 import { ApiClientError, fetchHealth, fetchReadiness } from "../api/client";
 import { Badge, Button, Card } from "../components/ui/primitives";
@@ -8,7 +9,9 @@ type ViewState =
   | { kind: "connected"; health: HealthResponse; ready: ReadyResponse }
   | { kind: "unavailable"; message: string; requestId: string | null };
 
-function badgeToneForCheck(state: CheckState): "ok" | "warn" | "error" | "neutral" {
+function badgeToneForCheck(
+  state: CheckState,
+): "ok" | "warn" | "error" | "neutral" {
   switch (state) {
     case "ok":
       return "ok";
@@ -62,11 +65,11 @@ export function App() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="border-b border-slate-800 bg-slate-900/60">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <div>
             <h1 className="text-xl font-semibold tracking-tight">CUSTODIAN</h1>
             <p className="text-xs text-slate-400">
-              Phase 02 Data Platform — Read-only incident investigation platform
+              Evidence-verified incident intelligence · Read-only
             </p>
           </div>
           <Button
@@ -78,7 +81,8 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-5 px-6 py-8">
+      <main className="mx-auto max-w-6xl space-y-5 px-6 py-8">
+        {state.kind === "connected" && <Dashboard />}
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-medium">Backend Connectivity</h2>
@@ -88,7 +92,9 @@ export function App() {
                 {state.ready.status === "ready" ? "Ready" : "Degraded"}
               </Badge>
             )}
-            {state.kind === "unavailable" && <Badge tone="error">Unavailable</Badge>}
+            {state.kind === "unavailable" && (
+              <Badge tone="error">Unavailable</Badge>
+            )}
           </div>
 
           {state.kind === "loading" && (
@@ -139,8 +145,8 @@ export function App() {
                   className="rounded border border-amber-800/60 bg-amber-950/40 px-3 py-2 text-xs text-amber-200"
                   role="note"
                 >
-                  Mock provider mode is active for local/test verification. Mock output
-                  does not represent live AI investigation capability.
+                  Mock provider mode is active for local/test verification. Mock
+                  output does not represent live AI investigation capability.
                 </p>
               )}
 
@@ -154,7 +160,9 @@ export function App() {
                       key={name}
                       className="flex items-center justify-between px-3 py-2 text-sm"
                     >
-                      <span className="font-mono text-xs text-slate-300">{name}</span>
+                      <span className="font-mono text-xs text-slate-300">
+                        {name}
+                      </span>
                       <Badge tone={badgeToneForCheck(status)}>{status}</Badge>
                     </li>
                   ))}
@@ -167,7 +175,7 @@ export function App() {
         {state.kind === "connected" && (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Card>
-              <h2 className="text-sm font-medium">Implemented (Phases 01–02)</h2>
+              <h2 className="text-sm font-medium">Implemented capabilities</h2>
               <ul className="mt-3 space-y-1.5 text-xs text-slate-300">
                 {state.ready.implemented_features.map((item) => (
                   <li key={item} className="font-mono">
@@ -177,7 +185,7 @@ export function App() {
               </ul>
             </Card>
             <Card>
-              <h2 className="text-sm font-medium">Pending (Phase 03+)</h2>
+              <h2 className="text-sm font-medium">Pending qualification</h2>
               <ul className="mt-3 space-y-1.5 text-xs text-slate-400">
                 {state.ready.pending_features.map((item) => (
                   <li key={item} className="font-mono">
@@ -190,8 +198,8 @@ export function App() {
         )}
 
         <footer className="text-xs text-slate-500">
-          Synthetic logistics data platform (LogiFlow) — no real customer or proprietary
-          FedEx data. Read-only foundation shell; incident dashboard begins in Phase 06.
+          Synthetic LogiFlow observations. Captured investigations retain their
+          original provenance, policies and immutable assessments.
         </footer>
       </main>
     </div>

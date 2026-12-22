@@ -16,6 +16,7 @@ from custodian.evidence.confidence import (
     SourceGroup,
     select_candidate,
 )
+from custodian.evidence.contracts import source_contract_supported
 from custodian.evidence.ledger import EvidenceSnapshot, Observation, digest, utc
 from custodian.evidence.validator import ClaimVerification, component, identity, verify_claim
 
@@ -24,7 +25,10 @@ MECHANISMS = {
         "applied bounded exclusion predicate, preceding applied artifact, "
         "matched eligible/output loss"
     ),
-    "contract_mismatch": "positive matched contract violations and rejection at the rule owner",
+    "contract_mismatch": (
+        "positive matched violations at rule owner or typed source revision, stable expected "
+        "contract, compatible prior population and observed incompatible rejected population"
+    ),
     "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
     "throttling": "unfiltered source request 429 count with a separately captured rate breach",
     "dependency_failure": "failed upstream run with observed downstream impact",
@@ -88,7 +92,7 @@ def affected_observations(
         fact = observation.fact
         kind = fact["kind"]
         direct = kind == "metric" and utc(fact["start"]) == start and utc(fact["end"]) == end
-        joined = kind in ("run", "count", "quality") and fact["pipeline_run_id"] in runs
+        joined = kind in ("run", "count", "quality", "contract") and fact["pipeline_run_id"] in runs
         aggregate = (
             kind == "requests"
             and utc(observation.reference["start_at"]) == start
@@ -203,6 +207,44 @@ def mechanism(
         }
         if positive and owner in owners:
             return positive
+        if positive and code == "contract_mismatch":
+            for observed in affected:
+                fact = observed.fact
+                if (
+                    fact["kind"] != "contract"
+                    or component(observed) != owner
+                    or not observed.complete
+                ):
+                    continue
+                matching = [
+                    c
+                    for c in counts
+                    if c.fact["pipeline_run_id"] == fact["pipeline_run_id"]
+                    and c.fact["rejected_count"] == fact["rejected_count"]
+                    and c.fact["accepted_count"] + c.fact["rejected_count"] == fact["total"]
+                ]
+                for baseline in observations:
+                    if (
+                        baseline.fact["kind"] == "contract"
+                        and component(baseline) == owner
+                        and baseline.complete
+                        and matching
+                        and fact["validator_id"] in owners
+                        and source_contract_supported(fact, baseline.fact)
+                    ):
+                        changes = [
+                            o.key
+                            for o in observations
+                            if o.fact["kind"] == "change"
+                            and o.complete
+                            and component(o) == owner
+                            and o.fact["change_id"] == fact["change_id"]
+                            and o.fact["artifact_id"] == fact["artifact_id"]
+                            and o.fact["previous_artifact_id"] == fact["previous_artifact_id"]
+                            and utc(o.fact["effective_at"]) == utc(fact["effective_at"])
+                            and o.fact["sanitized_diff"] == fact["producer_manifest"]
+                        ]
+                        return tuple(sorted((*positive, observed.key, baseline.key, *changes)))
     if code == "throttling":
         requests = [
             o
@@ -361,16 +403,9 @@ def assess_candidate(
         if proposed.predicate != "precedes" or decision.state != "verified" or operands is None:
             continue
         left = [
-            o
-            for o in observations
-            if o.key in proof
-            and identity(o) == str(operands[0].record_id)
+            o for o in observations if o.key in proof and identity(o) == str(operands[0].record_id)
         ]
-        right = [
-            o
-            for o in affected
-            if identity(o) == str(operands[1].record_id)
-        ]
+        right = [o for o in affected if identity(o) == str(operands[1].record_id)]
         temporal = temporal or bool(
             left
             and right

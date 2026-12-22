@@ -96,6 +96,11 @@ class ChangesArgs(WindowArgs):
     artifact_kind: Literal["contract", "transform", "config"] | None = None
 
 
+class ContractsArgs(WindowArgs):
+    selection: Literal["latest_finalized_windows"] = "latest_finalized_windows"
+    limit: int = Field(default=3, ge=1, le=3, strict=True)
+
+
 class DependenciesArgs(WindowArgs):
     direction: Literal["upstream", "downstream", "both"] = "both"
     max_depth: int = Field(default=3, ge=1, le=3, strict=True)
@@ -119,6 +124,7 @@ ARGUMENTS: dict[str, type[Contract]] = {
     "get_logs": LogsArgs,
     "get_source_requests": RequestsArgs,
     "get_changes": ChangesArgs,
+    "get_contracts": ContractsArgs,
     "get_dependencies": DependenciesArgs,
     "get_event_samples": SamplesArgs,
     "get_evidence": EvidenceArgs,
@@ -219,6 +225,32 @@ class ChangeFact(Contract):
     sha256: str
     sanitized_diff: str | None
     truncated: bool = False
+    previous_manifest: str | None = None
+    previous_sha256: str | None = None
+
+
+class ContractFact(Contract):
+    kind: Literal["contract"] = "contract"
+    record_id: UUID
+    pipeline_run_id: UUID
+    component_id: Component
+    validator_id: Component
+    bucket_start: datetime
+    bucket_end: datetime
+    change_id: UUID
+    effective_at: datetime
+    artifact_id: UUID
+    previous_artifact_id: UUID | None
+    producer_match_count: int = Field(ge=0)
+    producer_manifest: str
+    previous_manifest: str | None
+    expected_schema: dict[str, dict[str, JsonValue]]
+    expected_sha256: str
+    total: int = Field(ge=0)
+    rejected_count: int = Field(ge=0)
+    mismatch_count: int = Field(ge=0)
+    differences: dict[str, int]
+    observed_types: dict[str, dict[str, int]]
 
 
 class DependencyEdge(Contract):
@@ -259,6 +291,7 @@ Fact = Annotated[
     | LogFact
     | RequestFact
     | ChangeFact
+    | ContractFact
     | DependencyFact
     | SampleFact,
     Field(discriminator="kind"),
@@ -295,6 +328,7 @@ class MetricCoverage(Contract):
 
 class ToolResponse(Contract):
     schema_version: Literal["1"] = "1"
+    security_flags: list[Literal["possible_prompt_injection"]] = Field(default_factory=list)
     call_id: UUID
     status: Literal["ok", "partial", "empty", "error"]
     evidence_ids: list[UUID]
