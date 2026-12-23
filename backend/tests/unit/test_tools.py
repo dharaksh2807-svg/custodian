@@ -131,3 +131,60 @@ def test_tool_declarations_omit_display_titles_but_keep_validation_constraints()
         ]["maximum"]
         == 3
     )
+
+
+@pytest.mark.parametrize(
+    "intervals,complete",
+    [
+        ([(0, 60)], True),
+        ([(0, 30), (30, 60)], True),
+        ([(0, 20), (30, 60)], False),
+        ([(0, 40), (30, 60)], False),
+        ([(10, 60)], False),
+        ([(0, 30)], False),
+        ([], False),
+    ],
+)
+def test_count_scope_uses_actual_window_boundaries(monkeypatch, intervals, complete):
+    from uuid import uuid4
+
+    from custodian.agent import tools
+    from custodian.agent.tool_contracts import CountsArgs
+
+    start = datetime(2026, 12, 22, tzinfo=UTC)
+    rows = [
+        dict(
+            bucket_start=start + timedelta(seconds=a),
+            bucket_end=start + timedelta(seconds=b),
+            pipeline_run_id=uuid4(),
+            raw_count=30,
+            accepted=30,
+            eligible=30,
+            output_distinct=20,
+            shipments=10,
+            rejected=0,
+            raw_distinct=30,
+            backlog_count=0,
+            validation_count=30,
+            reported_window_output=20,
+            emitted=20,
+        )
+        for a, b in intervals
+    ]
+    monkeypatch.setattr(tools, "windows", lambda *args: rows)
+    args = CountsArgs(
+        component_id="normalize_transform",
+        start_at=start,
+        end_at=start + timedelta(seconds=60),
+        stage_a="eligible",
+        stage_b="normalized",
+        limit=4,
+    )
+    facts, _, partial = tools.ToolGateway("UNUSED", "UNUSED")._execute(
+        None,
+        {"source_run_id": uuid4(), "cutoff_at": start + timedelta(seconds=90)},
+        args,
+        "compare_counts",
+    )
+    assert partial is not complete
+    assert all(f.upstream_count == 30 and f.downstream_count == 20 for f in facts)

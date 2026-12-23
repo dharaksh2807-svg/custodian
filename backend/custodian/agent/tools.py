@@ -8,6 +8,7 @@ import json
 import threading
 import time
 from datetime import UTC, datetime
+from itertools import pairwise
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -545,7 +546,16 @@ class ToolGateway:
             )
         if isinstance(args, (MetricsArgs, CountsArgs)):
             rows = windows(conn, run, args.start_at, args.end_at, cutoff)
-            complete = len(rows) * 30 == (args.end_at - args.start_at).total_seconds()
+            complete = (
+                bool(rows)
+                and rows[0]["bucket_start"] == args.start_at
+                and rows[-1]["bucket_end"] == args.end_at
+                and all(row["bucket_start"] < row["bucket_end"] for row in rows)
+                and all(
+                    left["bucket_end"] == right["bucket_start"]
+                    for left, right in pairwise(rows)
+                )
+            )
             if isinstance(args, MetricsArgs):
                 if any(CATALOG[n][0] != args.component_id for n in args.metric_names):
                     raise ScopeError("metric_component_mismatch")
