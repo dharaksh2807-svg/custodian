@@ -14,7 +14,7 @@ from custodian.agent.tools import canonical
 from custodian.evidence.confidence import DEFAULT_POLICY
 from custodian.portable_workflow import Check, Telemetry, assess_bundle, failure
 
-VERSION = "imported-investigation-v1"
+VERSION = "imported-investigation-v2"
 
 
 class SnapshotClaim(BaseModel):
@@ -60,6 +60,9 @@ def policy() -> dict[str, str]:
         "source_sha256": hashlib.sha256(Path(imported.__file__).read_bytes()).hexdigest(),
         "mechanism_sha256": hashlib.sha256(Path(imported_facts.__file__).read_bytes()).hexdigest(),
         "verifier_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "diagnostic_sha256": hashlib.sha256(
+            Path(__file__).with_name("imported_diagnostic.py").read_bytes()
+        ).hexdigest(),
         "runtime_sha256": hashlib.sha256(
             Path(__file__).with_name("imported_runtime.py").read_bytes()
         ).hexdigest(),

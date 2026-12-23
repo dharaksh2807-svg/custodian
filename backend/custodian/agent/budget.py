@@ -129,7 +129,7 @@ class Budget:
         )
         # A genuine minimal response proves availability, not remote remaining quota.
         # Its bounded lease is scoped to the exact profile/project/model, expires in
-        # 30 minutes, and closes on any subsequent provider error. It never refreshes
+        # 60 idle minutes, and closes on any subsequent provider error. It never refreshes
         # the quota attestation or increases the existing provider/application caps.
         proof = conn.execute(
             """SELECT q.requested_at FROM app.provider_requests q
@@ -139,7 +139,6 @@ class Budget:
             AND q.purpose='preflight' AND q.operation='generate' AND r.status='ok'
             AND r.safe_response->>'owner_capacity_verification'='true'
             AND q.requested_at>=%s
-            AND q.requested_at>clock_timestamp()-interval '30 minutes'
             ORDER BY q.requested_at DESC LIMIT 1""",
             (
                 target_provider,
@@ -153,19 +152,23 @@ class Budget:
         if proof and policy and policy["free_tier_confirmed"]:
             after = conn.execute(
                 """SELECT count(*) AS spent,
-                count(*) FILTER (WHERE r.status IS DISTINCT FROM 'ok') AS errors
+                count(*) FILTER (WHERE r.status IS DISTINCT FROM 'ok') AS errors,
+                coalesce(max(q.requested_at) FILTER (WHERE r.status='ok' AND q.model_id=%s),
+                         %s)>clock_timestamp()-interval '60 minutes' AS recent_activity
                 FROM app.provider_requests q LEFT JOIN app.provider_results r USING(request_id)
                 WHERE q.provider_mode='live' AND q.provider_id=%s
                 AND q.provider_scope=%s AND q.credential_profile=%s
                 AND q.requested_at>%s""",
                 (
+                    target_model,
+                    proof["requested_at"],
                     target_provider,
                     target_scope,
                     self.execution.credential_profile,
                     proof["requested_at"],
                 ),
             ).fetchone()
-            if after and after["errors"] == 0:
+            if after and after["errors"] == 0 and after["recent_activity"]:
                 lease_remaining = max(0, self.settings.job_max_requests - after["spent"])
         measured = policy["observed_daily_used"] + usage["since_snapshot"] if fresh else 0
         provider_used = max(usage["quota_spent"], measured)
@@ -380,11 +383,16 @@ class Budget:
                     and capacity["production_available"] <= 0
                 ):
                     raise BudgetStop("daily_quota_reserve")
+                verification_preflight = owner_verification or (
+                    self.execution.classification == "production"
+                    and job is None
+                    and purpose == "preflight"
+                )
                 if (
-                    self.execution.classification == "owner_development"
+                    self.execution.classification in {"owner_development", "production"}
                     and not capacity["capacity_snapshot_current"]
                     and not capacity["machine_verification_current"]
-                    and not owner_verification
+                    and not verification_preflight
                 ):
                     raise BudgetStop("provider_capacity_unverified")
                 quota_counted = (

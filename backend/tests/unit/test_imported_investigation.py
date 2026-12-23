@@ -829,15 +829,17 @@ def test_synthesis_schema_selects_only_retrieved_typed_references():
     calls = retrieve_all(adapter)
     schema = diagnosis_schema(calls)
     records = {r["ref"]: r for c in calls for r in c["response"]["records"]}
-    cause_refs = schema["properties"]["cause"]["enum"]
-    assert None in cause_refs
-    assert set(cause_refs) - {None} == {k for k, r in records.items() if r["kind"] == "check"}
+    cause_refs = schema["$defs"]["Comparison"]["properties"]["check"]["enum"]
+    assert set(cause_refs) == {k for k, r in records.items() if r["kind"] == "check"}
     binding = schema["$defs"]["Comparison"]["properties"]
     for role in ("required", "actual"):
         assert set(binding[role]["enum"]) == {
             k for k, r in records.items() if r["kind"] == "fact" and r["data"]["role"] == role
         }
-    assert "replica_quorum" not in schema["$defs"]["SnapshotClaim"]["properties"]["field"]["enum"]
+    assert (
+        "replica_quorum"
+        not in schema["$defs"]["ObservationSelection"]["properties"]["field"]["enum"]
+    )
     assert diagnosis_schema([])["properties"]["cause"]["enum"] == [None]
 
 
@@ -850,3 +852,151 @@ def test_synthesis_projection_preserves_every_record_value_and_file_provenance()
     restored = {r["ref"]: r | projected["file_provenance"][r["path"]] for r in projected["records"]}
     assert restored == original
     assert len(projected["records"]) == len(original)
+
+
+@pytest.fixture
+def selected_snapshot_proposal():
+    from custodian.agent.imported_diagnostic import SnapshotProposal
+
+    adapter = source()
+    calls = retrieve_all(adapter)
+    records = {r["ref"]: r for c in calls for r in c["response"]["records"]}
+    cause = next(r for r in records.values() if r["kind"] == "check" and r["data"]["failed"] > 0)
+    rival = next(
+        r
+        for r in records.values()
+        if r["kind"] == "check"
+        and r["data"]["execution_id"] == cause["data"]["execution_id"]
+        and r["data"]["kind"] != cause["data"]["kind"]
+    )
+    bindings = comparisons_for(list(records.values()), [cause, rival])
+    proposal = SnapshotProposal.model_validate(
+        {
+            "model_contract": "snapshot-selections-1",
+            "outcome": "candidate",
+            "summary": "OFFLINE representative explicit selections",
+            "cause": bindings[0],
+            "root_component": cause["data"]["component"],
+            "mechanism": cause["data"]["kind"],
+            "alternatives": [
+                {"comparison": bindings[1], "assessment": "OFFLINE passing rival check"}
+            ],
+            "observations": [],
+            "healthy_comparisons": [],
+            "missing_evidence": [],
+            "limitations": ["Deterministic compiler fixture, no model request"],
+        }
+    )
+    return adapter, calls, proposal
+
+
+def test_snapshot_selections_compile_to_independently_verified_claims(selected_snapshot_proposal):
+    from custodian.agent.imported_diagnostic import translate
+    from custodian.agent.imported_verifier import verify
+
+    adapter, calls, proposal = selected_snapshot_proposal
+    internal = translate(proposal, calls)
+    assert internal.cause == proposal.cause.check
+    assert internal.alternatives == [r.comparison.check for r in proposal.alternatives]
+    assert {(c.record, c.field, c.relation) for c in internal.claims} == {
+        (proposal.cause.check, "observed", "supports"),
+        (proposal.alternatives[0].comparison.check, "observed", "contradicts"),
+    }
+    result = verify(adapter.bundle, calls, internal)
+    assert result["outcome"] == "diagnosed" and result["confidence"]["score"] == 100
+
+
+@pytest.mark.parametrize(
+    "mutation", ["check_type", "fact_role", "foreign", "unretrieved", "ambiguous"]
+)
+def test_snapshot_compiler_rejects_invalid_explicit_selections(
+    selected_snapshot_proposal, mutation
+):
+    from custodian.agent.imported_diagnostic import translate
+
+    _, calls, proposal = selected_snapshot_proposal
+    calls = copy.deepcopy(calls)
+    if mutation == "check_type":
+        proposal.cause.check = proposal.cause.actual
+    elif mutation == "fact_role":
+        proposal.cause.actual = proposal.cause.required
+    elif mutation == "foreign":
+        proposal.cause.actual = "foreign.json#/facts/0"
+    elif mutation == "unretrieved":
+        for call in calls:
+            call["response"]["records"] = [
+                r for r in call["response"]["records"] if r["ref"] != proposal.cause.actual
+            ]
+    else:
+        row = copy.deepcopy(calls[0]["response"]["records"][0])
+        row["data"]["component"] = "foreign-component"
+        calls.append({"response": {"records": [row]}})
+    with pytest.raises(ValueError):
+        translate(proposal, calls)
+
+
+def test_snapshot_compiler_never_completes_missing_rival_support(selected_snapshot_proposal):
+    from custodian.agent.imported_diagnostic import translate
+    from custodian.agent.imported_verifier import verify
+
+    adapter, calls, proposal = selected_snapshot_proposal
+    proposal.alternatives.clear()
+    internal = translate(proposal, calls)
+    assert internal.alternatives == [] and len(internal.comparisons) == 1
+    with pytest.raises(ValueError, match="alternative_assessment_required"):
+        verify(adapter.bundle, calls, internal)
+
+
+def test_snapshot_compiler_preserves_model_abstention(selected_snapshot_proposal):
+    from custodian.agent.imported_diagnostic import translate
+    from custodian.agent.imported_verifier import verify
+
+    adapter, calls, proposal = selected_snapshot_proposal
+    proposal.outcome = "inconclusive"
+    proposal.cause, proposal.root_component, proposal.mechanism = None, None, None
+    proposal.alternatives.clear()
+    proposal.missing_evidence = ["OFFLINE insufficient model assessment"]
+    internal = translate(proposal, calls)
+    result = verify(adapter.bundle, calls, internal)
+    assert result["outcome"] == "inconclusive" and result["root_cause"] is None
+
+
+@pytest.mark.parametrize("private_extra", [False, True])
+def test_imported_model_audit_preserves_only_declared_public_fields(
+    selected_snapshot_proposal, private_extra
+):
+    from contextlib import contextmanager
+    from uuid import uuid4
+
+    from custodian.db.imported import ImportedStore
+
+    _, _, proposal = selected_snapshot_proposal
+    payload = proposal.model_dump(mode="json")
+    if private_extra:
+        payload["cause"]["private_reasoning"] = "UNREQUESTED PRIVATE FIELD"
+    raw = json.dumps(payload)
+    captured = []
+
+    class Meta:
+        @contextmanager
+        def connect(self):
+            yield self
+
+        def execute(self, query, parameters):
+            if query.startswith("INSERT"):
+                captured.append(parameters[-1].obj)
+            return self
+
+        def fetchone(self):
+            return {"exists": 1}
+
+    store = ImportedStore.__new__(ImportedStore)
+    store.meta = Meta()
+    store.model_output(uuid4(), uuid4(), raw)
+    details = captured[0]
+    assert details["original_sha256"] == hashlib.sha256(raw.encode()).hexdigest()
+    if private_extra:
+        assert details["public_output"] is None and details["model_text"] == "null"
+        assert "UNREQUESTED PRIVATE FIELD" not in json.dumps(details)
+    else:
+        assert details["public_output"] == payload and details["model_text"] == raw

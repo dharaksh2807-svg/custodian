@@ -99,6 +99,19 @@ class ImportedScript(Scripted):
             missing_evidence=[],
             limitations=["Offline scripted provider"],
         )
+        comparisons = proposal.pop("comparisons")
+        proposal.pop("claims")
+        proposal["model_contract"] = "snapshot-selections-1"
+        proposal["cause"] = comparisons[0]
+        proposal["alternatives"] = [
+            {
+                "comparison": comparison,
+                "assessment": "SCRIPTED selected passing control in the same execution",
+            }
+            for comparison in comparisons[1:]
+        ]
+        proposal["observations"] = []
+        proposal["healthy_comparisons"] = []
         return ProviderTurn(
             content={"model": "SCRIPTED"},
             text=json.dumps(proposal),
@@ -495,3 +508,43 @@ async def test_host_readiness_completes_scope_without_selecting_a_cause(prepared
     assert meta.status(job)["state"] == "diagnosed"
     assert meta.status(job)["tool_count"] == 3
     assert provider.turns == 3
+
+
+async def test_imported_synthesis_respects_actual_production_headroom(
+    quota_case: Any, tmp_path: Path
+) -> None:
+    """Deterministic transport with real ledger admission. Zero provider dispatches."""
+    from custodian.agent.budget import Budget
+    from custodian.agent.execution import Execution
+    from test_quota_separation import history, snapshot
+
+    settings, _, meta = quota_case
+    snapshot(meta, tmp_path / "quota.json")
+    execution = Execution.resolve(meta)
+    budget = Budget(settings, execution)
+    lookup = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+    budget.verified(lookup, "models/gemini-helium", ["generateContent"])
+    budget.result(lookup, "ok")
+    history(meta, 3, execution)
+    assert budget.summary()["available"] == 5
+    session = uuid4()
+    now = datetime.now(UTC)
+    with meta.connect() as conn:
+        conn.execute(
+            "INSERT INTO app.investigation_sessions "
+            "(session_id,token_sha256,client_sha256,created_at,expires_at) VALUES(%s,%s,%s,%s,%s)",
+            (session, uuid4().hex * 2, uuid4().hex * 2, now, now + timedelta(hours=1)),
+        )
+    root = Path(__file__).resolve().parents[2]
+    if root.name == "backend":
+        root = root.parent
+    bundle = inspect_bundle(root / "examples/portable/sample-01", "bundle.json")
+    job = ImportedStore(settings).enqueue(session, bundle, uuid4(), kind="sample")
+    provider = ImportedScript()
+    provider.mode = "live"
+    assert await run_once(settings, job, provider)
+    assert meta.status(job)["state"] == "diagnosed"
+    assert meta.status(job)["request_count"] == 2
+    assert meta.status(job)["tool_count"] == 3
+    assert budget.summary()["available"] == 3
+    assert budget.summary()["reserve"] == 3

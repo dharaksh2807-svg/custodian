@@ -22,8 +22,9 @@ Gemini metadata request `d1bdfcd5-95c7-4072-b1e2-eede6240c0a6` and minimal gener
 headers here. No remaining Gemini quota was fabricated.
 
 Where exact remaining quota is unavailable, an accounted successful minimal response
-permits a scoped availability lease of at most eight subsequent operations and 30
-minutes, within existing limits. Pending operations and errors close admission.
+permits a scoped availability lease of at most eight subsequent operations and 60
+idle minutes, within existing limits. Actual successful responses refresh availability
+recency without resetting the eight-operation ceiling. Pending operations and errors close admission.
 This does not refresh the historical quota snapshot or attest remote remaining quota.
 The public judge admission guard and owner profile status recognize this bounded proof.
 
@@ -119,6 +120,41 @@ application operations remain today, so three fully accepted workflows cannot be
 promised within the remaining application allowance. Six local owner slots have been
 used, with four remaining. Broader genuine coverage, production diagnosis acceptance
 and independent evaluation remain open. The candidate has no phase-09d-pass tag.
+
+## Imported selection-contract correction
+
+The seventh owner job, `a1624267-5910-4e4f-ab90-343c3a9bdd4b`, used a neutral
+synthetic permission case with unfamiliar component names and generic playbook selection.
+It selected the correct failed check and required/actual operands, but emitted unsupported
+claim relations and incomplete rival comparisons. Both original proposals remain retained.
+It finished inconclusive after eight operations/eight tools, 22,210 tokens and 242.4 seconds.
+Seven of ten owner slots are now consumed. Local checkpoint usage is 41 operations,
+with four production operations, totaling 45 before further qualification.
+
+`snapshot-selections-1` separates the model-facing proposal from the internal verification
+draft. Each selected cause/rival carries its own explicit check and required/actual fact
+references. Mechanical claims derive only from those selections. Unknown, foreign,
+unretrieved, ambiguous or incompatible selections are rejected. Missing rivals remain
+missing. An honest model abstention remains inconclusive. The unchanged verifier still
+owns operand scope, producer attribution, mechanism, chronology, controls, alternatives,
+thresholds and confidence. Original proposal, translated draft, request identity, hashes
+and compiler policy provenance are retained separately. Nested unrequested private fields
+are excluded from public model-output projection. Imported prompt/policy version is v2.
+
+Actual production headroom now participates in synthesis scheduling, with one initial
+model-led discovery turn and reserved synthesis/repair capacity. This prevents using the
+last production operations for gathering. Targeted PostgreSQL qualification exercises the
+five-operation balance and diagnoses in two scripted operations, leaving three. This is
+deterministic accounting evidence, not a genuine diagnostic result. Production dispatch
+also fails closed after lease expiry or error. The counted verification preflight remains
+available within existing quota limits. Successful model responses refresh lease recency,
+without replenishing its operation count or asserting remaining remote quota.
+
+The minimal-thinking release `075af89c81a06da5ab9007601d4a2b26984c33d1` passed all
+seven jobs in CI `51400337972`. Its earlier wire-test assertion failure was corrected.
+Selection/compiler/provider targeted qualification passes 105 unit cases and the imported,
+quota and production-dispatch PostgreSQL regressions, 15 applicable cases in total. The current selection release still
+requires exact-commit CI and genuine qualification. No PASS tag is justified yet.
 
 ## Historical resumption preflight, superseded by the checkpoint below
 

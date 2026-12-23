@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import time
 from copy import deepcopy
 from datetime import UTC, datetime
@@ -13,7 +14,8 @@ from pydantic import Field, ValidationError
 
 from custodian.agent.budget import BudgetStop
 from custodian.agent.imported import SnapshotQuery, SnapshotSource
-from custodian.agent.imported_verifier import SnapshotDiagnosis, policy, verify
+from custodian.agent.imported_diagnostic import SnapshotProposal, model_schema, translate
+from custodian.agent.imported_verifier import policy, verify
 from custodian.agent.loop import context_estimate
 from custodian.agent.provider import ProviderError
 from custodian.agent.tools import canonical
@@ -86,51 +88,7 @@ def selected_query(
 
 
 def diagnosis_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
-    """Constrain reference selection by captured type, without selecting a diagnosis."""
-    records = {r["ref"]: r for c in calls for r in c["response"]["records"] if "ref" in r}
-    checks = [ref for ref, row in records.items() if row["kind"] == "check"]
-    schema = SnapshotDiagnosis.model_json_schema()
-    schema["properties"]["cause"] = {
-        "type": ["string", "null"],
-        "enum": [*checks, None],
-        "description": "Exact retrieved check ref for the proposed cause, or null. Never prose.",
-    }
-    if checks:
-        schema["properties"]["alternatives"]["items"]["enum"] = checks
-        schema["$defs"]["Comparison"]["properties"]["check"]["enum"] = checks
-    else:
-        schema["properties"]["alternatives"]["maxItems"] = 0
-    for role in ("required", "actual"):
-        refs = [
-            ref
-            for ref, row in records.items()
-            if row["kind"] == "fact" and row["data"]["role"] == role
-        ]
-        field = schema["$defs"]["Comparison"]["properties"][role]
-        field["description"] = "Exact retrieved " + role + " fact ref. Never a value or field name."
-        if refs:
-            field["enum"] = refs
-    schema["$defs"]["Comparison"]["properties"]["predicate"]["description"] = (
-        "equal binds scalar check expected/observed to required/actual. Other predicates "
-        "require boolean check expected=true, observed=evaluated result. at_least means "
-        "actual>=required; at_most means actual<=required; subset means required subset of actual."
-    )
-    claims = schema["$defs"]["SnapshotClaim"]["properties"]
-    if records:
-        claims["record"]["enum"] = list(records)
-        claims["field"]["enum"] = sorted(
-            {
-                key
-                for row in records.values()
-                for key, value in row["data"].items()
-                if not isinstance(value, (dict, list))
-            }
-        )
-    claims["relation"]["description"] = (
-        "supports for a selected cause claim or its bound facts; contradicts for an "
-        "assessed alternative check or its bound facts; context for other factual observations."
-    )
-    return schema
+    return model_schema(calls)
 
 
 def synthesis_evidence(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -172,8 +130,12 @@ SYSTEM = (
 )
 FINAL = (
     "Return only JSON matching the response schema. Select a retrieved cause check and its exact "
-    "mechanism kind, with separately assessed alternative check refs. Claims name actual "
-    "retrieved record refs, scalar fields and supports/contradicts/context relations. The "
+    "mechanism kind. Each cause or rival selects one comparison containing its check, "
+    "required fact, actual fact and predicate. The host constructs mechanical claims "
+    "from those explicit selections. Optional observations name actual "
+    "retrieved record refs and scalar fields. Rival assessments use the SAME execution "
+    "and inspected scope as the cause, a different mechanism and a passing check. "
+    "Do not use a prior-execution baseline as a rival. The "
     "host binds their actual values and verifies causality, temporal order, dependencies, "
     "impact, baseline and controls. "
     "For the cause and each alternative, select a comparison binding that check ref to "
@@ -207,7 +169,7 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
     )
     timeout = min(loop.settings.provider_request_timeout_sec, job["provider_timeout_seconds"])
     provider.tool_declarations = snapshot_tools()
-    provider.response_schema = SnapshotDiagnosis.model_json_schema()
+    provider.response_schema = model_schema([])
     final, repair, retried = False, False, False
     loopback_used, follow_up = False, False
     requested_ids: set[str] = set()
@@ -251,7 +213,13 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
             )
             if capacity is not None and current["request_count"] == 0 and capacity["available"] < 3:
                 raise BudgetStop("insufficient_provider_capacity")
-            final = final or remaining <= 2 or current["tool_count"] >= current["tool_limit"]
+            effective_remaining = min(remaining, capacity["available"]) if capacity else remaining
+            final_reserve = 4 if provider_id == "gemini" else 2
+            final = (
+                final
+                or (current["request_count"] > 0 and effective_remaining <= final_reserve)
+                or current["tool_count"] >= current["tool_limit"]
+            )
             calls = store.calls(identity)
             retrieved = {
                 r["ref"] for c in calls for r in c["response"].get("records", []) if "ref" in r
@@ -494,7 +462,22 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
             try:
                 if len(turn.text.encode()) > 24000 or turn.finish_reason.endswith("MAX_TOKENS"):
                     raise ValueError("truncated_or_oversize_proposal")
-                proposal = SnapshotDiagnosis.model_validate_json(turn.text)
+                selected = SnapshotProposal.model_validate_json(turn.text)
+                proposal = translate(selected, calls)
+                loop.meta.trace(
+                    identity,
+                    "imported_proposal_translated",
+                    {
+                        "request_id": str(request),
+                        "model_contract": selected.model_contract,
+                        "verification_state": "unverified_translation",
+                        "original_sha256": hashlib.sha256(turn.text.encode()).hexdigest(),
+                        "translated_draft": proposal.model_dump(mode="json"),
+                        "translated_sha256": hashlib.sha256(
+                            canonical(proposal.model_dump(mode="json")).encode()
+                        ).hexdigest(),
+                    },
+                )
                 result = verify(
                     bundle, calls, proposal, timeout_seconds=max(0, deadline - time.monotonic())
                 )
@@ -521,7 +504,7 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
             if (
                 result["outcome"] == "inconclusive"
                 and not loopback_used
-                and remaining >= 4
+                and effective_remaining - 1 - int(counted) >= 4
                 and current["tool_count"] < current["tool_limit"]
             ):
                 loopback_used, follow_up = True, True

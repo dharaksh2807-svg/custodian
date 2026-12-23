@@ -1,0 +1,166 @@
+"""Model-selected snapshot bindings translated into the existing verification contract."""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from custodian.agent.imported_facts import Comparison
+from custodian.agent.imported_verifier import SnapshotDiagnosis
+
+VERSION = "snapshot-selections-1"
+
+
+class ObservationSelection(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    record: str = Field(min_length=1, max_length=320)
+    field: str = Field(min_length=1, max_length=64)
+
+
+class RivalSelection(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    comparison: Comparison
+    assessment: str = Field(
+        min_length=1,
+        max_length=300,
+        description="Brief public evidence-based rival assessment, no private reasoning.",
+    )
+
+
+class SnapshotProposal(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
+    model_contract: Literal["snapshot-selections-1"]
+    outcome: Literal["candidate", "inconclusive", "dismissed"]
+    summary: str = Field(min_length=1, max_length=600)
+    cause: Comparison | None = None
+    root_component: str | None = Field(default=None, min_length=1, max_length=100)
+    mechanism: str | None = None
+    alternatives: list[RivalSelection] = Field(
+        default_factory=list,
+        max_length=8,
+        description="Each rival selects its own check and both operands. It must use the same "
+        "execution and inspected scope as the cause, a different mechanism, and a passing check. "
+        "Prior-execution baseline checks are not rival assessments.",
+    )
+    observations: list[ObservationSelection] = Field(default_factory=list, max_length=7)
+    healthy_comparisons: list[Comparison] = Field(
+        default_factory=list,
+        max_length=9,
+        description="For dismissed healthy scopes, compare every captured check.",
+    )
+    missing_evidence: list[str] = Field(max_length=8)
+    limitations: list[str] = Field(min_length=1, max_length=8)
+
+
+def selected_records(calls: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    records: dict[str, dict[str, Any]] = {}
+    for call in calls:
+        for row in call["response"]["records"]:
+            if "ref" not in row:
+                continue
+            if row["ref"] in records and records[row["ref"]] != row:
+                raise ValueError("ambiguous_selected_reference")
+            records[row["ref"]] = row
+    return records
+
+
+def translate(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> SnapshotDiagnosis:
+    """Construct mechanical claims only from explicitly selected captured facts."""
+    records = selected_records(calls)
+    comparisons = (
+        ([proposal.cause] if proposal.cause else [])
+        + [alternative.comparison for alternative in proposal.alternatives]
+        + proposal.healthy_comparisons
+    )
+    claims = []
+    for comparison in comparisons:
+        for role, ref in (
+            ("check", comparison.check),
+            ("required", comparison.required),
+            ("actual", comparison.actual),
+        ):
+            row = records.get(ref)
+            if row is None:
+                raise ValueError("selected_reference_not_retrieved")
+            if row["kind"] != ("check" if role == "check" else "fact"):
+                raise ValueError("incompatible_selected_reference")
+            if role != "check" and row["data"]["role"] != role:
+                raise ValueError("incompatible_selected_fact_role")
+        relation = (
+            "supports"
+            if comparison == proposal.cause or proposal.outcome == "dismissed"
+            else "contradicts"
+        )
+        claims.append(dict(record=comparison.check, field="observed", relation=relation))
+    for observation in proposal.observations:
+        row = records.get(observation.record)
+        if (
+            row is None
+            or observation.field not in row["data"]
+            or isinstance(row["data"][observation.field], (dict, list))
+        ):
+            raise ValueError("selected_observation_not_retrieved")
+        claims.append(
+            dict(
+                record=observation.record,
+                field=observation.field,
+                relation="supports"
+                if proposal.outcome == "dismissed" and row["kind"] in {"execution", "check"}
+                else "context",
+            )
+        )
+    return SnapshotDiagnosis.model_validate(
+        {
+            "outcome": proposal.outcome,
+            "summary": proposal.summary,
+            "cause": proposal.cause.check if proposal.cause else None,
+            "root_component": proposal.root_component,
+            "mechanism": proposal.mechanism,
+            "alternatives": [alternative.comparison.check for alternative in proposal.alternatives],
+            "comparisons": [comparison.model_dump() for comparison in comparisons],
+            "claims": claims,
+            "missing_evidence": proposal.missing_evidence,
+            "limitations": proposal.limitations,
+        }
+    )
+
+
+def model_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
+    records = selected_records(calls)
+    schema = SnapshotProposal.model_json_schema()
+    schema["properties"]["model_contract"] = {"type": "string", "enum": [VERSION]}
+    schema["properties"]["mechanism"] = SnapshotDiagnosis.model_json_schema()["properties"][
+        "mechanism"
+    ]
+    comparison = schema["$defs"]["Comparison"]["properties"]
+    for field, kind in (("check", "check"), ("required", "fact"), ("actual", "fact")):
+        refs = [
+            ref
+            for ref, row in records.items()
+            if row["kind"] == kind and (kind == "check" or row["data"]["role"] == field)
+        ]
+        if refs:
+            comparison[field]["enum"] = refs
+        comparison[field]["description"] = (
+            "Exact retrieved " + field + " reference, never prose or a value."
+        )
+    comparison["predicate"]["description"] = (
+        "equal binds scalar expected/observed to required/actual. Other predicates require "
+        "boolean expected=true and observed=result. at_least means actual>=required; "
+        "at_most means actual<=required; subset means required subset of actual."
+    )
+    observations = schema["$defs"]["ObservationSelection"]["properties"]
+    if records:
+        observations["record"]["enum"] = list(records)
+        observations["field"]["enum"] = sorted(
+            {
+                key
+                for row in records.values()
+                for key, value in row["data"].items()
+                if not isinstance(value, (dict, list))
+            }
+        )
+    if not records:
+        schema["properties"]["cause"] = {"type": "null", "enum": [None]}
+    return schema

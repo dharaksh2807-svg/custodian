@@ -10,10 +10,12 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from psycopg.types.json import Jsonb
+from pydantic import ValidationError
 
 from custodian.agent.credentials import credential_revision
 from custodian.agent.execution import Execution
 from custodian.agent.imported import SnapshotQuery, SnapshotSource
+from custodian.agent.imported_diagnostic import SnapshotProposal
 from custodian.agent.imported_verifier import VERSION, SnapshotDiagnosis, policy, verify
 from custodian.agent.providers import PROVIDER_POLICY_VERSION
 from custodian.agent.tools import canonical
@@ -248,8 +250,15 @@ class ImportedStore:
             parsed = json.loads(raw) if len(raw.encode()) <= 24000 else None
         except (ValueError, RecursionError):
             parsed = None
-        if not isinstance(parsed, dict) or not set(parsed) <= SnapshotDiagnosis.model_fields.keys():
-            # Unrequested analysis/private fields are never projected as public output.
+        if isinstance(parsed, dict):
+            try:
+                if parsed.get("model_contract") == "snapshot-selections-1":
+                    SnapshotProposal.model_validate(parsed)
+                else:
+                    SnapshotDiagnosis.model_validate(parsed)
+            except ValidationError:
+                parsed = None
+        else:
             parsed = None
         projected = mask(parsed)
         text = (

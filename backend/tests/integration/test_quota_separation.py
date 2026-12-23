@@ -873,3 +873,31 @@ def test_accounted_availability_is_bounded_and_does_not_fabricate_quota(
     assert not budget.summary()["machine_verification_current"]
     with pytest.raises(BudgetStop, match="provider_capacity_unverified"):
         budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+
+
+def test_production_dispatch_cannot_bypass_expired_or_failed_availability_lease(
+    quota_case: Any, tmp_path: Path
+) -> None:
+    settings, _, meta = quota_case
+    snapshot(meta, tmp_path / "quota.json")
+    owner = Execution.resolve(meta, "owner_development")
+    budget = Budget(settings, owner)
+    request = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+    budget.verified(request, "models/gemini-helium", ["generateContent"])
+    budget.result(request, "ok")
+    with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:
+        admin.execute(
+            "UPDATE app.provider_quota_policies SET observed_at=clock_timestamp()-interval '2 days'"
+        )
+    production = Budget(settings, Execution.resolve(meta))
+    with pytest.raises(BudgetStop, match="provider_capacity_unverified"):
+        production.reserve(None, 128)
+    # Only the explicitly bounded preflight path can establish fresh availability.
+    proof = budget.reserve(None, 128, purpose="preflight", owner_verification=True)
+    budget.result(
+        proof, "ok", usage={"total_tokens": 40}, payload={"owner_capacity_verification": True}
+    )
+    request = production.reserve(None, 0, operation="model_lookup")
+    production.result(request, "error", error="service_unavailable")
+    with pytest.raises(BudgetStop, match="provider_capacity_unverified"):
+        production.reserve(None, 128)
