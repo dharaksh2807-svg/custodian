@@ -610,3 +610,45 @@ def test_metadata_outage_returns_bounded_error(sim: Simulator) -> None:
     assert response.status == "error" and response.error.code == "metadata_unavailable"
     assert response.error.retryable and not response.facts and not response.evidence_ids
     assert response.row_count == 0 and not response.source_refs
+
+
+@pytest.mark.parametrize("prior_partial_cursor", [False, True])
+def test_detector_waits_for_complete_window_and_recovers_partial_cursor(
+    sim: Simulator, monkeypatch: pytest.MonkeyPatch, prior_partial_cursor: bool
+) -> None:
+    import custodian.monitor.service as service
+
+    ticks(sim, 7)
+    anchor = sim.settings.sim_anchor_utc
+    with psycopg.connect(dsn(), autocommit=True) as conn:
+        conn.execute(
+            "UPDATE data.pipeline_runs SET started_at=%s,finished_at=%s",
+            (anchor + timedelta(seconds=1), anchor + timedelta(seconds=5)),
+        )
+
+    class Clock(datetime):
+        current = anchor + timedelta(seconds=15)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.current
+
+    monkeypatch.setattr(service, "datetime", Clock)
+    if prior_partial_cursor:
+        with psycopg.connect(dsn("custodian_meta", "custodian")) as conn:
+            conn.execute(
+                "INSERT INTO app.monitor_state VALUES(%s,%s,%s,'{}',%s)",
+                ("g2/" + str(sim.run), sim.run, Clock.current, Clock.current),
+            )
+    assert poll(settings())["windows"] == 0
+    with psycopg.connect(dsn("custodian_meta", "custodian"), row_factory=dict_row) as conn:
+        saved = conn.execute(
+            "SELECT cursor_at FROM app.monitor_state WHERE run_id=%s", (sim.run,)
+        ).fetchone()
+        assert saved is None or saved["cursor_at"] == anchor + timedelta(seconds=15)
+    Clock.current = anchor + timedelta(seconds=31)
+    assert poll(settings())["windows"] == 1
+    with psycopg.connect(dsn("custodian_meta", "custodian"), row_factory=dict_row) as conn:
+        assert conn.execute(
+            "SELECT cursor_at FROM app.monitor_state WHERE run_id=%s", (sim.run,)
+        ).fetchone()["cursor_at"] == anchor + timedelta(seconds=30)

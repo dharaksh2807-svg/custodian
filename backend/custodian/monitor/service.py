@@ -41,8 +41,9 @@ def poll(settings: Settings) -> dict[str, Any]:
             runs = source.execute(
                 """SELECT run_id,min(bucket_start) AS first,
                 max(finished_at) AS latest,max(bucket_end) AS last_window FROM observe.pipeline_runs
-                WHERE finished_at<=%s GROUP BY run_id ORDER BY run_id LIMIT 100""",
-                (now,),
+                WHERE finished_at<=%s AND bucket_end<=%s
+                GROUP BY run_id ORDER BY run_id LIMIT 100""",
+                (now, now),
             ).fetchall()
             for run in runs:
                 key = f"g2/{run['run_id']}"
@@ -56,6 +57,16 @@ def poll(settings: Settings) -> dict[str, Any]:
                 }
                 state["config"] = config
                 start = saved["cursor_at"] if saved else run["first"]
+                # Earlier cursors may have advanced into an unfinalized window.
+                # Replay its complete captured scope while retaining prior decisions.
+                overlap = source.execute(
+                    "SELECT min(bucket_start) AS start FROM observe.pipeline_runs "
+                    "WHERE run_id=%s AND bucket_start<%s AND bucket_end>%s "
+                    "AND bucket_end<=%s AND finished_at<=%s",
+                    (run["run_id"], start, start, now, now),
+                ).fetchone()
+                if overlap and overlap["start"] is not None:
+                    start = overlap["start"]
                 # One bounded chunk per run/poll, continue at the persisted cursor.
                 end = min(start + timedelta(minutes=30), now, run["last_window"])
 

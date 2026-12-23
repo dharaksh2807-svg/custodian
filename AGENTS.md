@@ -98,3 +98,9 @@ admission is owner-approved at six imported jobs per rolling 24 hours. Complete 
 qualification and all non-evaluation submission preparation on main as one editor.
 Do not execute blind evaluation, submit to the portal or begin Level 2. Earlier budget
 and phase dispositions are dated historical records. Preserve their records and tags.
+
+The owner additionally authorizes the existing default Groq profile for at most six
+hosted native/custom qualification operations, with local Groq dispatch paused and
+combined actual quota reconciled. This explicit default-profile opt-in grants no owner,
+fallback or other credential authority. Preserve three demonstrations and all other
+provider, evidence, security and application limits.
