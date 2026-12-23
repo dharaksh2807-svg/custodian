@@ -307,6 +307,31 @@ describe("Custodian Incident Intelligence App", () => {
     expect(await screen.findByText(/Pipeline data flow/i)).toBeInTheDocument();
   });
 
+  it("keeps KPI strip tooltips unclipped on Overview and Live Monitoring", async () => {
+    vi.stubGlobal("fetch", stubConnectedFetch());
+    render(<App />);
+
+    const freshnessBtn = await screen.findByRole("button", {
+      name: "About data freshness",
+    });
+    const overviewKpiPanel = freshnessBtn.closest("section");
+    expect(overviewKpiPanel).not.toBeNull();
+    expect(overviewKpiPanel).not.toHaveClass("overflow-hidden");
+
+    fireEvent.mouseEnter(freshnessBtn);
+    const freshnessTip = screen.getByRole("tooltip");
+    expect(freshnessTip).toHaveTextContent(/finalized 30-second window/i);
+    expect(overviewKpiPanel?.contains(freshnessTip)).toBe(false);
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Live Monitoring" })[0]!);
+    const eventLagBtn = await screen.findByRole("button", {
+      name: "About Event lag",
+    });
+    const monitoringKpiPanel = eventLagBtn.closest("section");
+    expect(monitoringKpiPanel).not.toBeNull();
+    expect(monitoringKpiPanel).not.toHaveClass("overflow-hidden");
+  });
+
   it("renders unavailable state when backend cannot be reached", async () => {
     vi.stubGlobal(
       "fetch",

@@ -210,7 +210,7 @@ export function LiveMonitoringSection() {
 
       {history && windows.length > 0 && latest && (
         <>
-          <Panel className="overflow-hidden">
+          <Panel>
             <dl className="grid grid-cols-2 divide-y divide-[#EAEEF2] sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0 lg:divide-x">
               {kpis.map((item, idx) => (
                 <div

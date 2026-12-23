@@ -200,7 +200,7 @@ export function OverviewSection({
       )}
 
       {/* Airy 5-column KPI strip */}
-      <Panel className="overflow-hidden">
+      <Panel>
         <dl className="grid grid-cols-1 divide-y divide-[#EAEEF2] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 lg:divide-x">
           <div className="px-5 py-5 sm:border-b sm:border-[#EAEEF2] lg:border-b-0">
             <dt className="flex items-center justify-between text-[12.5px] font-medium text-[#5A6A79]">

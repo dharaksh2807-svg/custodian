@@ -1,4 +1,13 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -284,8 +293,55 @@ export function InfoTooltip({
   label?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const id = useId();
   const wrapRef = useRef<HTMLSpanElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const tooltipRef = useRef<HTMLSpanElement>(null);
+
+  const updatePosition = useCallback(() => {
+    const trigger = btnRef.current;
+    if (!trigger) return;
+    const viewportPadding = 8;
+    const gap = 8;
+    const rect = trigger.getBoundingClientRect();
+    const tooltipWidth = Math.min(
+      tooltipRef.current?.offsetWidth || 256,
+      Math.max(0, window.innerWidth - viewportPadding * 2),
+    );
+    const tooltipHeight = tooltipRef.current?.offsetHeight || 64;
+    const centerX = rect.left + rect.width / 2;
+    const maxLeft = Math.max(
+      viewportPadding,
+      window.innerWidth - tooltipWidth - viewportPadding,
+    );
+    const left = Math.min(
+      Math.max(viewportPadding, centerX - tooltipWidth / 2),
+      maxLeft,
+    );
+    const placeBelow = rect.top - gap - tooltipHeight < viewportPadding;
+    const top = placeBelow
+      ? Math.min(
+          rect.bottom + gap,
+          Math.max(
+            viewportPadding,
+            window.innerHeight - tooltipHeight - viewportPadding,
+          ),
+        )
+      : rect.top - gap - tooltipHeight;
+    setPos({ top, left });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, true);
+    window.addEventListener("resize", updatePosition);
+    return () => {
+      window.removeEventListener("scroll", updatePosition, true);
+      window.removeEventListener("resize", updatePosition);
+    };
+  }, [open, updatePosition, text]);
 
   useEffect(() => {
     if (!open) return;
@@ -313,6 +369,7 @@ export function InfoTooltip({
       onMouseLeave={() => setOpen(false)}
     >
       <button
+        ref={btnRef}
         type="button"
         aria-label={label}
         aria-describedby={open ? id : undefined}
@@ -323,15 +380,24 @@ export function InfoTooltip({
       >
         ?
       </button>
-      {open && (
-        <span
-          id={id}
-          role="tooltip"
-          className="absolute bottom-full right-0 z-50 mb-2 w-64 rounded-md bg-[#141E26] px-3 py-2 text-left text-[12px] font-normal leading-4 text-[#F4F7F7] shadow-[0_8px_24px_rgba(17,24,32,0.22)] sm:left-1/2 sm:right-auto sm:-translate-x-1/2"
-        >
-          {text}
-        </span>
-      )}
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <span
+            ref={tooltipRef}
+            id={id}
+            role="tooltip"
+            style={{
+              top: pos ? `${pos.top}px` : "-9999px",
+              left: pos ? `${pos.left}px` : "-9999px",
+              visibility: pos ? "visible" : "hidden",
+            }}
+            className="pointer-events-none fixed z-50 w-64 max-w-[calc(100vw-16px)] rounded-md bg-[#141E26] px-3 py-2 text-left text-[12px] font-normal leading-4 text-[#F4F7F7] shadow-[0_8px_24px_rgba(17,24,32,0.22)]"
+          >
+            {text}
+          </span>,
+          document.body,
+        )}
     </span>
   );
 }
