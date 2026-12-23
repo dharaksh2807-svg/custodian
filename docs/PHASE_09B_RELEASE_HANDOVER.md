@@ -1,5 +1,8 @@
 # Phase 09B technical release handover
 
+Phase 09C adds deterministic dashboard import independently of the external AI decision.
+See [the import release report](PHASE_09C_IMPORT_REPORT.md). The assessment below is historical.
+
 23 December 2026. Baseline `e30550f3612ee311918024c4b9b51de88b4a405a`, repository
 `dharaksh2807-svg/custodian`, branch `main`. Baseline exact-commit CI `51260478073`
 passed seven jobs. The remote matched, tracked files were clean and the preserved gap

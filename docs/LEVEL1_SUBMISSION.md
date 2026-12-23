@@ -91,3 +91,14 @@ GitHub supplies source and CI. Dependencies come from their public registries.
 Formal acceptance remains PARTIAL. The external provider-backed bundle path remains a
 technical capability gap. Its release treatment depends on organizer expectations and
 the owner's submission decision. Level 2 remains outside this release.
+
+## Phase 09C demonstration addition
+
+Open the Import Incident workspace. Provision the dedicated capability using the current
+portable guide. Load the warehouse sample, validate its five evidence files, and run
+Validate & Investigate. Show the deterministic mode, selected bound configuration
+precondition, 100/100 host evidence strength, claim operands and trace. Download JSON,
+readable and trace results. Load unfamiliar cache and show honest abstention. Repeat by
+browsing `bundle.json` plus evidence files, or pasting the complete downloaded envelope.
+Imported history preserves both outcomes. This dashboard path is independent of external
+AI integration. All these steps issue zero provider requests.

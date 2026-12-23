@@ -16,6 +16,7 @@ import type {
 import { formatAgeSeconds } from "../lib/format";
 import { OverviewSection } from "../features/overview/OverviewSection";
 import { LiveMonitoringSection } from "../features/monitoring/LiveMonitoringSection";
+import { ImportIncident } from "../features/incidents/ImportIncident";
 import { IncidentsSection } from "../features/incidents/IncidentsSection";
 import { DataSourcesSection } from "../features/sources/DataSourcesSection";
 import { DemoLabSection } from "../features/demo/DemoLabSection";
@@ -38,6 +39,7 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: ReactNode }[] = [
   { id: "overview", label: "Overview", icon: Icons.overview },
   { id: "monitoring", label: "Live Monitoring", icon: Icons.monitoring },
   { id: "incidents", label: "Incidents", icon: Icons.incidents },
+  { id: "import", label: "Import Incident", icon: Icons.incidents },
   { id: "sources", label: "Data Sources", icon: Icons.sources },
   { id: "demo", label: "Demo Lab", icon: Icons.demo },
 ];
@@ -46,6 +48,7 @@ const NAV_LABELS: Record<NavSection, string> = {
   overview: "Overview",
   monitoring: "Live Monitoring",
   incidents: "Incidents",
+  import: "Import Incident",
   sources: "Data Sources",
   demo: "Demo Lab",
 };
@@ -60,6 +63,7 @@ function readRoute(): { nav: NavSection; jobId: string | null } {
     view === "overview" ||
     view === "monitoring" ||
     view === "incidents" ||
+    view === "import" ||
     view === "sources" ||
     view === "demo"
   ) {
@@ -236,7 +240,7 @@ export function App() {
           <p className="px-2.5 pb-1.5 text-[11px] font-medium text-[#516070]">
             Workspace
           </p>
-          {NAV_ITEMS.slice(0, 3).map((item) => {
+          {NAV_ITEMS.slice(0, 4).map((item) => {
             const active = nav === item.id;
             return (
               <button
@@ -262,7 +266,7 @@ export function App() {
           <p className="px-2.5 pb-1.5 pt-5 text-[11px] font-medium text-[#516070]">
             Environment
           </p>
-          {NAV_ITEMS.slice(3).map((item) => {
+          {NAV_ITEMS.slice(4).map((item) => {
             const active = nav === item.id;
             return (
               <button
@@ -358,7 +362,7 @@ export function App() {
                         : "bg-[#ECF6F6] text-[#0F6A6E]",
                     )}
                   >
-                    {conn.ready.provider_mode === "mock" ? "Mock AI" : "Live AI"}
+                    {nav === "import" ? "Deterministic verification" : conn.ready.provider_mode === "mock" ? "Mock AI" : "Live AI"}
                   </span>
                 )}
               </div>
@@ -440,6 +444,7 @@ export function App() {
                   initialIncidents={incidents}
                 />
               )}
+              {nav === "import" && <ImportIncident />}
               {nav === "sources" && <DataSourcesSection />}
               {nav === "demo" && (
                 <DemoLabSection

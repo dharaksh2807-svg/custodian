@@ -128,8 +128,11 @@ def failure(check: Check) -> bool:
     return type(check.expected) is not type(check.observed) or check.expected != check.observed
 
 
-def investigate_bundle(root: Path, manifest: str) -> dict[str, Any]:
+def investigate_bundle(
+    root: Path, manifest: str, *, timeout_seconds: float | None = None
+) -> dict[str, Any]:
     started = time.monotonic()
+    deadline = started + timeout_seconds if timeout_seconds is not None else float("inf")
     bundle = inspect_bundle(root, manifest)
     policy_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     identifier = str(uuid5(NAMESPACE_URL, digest([bundle, policy_sha, DEFAULT_POLICY.sha256])))
@@ -143,6 +146,8 @@ def investigate_bundle(root: Path, manifest: str) -> dict[str, Any]:
     if len(bundle["observations"]) > 10:
         raise ValueError("portable_tool_budget")
     for item in bundle["observations"]:
+        if time.monotonic() > deadline:
+            raise ValueError("portable_execution_timeout")
         trace.append(
             {
                 "tool": "read_snapshot",
@@ -182,6 +187,8 @@ def investigate_bundle(root: Path, manifest: str) -> dict[str, Any]:
             # observations and abstain instead of silently dropping a live rival.
             candidates = []
         for index, check in enumerate(candidates):
+            if time.monotonic() > deadline:
+                raise ValueError("portable_execution_timeout")
             key = f"candidate_{index}"
             run = executions.get(check.execution_id)
             before = [
@@ -358,6 +365,8 @@ def investigate_bundle(root: Path, manifest: str) -> dict[str, Any]:
         context["first_affected_limitation"] = (
             "Earliest captured failed execution. Prior causal failures may be unobserved."
         )
+    if time.monotonic() > deadline:
+        raise ValueError("portable_execution_timeout")
     selection = select_candidate(tuple(assessments))
     selected = next((h for h in hypotheses if h["key"] == selection.selected_key), None)
     trace.append(
@@ -411,14 +420,14 @@ def investigate_bundle(root: Path, manifest: str) -> dict[str, Any]:
     return projected
 
 
-def persist(result: dict[str, Any]) -> dict[str, Any]:
+def persist(result: dict[str, Any], settings: Any = None) -> dict[str, Any]:
     """Append an owner-ingested result. Re-imports preserve the original assessment."""
     from psycopg.types.json import Jsonb
 
     from custodian.config import Settings
     from custodian.db.metadata import Metadata
 
-    with Metadata(Settings()).connect() as conn:
+    with Metadata(settings or Settings()).connect() as conn:
         conn.execute(
             """INSERT INTO app.portable_cases(case_id,result,result_sha256)
                      VALUES(%s,%s,%s) ON CONFLICT DO NOTHING""",

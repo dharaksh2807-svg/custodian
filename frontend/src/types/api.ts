@@ -1,4 +1,5 @@
 export type NavSection =
+  | "import"
   | "overview"
   | "monitoring"
   | "incidents"

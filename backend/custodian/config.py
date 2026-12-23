@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
 
+    portable_import_token: SecretStr | None = None
+
     # Database connection boundaries (never pass writer DSN to API)
     custodian_meta_dsn: SecretStr | None = None
     logiflow_reader_dsn: SecretStr | None = None

@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from custodian.api.dashboard import router as dashboard_router
 from custodian.api.errors import register_exception_handlers
 from custodian.api.history import router as history_router
+from custodian.api.incident_import import router as import_router
 from custodian.api.portable import router as portable_router
 from custodian.api.routes import router as api_v1_router
 from custodian.api.signals import router as signals_router
@@ -117,6 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(api_v1_router)
     app.include_router(signals_router)
     app.include_router(dashboard_router)
+    app.include_router(import_router)
     app.include_router(portable_router)
     app.include_router(history_router)
 

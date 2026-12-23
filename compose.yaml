@@ -33,6 +33,7 @@ services:
       migrate:
         condition: service_completed_successfully
     environment:
+      PORTABLE_IMPORT_TOKEN: ${PORTABLE_IMPORT_TOKEN:-}
       APP_ENV: ${APP_ENV:-local}
       APP_HOST: 0.0.0.0
       APP_PORT: 8000

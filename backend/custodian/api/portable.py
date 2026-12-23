@@ -52,3 +52,13 @@ def report(case_id: UUID, settings: SettingsDep) -> dict[str, Any]:
 def readable(case_id: UUID, settings: SettingsDep) -> str:
     value = report(case_id, settings)
     return "CUSTODIAN — portable snapshot assessment\n\n" + json.dumps(value, indent=2)
+
+
+@router.get("/{case_id}/trace")
+def trace(case_id: UUID, settings: SettingsDep) -> dict[str, Any]:
+    value = report(case_id, settings)
+    return {
+        "case_id": str(case_id),
+        "execution_mode": value.get("execution_mode"),
+        "trace": value.get("trace", []),
+    }

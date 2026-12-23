@@ -21,6 +21,7 @@ RUN pip install --no-cache-dir -r requirements.lock
 COPY backend/custodian ./custodian
 COPY backend/logiflow ./logiflow
 COPY backend/migrations ./migrations
+COPY examples/portable ./examples/portable
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
 
 RUN useradd --uid 1000 --create-home --shell /usr/sbin/nologin custodian \

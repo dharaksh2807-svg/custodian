@@ -2049,6 +2049,148 @@
           ]
         }
       },
+      "/api/v1/import/investigate": {
+        "post": {
+          "operationId": "ingest_api_v1_import_investigate_post",
+          "parameters": [
+            {
+              "in": "query",
+              "name": "save",
+              "required": false,
+              "schema": {
+                "default": true,
+                "title": "Save",
+                "type": "boolean"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Ingest Api V1 Import Investigate Post",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Ingest",
+          "tags": [
+            "incident import"
+          ]
+        }
+      },
+      "/api/v1/import/sample/{name}": {
+        "get": {
+          "operationId": "sample_api_v1_import_sample__name__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "name",
+              "required": true,
+              "schema": {
+                "enum": [
+                  "warehouse-quorum",
+                  "unfamiliar-cache"
+                ],
+                "title": "Name",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Sample Api V1 Import Sample  Name  Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Sample",
+          "tags": [
+            "incident import"
+          ]
+        }
+      },
+      "/api/v1/import/schema/{name}": {
+        "get": {
+          "operationId": "schema_api_v1_import_schema__name__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "name",
+              "required": true,
+              "schema": {
+                "enum": [
+                  "import",
+                  "manifest",
+                  "telemetry"
+                ],
+                "title": "Name",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Schema Api V1 Import Schema  Name  Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Schema",
+          "tags": [
+            "incident import"
+          ]
+        }
+      },
       "/api/v1/incidents": {
         "get": {
           "operationId": "incidents_api_v1_incidents_get",
@@ -2710,6 +2852,51 @@
             }
           },
           "summary": "Readable",
+          "tags": [
+            "portable"
+          ]
+        }
+      },
+      "/api/v1/portable/{case_id}/trace": {
+        "get": {
+          "operationId": "trace_api_v1_portable__case_id__trace_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "case_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Case Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Trace Api V1 Portable  Case Id  Trace Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Trace",
           "tags": [
             "portable"
           ]

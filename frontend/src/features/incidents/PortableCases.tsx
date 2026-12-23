@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { API_BASE, fetchPortableCase, fetchPortableCases } from "../../api/client";
+import {
+  API_BASE,
+  fetchPortableCase,
+  fetchPortableCases,
+} from "../../api/client";
 import type { PortableAssessment, PortableCase } from "../../types/api";
 import { formatDateTimeUtc, humanizeCode, shortId } from "../../lib/format";
 import {
@@ -89,7 +93,7 @@ export function PortableCases() {
       {cases && !error && cases.length === 0 && (
         <EmptyState
           title="No portable snapshots have been imported."
-          description="Offline cases are loaded explicitly via the owner CLI into the Custodian metadata database. Zero snapshots are currently stored in this environment."
+          description="Cases are loaded through Import Incident or the local CLI into the Custodian metadata database. Zero snapshots are currently stored in this environment."
         />
       )}
 
@@ -167,6 +171,21 @@ export function PortableCases() {
               )}
             </pre>
           </details>
+          <details>
+            <summary className="cursor-pointer font-medium">
+              Evidence, hypotheses, missing evidence and trace
+            </summary>
+            <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all text-xs">
+              {JSON.stringify(report, null, 2)}
+            </pre>
+          </details>
+          <a
+            className="text-[#0F6A6E] underline"
+            href={`${API_BASE}/portable/${selected}/trace`}
+            download
+          >
+            Download trace
+          </a>
           <nav
             className="flex flex-wrap gap-4 pt-1 font-medium text-[#0F6A6E]"
             aria-label="Snapshot exports"

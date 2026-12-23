@@ -75,8 +75,8 @@ backend/.venv/bin/python -m custodian.portable \
 ```
 
 These commands analyze supplied snapshots locally. JSON schemas and exact bounds are
-in the format guide. Provider-backed execution of imported bundles and dashboard
-upload/paste ingestion remain outside the released capability.
+in the format guide. Provider-backed execution of imported bundles remains unqualified. Phase 09C adds
+authorized deterministic dashboard upload and paste ingestion.
 [Supported portable format](docs/PORTABLE_EVIDENCE.md)
 
 ## Development and offline qualification
@@ -129,3 +129,14 @@ access remain owner actions. [Submission guide](docs/LEVEL1_SUBMISSION.md),
 The source repository is public. Original project source remains under the owner's existing rights. Third-party
 components retain their declared licenses. The owner must choose any redistribution
 license and confirm organizer compatibility before sharing.
+
+## Import Incident dashboard
+
+The sixth workspace supports deterministic external incident import independently of
+external AI integration. Provision its dedicated import capability with
+`python3 scripts/authorize_import.py`, recreate the API, and read the private
+`.local/import-capability.txt` locally. Enter that import-only value in the dashboard.
+Upload/paste a complete import JSON envelope, or select `bundle.json` with its evidence
+files. Load sample incident provides a complete working example. Validate & Investigate
+uses the existing portable verifier and appends an immutable masked result to history.
+[Supported formats, limits and authorization](docs/PORTABLE_EVIDENCE.md)
