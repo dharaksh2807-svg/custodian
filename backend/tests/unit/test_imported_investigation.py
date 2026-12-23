@@ -1000,3 +1000,18 @@ def test_imported_model_audit_preserves_only_declared_public_fields(
         assert "UNREQUESTED PRIVATE FIELD" not in json.dumps(details)
     else:
         assert details["public_output"] == payload and details["model_text"] == raw
+
+
+def test_snapshot_optional_observations_cannot_select_incompatible_fields(
+    selected_snapshot_proposal,
+):
+    from custodian.agent.imported_diagnostic import ObservationSelection, model_schema, translate
+
+    _, calls, proposal = selected_snapshot_proposal
+    schema = model_schema(calls)["$defs"]["ObservationSelection"]["properties"]
+    assert schema["field"]["enum"] == ["observed"]
+    with pytest.raises(ValidationError):
+        ObservationSelection(record=proposal.cause.check, field="check_id")
+    proposal.observations = [ObservationSelection(record=proposal.cause.actual, field="observed")]
+    with pytest.raises(ValueError, match="selected_observation_not_retrieved"):
+        translate(proposal, calls)

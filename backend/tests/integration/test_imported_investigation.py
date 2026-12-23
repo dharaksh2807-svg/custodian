@@ -548,3 +548,53 @@ async def test_imported_synthesis_respects_actual_production_headroom(
     assert meta.status(job)["tool_count"] == 3
     assert budget.summary()["available"] == 3
     assert budget.summary()["reserve"] == 3
+
+
+async def test_groq_synthesis_keeps_one_more_operation_for_tpm_repair(prepared: Any) -> None:
+    """Scripted scheduling, no external requests. Real rate guards have separate tests."""
+
+    class DiscoverOnly(ImportedScript):
+        provider_id = "groq"
+
+        def estimate_tokens(self, *_args, **_kwargs):
+            return 100
+
+        async def generate(self, contents, system, **kwargs):
+            if kwargs["final"]:
+                return await super().generate(contents, system, **kwargs)
+            self.turns += 1
+            return ProviderTurn(
+                content={"model": "SCRIPTED"},
+                calls=[
+                    FunctionRequest(
+                        "list_snapshots",
+                        {
+                            "hypothesis": "SCRIPTED source discovery",
+                            "hypothesis_state": "testing",
+                        },
+                        str(self.turns),
+                    )
+                ],
+                usage={"input_tokens": 100, "output_tokens": 50, "total_tokens": 150},
+            )
+
+    settings, _ = prepared
+    session = uuid4()
+    now = datetime.now(UTC)
+    with Metadata(settings).connect() as conn:
+        conn.execute(
+            "INSERT INTO app.investigation_sessions "
+            "(session_id,token_sha256,client_sha256,created_at,expires_at) VALUES(%s,%s,%s,%s,%s)",
+            (session, uuid4().hex * 2, uuid4().hex * 2, now, now + timedelta(hours=1)),
+        )
+    root = Path(__file__).resolve().parents[2]
+    if root.name == "backend":
+        root = root.parent
+    bundle = inspect_bundle(root / "examples/portable/sample-01", "bundle.json")
+    job = ImportedStore(settings).enqueue(session, bundle, uuid4(), kind="sample")
+    provider = DiscoverOnly()
+    assert await run_once(settings, job, provider)
+    status = Metadata(settings).status(job)
+    assert status["state"] == "diagnosed"
+    assert status["request_count"] == provider.turns == 6
+    assert status["tool_count"] == 7

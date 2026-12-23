@@ -15,7 +15,7 @@ VERSION = "snapshot-selections-1"
 class ObservationSelection(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     record: str = Field(min_length=1, max_length=320)
-    field: str = Field(min_length=1, max_length=64)
+    field: Literal["observed"]
 
 
 class RivalSelection(BaseModel):
@@ -97,6 +97,7 @@ def translate(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> Snapsh
         row = records.get(observation.record)
         if (
             row is None
+            or row["kind"] != "check"
             or observation.field not in row["data"]
             or isinstance(row["data"][observation.field], (dict, list))
         ):
@@ -151,16 +152,10 @@ def model_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
         "at_most means actual<=required; subset means required subset of actual."
     )
     observations = schema["$defs"]["ObservationSelection"]["properties"]
-    if records:
-        observations["record"]["enum"] = list(records)
-        observations["field"]["enum"] = sorted(
-            {
-                key
-                for row in records.values()
-                for key, value in row["data"].items()
-                if not isinstance(value, (dict, list))
-            }
-        )
+    checks = [ref for ref, row in records.items() if row["kind"] == "check"]
+    if checks:
+        observations["record"]["enum"] = checks
+    observations["field"] = {"type": "string", "enum": ["observed"]}
     if not records:
         schema["properties"]["cause"] = {"type": "null", "enum": [None]}
     return schema

@@ -214,7 +214,7 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
             if capacity is not None and current["request_count"] == 0 and capacity["available"] < 3:
                 raise BudgetStop("insufficient_provider_capacity")
             effective_remaining = min(remaining, capacity["available"]) if capacity else remaining
-            final_reserve = 4 if provider_id == "gemini" else 2
+            final_reserve = 4 if provider_id == "gemini" else 3
             final = (
                 final
                 or (current["request_count"] > 0 and effective_remaining <= final_reserve)

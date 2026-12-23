@@ -582,6 +582,27 @@ def test_tpm_budget_and_unverified_model(prepared: Any) -> None:
         budget.reserve(None, 100)
     request = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
     budget.verified(request, "models/gemini-helium", ["generateContent"])
+    budget.result(request, "ok")
+    # Isolate token admission from the independent current-availability guard.
+    scope = budget.execution.provider_scope
+    if scope == "legacy-unverified":
+        scope = "google-project/123456789"
+    policy_id = uuid4()
+    with psycopg.connect(dsn(database="custodian"), autocommit=True) as conn:
+        conn.execute(
+            "INSERT INTO app.provider_quota_policies "
+            "(policy_id,provider_id,project_scope,model_id,rpm,tpm,rpd,observed_daily_used,"
+            "observed_at,metadata_counts_toward_quota,free_tier_confirmed,evidence_reference,"
+            "recorded_by_uid) VALUES(%s,'gemini',%s,'gemini-helium',5,50000,20,0,"
+            "clock_timestamp(),true,true,'DETERMINISTIC TPM FIXTURE',1000)",
+            (policy_id, scope),
+        )
+        conn.execute(
+            "INSERT INTO app.provider_credential_bindings "
+            "(binding_id,credential_profile,policy_id,recorded_by_uid) "
+            "VALUES(%s,'default',%s,1000)",
+            (uuid4(), policy_id),
+        )
     with pytest.raises(BudgetStop, match="tpm_budget"):
         Budget(settings).reserve(None, 100)
 

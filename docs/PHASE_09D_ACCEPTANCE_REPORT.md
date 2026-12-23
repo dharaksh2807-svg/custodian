@@ -152,9 +152,29 @@ without replenishing its operation count or asserting remaining remote quota.
 
 The minimal-thinking release `075af89c81a06da5ab9007601d4a2b26984c33d1` passed all
 seven jobs in CI `51400337972`. Its earlier wire-test assertion failure was corrected.
-Selection/compiler/provider targeted qualification passes 105 unit cases and the imported,
+Selection/compiler/provider targeted qualification passes 106 unit cases and the imported,
 quota and production-dispatch PostgreSQL regressions, 15 applicable cases in total. The current selection release still
 requires exact-commit CI and genuine qualification. No PASS tag is justified yet.
+
+The eighth owner job, `03950ec5-05e5-4d72-8571-7d79ab96fbd7`, selected the correct
+cause and passing rival with explicit, correctly typed operands. An optional observation
+selected a nonexistent field. It remained inconclusive 0/100, with seven operations,
+eight tools, 19,277 tokens and 242.8 seconds. Another TPM window would exceed the
+remaining deadline, so repair stopped. Optional model observations now select only a
+captured check's canonical observed scalar. Groq synthesis starts with three operations
+remaining to retain repair time. Both corrections have focused regressions.
+
+CI `51403656161` passed six jobs and exposed a legacy TPM test whose fixture lacked
+current availability evidence. Its fixture now supplies explicit deterministic quota
+evidence, so the independent TPM guard remains exercised. Targeted TPM and repair
+scheduling tests both pass. No admission safeguard was relaxed. Eight owner slots are
+consumed, leaving two. Local external usage is 48 operations, plus four in production.
+
+Independent production reader reconciliation confirms three complete healthy windows
+at 18:11, 18:12 and 18:13 UTC following source restoration. All input, validation,
+normalized-output and window counts reconcile with zero rejections/errors. Actual source
+usage was 18,705 rows and 40,400,575 bytes. Metadata used 15,128,255 bytes. All source
+rows, fault-window observations, native reports and accounting remain retained.
 
 ## Historical resumption preflight, superseded by the checkpoint below
 
