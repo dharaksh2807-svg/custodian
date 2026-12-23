@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchIncidents } from "../../api/client";
 import type { IncidentItem } from "../../types/api";
 import {
-  RETAINED_DEMO_RECORDS,
   formatDateShort,
+  formatIncidentShortcutLabel,
   getEffectiveIncidentStatus,
   humanIncidentTitle,
+  selectKeyIncidents,
   severityRank,
-  shortId,
 } from "../../lib/format";
 import { IncidentDetail } from "./IncidentDetail";
 import { PortableCases } from "./PortableCases";
@@ -40,6 +40,9 @@ export function IncidentsSection({
   const [items, setItems] = useState<IncidentItem[] | null>(
     initialIncidents ?? null,
   );
+  const [unfilteredSnapshot, setUnfilteredSnapshot] = useState<IncidentItem[] | null>(
+    initialIncidents ?? null,
+  );
   const [totalMatching, setTotalMatching] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -50,11 +53,13 @@ export function IncidentsSection({
   const [componentId, setComponentId] = useState("");
   const [runScope, setRunScope] = useState<"all" | "active" | "historical">("all");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
 
   const selectedJobRef = useRef(selectedJobId);
   selectedJobRef.current = selectedJobId;
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   // Press "/" outside form inputs to jump straight to incident search.
   useEffect(() => {
@@ -93,12 +98,14 @@ export function IncidentsSection({
         if (!controller.signal.aborted) {
           setItems(res.items);
           setTotalMatching(res.total_matching ?? res.items.length);
+          const isUnfiltered = !query && !severity && !outcome && !componentId && runScope === "all";
+          if (isUnfiltered) setUnfilteredSnapshot(res.items);
           setError(null);
           if (!selectedJobRef.current) {
+            const { acceptedT01, latestT02 } = selectKeyIncidents(res.items);
             const preferred =
-              res.items.find(
-                (i) => i.investigation_id === RETAINED_DEMO_RECORDS.t01.jobId,
-              )?.investigation_id ??
+              acceptedT01?.investigation_id ??
+              latestT02?.investigation_id ??
               res.items.find((i) => i.investigation_id)?.investigation_id ??
               null;
             if (preferred) onSelectJob(preferred);
@@ -135,13 +142,41 @@ export function IncidentsSection({
     return copy;
   }, [items, sortOrder]);
 
+  // Keep the selected row visible inside the scrollable list without moving the window.
+  useEffect(() => {
+    const listEl = listRef.current;
+    if (!selectedJobId || !listEl) return;
+    const itemEl = listEl.querySelector<HTMLElement>(
+      `[data-investigation="${CSS.escape(selectedJobId)}"]`,
+    );
+    if (!itemEl) return;
+    const listRect = listEl.getBoundingClientRect();
+    const itemRect = itemEl.getBoundingClientRect();
+    if (itemRect.top < listRect.top) {
+      listEl.scrollTop -= listRect.top - itemRect.top + 8;
+    } else if (itemRect.bottom > listRect.bottom) {
+      listEl.scrollTop += itemRect.bottom - listRect.bottom + 8;
+    }
+  }, [selectedJobId, sortedItems?.length]);
+
   function clearFilters() {
     setQuery("");
     setSeverity("");
     setOutcome("");
     setComponentId("");
     setRunScope("all");
+    setSortOrder("newest");
   }
+
+  const extraFilterCount =
+    (componentId ? 1 : 0) +
+    (runScope !== "all" ? 1 : 0) +
+    (sortOrder !== "newest" ? 1 : 0);
+
+  const { acceptedT01, latestT02 } = useMemo(
+    () => selectKeyIncidents(unfilteredSnapshot ?? items),
+    [unfilteredSnapshot, items],
+  );
 
   const hasFilters = Boolean(
     query || severity || outcome || componentId || runScope !== "all",
@@ -161,15 +196,24 @@ export function IncidentsSection({
           ? Math.min(investigated.length - 1, idx + 1)
           : Math.max(0, idx - 1);
       const next = investigated[targetIdx];
-      if (next) onSelectJob(next);
+      if (next) {
+        onSelectJob(next);
+        const btn = listRef.current?.querySelector<HTMLButtonElement>(
+          `[data-investigation="${CSS.escape(next)}"] button`,
+        );
+        btn?.focus();
+      }
     }
   }
 
+  const selectClass =
+    "h-9 rounded-md border border-[#CFD7E0] bg-white px-3 text-[13px] text-[#141E26] transition-colors hover:border-[#AEBAC6] focus:border-[#0F6A6E] focus:outline-none";
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageTitle
         title="Incidents"
-        description="Search incident history and inspect verified root-cause evidence, causal chains, and execution traces."
+        description="Rapidly triage anomalies and inspect host-verified root-cause evidence."
         actions={
           mode === "incidents" ? (
             <Button
@@ -184,11 +228,11 @@ export function IncidentsSection({
         }
       />
 
-      {/* Underline Mode Tabs */}
+      {/* Mode Tabs */}
       <div
         role="tablist"
         aria-label="Incident source view"
-        className="flex gap-4 border-b border-[#E3E6EA]"
+        className="flex gap-6 border-b border-[#E0E6EC]"
       >
         <button
           type="button"
@@ -196,10 +240,10 @@ export function IncidentsSection({
           aria-selected={mode === "incidents"}
           onClick={() => setMode("incidents")}
           className={cn(
-            "-mb-px border-b-2 pb-2.5 text-[13px] font-medium transition-colors",
+            "-mb-px border-b-2 pb-2.5 text-[14px] font-medium transition-colors",
             mode === "incidents"
               ? "border-[#0F6A6E] text-[#0F6A6E]"
-              : "border-transparent text-[#5D6673] hover:text-[#111318]",
+              : "border-transparent text-[#5A6A79] hover:text-[#141E26]",
           )}
         >
           Incidents &amp; investigations
@@ -210,10 +254,10 @@ export function IncidentsSection({
           aria-selected={mode === "portable"}
           onClick={() => setMode("portable")}
           className={cn(
-            "-mb-px border-b-2 pb-2.5 text-[13px] font-medium transition-colors",
+            "-mb-px border-b-2 pb-2.5 text-[14px] font-medium transition-colors",
             mode === "portable"
               ? "border-[#0F6A6E] text-[#0F6A6E]"
-              : "border-transparent text-[#5D6673] hover:text-[#111318]",
+              : "border-transparent text-[#5A6A79] hover:text-[#141E26]",
           )}
         >
           Offline snapshots
@@ -224,36 +268,37 @@ export function IncidentsSection({
         <PortableCases />
       ) : (
         <>
-          {/* Compact Single-Plane Filter Bar */}
-          <div className="space-y-2.5">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_122px_138px_156px_124px_126px]">
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search title, component, metric, or UUID ( / )"
-                aria-label="Search incidents"
-                className="h-8 w-full rounded-md border border-[#D5DAE0] bg-white px-2.5 text-xs text-[#111318] placeholder:text-[#5D6673] focus:border-[#0F6A6E] focus:outline-none"
-              />
-              <select
-                aria-label="Filter by severity"
-                value={severity}
-                onChange={(e) => setSeverity(e.target.value)}
-                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
-              >
-                <option value="">All severities</option>
-                <option value="critical">Critical</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-                <option value="info">Info</option>
-              </select>
+          {/* Calm open filter bar — no extra surrounding box */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative min-w-[220px] flex-1">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#758494]">
+                  {Icons.search}
+                </span>
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search incidents, components, or UUID"
+                  aria-label="Search incidents"
+                  className="h-9 w-full rounded-md border border-[#CFD7E0] bg-white pl-9 pr-9 text-[13.5px] text-[#141E26] placeholder:text-[#6B7A8A] transition-colors hover:border-[#AEBAC6] focus:border-[#0F6A6E] focus:outline-none"
+                />
+                {!query && (
+                  <kbd
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded bg-[#EEF2F4] px-1.5 py-0.5 font-mono text-[11px] text-[#5A6A79] sm:inline-block"
+                  >
+                    /
+                  </kbd>
+                )}
+              </div>
+
               <select
                 aria-label="Filter by outcome"
                 value={outcome}
                 onChange={(e) => setOutcome(e.target.value)}
-                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
+                className={selectClass}
               >
                 <option value="">All outcomes</option>
                 <option value="diagnosed">Verified</option>
@@ -262,70 +307,120 @@ export function IncidentsSection({
                 <option value="open">Uninvestigated</option>
                 <option value="interrupted">Interrupted</option>
               </select>
+
               <select
-                aria-label="Filter by component"
-                value={componentId}
-                onChange={(e) => setComponentId(e.target.value)}
-                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
+                aria-label="Filter by severity"
+                value={severity}
+                onChange={(e) => setSeverity(e.target.value)}
+                className={selectClass}
               >
-                <option value="">All components</option>
-                <option value="source_api">source_api</option>
-                <option value="raw_ingest">raw_ingest</option>
-                <option value="contract_validate">contract_validate</option>
-                <option value="normalize_transform">normalize_transform</option>
-                <option value="tracking_mart">tracking_mart</option>
+                <option value="">All severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+                <option value="info">Info</option>
               </select>
-              <select
-                aria-label="Filter by run scope"
-                value={runScope}
-                onChange={(e) =>
-                  setRunScope(e.target.value as "all" | "active" | "historical")
-                }
-                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
+
+              <Button
+                size="md"
+                onClick={() => setShowMoreFilters((s) => !s)}
+                ariaLabel="Toggle additional filters"
+                className={cn(
+                  (showMoreFilters || extraFilterCount > 0) &&
+                    "border-[#B4D6D8] bg-[#ECF6F6] text-[#0F6A6E]",
+                )}
               >
-                <option value="all">All runs</option>
-                <option value="active">Current run</option>
-                <option value="historical">Historical</option>
-              </select>
-              <select
-                aria-label="Sort incidents"
-                value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value as SortOrder)}
-                className="h-8 rounded-md border border-[#D5DAE0] bg-white px-2 text-xs text-[#111318] focus:border-[#0F6A6E] focus:outline-none"
-              >
-                <option value="newest">Sort: Newest</option>
-                <option value="severity">Sort: Severity</option>
-                <option value="confidence">Sort: Score</option>
-              </select>
+                {Icons.filter}
+                <span>
+                  Filters{extraFilterCount > 0 ? ` (${extraFilterCount})` : ""}
+                </span>
+              </Button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-[11px] text-[#5D6673]">Quick jump:</span>
-                <Button
-                  variant="link"
-                  size="sm"
-                  onClick={() => onSelectJob(RETAINED_DEMO_RECORDS.t01.jobId)}
+            {showMoreFilters && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                <select
+                  aria-label="Filter by component"
+                  value={componentId}
+                  onChange={(e) => setComponentId(e.target.value)}
+                  className={selectClass}
                 >
-                  Accepted T01 (100/100)
-                </Button>
-                <Button
-                  variant="link"
-                  size="sm"
-                  onClick={() =>
-                    onSelectJob(RETAINED_DEMO_RECORDS.t02Latest.jobId)
+                  <option value="">All components</option>
+                  <option value="source_api">source_api</option>
+                  <option value="raw_ingest">raw_ingest</option>
+                  <option value="contract_validate">contract_validate</option>
+                  <option value="normalize_transform">normalize_transform</option>
+                  <option value="tracking_mart">tracking_mart</option>
+                </select>
+                <select
+                  aria-label="Filter by run scope"
+                  value={runScope}
+                  onChange={(e) =>
+                    setRunScope(e.target.value as "all" | "active" | "historical")
                   }
+                  className={selectClass}
                 >
-                  Latest T02 (503)
-                </Button>
+                  <option value="all">All runs</option>
+                  <option value="active">Current run</option>
+                  <option value="historical">Historical</option>
+                </select>
+                <select
+                  aria-label="Sort incidents"
+                  value={sortOrder}
+                  onChange={(e) => setSortOrder(e.target.value as SortOrder)}
+                  className={selectClass}
+                >
+                  <option value="newest">Sort: Newest</option>
+                  <option value="severity">Sort: Severity</option>
+                  <option value="confidence">Sort: Score</option>
+                </select>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+              <div className="flex flex-wrap items-center gap-3">
+                {(acceptedT01?.investigation_id || latestT02?.investigation_id) && (
+                  <span className="text-[#5A6A79]">Jump to:</span>
+                )}
+                {acceptedT01?.investigation_id && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectJob(acceptedT01.investigation_id!)}
+                    className={cn(
+                      "font-medium transition-colors hover:underline",
+                      selectedJobId === acceptedT01.investigation_id
+                        ? "text-[#0F6A6E] underline underline-offset-4"
+                        : "text-[#3F4E5E] hover:text-[#0F6A6E]",
+                    )}
+                  >
+                    {formatIncidentShortcutLabel("T01", acceptedT01)}
+                  </button>
+                )}
+                {latestT02?.investigation_id && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectJob(latestT02.investigation_id!)}
+                    className={cn(
+                      "font-medium transition-colors hover:underline",
+                      selectedJobId === latestT02.investigation_id
+                        ? latestT02.latest_verification_outcome === "diagnosed"
+                          ? "text-[#0F6A6E] underline underline-offset-4"
+                          : "text-[#9E1C36] underline underline-offset-4"
+                        : "text-[#3F4E5E] hover:text-[#0F6A6E]",
+                    )}
+                  >
+                    {formatIncidentShortcutLabel("Latest T02", latestT02)}
+                  </button>
+                )}
                 {hasFilters && (
                   <Button variant="link" size="sm" onClick={clearFilters}>
                     Clear filters
                   </Button>
                 )}
               </div>
-              <span className="text-[11px] text-[#5D6673] tabular-nums">
-                {sortedItems ? `${totalMatching} matching` : "Loading…"}
+              <span className="text-[12.5px] text-[#5A6A79] tabular-nums">
+                {sortedItems ? `${totalMatching} incidents` : "Loading…"}
               </span>
             </div>
           </div>
@@ -337,13 +432,13 @@ export function IncidentsSection({
           )}
 
           {/* Master-Detail Investigation Workspace */}
-          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
-            <Panel className="overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#ECEFF2] bg-[#FAFBFB] px-4 py-2.5">
-                <h2 className="text-xs font-semibold text-[#111318]">
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[324px_minmax(0,1fr)]">
+            <Panel className="overflow-hidden xl:sticky xl:top-[76px]">
+              <div className="flex items-center justify-between border-b border-[#EAEEF2] px-4 py-3">
+                <h2 className="text-[13.5px] font-semibold text-[#141E26]">
                   Detected incidents
                 </h2>
-                <span className="text-[11px] text-[#5D6673] tabular-nums">
+                <span className="text-[12.5px] text-[#5A6A79] tabular-nums">
                   {sortedItems?.length ?? 0}
                 </span>
               </div>
@@ -376,53 +471,71 @@ export function IncidentsSection({
 
               {sortedItems && sortedItems.length > 0 && (
                 <ul
+                  ref={listRef}
                   role="listbox"
                   aria-label="Incident list"
-                  className="max-h-[78vh] divide-y divide-[#ECEFF2] overflow-y-auto"
+                  className="max-h-[420px] divide-y divide-[#EAEEF2] overflow-y-auto xl:max-h-[calc(100vh-170px)]"
                 >
                   {sortedItems.map((i) => {
                     const eff = getEffectiveIncidentStatus(i);
                     const isSelected =
                       Boolean(i.investigation_id) &&
                       selectedJobId === i.investigation_id;
-                    const isT01 =
-                      i.investigation_id === RETAINED_DEMO_RECORDS.t01.jobId;
-                    const isT02 =
-                      i.investigation_id ===
-                      RETAINED_DEMO_RECORDS.t02Latest.jobId;
+                    const isT01 = Boolean(
+                      acceptedT01?.investigation_id &&
+                        i.investigation_id === acceptedT01.investigation_id,
+                    );
+                    const isT02 = Boolean(
+                      latestT02?.investigation_id &&
+                        i.investigation_id === latestT02.investigation_id,
+                    );
+                    const providerLabel =
+                      i.actual_provider ?? i.requested_provider ?? null;
                     const clickable = Boolean(i.investigation_id);
 
                     const content = (
-                      <>
-                        <div className="flex items-center justify-between gap-2">
+                      <div className="space-y-1.5">
+                        {/* Line 1: Title + timestamp */}
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[13.5px] font-semibold leading-5 text-[#141E26]">
+                            {humanIncidentTitle(i)}
+                            {isT01 && (
+                              <span className="ml-1.5 rounded bg-[#ECF6F6] px-1.5 py-px text-[11px] font-semibold text-[#0F6A6E]">
+                                T01
+                              </span>
+                            )}
+                            {isT02 && (
+                              <span
+                                className={cn(
+                                  "ml-1.5 rounded px-1.5 py-px text-[11px] font-semibold",
+                                  eff.tone === "ok"
+                                    ? "bg-[#ECF6F6] text-[#0F6A6E]"
+                                    : "bg-[#FFF4F5] text-[#9E1C36]",
+                                )}
+                              >
+                                Latest T02
+                              </span>
+                            )}
+                          </p>
+                          <span className="shrink-0 pt-0.5 text-[12px] text-[#5A6A79] tabular-nums whitespace-nowrap">
+                            {formatDateShort(i.opened_at).slice(0, 6)}
+                          </span>
+                        </div>
+
+                        {/* Line 2: Component + actual provider when present */}
+                        <p className="truncate text-[12.5px] text-[#5A6A79]">
+                          {i.component_id}
+                          {providerLabel ? ` · ${providerLabel}` : ""}
+                        </p>
+
+                        {/* Line 3: Verdict status + severity */}
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <StatusMark tone={eff.tone} className="text-[12px]">
+                            {eff.label}
+                          </StatusMark>
                           <SeverityMark severity={i.severity} />
-                          <span className="text-[10px] text-[#5D6673] tabular-nums whitespace-nowrap">
-                            {formatDateShort(i.opened_at)}
-                          </span>
                         </div>
-                        <p className="mt-1 text-[13px] font-medium text-[#111318] leading-5">
-                          {humanIncidentTitle(i)}
-                          {isT01 && (
-                            <span className="ml-1.5 font-mono text-[10px] font-semibold text-[#0F6A6E]">
-                              T01
-                            </span>
-                          )}
-                          {isT02 && (
-                            <span className="ml-1.5 font-mono text-[10px] font-semibold text-[#9F1239]">
-                              T02
-                            </span>
-                          )}
-                        </p>
-                        <p className="truncate font-mono text-[10px] text-[#5D6673]">
-                          {i.component_id} · {i.metric_name}
-                        </p>
-                        <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
-                          <StatusMark tone={eff.tone}>{eff.label}</StatusMark>
-                          <span className="font-mono text-[10px] text-[#5D6673]">
-                            {i.is_active_run ? "current" : "hist"} · {shortId(i.source_run_id, 6)}
-                          </span>
-                        </div>
-                      </>
+                      </div>
                     );
 
                     return (
@@ -430,10 +543,10 @@ export function IncidentsSection({
                         key={i.incident_id}
                         data-investigation={i.investigation_id ?? undefined}
                         className={cn(
-                          "border-l-2 transition-colors",
+                          "border-l-[3px] transition-colors",
                           isSelected
-                            ? "border-l-[#0F6A6E] bg-[#F5FAFA]"
-                            : "border-l-transparent",
+                            ? "border-l-[#0F6A6E] bg-[#F2F8F8]"
+                            : "border-l-transparent bg-white",
                         )}
                       >
                         {clickable ? (
@@ -445,12 +558,12 @@ export function IncidentsSection({
                               onRowKeyDown(e, i.investigation_id!)
                             }
                             onClick={() => onSelectJob(i.investigation_id)}
-                            className="w-full px-4 py-3 text-left transition-colors hover:bg-[#F7F8F9]"
+                            className="w-full px-4 py-3.5 text-left transition-colors hover:bg-[#F6F8F9]"
                           >
                             {content}
                           </button>
                         ) : (
-                          <div className="px-4 py-3 opacity-80">{content}</div>
+                          <div className="px-4 py-3.5 opacity-75">{content}</div>
                         )}
                       </li>
                     );
@@ -463,10 +576,10 @@ export function IncidentsSection({
               {selectedJobId ? (
                 <IncidentDetail key={selectedJobId} jobId={selectedJobId} />
               ) : (
-                <Panel className="p-6">
+                <Panel className="p-8">
                   <EmptyState
                     title="Select an investigated incident"
-                    description="Choose any investigated row from the left list to inspect its verified RCA summary, causal chain, evidence snapshots, and execution trace."
+                    description="Choose any row from the list to inspect its verified root-cause verdict, causal chain, evidence snapshots, and trace."
                   />
                 </Panel>
               )}

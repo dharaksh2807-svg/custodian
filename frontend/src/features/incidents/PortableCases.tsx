@@ -62,13 +62,13 @@ export function PortableCases() {
   }, [selected]);
 
   return (
-    <Panel className="p-5 space-y-4">
+    <Panel className="p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-[15px] font-semibold text-[#111318]">
+          <h2 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#17212B]">
             Portable snapshot investigations
           </h2>
-          <p className="mt-0.5 text-xs text-[#5D6673]">
+          <p className="mt-0.5 text-xs text-[#576675]">
             Owner-ingested offline evidence bundles evaluated deterministically
             with zero external model requests.
           </p>
@@ -108,7 +108,7 @@ export function PortableCases() {
                   {shortId(c.case_id)}
                 </Button>
                 {c.created_at && (
-                  <p className="mt-1 px-1 text-[10px] text-[#5D6673]">
+                  <p className="mt-1 px-1 text-[10.5px] text-[#576675]">
                     {formatDateTimeUtc(c.created_at)}
                   </p>
                 )}
@@ -123,8 +123,8 @@ export function PortableCases() {
       )}
 
       {report && selected && (
-        <div className="space-y-3 rounded-md border border-[#E3E6EA] bg-[#FAFBFB] p-4 text-xs">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="space-y-3 rounded-lg border border-[#DDE3EA] bg-[#F8FAFB] p-4 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5">
             <StatusMark
               variant="tag"
               tone={report.outcome === "diagnosed" ? "ok" : "warn"}
@@ -134,22 +134,28 @@ export function PortableCases() {
             <Tag>{humanizeCode(report.provenance)}</Tag>
             <Tag>{humanizeCode(report.execution_mode)}</Tag>
           </div>
-          <p className="text-[13px] font-medium text-[#111318]">
+          <p className="text-[13.5px] font-medium text-[#17212B]">
             {report.root_cause
               ? `Bound ${report.root_cause.check_kind} precondition failed at ${report.root_cause.component}.`
               : "No selected verified cause."}
           </p>
-          <p className="text-[#434B56] tabular-nums">
+          <p className="text-[#455464] tabular-nums">
             {report.provenance} · {report.execution_mode} · host confidence{" "}
             {report.confidence.candidates[0]?.score ?? 0}/100 ·{" "}
             {report.usage.tool_calls} tools · {report.usage.provider_requests}{" "}
             provider requests · {report.usage.latency_ms} ms
           </p>
-          <details className="rounded-md border border-[#E3E6EA] bg-white px-3 py-2">
-            <summary className="cursor-pointer font-medium text-[#434B56]">
+          <details className="rounded-md border border-[#DDE3EA] bg-white px-3 py-2">
+            <summary className="flex cursor-pointer items-center gap-1.5 font-medium text-[#455464]">
+              <span
+                className="details-chevron text-[#758494] transition-transform duration-150"
+                aria-hidden="true"
+              >
+                {Icons.chevronRight}
+              </span>
               Impact, evidence limits &amp; confidence gates
             </summary>
-            <pre className="mt-2 max-h-72 overflow-auto text-[11px] text-[#111318]">
+            <pre className="mt-2 max-h-72 overflow-auto text-[11px] text-[#17212B]">
               {JSON.stringify(
                 {
                   impact: report.impact,

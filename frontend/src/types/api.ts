@@ -418,6 +418,7 @@ export interface InvestigationExport {
   trace: TraceRecord[];
   tools?: ToolCallRecord[];
   provider?: ProviderCallRecord[];
+  model_diagnostics?: Record<string, unknown>[];
 }
 
 export interface ImpactContext {
@@ -508,12 +509,12 @@ export interface DataSourcesResponse {
   tools: { name: string; mode: string; summary: string }[];
   runtime_policy: {
     provider_mode: ProviderMode;
-    default_provider?: "gemini" | "grok";
+    default_provider?: "gemini" | "grok" | "groq" | (string & {});
     provider_model: string;
     provider_fallback_enabled?: boolean;
-    provider_fallback_provider?: "gemini" | "grok" | null;
+    provider_fallback_provider?: "gemini" | "grok" | "groq" | (string & {}) | null;
     providers?: {
-      provider_id: "gemini" | "grok";
+      provider_id: "gemini" | "grok" | "groq" | (string & {});
       model: string;
       configured: boolean;
       paid_authorized: boolean;

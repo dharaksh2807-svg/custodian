@@ -3,43 +3,75 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces */
-  --bg-canvas: #ffffff;
-  --bg-subtle: #f7f8f9;
-  --bg-muted: #f1f3f5;
-  --bg-code: #f6f8fa;
+  /* Shell & Surfaces — Calm Architectural Stone matching #F6F8F9 & #0F6A6E */
+  --bg-sidebar: #eceff2;
+  --bg-sidebar-hover: #e2e7ec;
+  --bg-sidebar-active: #ffffff;
+  --border-sidebar: #d8dfe6;
+  --text-sidebar-primary: #141e26;
+  --text-sidebar-secondary: #435262;
+  --text-sidebar-muted: #516070;
 
-  /* Borders */
-  --border-subtle: #e3e6ea;
-  --border-default: #d5dae0;
-  --border-strong: #b8c0ca;
+  --bg-canvas: #f6f8f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafb;
+  --bg-muted: #eef2f4;
+  --bg-code: #f4f6f8;
 
-  /* Ink */
-  --text-primary: #111318;
-  --text-secondary: #434b56;
-  --text-muted: #5d6673;
+  /* Hairline Borders — deliberately soft so data breathes */
+  --border-subtle: #eaeef2;
+  --border-default: #e0e6ec;
+  --border-strong: #c8d2dc;
 
-  /* Brand accent: restrained Mineral Teal */
+  /* Ink (WCAG 2.2 AA+ against #FFFFFF and #F6F8F9) */
+  --text-primary: #141e26;
+  --text-secondary: #3f4e5e;
+  --text-muted: #5a6a79;
+
+  /* Brand accent: Mineral Teal */
   --accent: #0f6a6e;
   --accent-hover: #0b5356;
-  --accent-subtle: #eff7f7;
-  --accent-border: #bddadd;
+  --accent-subtle: #ecf6f6;
+  --accent-border: #b4d6d8;
+  --accent-on-dark: #0f6a6e;
 
-  /* Semantics (WCAG 2.2 AA ink contrast on light surfaces) */
-  --ok-ink: #166534;
-  --ok-dot: #15803d;
-  --ok-bg: #f0fdf4;
-  --ok-border: #bbf7d0;
+  /* Semantic tokens */
+  --ok-ink: #15633a;
+  --ok-dot: #168449;
+  --ok-bg: #f1faf5;
+  --ok-border: #c2e5d0;
 
-  --warn-ink: #92400e;
-  --warn-dot: #b45309;
-  --warn-bg: #fffbeb;
-  --warn-border: #fde68a;
+  --warn-ink: #8a4b08;
+  --warn-dot: #c46e12;
+  --warn-bg: #fff9ee;
+  --warn-border: #f2d5a3;
 
-  --error-ink: #9f1239;
-  --error-dot: #be123c;
-  --error-bg: #fff1f2;
-  --error-border: #fecdd3;
+  --error-ink: #9e1c36;
+  --error-dot: #c82845;
+  --error-bg: #fff4f5;
+  --error-border: #f5c6ce;
+
+  --neutral-ink: #3f4e5e;
+  --neutral-dot: #758494;
+  --neutral-bg: #f2f5f8;
+  --neutral-border: #d9e1e8;
+
+  /* Chart tokens */
+  --chart-teal: #0f6a6e;
+  --chart-green: #168449;
+  --chart-amber: #c46e12;
+  --chart-red: #c82845;
+  --chart-slate: #526375;
+  --chart-grid: #ebf0f4;
+  --chart-baseline: #d0d8e0;
+  --chart-axis: #5a6a79;
+
+  /* Radii & Depth */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.035);
+  --shadow-popover: 0 8px 24px rgba(17, 24, 32, 0.18);
 }
 
 @layer base {
@@ -47,25 +79,26 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family:
-      "Inter",
-      ui-sans-serif,
       -apple-system,
       BlinkMacSystemFont,
+      "SF Pro Text",
       "Segoe UI",
       Roboto,
       "Helvetica Neue",
+      Arial,
       sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.5;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   code,
@@ -86,10 +119,25 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+
+  aside :focus-visible {
+    outline-color: var(--accent-on-dark);
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Native details chevron rotation */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .details-chevron {
+  transform: rotate(90deg);
 }
 
 /* Restrained scrollbar */
@@ -101,13 +149,13 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d0d7de;
+  background: #c8d1dc;
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #afb8c1;
+  background: #a4b0be;
   background-clip: content-box;
 }
 
