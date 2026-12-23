@@ -32,7 +32,7 @@ _SENSITIVE_ASSIGNMENT = re.compile(
     r"(?P<prefix>\b[\w.-]*(?:password|passwd|secret|token|api[_-]?key|authorization|"
     r"dsn|cookies?|ssn|phone|email|full_name|street_address|private_key)"
     r"(?:\\?['\"])?\s*[:=]\s*)"
-    r'(?P<value>\\"(?:\\\\\\"|\\\\|\\[^\"]|[^\\\"])*\\"|'
+    r'(?P<value>\\"(?:\\\\\\"|\\\\|\\[^"\\]|[^\\\"])*\\"|'
     r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|"
     r"(?:Basic|Bearer)\s+[a-z0-9._~+/-]+=*|[^\s,;\"'}]+)",
     re.I,

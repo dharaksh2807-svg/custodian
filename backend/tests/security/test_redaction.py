@@ -165,3 +165,20 @@ def test_escaped_json_values_are_masked_completely(secret: str) -> None:
     safe = redact_text(raw)
     assert "tail-secret" not in safe
     assert json.loads(json.loads(safe))["password"] == "[REDACTED]"
+
+
+def test_malformed_escaped_json_redaction_finishes_within_bound() -> None:
+    import subprocess
+    import sys
+
+    raw = 'password: \\"' + "\\" * 100 + "unterminated"
+    subprocess.run(  # noqa: S603 -- Fixed synthetic input, isolated by a timeout.
+        [
+            sys.executable,
+            "-c",
+            f"from custodian.logging_utils import redact_text; redact_text({raw!r})",
+        ],
+        check=True,
+        capture_output=True,
+        timeout=2,
+    )

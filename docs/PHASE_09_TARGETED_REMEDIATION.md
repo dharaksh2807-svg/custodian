@@ -10,7 +10,7 @@ untracked gap proposal. A local editor lock covered this single-editor session.
 | Finding | Resolution |
 | --- | --- |
 | Diagnostic export digest ordering | Sanitize the complete diagnostic first, then hash its persisted translated draft and provenance body. Existing export validation and append-only audit checks remain enforced. A baseline-image replay reproduced `diagnostic_translation_integrity`. The corrected newly recorded diagnostic exports successfully. |
-| Credential and PII projection gaps | Share sensitive-key recognition across structured masking and text redaction. Cover JSON and escaped JSON, nested log JSON, provider-prefixed and camel-case keys, DSNs, cookies, personal email fields, PostgreSQL URI aliases and complete Basic/Bearer authorization values. Preserve input/output token counters and non-sensitive summaries. |
+| Credential and PII projection gaps | Share sensitive-key recognition across structured masking and text redaction. Cover JSON and escaped JSON, nested log JSON, provider-prefixed and camel-case keys, DSNs, cookies, personal email fields, PostgreSQL URI aliases and complete Basic/Bearer authorization values. Preserve input/output token counters and non-sensitive summaries. Remove overlapping escaped-value matches after a malformed-input check reproduced excessive backtracking, and enforce a timeout-bounded regression. |
 | Conditional Linux owner/API UID collision | Reserve UID/GID 65532 for the API image and Compose service. Deny that UID at owner authorization and offline enrollment. Bootstrap and additive upgrades share immutable enrollment checks. Setup rejects a reserved owner UID. Keep simulator UID 1000 and existing state-volume ownership. |
 | Unaccounted Groq/xAI standalone smoke traffic | Disable both standalone scripts and adapter smoke methods. Scripts return a blocked result with zero requests and exit 2. Adapter methods raise before HTTP dispatch. Direct users to quota registration and the accounted owner CLI `verify-model` and `run` workflow, subject to the existing authorization gates. |
 | Groq rolling TPM omitted completions | Include measured total usage or conservative input/output reservations in the combined TPM window. Include output reservations in admission. Clip each new Groq generation's output ceiling to its remaining per-request TPM space and send that exact durable limit. Oversized input fails without a retry wait. Existing daily, TPD, request and protected-demo checks stay enforced. |
@@ -24,14 +24,14 @@ combined cap and conservatively retains cached input in local accounting.
 
 ## Measured verification
 
-- 93 focused backend unit/security tests passed in 0.39 seconds. All provider transports
+- 94 focused backend unit/security tests passed in 0.44 seconds. All provider transports
   in these tests are deterministic. Coverage includes masking at the tool/provider
   projection, structured logger, diagnostic persistence and quota-result boundaries.
 - 16 focused PostgreSQL 18 tests passed in 28.11 seconds against disposable infrastructure.
   These cover diagnostic persistence/exports, both migration enrollment paths, provider
   isolation/fallback policy, measured and unknown Groq usage, clipping and the ordinary
   investigation loop sending the persisted output ceiling. Provider results are mocks.
-  All four diagnostic persistence cases passed a final masking recheck in 12.43 seconds.
+  All four diagnostic persistence cases passed a final masking recheck in 11.86 seconds.
 - Ruff passed. Strict mypy passed for 55 source files. Frontend TypeScript and OpenAPI
   contract checks passed. Secret scanning and `git diff --check` passed.
 - Docker Compose configuration and the final multi-stage API image build passed.
