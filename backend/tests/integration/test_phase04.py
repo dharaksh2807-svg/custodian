@@ -817,3 +817,24 @@ async def test_stage_output_budget_through_validation_and_single_repair(prepared
     assert result["investigation"]["timeout_seconds"] == 300
     assert result["investigation"]["request_limit"] == 8
     assert result["investigation"]["tool_limit"] == 12
+
+
+def test_fresh_native_admission_ignores_unfinalized_future_logical_window(prepared: Any) -> None:
+    settings, incident = prepared
+    with psycopg.connect(dsn(), autocommit=True) as source:
+        source.execute(
+            "INSERT INTO data.pipeline_runs SELECT "
+            "(jsonb_populate_record(NULL::data.pipeline_runs,to_jsonb(p)||%s)).* "
+            "FROM data.pipeline_runs p ORDER BY p.bucket_end DESC LIMIT 1",
+            (
+                Jsonb(
+                    {
+                        "pipeline_run_id": str(uuid4()),
+                        "bucket_start": (datetime.now(UTC) + timedelta(minutes=2)).isoformat(),
+                        "bucket_end": (datetime.now(UTC) + timedelta(minutes=3)).isoformat(),
+                    }
+                ),
+            ),
+        )
+    job = Metadata(settings).enqueue(incident, uuid4())
+    assert Metadata(settings).status(job)["state"] == "queued"

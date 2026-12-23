@@ -136,13 +136,14 @@ class Metadata:
             with connect(self.settings.logiflow_reader_dsn.get_secret_value()) as source:
                 bounds = source.execute(
                     (
-                        "SELECT min(bucket_start) AS first,max(bucket_end) AS last,\n"
+                        "SELECT min(bucket_start) AS first,"
+                        "max(bucket_end) FILTER(WHERE bucket_end<=%s) AS last,\n"
                         "                    max(finished_at) AS latest FROM "
                         "observe.pipeline_runs WHERE run_id=%s AND finished_at<=%s"
                     ),
-                    (signal["source_run_id"], now),
+                    (now, signal["source_run_id"], now),
                 ).fetchone()
-                if not bounds or not bounds["latest"]:
+                if not bounds or not bounds["latest"] or not bounds["last"]:
                     raise InvestigationError("source_unavailable")
                 if now - bounds["latest"] > timedelta(seconds=90) or bounds["last"] - signal[
                     "window_end"
