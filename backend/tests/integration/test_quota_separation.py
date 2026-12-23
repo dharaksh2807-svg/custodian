@@ -810,3 +810,66 @@ async def test_groq_loop_sends_the_durable_clipped_output_limit(
     assert exported["provider"][0]["output_reserved"] == 1684
     assert exported["investigation"]["state"] == "inconclusive"
     assert budget.summary()["reserve"] == 3
+
+
+def test_bounded_owner_verification_reserves_without_fresh_snapshot(
+    quota_case: Any, tmp_path: Path
+) -> None:
+    settings, _, meta = quota_case
+    snapshot(
+        meta,
+        tmp_path / "quota.json",
+        observed_at=(datetime.now(UTC) - timedelta(hours=12)).isoformat(),
+    )
+    execution = Execution.resolve(meta, "owner_development")
+    budget = Budget(settings, execution)
+    for _ in range(2):
+        request = budget.reserve(
+            None, 0, operation="model_lookup", purpose="preflight", owner_verification=True
+        )
+        budget.result(request, "error", error="OFFLINE verification fixture")
+    with pytest.raises(BudgetStop, match="owner_verification_budget"):
+        budget.reserve(
+            None, 0, operation="model_lookup", purpose="preflight", owner_verification=True
+        )
+    with pytest.raises(BudgetStop, match="invalid_owner_verification"):
+        Budget(settings).reserve(
+            None, 0, operation="model_lookup", purpose="preflight", owner_verification=True
+        )
+
+
+def test_accounted_availability_is_bounded_and_does_not_fabricate_quota(
+    quota_case: Any, tmp_path: Path
+) -> None:
+    settings, _, meta = quota_case
+    snapshot(meta, tmp_path / "quota.json")
+    with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:
+        admin.execute(
+            "UPDATE app.provider_quota_policies SET observed_at=clock_timestamp()-interval '2 days'"
+        )
+    owner = Execution.resolve(meta, "owner_development")
+    budget = Budget(settings, owner)
+    lookup = budget.reserve(
+        None, 0, operation="model_lookup", purpose="preflight", owner_verification=True
+    )
+    budget.verified(lookup, "models/gemini-helium", ["generateContent"])
+    budget.result(lookup, "ok")
+    proof = budget.reserve(None, 128, purpose="preflight", owner_verification=True)
+    budget.result(
+        proof, "ok", usage={"total_tokens": 40}, payload={"owner_capacity_verification": True}
+    )
+    summary = budget.summary()
+    assert not summary["capacity_snapshot_current"]
+    assert summary["machine_verification_current"]
+    assert summary["remote_remaining_known"] is False
+    assert summary["available"] == settings.job_max_requests
+    assert summary["reserve"] == 3
+    request = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+    assert budget.summary()["available"] == 0  # An unresolved dispatch closes admission.
+    budget.result(request, "ok")
+    assert budget.summary()["available"] == settings.job_max_requests - 1
+    request = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+    budget.result(request, "error", error="quota_exhausted")
+    assert not budget.summary()["machine_verification_current"]
+    with pytest.raises(BudgetStop, match="provider_capacity_unverified"):
+        budget.reserve(None, 0, operation="model_lookup", purpose="preflight")

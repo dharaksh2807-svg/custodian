@@ -800,3 +800,53 @@ def test_healthy_executor_reports_cannot_hide_conflicting_source_operands(compar
     )
     with pytest.raises(ValueError):
         verify(adapter.bundle, retrieve_all(adapter), proposal)
+
+
+def test_snapshot_tool_catalog_has_operation_specific_arguments():
+    from custodian.agent.imported_runtime import selected_query, snapshot_tools
+
+    catalog = {tool["name"]: tool for tool in snapshot_tools()}
+    assert set(catalog) == {"list_snapshots", "list_components", "read_snapshot", "get_records"}
+    for name in ("list_snapshots", "list_components"):
+        assert set(catalog[name]["parameters"]["properties"]) == {"hypothesis", "hypothesis_state"}
+    assert "kind" not in catalog["read_snapshot"]["parameters"]["properties"]
+    assert "operation" not in catalog["get_records"]["parameters"]["properties"]
+    rationale = {"hypothesis": "Discover available evidence", "hypothesis_state": "opened"}
+    query, _ = selected_query("list_snapshots", rationale)
+    assert query == SnapshotQuery(operation="list_snapshots")
+    with pytest.raises(ValueError):
+        selected_query("list_snapshots", rationale | {"kind": "fact"})
+    with pytest.raises(ValueError):
+        selected_query("write_snapshot", rationale)
+    query, _ = selected_query("get_records", rationale | {"kind": "fact"})
+    assert query.kind == "fact"
+
+
+def test_synthesis_schema_selects_only_retrieved_typed_references():
+    from custodian.agent.imported_runtime import diagnosis_schema
+
+    adapter = source()
+    calls = retrieve_all(adapter)
+    schema = diagnosis_schema(calls)
+    records = {r["ref"]: r for c in calls for r in c["response"]["records"]}
+    cause_refs = schema["properties"]["cause"]["enum"]
+    assert None in cause_refs
+    assert set(cause_refs) - {None} == {k for k, r in records.items() if r["kind"] == "check"}
+    binding = schema["$defs"]["Comparison"]["properties"]
+    for role in ("required", "actual"):
+        assert set(binding[role]["enum"]) == {
+            k for k, r in records.items() if r["kind"] == "fact" and r["data"]["role"] == role
+        }
+    assert "replica_quorum" not in schema["$defs"]["SnapshotClaim"]["properties"]["field"]["enum"]
+    assert diagnosis_schema([])["properties"]["cause"]["enum"] == [None]
+
+
+def test_synthesis_projection_preserves_every_record_value_and_file_provenance():
+    from custodian.agent.imported_runtime import synthesis_evidence
+
+    calls = retrieve_all(source())
+    projected = synthesis_evidence(calls + calls)[0]
+    original = {r["ref"]: r for c in calls for r in c["response"]["records"]}
+    restored = {r["ref"]: r | projected["file_provenance"][r["path"]] for r in projected["records"]}
+    assert restored == original
+    assert len(projected["records"]) == len(original)

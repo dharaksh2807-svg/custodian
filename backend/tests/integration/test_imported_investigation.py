@@ -8,7 +8,6 @@ from uuid import UUID, uuid4
 
 import psycopg
 import pytest
-from custodian.agent.imported import SnapshotQuery
 from custodian.agent.provider import FunctionRequest, ProviderTurn
 from custodian.config import Settings
 from custodian.db.imported import ImportedStore
@@ -47,8 +46,8 @@ class ImportedScript(Scripted):
                 content={"model": "SCRIPTED"},
                 calls=[
                     FunctionRequest(
-                        "inspect_snapshot",
-                        SnapshotQuery(operation=operation, offset=offset).model_dump(mode="json")
+                        operation,
+                        ({"offset": offset} if operation == "get_records" else {})
                         | {
                             "hypothesis": "SCRIPTED public hypothesis",
                             "hypothesis_state": "testing",
@@ -409,3 +408,90 @@ async def test_owner_qualification_cannot_be_selected_by_public_or_runtime_ident
             owner_qualification=True,
             execution=Execution(classification="owner_development"),
         )
+
+
+async def test_rejected_snapshot_query_is_charged_and_recoverable(prepared: Any) -> None:
+    class Recovering(ImportedScript):
+        async def generate(self, contents: list[Any], system: str, **kwargs: Any) -> ProviderTurn:
+            if self.turns == 0:
+                self.turns += 1
+                return ProviderTurn(
+                    content={"model": "SCRIPTED"},
+                    calls=[
+                        FunctionRequest(
+                            "list_snapshots",
+                            {
+                                "kind": "fact",
+                                "hypothesis": "Discover snapshots",
+                                "hypothesis_state": "opened",
+                            },
+                            "rejected",
+                        )
+                    ],
+                    usage={"input_tokens": 100, "output_tokens": 50, "total_tokens": 150},
+                )
+            if self.turns == 1:
+                assert contents[-1]["responses"][0]["status"] == "error"
+            return await super().generate(contents, system, **kwargs)
+
+    settings, _ = prepared
+    meta = Metadata(settings)
+    session = uuid4()
+    now = datetime.now(UTC)
+    with meta.connect() as conn:
+        conn.execute(
+            "INSERT INTO app.investigation_sessions "
+            "(session_id,token_sha256,client_sha256,created_at,expires_at) VALUES(%s,%s,%s,%s,%s)",
+            (session, "c" * 64, "d" * 64, now, now + timedelta(hours=1)),
+        )
+    root = Path(__file__).resolve().parents[2]
+    if root.name == "backend":
+        root = root.parent
+    bundle = inspect_bundle(root / "examples/portable/sample-01", "bundle.json")
+    job = ImportedStore(settings).enqueue(session, bundle, uuid4(), kind="custom")
+    provider = Recovering()
+    assert await run_once(settings, job, provider)
+    status = meta.status(job)
+    assert status["state"] == "diagnosed"
+    assert status["tool_count"] == provider.turns - 1
+    with meta.connect() as conn:
+        rejected = conn.execute(
+            "SELECT count(*) AS n FROM app.investigation_events "
+            "WHERE investigation_id=%s AND event_type='snapshot_query_rejected'",
+            (job,),
+        ).fetchone()
+    assert rejected["n"] == 1
+
+
+async def test_host_readiness_completes_scope_without_selecting_a_cause(prepared: Any) -> None:
+    class EarlySynthesis(ImportedScript):
+        async def generate(self, contents: list[Any], system: str, **kwargs: Any) -> ProviderTurn:
+            if self.turns == 1 and not kwargs["final"]:
+                self.turns += 1
+                return ProviderTurn(
+                    content={"model": "SCRIPTED"},
+                    text="Evidence summary only",
+                    usage={"input_tokens": 100, "output_tokens": 10, "total_tokens": 110},
+                )
+            return await super().generate(contents, system, **kwargs)
+
+    settings, _ = prepared
+    meta = Metadata(settings)
+    session = uuid4()
+    now = datetime.now(UTC)
+    with meta.connect() as conn:
+        conn.execute(
+            "INSERT INTO app.investigation_sessions "
+            "(session_id,token_sha256,client_sha256,created_at,expires_at) VALUES(%s,%s,%s,%s,%s)",
+            (session, "e" * 64, "f" * 64, now, now + timedelta(hours=1)),
+        )
+    root = Path(__file__).resolve().parents[2]
+    if root.name == "backend":
+        root = root.parent
+    bundle = inspect_bundle(root / "examples/portable/sample-01", "bundle.json")
+    job = ImportedStore(settings).enqueue(session, bundle, uuid4(), kind="custom")
+    provider = EarlySynthesis()
+    assert await run_once(settings, job, provider)
+    assert meta.status(job)["state"] == "diagnosed"
+    assert meta.status(job)["tool_count"] == 3
+    assert provider.turns == 3

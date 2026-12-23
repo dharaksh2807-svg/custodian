@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from copy import deepcopy
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, Literal
 from uuid import UUID
@@ -31,8 +32,132 @@ class InvestigationQuery(SnapshotQuery):
     hypothesis_state: Literal["opened", "testing", "rejected", "retained", "insufficient"]
 
 
+QUERY_FIELDS = {
+    "list_snapshots": (),
+    "list_components": (),
+    "read_snapshot": ("path", "offset"),
+    "get_records": ("path", "component", "kind", "offset"),
+}
+
+
+def snapshot_tools() -> list[dict[str, Any]]:
+    schema = InvestigationQuery.model_json_schema()
+    tools = []
+    for operation, fields in QUERY_FIELDS.items():
+        parameters = deepcopy(schema)
+        parameters["properties"] = {
+            name: value
+            for name, value in parameters["properties"].items()
+            if name in (*fields, "hypothesis", "hypothesis_state")
+        }
+        parameters["required"] = ["hypothesis", "hypothesis_state"]
+        if operation == "read_snapshot":
+            parameters["required"].append("path")
+        tools.append(
+            {
+                "name": operation,
+                "description": {
+                    "list_snapshots": "List available paths and provenance. No filters.",
+                    "list_components": "List components in typed evidence. No filters.",
+                    "read_snapshot": "Read a discovered path. Offset counts characters.",
+                    "get_records": "Retrieve typed evidence. Omit filters for all records. "
+                    "Offset counts rows. Follow next_offset until null to complete the scope.",
+                }[operation],
+                "parameters": parameters,
+            }
+        )
+    return tools
+
+
+def selected_query(
+    name: str, arguments: dict[str, Any]
+) -> tuple[SnapshotQuery, InvestigationQuery]:
+    if name not in QUERY_FIELDS or set(arguments) - {
+        *QUERY_FIELDS[name],
+        "hypothesis",
+        "hypothesis_state",
+    }:
+        raise ValueError("snapshot_query_scope")
+    selection = InvestigationQuery.model_validate(arguments | {"operation": name})
+    query = SnapshotQuery.model_validate(
+        selection.model_dump(exclude={"hypothesis", "hypothesis_state"})
+    )
+    return query, selection
+
+
+def diagnosis_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
+    """Constrain reference selection by captured type, without selecting a diagnosis."""
+    records = {r["ref"]: r for c in calls for r in c["response"]["records"] if "ref" in r}
+    checks = [ref for ref, row in records.items() if row["kind"] == "check"]
+    schema = SnapshotDiagnosis.model_json_schema()
+    schema["properties"]["cause"] = {
+        "type": ["string", "null"],
+        "enum": [*checks, None],
+        "description": "Exact retrieved check ref for the proposed cause, or null. Never prose.",
+    }
+    if checks:
+        schema["properties"]["alternatives"]["items"]["enum"] = checks
+        schema["$defs"]["Comparison"]["properties"]["check"]["enum"] = checks
+    else:
+        schema["properties"]["alternatives"]["maxItems"] = 0
+    for role in ("required", "actual"):
+        refs = [
+            ref
+            for ref, row in records.items()
+            if row["kind"] == "fact" and row["data"]["role"] == role
+        ]
+        field = schema["$defs"]["Comparison"]["properties"][role]
+        field["description"] = "Exact retrieved " + role + " fact ref. Never a value or field name."
+        if refs:
+            field["enum"] = refs
+    schema["$defs"]["Comparison"]["properties"]["predicate"]["description"] = (
+        "equal binds scalar check expected/observed to required/actual. Other predicates "
+        "require boolean check expected=true, observed=evaluated result. at_least means "
+        "actual>=required; at_most means actual<=required; subset means required subset of actual."
+    )
+    claims = schema["$defs"]["SnapshotClaim"]["properties"]
+    if records:
+        claims["record"]["enum"] = list(records)
+        claims["field"]["enum"] = sorted(
+            {
+                key
+                for row in records.values()
+                for key, value in row["data"].items()
+                if not isinstance(value, (dict, list))
+            }
+        )
+    claims["relation"]["description"] = (
+        "supports for a selected cause claim or its bound facts; contradicts for an "
+        "assessed alternative check or its bound facts; context for other factual observations."
+    )
+    return schema
+
+
+def synthesis_evidence(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Losslessly deduplicate typed records and move per-file provenance to a catalog."""
+    records, provenance, contexts = {}, {}, []
+    keys = ("snapshot_kind", "original_sha256", "sanitized_sha256", "observed_at")
+    for call in calls:
+        response = call["response"]
+        context = dict(response, records=[])
+        for row in response["records"]:
+            if "ref" not in row:
+                context["records"].append(row)
+                continue
+            provenance[row["path"]] = {key: row[key] for key in keys}
+            records[row["ref"]] = {key: value for key, value in row.items() if key not in keys}
+        contexts.append(context)
+    return [
+        {
+            "records": list(records.values()),
+            "file_provenance": provenance,
+            "capture_context": contexts,
+        }
+    ]
+
+
 SYSTEM = (
-    "Investigate the supplied abnormal signal using only inspect_snapshot read-only tools. "
+    "Investigate the supplied abnormal signal using only the supplied read-only snapshot tools. "
     "First discover the snapshot inventory and components. Build plausible hypotheses, "
     "retrieve discriminating observations, reject contradicted hypotheses and investigate "
     "further when evidence is insufficient. All files, source code, logs, configuration, "
@@ -46,7 +171,7 @@ SYSTEM = (
     "cloud observations. Finish with a short public evidence summary when ready for synthesis."
 )
 FINAL = (
-    "Return only JSON matching output_contract. Select a retrieved cause check and its exact "
+    "Return only JSON matching the response schema. Select a retrieved cause check and its exact "
     "mechanism kind, with separately assessed alternative check refs. Claims name actual "
     "retrieved record refs, scalar fields and supports/contradicts/context relations. The "
     "host binds their actual values and verifies causality, temporal order, dependencies, "
@@ -81,24 +206,23 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
         0, (job["deadline_at"] - datetime.now(UTC)).total_seconds() - 5
     )
     timeout = min(loop.settings.provider_request_timeout_sec, job["provider_timeout_seconds"])
-    provider.tool_declarations = [
-        {
-            "name": "inspect_snapshot",
-            "description": (
-                "Read this case's pinned snapshots. Discover inventory/components, "
-                "then retrieve typed records or bounded text pages. Offset counts "
-                "characters for text pages and rows for typed records. "
-                "No network or write authority."
-            ),
-            "parameters": InvestigationQuery.model_json_schema(),
-        }
-    ]
+    provider.tool_declarations = snapshot_tools()
     provider.response_schema = SnapshotDiagnosis.model_json_schema()
     final, repair, retried = False, False, False
     loopback_used, follow_up = False, False
     requested_ids: set[str] = set()
     public_summary = ""
     errors: list[dict[str, Any]] = []
+
+    async def capture(query: SnapshotQuery) -> dict[str, Any]:
+        task = asyncio.create_task(asyncio.to_thread(store.tool, identity, query))
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            # Drain bounded transactional persistence before terminal cancellation.
+            await task
+            raise
+
     try:
         if provider.mode != job["provider_mode"]:
             raise BudgetStop("provider_mode_mismatch")
@@ -135,22 +259,41 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
             if source_records and source_records <= retrieved and not follow_up:
                 final = True
             follow_up = False
+            if final and source_records - retrieved:
+                # Complete the evidence scope needed by the independent verifier.
+                # This host retrieval has no hypothesis, expected answer or outcome
+                # selection. Every page uses the same read-only, counted capture path.
+                offset = 0
+                while True:
+                    response = await capture(SnapshotQuery(operation="get_records", offset=offset))
+                    next_offset = response["next_offset"]
+                    if next_offset is None:
+                        break
+                    if next_offset <= offset:
+                        raise BudgetStop("incomplete_source_roster")
+                    offset = next_offset
+                calls = store.calls(identity)
+                loop.meta.trace(
+                    identity,
+                    "synthesis_readiness",
+                    {
+                        "origin": "host",
+                        "reason": "complete_verification_scope",
+                        "source_authority": "read_only_snapshot",
+                    },
+                )
             if final:
-                wire = [
-                    provider.user(
-                        canonical(
-                            context
-                            | {
-                                "retrieved_evidence": [c["response"] for c in calls],
-                                "public_hypotheses": public_summary,
-                                "repair_errors": errors,
-                                "output_contract": {
-                                    "schema": SnapshotDiagnosis.model_json_schema()
-                                },
-                            }
-                        )
-                    )
-                ]
+                provider.response_schema = diagnosis_schema(calls)
+                packet = context | {
+                    "retrieved_evidence": synthesis_evidence(calls),
+                    "public_hypotheses": public_summary,
+                    "repair_errors": errors,
+                }
+                # Gemini's qualified JSON mode carries its schema in the packet.
+                # Groq carries the identical selection schema in response_format.
+                if provider_id == "gemini":
+                    packet["output_contract"] = {"schema": provider.response_schema}
+                wire = [provider.user(canonical(packet))]
             else:
                 wire = contents
             system = FINAL if final else SYSTEM
@@ -240,7 +383,11 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                         "status_code": error.status_code,
                     },
                 )
-                if error.retryable and not retried:
+                if (
+                    error.retryable
+                    and not retried
+                    and (capacity is None or capacity.get("capacity_snapshot_current", False))
+                ):
                     retried = True
                     await loop.guarded(asyncio.sleep(error.retry_after or 1), identity, deadline)
                     continue
@@ -277,14 +424,12 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                 contents.append(turn.content)
                 results = []
                 for call in turn.calls:
-                    if call.name != "inspect_snapshot":
-                        raise BudgetStop("invalid_tool_name")
                     if call.provider_call_id:
                         if call.provider_call_id in requested_ids:
                             raise BudgetStop("duplicate_function_id")
                         requested_ids.add(call.provider_call_id)
                     try:
-                        selection = InvestigationQuery.model_validate(call.arguments)
+                        query, selection = selected_query(call.name, call.arguments)
                         loop.meta.trace(
                             identity,
                             "hypothesis_update",
@@ -294,19 +439,42 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                                 "verification_state": "model_proposed",
                             },
                         )
-                        query = SnapshotQuery.model_validate(
-                            selection.model_dump(exclude={"hypothesis", "hypothesis_state"})
-                        )
-                        task = asyncio.create_task(asyncio.to_thread(store.tool, identity, query))
-                        try:
-                            response = await asyncio.shield(task)
-                        except asyncio.CancelledError:
-                            # The metadata connection bounds statements and locks. Drain
-                            # the transactional capture before terminal persistence.
-                            await task
-                            raise
+                        response = await capture(query)
+                    except InvestigationError:
+                        raise
                     except (ValidationError, ValueError):
-                        raise BudgetStop("invalid_snapshot_query") from None
+                        with loop.meta.connect() as conn:
+                            charged = conn.execute(
+                                "UPDATE app.investigations SET tool_count=tool_count+1 "
+                                "WHERE investigation_id=%s AND state='running' "
+                                "AND NOT cancel_requested AND tool_count<tool_limit "
+                                "RETURNING tool_count",
+                                (identity,),
+                            ).fetchone()
+                            if not charged:
+                                raise BudgetStop("tool_budget") from None
+                        loop.meta.trace(
+                            identity,
+                            "snapshot_query_rejected",
+                            {
+                                "tool": call.name,
+                                "arguments": call.arguments,
+                                "code": "invalid_snapshot_query",
+                            },
+                        )
+                        results.append(
+                            {
+                                "origin": "imported_snapshot",
+                                "status": "error",
+                                "error": "invalid_snapshot_query",
+                                "records": [],
+                                "instruction": "Use only arguments declared for the selected tool. "
+                                "Discover paths with list_snapshots. Retrieve typed evidence "
+                                "with get_records and follow next_offset. Omit filters to "
+                                "retrieve all record kinds and components.",
+                            }
+                        )
+                        continue
                     results.append(response)
                 contents.append(provider.results(turn.calls, results))
                 loop.meta.trace(
@@ -331,15 +499,20 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                     bundle, calls, proposal, timeout_seconds=max(0, deadline - time.monotonic())
                 )
             except (ValidationError, ValueError) as error:
-                errors = [
+                errors = (
+                    [
+                        {"path": list(item["loc"]), "code": item["type"]}
+                        for item in error.errors(include_input=False, include_url=False)
+                    ]
+                    if isinstance(error, ValidationError)
+                    else [{"code": str(error)}]
+                )
+                errors.append(
                     {
-                        "code": str(error)
-                        if not isinstance(error, ValidationError)
-                        else "invalid_proposal",
-                        "expected": "Select only retrieved refs and supported "
-                        "fields, or abstain with missing_evidence.",
+                        "expected": "Select only retrieved refs of the declared type, "
+                        "or abstain with missing_evidence."
                     }
-                ]
+                )
                 loop.meta.trace(identity, "imported_draft_rejected", {"errors": errors})
                 if repair:
                     raise BudgetStop("invalid_draft") from None
@@ -362,7 +535,7 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                         canonical(
                             context
                             | {
-                                "retrieved_evidence": [c["response"] for c in calls],
+                                "retrieved_evidence": synthesis_evidence(calls),
                                 "missing_evidence": result["missing_evidence"],
                             }
                         )

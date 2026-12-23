@@ -2,9 +2,79 @@
 
 ## Disposition
 
-**PARTIAL — offline implementation qualified. Genuine development and production gates remain blocked.**
+**PARTIAL — live qualification resumed. Mandatory genuine and production gates remain open.**
 
-## Live-resumption preflight, 23 December 2026
+## Machine-verified live checkpoint, 23 December 2026
+
+The owner superseded stale-snapshot, push/CI and universal-SSH procedural gates.
+Main `c6f2222479840a77819fa8f45e77685b93dad2a4` was pushed. Exact-commit
+CI `51389187929` passed all seven jobs. The previous production API release remains
+available as the rollback baseline.
+
+Bounded verification is now accounted before dispatch. Owner probes require the
+existing enrolled identity, registered provider policy and selected credential, with
+at most two preflight operations per provider/profile/Pacific day. Existing provider,
+token, daily, production and three-demo-reserve caps remain enforced. Groq headers
+from genuine request `822094ad-a816-4d29-b812-983b9d61aee1` reported 100 requests/day,
+99 remaining and 8,000 TPM. An append-only policy records those actual observations.
+Gemini metadata request `d1bdfcd5-95c7-4072-b1e2-eede6240c0a6` and minimal generation
+`52b009fb-b7b2-480e-a0cc-05cc79a4f119` succeeded. Gemini exposes no remaining-quota
+headers here. No remaining Gemini quota was fabricated.
+
+Where exact remaining quota is unavailable, an accounted successful minimal response
+permits a scoped availability lease of at most eight subsequent operations and 30
+minutes, within existing limits. Pending operations and errors close admission.
+This does not refresh the historical quota snapshot or attest remote remaining quota.
+The public judge admission guard and owner profile status recognize this bounded proof.
+
+Actual imported attempts remain immutable and inconclusive. The first two exposed
+ambiguous operation/filter arguments. Separate operation-specific read-only tools and
+charged recoverable tool errors correct that defect. Attempt
+`e3a19c24-b59f-4093-a2f7-46ce61a734bb` retrieved valid data but omitted required records.
+An admission source edit during that run also caused `imported_policy_changed`.
+Subsequent execution uses frozen container images. The host now completes the counted
+verification roster before synthesis, without selecting a diagnosis. Gemini attempt
+`e15111bc-a941-4052-a369-8adb7e87046a` received a genuine 503 and closed its lease.
+Groq attempt `3994ef2a-33b0-4380-a101-4e00c41064e9` used eight requests/eight tools,
+25,990 tokens and 246.6 seconds. Its proposal named a plausible configuration mismatch
+but used prose and wrong reference types in required fields. Both drafts were rejected.
+Dynamic output enums now restrict selections to captured check/fact references of the
+required type. File provenance and record values are retained through lossless projection.
+Repair errors include safe field paths. Confidence and causal gates are unchanged.
+Frozen-image attempt `39f3aa00-6969-47ff-ae08-8cd240a64b6c` stopped at a provider
+HTTP 400 during gathering after five requests/four tools and 7,411 measured tokens.
+Its final typed schema was not reached. The earlier importer omitted the sanitized
+provider message from its error audit. That message is now retained, consistently
+with the native engine. The exact rejected generation was not retained by that run.
+Six owner qualification slots are consumed, leaving four. Further calls require a
+changed, justified execution path or resolution of the provider rejection.
+
+Focused qualification passes 54 imported unit tests, five bounded-probe transport/mode
+tests, and relevant PostgreSQL accounting, recovery, readiness and admission tests.
+Changed-source Ruff/mypy, API contract and secret checks pass. Full unchanged suites
+are reused from the prior offline release. Comprehensive candidate qualification is CI.
+
+Railway migration deployment `1ebe1baf-c3f9-4d0a-a4af-8e1db20e1f16` succeeded,
+preserving credentials and confirming 15 curated reader views with zero write grants.
+SSH is unnecessary for these supported deployment/pre-deploy operations. Read-only
+production diagnostics found no provider policies or requests. The existing local
+Gemini default-project attestation was copied unchanged into production metadata,
+including its original 20 December observation date and owner provenance. This is
+historical authorization evidence, not fresh remaining quota. Credentials were compared
+for identity and remain unchanged. Deployment `46ab0dce-45f7-4bd5-b6f4-ed5e1f5dec20`
+completed the copy and additive migration checks. Temporary migration pre-deploy
+configuration was restored. Earlier diagnostic pre-deploy attempts failed on a denied
+migration-schema read and a script syntax error, without changing source data.
+
+Production observations at 17:24 UTC show 17,220 historical source rows and 38,123,199
+source-database bytes. Three recent windows succeeded with 30 inputs, 30 outputs and
+zero rejections. The 168-hour age guard, 2,000,000-row guard, 4 GB operating ceiling,
+64 MiB admission headroom, public admission and retained-import bounds are unchanged.
+The ten-owner-investigation checkpoint counts failed attempts. It does not authorize
+independent blind evaluation. Genuine nine-class coverage and native/sample/custom
+production acceptance remain open. No PASS tag, blind evaluation or Level 2 work occurs.
+
+## Historical resumption preflight, superseded by the checkpoint below
 
 The offline source baseline is local main `5814359c640b9bb57c7d1ffdbedeeaa1127ffbdb`.
 Its completed suites were reused. This resumption consumed zero provider operations.

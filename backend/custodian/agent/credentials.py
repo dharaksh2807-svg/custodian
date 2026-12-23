@@ -212,7 +212,10 @@ def profile_status(
             else "unverified"
             if not quota["quota_verified"]
             else "stale_snapshot"
-            if not quota["capacity_snapshot_current"]
+            if not (
+                quota["capacity_snapshot_current"]
+                or quota.get("machine_verification_current", False)
+            )
             else "quota_exhausted"
             if quota["available"] < 2
             else "rate_limited"

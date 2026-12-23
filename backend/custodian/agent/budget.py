@@ -127,6 +127,46 @@ class Budget:
             policy
             and policy["observed_at"].astimezone(PACIFIC).date() == datetime.now(PACIFIC).date()
         )
+        # A genuine minimal response proves availability, not remote remaining quota.
+        # Its bounded lease is scoped to the exact profile/project/model, expires in
+        # 30 minutes, and closes on any subsequent provider error. It never refreshes
+        # the quota attestation or increases the existing provider/application caps.
+        proof = conn.execute(
+            """SELECT q.requested_at FROM app.provider_requests q
+            JOIN app.provider_results r USING(request_id)
+            WHERE q.provider_mode='live' AND q.provider_id=%s AND q.model_id=%s
+            AND q.credential_profile=%s AND q.provider_scope=%s
+            AND q.purpose='preflight' AND q.operation='generate' AND r.status='ok'
+            AND r.safe_response->>'owner_capacity_verification'='true'
+            AND q.requested_at>=%s
+            AND q.requested_at>clock_timestamp()-interval '30 minutes'
+            ORDER BY q.requested_at DESC LIMIT 1""",
+            (
+                target_provider,
+                target_model,
+                self.execution.credential_profile,
+                target_scope,
+                day_start,
+            ),
+        ).fetchone()
+        lease_remaining = 0
+        if proof and policy and policy["free_tier_confirmed"]:
+            after = conn.execute(
+                """SELECT count(*) AS spent,
+                count(*) FILTER (WHERE r.status IS DISTINCT FROM 'ok') AS errors
+                FROM app.provider_requests q LEFT JOIN app.provider_results r USING(request_id)
+                WHERE q.provider_mode='live' AND q.provider_id=%s
+                AND q.provider_scope=%s AND q.credential_profile=%s
+                AND q.requested_at>%s""",
+                (
+                    target_provider,
+                    target_scope,
+                    self.execution.credential_profile,
+                    proof["requested_at"],
+                ),
+            ).fetchone()
+            if after and after["errors"] == 0:
+                lease_remaining = max(0, self.settings.job_max_requests - after["spent"])
         measured = policy["observed_daily_used"] + usage["since_snapshot"] if fresh else 0
         provider_used = max(usage["quota_spent"], measured)
         provider_cap = policy["rpd"] if policy else caps["daily_cap"]
@@ -144,6 +184,8 @@ class Budget:
         available = provider_available
         if self.execution.classification == "production":
             available = min(available, production_available)
+        if not fresh and lease_remaining:
+            available = min(available, lease_remaining)
         elif self.execution.classification == "owner_development" and not fresh:
             available = 0
         return dict(usage) | {
@@ -164,6 +206,9 @@ class Budget:
             "available": available,
             "quota_verified": bool(policy),
             "capacity_snapshot_current": fresh,
+            "machine_verification_current": lease_remaining > 0,
+            "machine_verification_remaining": lease_remaining,
+            "remote_remaining_known": fresh,
             "quota_day": "America/Los_Angeles",
             "rpm_cap": min(caps["rpm_cap"], policy["rpm"]) if policy else caps["rpm_cap"],
             "tpm_cap": min(caps["tpm_cap"], policy["tpm"]) if policy else caps["tpm_cap"],
@@ -201,7 +246,16 @@ class Budget:
         synthesis: bool = False,
         provider_id: LiveProviderId | None = None,
         model_id: str | None = None,
+        owner_verification: bool = False,
     ) -> UUID:
+        if owner_verification and (
+            job is not None
+            or purpose != "preflight"
+            or self.execution.classification != "owner_development"
+            or operation not in {"model_lookup", "generate"}
+            or input_estimate > 1024
+        ):
+            raise BudgetStop("invalid_owner_verification")
         if not 0 <= input_estimate <= self.settings.max_context_tokens:
             raise BudgetStop("context_budget")
         if counted and operation != "generate":
@@ -241,13 +295,10 @@ class Budget:
                 if row["request_count"] >= row["request_limit"]:
                     raise BudgetStop("request_budget")
             mode = row["provider_mode"] if row else self.settings.provider_mode
-            model = (
-                model_id
-                or (
-                    row["model_id"]
-                    if row and target_provider == self.execution.provider_id
-                    else self.settings.model_for_provider(target_provider)
-                )
+            model = model_id or (
+                row["model_id"]
+                if row and target_provider == self.execution.provider_id
+                else self.settings.model_for_provider(target_provider)
             )
             request_scope = self._scope_for_provider(conn, target_provider)
             if mode == "live":
@@ -300,7 +351,9 @@ class Budget:
                             model,
                             input_tokens_upper=reserved_input,
                             output_tokens_upper=output_reserved,
-                            us_regional=self.settings.xai_base_url.startswith("https://us.api.x.ai"),
+                            us_regional=self.settings.xai_base_url.startswith(
+                                "https://us.api.x.ai"
+                            ),
                         )
                         spent_so_far = self._job_xai_spend_usd(conn, job)
                         if (
@@ -309,6 +362,19 @@ class Budget:
                         ):
                             raise BudgetStop("provider_spend_budget")
                 capacity = self._capacity(conn, provider_id=target_provider, model_id=model)
+                if owner_verification:
+                    if not capacity["quota_verified"] or target_provider not in {"gemini", "groq"}:
+                        raise BudgetStop("owner_verification_requires_known_policy")
+                    probes = conn.execute(
+                        "SELECT count(*) AS n FROM app.provider_requests "
+                        "WHERE provider_mode='live' "
+                        "AND provider_id=%s AND credential_profile=%s AND purpose='preflight' "
+                        "AND requested_at >= date_trunc('day',clock_timestamp() AT TIME ZONE "
+                        "'America/Los_Angeles') AT TIME ZONE 'America/Los_Angeles'",
+                        (target_provider, self.execution.credential_profile),
+                    ).fetchone()
+                    if not probes or probes["n"] >= 2:
+                        raise BudgetStop("owner_verification_budget")
                 if (
                     self.execution.classification == "production"
                     and capacity["production_available"] <= 0
@@ -317,6 +383,8 @@ class Budget:
                 if (
                     self.execution.classification == "owner_development"
                     and not capacity["capacity_snapshot_current"]
+                    and not capacity["machine_verification_current"]
+                    and not owner_verification
                 ):
                     raise BudgetStop("provider_capacity_unverified")
                 quota_counted = (
