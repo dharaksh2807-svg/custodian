@@ -4,7 +4,144 @@
 
 **PARTIAL — live qualification resumed. Mandatory genuine and production gates remain open.**
 
-## Machine-verified live checkpoint, 23 December 2026
+## Closing production disposition, 23 December 2026
+
+**PARTIAL.** Reviewed runtime `fda9ec24aea2d317b679bd2f7d7aed5b337b1f21` passed
+all seven exact-commit CI jobs in run `51412835768`. Actual counts are 489
+backend/security, 246 PostgreSQL and 19 frontend tests, with two browser passes and
+two explicit retained-record skips. Focused local checks covered only changed behavior.
+Railway API deployment `b2611831-f051-4c66-b534-59ac836c31a3` succeeded and its
+health endpoint returned that exact runtime SHA. The original working release remains
+available as fallback. No historical phase tag was moved and no phase-09d-pass tag exists.
+
+Production availability refresh `4213fe42-3f69-4f9c-ba8f-1e54209cce75` succeeded
+using 40 tokens. It reused verified model metadata and consumed one existing production
+operation. Remote Gemini remaining quota remains unknown. Both temporary API and
+migration pre-deploy commands were cleared after use. No SSH setup was required.
+
+The default sample required neither upload, import token nor judge credentials.
+Genuine Gemini `gemini-helium` job `76982e26-b91e-4b3d-8c92-5734848a2cc6`
+returned a selected, evidence-verified diagnosis at host confidence 100/100. Runtime
+was 30.924 seconds, with two operations, four tools, 5,797 input tokens, 495 output
+tokens and 6,348 total tokens including reported thinking. The model discovered the
+snapshot/component inventories before host-counted scope completion and synthesis.
+Its original compact proposal, translated draft and final report are retained separately.
+
+Source comparison confirms `warehouse/loader` required replica_quorum 3 and observed
+1 before execution r2, with zero output and 43 rejected inputs. Downstream
+`analytics/orders` was blocked by r2. A passing same-execution availability condition,
+prior successful configuration and an independent healthy component support the diagnosis.
+Cause references are `records.json#/checks/1`, `requirements.json#/facts/1` and
+`observations.json#/facts/1`. The model explicitly assessed the availability rival using
+check/fact index 2. Five material claims verified. Host contributions are 30/20/15/20/15
+for mechanism/temporal/dependency/corroboration/alternatives, without caps or penalties.
+Captured-file identities, source values, causal order, all capture/output/translation/result
+hashes, readable-report agreement and trace/accounting projection passed independent checks.
+A different session received 404 for the investigation. This is genuine production
+execution of a known synthetic sample, without an independent blind-accuracy claim.
+
+Authorized custom server validation passed with zero provider operations. Genuine
+custom execution was correctly denied with 503 because only two production operations
+remain outside three protected reserves, below the unchanged three-operation admission
+floor. No custom job was admitted. The earlier genuine native production job remains
+inconclusive 0/100. Its minimal-thinking correction has offline qualification, while a
+fresh accepted native production diagnosis remains unverified. Neither outstanding gate
+can be represented by the successful sample or historical native records.
+
+Final production accounting contains seven successful external operations and 16,067
+reported total tokens, including native failure and availability checks. Together with
+57 local operations, this execution consumed 64 new external provider operations.
+No protected-demo operation occurred. Groq's final local ledger retains 43 requests
+outside its three reserves. These ledger balances do not attest unreported external use
+or unknown Gemini remote remaining quota. No billing, credential rotation or hosted
+Groq delegation occurred. The owner ten-job allowance is exhausted.
+
+Final production reader reconciliation verified complete healthy windows at 19:05,
+19:06 and 19:07 UTC, each with 30 inputs/outputs and zero errors/rejections. Source
+usage was 20,340 rows and 43,005,631 bytes, leaving 1,979,660 rows and 3,889,885,505
+bytes after the 64 MiB reserve under the 4 GB source ceiling. Source age span was
+11.292 hours against 168. Metadata used 15,546,047 bytes. Retained imported tables
+used 212,992 bytes against the unchanged 32 MiB allocation guard, with no pending jobs.
+The physical PostgreSQL volume metric was 0.17567744 GB against its existing 500 MB
+allocation. This physical limit is tighter than the source operating ceiling. No storage
+limit was enlarged. Public limits remain two jobs/session/day, four sessions/client/day,
+256 sessions globally/day and three public imports per rolling day under current settings.
+Those bounds restrict judge traffic and cannot accommodate a 14-case evaluation in one
+public admission window. The exhausted owner allowance grants no blind-evaluation quota.
+
+Production custom authorization and cross-origin rejection return 403. Cookies have
+Secure, HttpOnly and SameSite=strict attributes. Protected historical imports return
+403 without operator authority and production documentation endpoints return 404.
+Session isolation, immutable result integrity and public low-capacity backpressure were
+observed through actual endpoints. Private fixtures and credentials remain uncommitted.
+All 38 native exports and both accepted T01/T02 snapshot hashes match the baseline.
+All five original Phase 05 files, original migrations, gap proposal and unrelated output
+artifacts are unchanged. The original continuation remains PAUSED.
+
+Mandatory open gates are genuine nine-class development coverage, a newly accepted
+native production diagnosis and genuine authorized custom production execution. Further
+development cases require a new bounded owner allowance. Further production admission
+requires the next existing quota window or an explicitly approved budget amendment.
+The retained Groq gathering HTTP 400 lacks sufficient rejection detail to establish
+its exact cause. Independent blind evaluation, mandatory independent reviews and organizer
+questions remain open. Evaluation exports, grading schema and instructions are prepared.
+No blind evaluation, final submission or Level 2 implementation was started. The release
+is available for further qualification and is not frozen as a fully accepted candidate.
+
+## Latest qualification result, 23 December 2026
+
+This section supersedes checkpoint counts in the historical progression below.
+The approved ten-investigation owner checkpoint is exhausted. Development live calls
+have stopped at ten jobs and 57 newly accounted local operations. No demonstration
+request was consumed. The final local ledger has 43 Groq requests outside all three
+reserves, with conservative daily token accounting of 130,548 against 200,000.
+Remaining provider capacity does not enlarge the ten-job owner allowance.
+
+Genuine imported job `c7f793b9-b259-4459-ac2a-c97d917126f6` is diagnosed with
+host-calculated confidence 100/100. Groq `openai/gpt-oss-120b` generated
+`snapshot-selections-1`, translated into the internal draft and assessed by the unchanged
+`imported-investigation-v2` verifier. It used six operations, seven tools, 15,634 input
+and 825 output tokens, totaling 16,459 tokens, in 183.055 seconds. The imported
+permission case used unfamiliar component names and generic playbook selection.
+It is a synthetic development case with genuine model execution.
+
+Independent source comparison confirms `collector/node-b` lacked required read access.
+The required operand is true and the observed operand false. The selected check is
+`records.json#/checks/1`, with required and actual facts at index 1 in their respective
+captured fact files. The denial precedes execution, all 43 inputs are rejected and no
+output is emitted. Downstream blocking, an independent healthy execution and a passing
+same-execution availability rival support the assessment. All five material claims
+verify. Host contributions are mechanism 30, temporal 20, dependency 15, corroboration
+20 and alternatives 15, with zero contradiction or missing-evidence penalties. The
+model supplied no confidence. Original-output, translated-draft, seven tool-response
+and immutable-result digests were independently checked and match.
+
+Final owner job `1e041412-fced-45a4-8e8a-29e99df5700b` stopped inconclusive at
+0/100 after a genuine Groq gathering HTTP 400. It used three operations, two tools,
+2,751 measured tokens and 1.551 seconds. Its neutral API-condition input had passed
+deterministic readiness, which did not predict provider success. The retained response
+identifies stage and status but lacks rejection detail. Its exact rejection cause cannot
+be established from that record. The importer now retains a masked diagnostic message
+for future failures, with a focused regression. No further owner attempt was made.
+
+The successful permission case supplies one genuine mechanism result. The existing
+nine-class and unfamiliar-domain matrix below remains deterministic qualification.
+It establishes no nine-class model accuracy or independent blind accuracy. Genuine
+coverage of the remaining official classes remains mandatory and incomplete.
+
+The latest bounded-refresh correction preserves the production 12-operation allowance,
+three reserves and every per-investigation limit. Production preflights have a maximum
+of three operations per provider/profile/Pacific day, enforced under the quota lock.
+This accommodates initial model metadata, initial minimal generation and one later
+availability refresh. A current proof is reused without another request. Owner-only
+probe limits remain two. The new refresh and diagnostic changes passed seven focused
+unit tests and three PostgreSQL regressions, lint, types and secret checks. Only the
+investigation CI runner timeout increases from ten to fifteen minutes after an actual
+95%-complete timeout. Application execution deadlines remain 300 seconds.
+
+Production deployment and final usage are recorded in the closing disposition below.
+
+## Historical machine-verified progression, 23 December 2026
 
 The owner superseded stale-snapshot, push/CI and universal-SSH procedural gates.
 Main `c6f2222479840a77819fa8f45e77685b93dad2a4` was pushed. Exact-commit
