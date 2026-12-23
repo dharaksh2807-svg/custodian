@@ -199,8 +199,14 @@ async def test_sdk_serializes_fresh_synthesis_without_function_protocol(
     assert paired[1]["parts"][0]["functionCall"]["id"] == "wire-1"
     assert paired[2]["parts"][0]["functionResponse"]["id"] == "wire-1"
     final = requests[2]
-    assert requests[0]["generationConfig"]["thinkingConfig"] == {"include_thoughts": False}
-    assert requests[1]["generationConfig"]["thinkingConfig"] == {"include_thoughts": False}
+    assert requests[0]["generationConfig"]["thinkingConfig"] == {
+        "include_thoughts": False,
+        "thinking_level": "MINIMAL",
+    }
+    assert requests[1]["generationConfig"]["thinkingConfig"] == {
+        "include_thoughts": False,
+        "thinking_level": "MINIMAL",
+    }
     assert final["generationConfig"]["thinkingConfig"] == {
         "include_thoughts": False,
         "thinking_level": "MINIMAL",
