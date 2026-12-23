@@ -1,0 +1,118 @@
+{
+  "schema_version": "portable-telemetry-1",
+  "checks": [
+    {
+      "id": "quorum_prior",
+      "component": "warehouse/loader",
+      "execution_id": "batch_prior",
+      "kind": "configuration",
+      "expected": 3,
+      "observed": 3,
+      "effective_at": "2026-12-22T07:30:00Z",
+      "inspected": 43,
+      "failed": 0,
+      "observer": "validator"
+    },
+    {
+      "id": "quorum_now",
+      "component": "warehouse/loader",
+      "execution_id": "batch_blocked",
+      "kind": "configuration",
+      "expected": 3,
+      "observed": 1,
+      "effective_at": "2026-12-22T07:59:00Z",
+      "inspected": 43,
+      "failed": 43,
+      "observer": "validator"
+    },
+    {
+      "id": "availability_now",
+      "component": "warehouse/loader",
+      "execution_id": "batch_blocked",
+      "kind": "availability",
+      "expected": true,
+      "observed": true,
+      "effective_at": "2026-12-22T07:59:00Z",
+      "inspected": 43,
+      "failed": 0,
+      "observer": "validator"
+    }
+  ],
+  "executions": [
+    {
+      "id": "batch_prior",
+      "component": "warehouse/loader",
+      "start": "2026-12-22T07:40:00Z",
+      "end": "2026-12-22T07:50:00Z",
+      "input": 43,
+      "output": 43,
+      "rejected": 0,
+      "state": "succeeded",
+      "check_ids": [
+        "quorum_prior"
+      ],
+      "observer": "executor",
+      "blocked_by": null
+    },
+    {
+      "id": "batch_blocked",
+      "component": "warehouse/loader",
+      "start": "2026-12-22T08:00:00Z",
+      "end": "2026-12-22T08:01:00Z",
+      "input": 43,
+      "output": 0,
+      "rejected": 43,
+      "state": "failed",
+      "check_ids": [
+        "quorum_now",
+        "availability_now"
+      ],
+      "observer": "executor",
+      "blocked_by": null
+    },
+    {
+      "id": "dashboard_blocked",
+      "component": "analytics/orders",
+      "start": "2026-12-22T08:01:00Z",
+      "end": "2026-12-22T08:02:00Z",
+      "input": 43,
+      "output": 0,
+      "rejected": 43,
+      "state": "failed",
+      "check_ids": [],
+      "observer": "executor",
+      "blocked_by": "batch_blocked"
+    },
+    {
+      "id": "control_batch",
+      "component": "billing/loader",
+      "start": "2026-12-22T08:00:00Z",
+      "end": "2026-12-22T08:01:00Z",
+      "input": 43,
+      "output": 43,
+      "rejected": 0,
+      "state": "succeeded",
+      "check_ids": [],
+      "observer": "executor",
+      "blocked_by": null
+    }
+  ],
+  "dependencies": [
+    {
+      "upstream": "warehouse/loader",
+      "downstream": "analytics/orders",
+      "valid_from": "2026-12-22T00:00:00Z",
+      "valid_to": null
+    }
+  ],
+  "policies": [
+    {
+      "component": "warehouse/loader",
+      "owner": "data-operations",
+      "business_service": "Order analytics",
+      "minimum_window_output": 43,
+      "valid_from": "2026-12-22T00:00:00Z",
+      "valid_to": null
+    }
+  ]
+}

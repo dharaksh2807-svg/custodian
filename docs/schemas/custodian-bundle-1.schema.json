@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "SnapshotFile": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "repository",
+            "configuration",
+            "telemetry",
+            "logs",
+            "history"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "observed_at",
+        "kind"
+      ],
+      "title": "SnapshotFile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "custodian-bundle-1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "provenance": {
+      "enum": [
+        "owner_supplied",
+        "synthetic",
+        "cloud_export"
+      ],
+      "title": "Provenance",
+      "type": "string"
+    },
+    "cutoff_at": {
+      "format": "date-time",
+      "title": "Cutoff At",
+      "type": "string"
+    },
+    "failure_class": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Failure Class",
+      "type": "string"
+    },
+    "signal": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Signal",
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/SnapshotFile"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Files",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "provenance",
+    "cutoff_at",
+    "failure_class",
+    "signal",
+    "files"
+  ],
+  "title": "Bundle",
+  "type": "object"
+}

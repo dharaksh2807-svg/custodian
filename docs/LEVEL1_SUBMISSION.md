@@ -1,73 +1,93 @@
-# Level 1 submission preparation
+# Level 1 technical submission preparation
 
-## Package contents
+23 December 2026. Technical preparation is complete for the bounded release described
+in the Phase 09B handover. Formal acceptance remains PARTIAL.
 
-- Source repository and locked setup instructions in README.
-- Four-page architecture/design source and its PDF under `output/pdf`.
-- Portable format, evidence adapter and extension guide.
-- Public deterministic example and independent evaluation guide.
-- Consolidated qualification/coverage report and third-party notices.
-- Ignored `.local/submission` containing actual sanitized JSON reports, readable
-  reports, evidence/step traces, usage declaration and artifact hashes.
+## Artifacts
 
-Private report/evidence artifacts remain outside the commit. Review them before owner
-sharing. Their presence does not authorize external upload or access changes.
+| Artifact | Repository or local path |
+| --- | --- |
+| Source and one-command setup | `README.md` in `dharaksh2807-svg/custodian`, branch `main` |
+| Four-page design | `docs/LEVEL1_DESIGN.md` and `output/pdf/LEVEL1_DESIGN.pdf` |
+| Current decision and limitations | `docs/PHASE_09B_RELEASE_HANDOVER.md` |
+| Supported format and exact schemas | `docs/PORTABLE_EVIDENCE.md` and `docs/schemas/` |
+| Public synthetic examples | `examples/portable/precondition`, `warehouse-quorum`, `unfamiliar-cache` |
+| Measured usage | `docs/LEVEL1_USAGE.md` and `.local/submission-phase09b/usage-declaration.json` |
+| Retained accepted evidence | `.local/submission-phase09b/t01` and `t02`, each with export, report, readable report and trace |
+| Synthetic example reports | `.local/submission-phase09b/portable/` |
+| Independent evaluation instructions | `docs/LEVEL1_EVALUATION.md` and `docs/PHASE_08_INDEPENDENT_EVALUATION_HANDOVER.md` |
+| Attribution | `docs/THIRD_PARTY_NOTICES.md` and the preserved `.local/submission/third-party-licenses/` |
 
-## Presentation sequence
+The new local package has a SHA-256 artifact manifest and release identity. The previous
+`.local/submission` package retains its historical content. Local packages contain
+operational scope identifiers and require owner review before sharing. Existing source
+visibility is PUBLIC. License selection, access changes and external submission remain
+owner decisions. [Current technical handover](PHASE_09B_RELEASE_HANDOVER.md)
 
-1. Explain the read-only advisor boundary and show role separation and source health.
-2. Show three actual complete windows and a detected incident. Distinguish synthetic
-   LogiFlow from a cloud system.
-3. Open retained genuine T01 through its permalink. Show the selected host assessment
-   and the preserved original abstention. Expand mechanism/time/dependency claims,
-   evidence identities, negative controls and alternatives.
-4. Show the confidence contribution table and actual provider/tool/token usage.
-5. Export JSON, readable report and trace. Show no remediation execution control.
-6. Show latest genuine T02 as inconclusive after two HTTP 503 responses, with its
-   retrieved typed contract facts and immutable history. Explain the external blocker.
-7. Demonstrate the explicitly synthetic portable example, then remove a required
-   control in a new snapshot and show honest abstention. Preserve the original case.
-8. Close with measured coverage, unresolved organizer questions and known limitations.
+## Demonstration sequence
 
-Use retained exports if the provider or database is unavailable. Label an offline replay
-and its original timestamp. The protected three-request demo reserve remains untouched.
-A fallback export never counts as a fresh genuine investigation.
+1. Run `python3 scripts/setup_local.py`. Open the local dashboard and show source health,
+   three actual complete windows, role separation and the read-only investigation boundary.
+2. Open retained T01 using `http://127.0.0.1:8000/?investigation=8e91a12e-0989-4966-a939-47800d20dad2`.
+   Explain the separate 100/100 selected host assessment and original terminal abstention.
+3. Open retained T02 using `http://127.0.0.1:8000/?investigation=1b519247-2f11-491f-ad73-dcca26f87d08`.
+   Show the host-selected source-contract cause, eight tools and one genuine Groq
+   synthesis generation. Explain captured historical time and synthetic source provenance.
+4. Expand claims, causal ordering, negative controls, rivals, confidence contributions
+   and evidence. Export JSON, readable report and trace. Earlier 503 and rejected attempts
+   stay visible as separate history.
+5. Run the warehouse example locally.
 
-## Model, configuration and services
+   ```sh
+   backend/.venv/bin/python -m custodian.portable \
+     --root examples/portable/warehouse-quorum --manifest bundle.json --investigate
+   ```
 
-Genuine current attempt used verified model ID `gemini-helium`, official `google-genai`
-1.75.0, prompt `investigation-v14`, draft-2 and hybrid-v3 collection. The offline retry
-correction is hybrid-v4. Historical T01 uses its captured v13 policy. Configurations,
-policy hashes, source cutoff, seed and tool traces are retained per job. Model sampling
-and provider behavior are not guaranteed bit-for-bit reproducible. Confidence is a host
-heuristic with unchanged H2 weights and gates.
+   Its synthetic deterministic assessment identifies a bound quorum precondition failure.
+   Logs, configuration, repository and history files remain untrusted contextual snapshots.
+6. Change `--root` to `examples/portable/unfamiliar-cache`. Show generic inventory selection,
+   missing executor/control evidence and an inconclusive result. Both examples use zero
+   provider requests. Existing `--persist` can append a masked portable result to metadata
+   for the dashboard's Portable snapshots tab. Use the README's read-only container mount
+   command when the backend environment is not installed on the host.
+7. State the release limit clearly. Provider-backed investigation supports native LogiFlow
+   evidence. Imported portable snapshots use deterministic verification. External AI
+   integration received a Phase 09B feasibility NO-GO. Broad nine-class and hidden-bundle
+   accuracy remain unqualified.
+8. End with the pending human/organizer decisions and technical evidence inventory.
 
-Runtime services are local PostgreSQL/Compose, LogiFlow, FastAPI and the compiled SPA.
-Gemini is the sole investigation provider. AI Studio is used for owner quota inspection.
-GitHub hosts the public source repository and CI as observed on 23 December 2026. Public dependency registries and advisory
-services support installation/auditing. No paid provisioning or public deployment was
-performed. Portable snapshot contents have no external model-dispatch path.
+A retained export is an offline replay with its original timestamp. It never counts as
+a fresh provider execution. The demonstration above requests zero live provider calls.
+The original continuation remains PAUSED and three protected demo requests remain reserved.
 
-Current checkpoint used five new accounted SDK operations, including one model lookup,
-two counts and two failed generations. One unattributed UI operation is conservatively
-reserved against the eight-operation checkpoint. Eleven project development requests
-remain outside three protected demos in the last recorded quota ledger. The safely
-usable checkpoint remainder is two, below the existing three-request admission floor.
-Reported count 8,547 tokens is a count result. Generation billable input/output/thinking
-usage is unknown after the provider errors. See the completion report for per-job usage.
+## Models, configuration and services
 
-## Owner checklist
+Retained T01 uses Gemini `gemini-helium`, prompt `investigation-v13`, with six tools and
+three accounted operations including a failed attempt. Retained T02 uses Groq
+`openai/gpt-oss-120b`, prompt `investigation-v21` and diagnostic references v5. Its genuine
+record uses eight tools and one generation. Per-job configuration, prompt, policy,
+cutoff and evidence hashes are exported with each investigation. Historical records
+retain their captured contracts. Provider outputs are not bit-for-bit reproducible.
 
-- Confirm organizer questions Q1–Q8, official bundle interface, evaluation schedule and
-  minimum Level 1 human-review/package fields.
-- Obtain actual independent teammate and second-machine results and address failures.
-- Resolve provider request attribution or approve a new bounded live checkpoint, then
-  qualify genuine T02 with fresh quota. Preserve the original continuation paused.
-- Review actual reports, citations, provenance, sensitive-data masking and usage.
-- Review dependency license notices and choose project redistribution terms.
-- Confirm final commit, annotated qualification tag and every exact-commit CI job.
-- Confirm submission portal fields, deadline, repository access and final private
-  materials. Only the owner may grant access, change visibility or submit externally.
+The backend has Gemini, Groq and xAI adapters. Genuine xAI generation remains unqualified
+and paid authorization remains disabled. Groq's revised completion-token ceiling has
+offline qualification. The portable engine uses zero provider operations. Runtime
+services are local PostgreSQL/Compose, LogiFlow, FastAPI and the compiled React SPA.
+GitHub supplies source and CI. Dependencies come from their public registries.
+[Measured usage declaration](LEVEL1_USAGE.md)
 
-T02 genuine acceptance and broad nine-class qualification remain incomplete. Submission
-readiness is PARTIAL. Level 2 remediation recommendations/execution remain outside scope.
+## Outstanding decisions
+
+- Member 2 must perform independent usability/security and clean-install evaluation.
+- Member 3 must perform independent causal and blind-case grading. A genuinely separate
+  machine must complete the required installation check.
+- The owner must obtain organizer confirmation of the incident format, Level 1 package
+  scope, evaluation timeline, team/IP conditions and repository/judge access requirements.
+- The owner must decide whether the current format-limited implementation is suitable
+  for submission, especially if judges require provider-backed external-bundle execution.
+- The owner must review reports, operational identifiers, dependency licensing, final
+  commit and all seven exact-commit CI jobs before making the external submission.
+
+Formal acceptance remains PARTIAL. The external provider-backed bundle path remains a
+technical capability gap. Its release treatment depends on organizer expectations and
+the owner's submission decision. Level 2 remains outside this release.

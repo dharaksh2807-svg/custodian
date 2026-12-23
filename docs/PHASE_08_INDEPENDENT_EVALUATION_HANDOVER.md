@@ -1,5 +1,10 @@
 # Phase 08 independent evaluation handover
 
+Current release note, 23 December 2026. The Phase 09B handover records the accepted
+100/100 T01 and T02 reports, current provider usage and the external-AI feasibility
+NO-GO. The dated checkpoint below remains historical evidence.
+[Current technical release handover](PHASE_09B_RELEASE_HANDOVER.md)
+
 22 December 2026. Status PREPARED, independent execution NOT PERFORMED. This handover
 uses the qualified implementation at `ad538ba5a1453a372391535c8cc67af65f0872e6`, tagged
 `level1-integrated-offline-qualified-partial`, and the evidence-only consolidated

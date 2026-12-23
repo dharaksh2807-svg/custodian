@@ -1,0 +1,39 @@
+{
+  "schema_version": "custodian-bundle-1",
+  "provenance": "synthetic",
+  "cutoff_at": "2026-12-22T08:03:00Z",
+  "failure_class": "configuration",
+  "signal": "Synthetic order analytics batch rejected its entire input population",
+  "files": [
+    {
+      "path": "telemetry.json",
+      "kind": "telemetry",
+      "sha256": "24f7a41afe7971524a234ba60007f65d4b1572466d6950b05194901a53881d5b",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "configuration.json",
+      "kind": "configuration",
+      "sha256": "dc2aeafb83b1b38dac63dc9d4bc0972f0f3b32054059cb3b393b44c53da09491",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "logs.json",
+      "kind": "logs",
+      "sha256": "b42b464286a5dc67faa38ba980bc32071501611ff4c8eaf2773afc02777a3b15",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "repository.txt",
+      "kind": "repository",
+      "sha256": "2ad0b8a02e8c4cb13a483f80120d8b782c5a48b186425b653e43c11b6b2fce84",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "history.json",
+      "kind": "history",
+      "sha256": "25bf86ae302ed6349b575e2ea4fa86a9f12685f175b74affb1428e09fc3983ee",
+      "observed_at": "2026-12-22T08:02:00Z"
+    }
+  ]
+}

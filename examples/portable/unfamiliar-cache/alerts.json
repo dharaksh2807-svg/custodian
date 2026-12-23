@@ -1,0 +1,11 @@
+{
+  "alerts": [
+    {
+      "component": "edge/cache",
+      "observed_at": "2026-12-22T08:01:00Z",
+      "name": "cache_miss_ratio",
+      "value": 0.9,
+      "baseline": 0.1
+    }
+  ]
+}

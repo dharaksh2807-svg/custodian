@@ -1,0 +1,363 @@
+{
+  "$defs": {
+    "BusinessPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Component",
+          "type": "string"
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Owner"
+        },
+        "business_service": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Business Service"
+        },
+        "minimum_window_output": {
+          "anyOf": [
+            {
+              "maximum": 2000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum Window Output"
+        },
+        "valid_from": {
+          "format": "date-time",
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To"
+        }
+      },
+      "required": [
+        "component",
+        "valid_from"
+      ],
+      "title": "BusinessPolicy",
+      "type": "object"
+    },
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_.-]{1,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "component": {
+          "pattern": "^[a-zA-Z0-9_./-]{1,100}$",
+          "title": "Component",
+          "type": "string"
+        },
+        "execution_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Execution Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "permission",
+            "availability",
+            "contract",
+            "query",
+            "configuration",
+            "rate_limit",
+            "quality",
+            "application"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Expected"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Observed"
+        },
+        "effective_at": {
+          "format": "date-time",
+          "title": "Effective At",
+          "type": "string"
+        },
+        "inspected": {
+          "maximum": 2000000,
+          "minimum": 1,
+          "title": "Inspected",
+          "type": "integer"
+        },
+        "failed": {
+          "maximum": 2000000,
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "observer": {
+          "enum": [
+            "validator",
+            "executor"
+          ],
+          "title": "Observer",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "execution_id",
+        "kind",
+        "expected",
+        "observed",
+        "effective_at",
+        "inspected",
+        "failed",
+        "observer"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "Edge": {
+      "additionalProperties": false,
+      "properties": {
+        "upstream": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Upstream",
+          "type": "string"
+        },
+        "downstream": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Downstream",
+          "type": "string"
+        },
+        "valid_from": {
+          "format": "date-time",
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To"
+        }
+      },
+      "required": [
+        "upstream",
+        "downstream",
+        "valid_from"
+      ],
+      "title": "Edge",
+      "type": "object"
+    },
+    "Execution": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_.-]{1,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "component": {
+          "pattern": "^[a-zA-Z0-9_./-]{1,100}$",
+          "title": "Component",
+          "type": "string"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        },
+        "input": {
+          "maximum": 2000000,
+          "minimum": 0,
+          "title": "Input",
+          "type": "integer"
+        },
+        "output": {
+          "maximum": 2000000,
+          "minimum": 0,
+          "title": "Output",
+          "type": "integer"
+        },
+        "rejected": {
+          "maximum": 2000000,
+          "minimum": 0,
+          "title": "Rejected",
+          "type": "integer"
+        },
+        "check_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Check Ids",
+          "type": "array"
+        },
+        "state": {
+          "enum": [
+            "succeeded",
+            "failed"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "observer": {
+          "const": "executor",
+          "title": "Observer",
+          "type": "string"
+        },
+        "blocked_by": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Blocked By"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "start",
+        "end",
+        "input",
+        "output",
+        "rejected",
+        "check_ids",
+        "state",
+        "observer"
+      ],
+      "title": "Execution",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "portable-telemetry-1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/Check"
+      },
+      "maxItems": 32,
+      "title": "Checks",
+      "type": "array"
+    },
+    "executions": {
+      "items": {
+        "$ref": "#/$defs/Execution"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Executions",
+      "type": "array"
+    },
+    "dependencies": {
+      "items": {
+        "$ref": "#/$defs/Edge"
+      },
+      "maxItems": 32,
+      "title": "Dependencies",
+      "type": "array"
+    },
+    "policies": {
+      "items": {
+        "$ref": "#/$defs/BusinessPolicy"
+      },
+      "maxItems": 16,
+      "title": "Policies",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "checks",
+    "executions",
+    "dependencies"
+  ],
+  "title": "Telemetry",
+  "type": "object"
+}

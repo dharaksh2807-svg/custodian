@@ -1,0 +1,27 @@
+{
+  "schema_version": "custodian-bundle-1",
+  "provenance": "synthetic",
+  "cutoff_at": "2026-12-22T08:03:00Z",
+  "failure_class": "cache_coordination",
+  "signal": "Synthetic cache misses rose without executor or control telemetry",
+  "files": [
+    {
+      "path": "alerts.json",
+      "kind": "telemetry",
+      "sha256": "8276fa9ae0b325e324a08088de4695c9b32cc5da863f6ac520de2f49e3bd2bb3",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "logs.txt",
+      "kind": "logs",
+      "sha256": "d854c29758b0a5b9c3cdb14ad46116959fb4d955a26184e39775a5aad5cd2759",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "configuration.json",
+      "kind": "configuration",
+      "sha256": "4a3e250f39cdc3f6a9df98a3e3a1414b63979a6c645eb1c27622f0801b3687a6",
+      "observed_at": "2026-12-22T08:02:00Z"
+    }
+  ]
+}

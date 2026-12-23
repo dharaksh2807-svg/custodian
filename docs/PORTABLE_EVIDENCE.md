@@ -2,7 +2,8 @@
 
 `custodian-bundle-1` is an owner-defined local interchange format. Organizer
 interoperability remains unconfirmed. The inspector performs read-only ingestion and
-security projection. A connected deterministic investigation and immutable report path are described below.
+security projection. Phase 09B retains this deterministic path after a NO-GO for external
+AI integration within the bounded release budget. A connected deterministic investigation and immutable report path are described below.
 
 Run from an installed backend environment.
 
@@ -105,3 +106,47 @@ Persisted CLI investigations acquire the existing single-runner advisory lock fo
 collection and assessment. A busy native/portable runner fails fast. Standalone
 inspection and deterministic offline analysis have no provider or queue authority.
 JSON projection has a bounded nesting depth and validation errors suppress raw input.
+
+
+## Versioned schemas and release examples
+
+The generated structural model schemas are published as
+[`custodian-bundle-1`](schemas/custodian-bundle-1.schema.json) and
+[`portable-telemetry-1`](schemas/portable-telemetry-1.schema.json).
+The release examples have regression checks against these current model schemas.
+Runtime validation also enforces cross-record identities, digest and cutoff rules that
+a structural JSON schema cannot express alone.
+Manifest files and each supplied file must fit the 64 KiB UTF-8 file limit. Snapshot
+content totals fit 1 MiB. Inspection accepts at most 32 files. Investigation accepts
+at most ten supplied files, plus one list operation. JSON projection rejects nesting
+beyond 32 levels. Unknown object fields are rejected by the typed manifest and telemetry
+models. Some scalar fields rely on the file ceiling for their maximum encoded length.
+
+`examples/portable/warehouse-quorum` uses integer configuration checks, boolean rival
+checks, 43-record execution populations, slash-qualified components, scoped business
+policy and separate configuration, logs, repository and history snapshots. Synthetic
+secrets and an injected instruction test masking and flagging. The host qualifies only
+the bound failed precondition at `warehouse/loader`. It does not establish why that
+configuration changed. Five reads and one list operation use zero provider requests.
+
+`examples/portable/unfamiliar-cache` uses an unknown inventory name and alert-shaped
+JSON with logs and configuration. Its untyped metric is preserved as supplied context.
+It has no executor-bound operands or controls. The generic inventory abstains and names
+missing telemetry. Three reads and one list operation use zero provider requests.
+These are public development samples. Independently held-out evaluation remains pending.
+
+Input mapping is explicit. Alerts and metrics can be supplied in telemetry snapshots,
+logs as logs, execution/check/dependency/policy observations as `portable-telemetry-1`,
+configuration and change snapshots as configuration/repository files, and past incident
+context as history. Only supported typed executor/validator observations contribute to
+the current causal mechanism. Other JSON shapes and source text are contextual evidence.
+External account connectivity and interpretation of arbitrary program semantics require
+additional adapters and qualification.
+
+Run either example by changing the `--root` directory in the README command. Snapshot
+analysis emits one JSON report containing its trace. `--persist` appends a masked
+assessment to metadata and makes existing dashboard/API JSON and readable exports
+available. Ingestion is local CLI-only. Anyone holding the configured metadata DSN can
+insert a portable assessment under that database role, so keep those credentials local.
+The HTTP API exposes GET projections. It has no upload, paste or execution endpoint.
+[Phase 09B feasibility decision and release handover](PHASE_09B_RELEASE_HANDOVER.md)

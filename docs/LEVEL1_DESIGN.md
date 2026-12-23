@@ -1,6 +1,6 @@
 # CUSTODIAN Level 1 design
 
-22 December 2026. Four-page design source. Each numbered section occupies one PDF page.
+23 December 2026. Four-page design source. Each numbered section occupies one PDF page.
 
 ## 1. Architecture and boundaries
 
@@ -8,13 +8,14 @@ Custodian is a local-first incident intelligence advisor. LogiFlow continuously 
 synthetic tracking data, validates contracts, transforms records and builds downstream
 observations. PostgreSQL 18 separates source data from investigation metadata. A
 FastAPI backend serves a compiled React/TypeScript dashboard and read-only exports.
-The provider is the official Google Gen AI SDK with the verified model identifier
-`gemini-helium`. No orchestration framework or vector database is used.
+Provider adapters support Gemini through the official Google Gen AI SDK and Groq/xAI
+through bounded HTTP clients. Retained successes use `gemini-helium` and Groq
+`openai/gpt-oss-120b`. xAI generation remains unqualified. No agent framework is used.
 
 The detector reads finalized curated windows, evaluates robust baselines, groups
 related signals and persists incident state. A single bounded worker collects initial
 evidence deterministically, follows reusable class playbooks and retrieves targeted
-missing categories. Host readiness controls synthesis. Gemini proposes a typed draft.
+missing categories. Host readiness controls synthesis. The selected provider proposes a typed draft.
 The host independently verifies identity, operands, arithmetic, temporal order,
 dependencies, mechanism, negative controls and alternatives before selecting a cause.
 
@@ -26,7 +27,7 @@ review is the workflow boundary. Level 2 remains outside this implementation.
 
 ## 2. Reusable investigation framework
 
-Hybrid-v4 starts with symptom metrics and dependencies, then gathers execution,
+The versioned hybrid collector starts with symptom metrics and dependencies, then gathers execution,
 reconciliation, quality controls, changes and bounded targeted evidence. Nine failure
 class playbooks and a generic fallback select evidence categories. They do not map
 incident identifiers or error strings to answers. The pipeline records collection,
@@ -44,7 +45,8 @@ instrumented telemetry. A narrow deterministic precondition-failure verifier reu
 the confidence policy with independent controls and rival checks. Cloud-export data
 remains supplied telemetry. New adapters normalize approved observations. New mechanisms
 require typed operands and positive, negative and ambiguous-case tests. Unsupported
-code semantics and unfamiliar evidence abstain.
+code semantics and unfamiliar evidence abstain. Phase 09B found that external AI dispatch
+needs versioned job, tool, ledger and causal contracts beyond a bounded adapter release.
 
 ## 3. Verification, security and reporting
 
@@ -66,7 +68,8 @@ unknown without a scoped policy.
 Secrets, recognizable personal data and sensitive structured fields are masked before
 new evidence dispatch and export. Untrusted text remains data. Injection flags are
 heuristic. Snapshot reads reject traversal, symlinks, hardlinks, special files and
-URLs. Portable evidence has no outbound model adapter. Source role denial, evidence
+URLs. Portable evidence has no outbound model adapter. API UID 65532 is excluded from
+owner authority. Standalone Groq/xAI smoke is disabled. Source role denial, evidence
 integrity and append-only persistence are regression-tested in actual PostgreSQL.
 
 ## 4. Reproducibility, qualification and limits
@@ -74,7 +77,8 @@ integrity and append-only persistence are regression-tested in actual PostgreSQL
 Investigations retain a 300-second deadline, clipped sixty-second provider timeout,
 eight external operations, twelve tools, 24,000 input tokens and existing 2,000 gathering
 and 4,096 synthesis/thinking limits. One active investigation, bounded queues, cancellation,
-RPM/TPM/daily quotas and three protected demo requests remain enforced. Complete-token
+RPM/TPM/TPD/daily quotas and three protected demo requests remain enforced. Groq
+reserves input plus completion tokens and clips output to its combined TPM ceiling. Complete-token
 counts may be reused only for the exact same serialized request within one immutable
 job. Every generation/retry retains independent durable request accounting.
 
@@ -85,11 +89,11 @@ security, PostgreSQL, frontend and browser checks run offline. Public evaluation
 and truth remain outside runtime images. Independent teammate testing remains pending.
 
 Retained genuine T01 has a selected 100/100 host assessment with its original abstention
-preserved. The latest genuine T02 gathered typed expected-contract evidence, but both
-synthesis operations returned HTTP 503. It honestly remains inconclusive. No genuine
-post-correction result is invented. Deterministic public evaluation exercises a narrow
-mechanism across nine inventories. It does not establish arbitrary nine-class Gemini
-accuracy or direct cloud integration.
+preserved. Genuine T02 has a 100/100 host-selected source-contract diagnosis using Groq,
+eight tools and one generation. Earlier failed attempts retain their original evidence.
+All 38 historical investigation exports survive Phase 09. Portable examples are public
+synthetic development cases with zero provider requests. They exercise a narrow mechanism
+and generic abstention, without establishing arbitrary nine-class AI accuracy.
 
 The private submission package includes actual reports/traces, usage declaration,
 coverage, demo/fallback instructions, third-party attribution and owner checklist.

@@ -17,7 +17,7 @@ clean-volume testing on the development machine. Independent second-machine test
 remains pending. Earlier machine profiles and bootstrap instructions below are
 historical setup records.
 
-## Verified Local Machine Profile
+## Historical verified local machine profile
 
 - Platform: macOS 26.5.2, Apple Silicon (`arm64`, Apple M5, 16 GB unified memory)
 - Available disk: 219 GiB free on `/`
@@ -27,6 +27,11 @@ historical setup records.
 - Python 3.12: `3.12.14` (`/opt/homebrew/bin/python3.12`)
 - `uv`: `0.13.17` (`aarch64-apple-darwin`)
 - Docker / Compose: `29.8.1` / `v5.5.1` (Docker.app installed; daemon not running during Phase 01 preflight)
+
+The current image isolates API UID/GID 65532 from the enrolled local owner. Setup and
+offline migrations reject that reserved UID as owner. The simulator remains UID 1000
+to preserve existing state-volume permissions. Use `scripts/setup_local.py` for fresh
+or additive setup and preserve the existing enrollment on upgrades.
 
 ## Local Configuration
 
@@ -61,19 +66,22 @@ Defaults enforced by `backend/custodian/config.py`:
 - `JOB_TIMEOUT_SEC=300`
 - `JOB_MAX_CONCURRENT=1`
 - `JOB_MAX_QUEUE=3`
-- `MAX_CONTEXT_TOKENS=10000`
+- `MAX_CONTEXT_TOKENS=24000`
 - `MAX_OUTPUT_TOKENS=2000`
 - `GEMINI_DAILY_CAP=12` (conservative default until account-specific quota is confirmed)
 - `PROVIDER_MODE=mock` for automated tests and CI; `mock` is rejected when `APP_ENV=demo`.
 
-## Running the Live Gemini Smoke Test
+## Historical Gemini smoke command
 
 ```bash
 export GEMINI_API_KEY="..."   # or set in local .env
 make live-smoke
 ```
 
-This command makes real API calls against Google AI Studio, discovers available models, executes one deterministic local function-call round trip (`get_smoke_test_metric`), and validates the structured JSON response. It is excluded from `make check` and CI.
+This historical opt-in command is gated by the existing accounted provider budget.
+A future live qualification requires an explicit bounded owner decision and fresh quota.
+Groq/xAI standalone smoke scripts are disabled. The original continuation remains PAUSED.
+The command makes real API calls against Google AI Studio, discovers available models, executes one deterministic local function-call round trip (`get_smoke_test_metric`), and validates the structured JSON response. It is excluded from `make check` and CI.
 
 ## Owner-approved investigation timeout amendment
 

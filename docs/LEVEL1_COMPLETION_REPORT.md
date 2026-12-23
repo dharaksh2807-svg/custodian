@@ -1,5 +1,10 @@
 # Consolidated Level 1 completion and qualification
 
+Current release note, 23 December 2026. The Phase 09B handover records the accepted
+100/100 T01 and T02 reports, current provider usage and the external-AI feasibility
+NO-GO. The dated checkpoint below remains historical evidence.
+[Current technical release handover](PHASE_09B_RELEASE_HANDOVER.md)
+
 22 December 2026. Overall disposition **PARTIAL**.
 
 This report covers the consolidated owner authorization on `dharaksh2807-svg/custodian`,

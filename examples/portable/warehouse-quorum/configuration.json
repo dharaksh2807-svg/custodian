@@ -1,0 +1,4 @@
+{
+  "replica_quorum": 1,
+  "observer": "synthetic config snapshot"
+}
