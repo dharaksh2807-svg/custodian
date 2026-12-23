@@ -322,4 +322,4 @@ Generated from the exact installed backend lock and frontend/e2e lock metadata o
 
 ## Runtime platform and owner review
 
-PostgreSQL uses the PostgreSQL License. Docker/Compose, Python and Node distributions retain their respective upstream terms. Pinning images by immutable digest and distributing bundled platform license files remain packaging choices for owner review. The private repository has no new public redistribution license grant. Confirm organizer compatibility and any unspecified package metadata before external submission.
+PostgreSQL uses the PostgreSQL License. Docker/Compose, Python and Node distributions retain their respective upstream terms. Pinning images by immutable digest and distributing bundled platform license files remain packaging choices for owner review. The repository is public as observed on 23 December 2026. This inventory grants no additional redistribution license. Confirm organizer compatibility and any unspecified package metadata before external submission.

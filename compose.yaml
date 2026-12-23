@@ -24,6 +24,7 @@ services:
     mem_limit: 512m
 
   api:
+    user: "65532:65532"
     build:
       context: .
       dockerfile: Dockerfile
@@ -171,6 +172,8 @@ services:
     mem_limit: 256m
 
   simulator:
+    # Preserve ownership of existing simulator_state volumes across API UID isolation.
+    user: "1000:1000"
     build: .
     command: ["python", "-m", "logiflow.simulator", "run"]
     restart: unless-stopped

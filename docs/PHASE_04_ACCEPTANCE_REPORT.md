@@ -273,8 +273,8 @@ entry to the configured profile. The inspection established the following facts.
 | Field | Verified observation |
 |---|---|
 | Profile | `alternative_1` |
-| Project ID | `gen-lang-client-0704408052` |
-| Canonical project number | `5401310034` |
+| Project ID | `OWNER_PROJECT_ID` |
+| Canonical project number | `OWNER_PROJECT_ALTERNATIVE_1` |
 | Tier | Free tier |
 | Helium limits | 5 RPM, 250,000 TPM, 20 RPD |
 | Displayed Helium usage at inspection | 0 RPM, 0 TPM, 0 RPD in the one-day view |
@@ -303,15 +303,15 @@ verification records for `alternative_1` remain retained. Its restored original 
 matches the browser's masked `agentic ai` entry. Quota summaries before and after
 consolidation are identical, with four development requests available.
 
-The owner subsequently confirmed `alternative_2` maps to project number `842095445267`
-and `alternative_3` maps to `634855028950`. Both supplied screenshots contain the same
+The owner subsequently confirmed `alternative_2` maps to project number `OWNER_PROJECT_ALTERNATIVE_2`
+and `alternative_3` maps to `OWNER_PROJECT_ALTERNATIVE_3`. Both supplied screenshots contain the same
 project-ID URL. The owner confirmed the proposed distinct numeric mapping and that the
 shown limits and zero usage apply to both projects. Registration uses those owner-attested
 canonical numbers. This resolves the earlier provisional shared-project assumption.
 The evidence and identity discrepancy are retained in `owner-confirmed-project-mapping.json`.
 No further browser access was used for registration. The owner subsequently authorized
-read-only post-reset inspection in the correct Chrome profile for `dk603203a1@gmail.com`,
-using selected project number `634855028950`. Other browser access still requires asking.
+read-only post-reset inspection in the correct Chrome profile for `[owner account redacted]`,
+using selected project number `OWNER_PROJECT_ALTERNATIVE_3`. Other browser access still requires asking.
 
 Both snapshots record Free tier, 5 RPM, 250,000 TPM, 20 RPD and zero observed daily usage
 at `2026-12-20T18:47:00Z`. Application TPM remains 50,000. Snapshot paths are
@@ -642,9 +642,9 @@ verification remains gated on independently accepted T01.
 
 | Profile | Canonical project | External requests | Generations / lookups / counts | Development available | Demo reserve |
 |---|---|---|---|---|---|
-| `alternative_1` | `5401310034` | 13 | 10 / 1 / 2 | 4 | 3 |
-| `alternative_2` | `842095445267` | 10 | 5 / 1 / 4 | 7 | 3 |
-| `alternative_3` | `634855028950` | 11 | 3 / 1 / 7 | 6 | 3 |
+| `alternative_1` | `OWNER_PROJECT_ALTERNATIVE_1` | 13 | 10 / 1 / 2 | 4 | 3 |
+| `alternative_2` | `OWNER_PROJECT_ALTERNATIVE_2` | 10 | 5 / 1 / 4 | 7 | 3 |
+| `alternative_3` | `OWNER_PROJECT_ALTERNATIVE_3` | 11 | 3 / 1 / 7 | 6 | 3 |
 
 The latest feasibility resumption added ten requests on the owner's selected
 `alternative_3`, comprising five count-only qualification attempts, two investigation counts

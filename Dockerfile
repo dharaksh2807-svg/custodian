@@ -23,9 +23,11 @@ COPY backend/logiflow ./logiflow
 COPY backend/migrations ./migrations
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
 
-RUN useradd --create-home --shell /usr/sbin/nologin custodian \
+RUN useradd --uid 1000 --create-home --shell /usr/sbin/nologin custodian \
+    && groupadd --gid 65532 custodian-api \
+    && useradd --uid 65532 --gid 65532 --create-home --shell /usr/sbin/nologin custodian-api \
     && mkdir /state && chown custodian:custodian /state
-USER custodian
+USER 65532:65532
 
 EXPOSE 8000
 

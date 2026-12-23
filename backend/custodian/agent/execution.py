@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 ExecutionClass = Literal["production", "owner_development", "protected_demo"]
 CredentialProfile = str
+RUNTIME_UID = 65532
 LEGACY_SCOPE = "legacy-unverified"
 XAI_UNVERIFIED_SCOPE = "xai-unverified"
 GROQ_UNVERIFIED_SCOPE = "groq-unverified"
@@ -33,6 +34,8 @@ class OwnerDenied(ValueError):
 def require_owner(meta: Metadata) -> int:
     """The UID comes from the OS and its authority from the offline migration login."""
     uid = os.geteuid()
+    if uid == RUNTIME_UID:
+        raise OwnerDenied("local_owner_required")
     with meta.connect() as conn:
         enrolled = conn.execute("SELECT owner_uid FROM app.local_owner WHERE singleton").fetchone()
     if not enrolled or enrolled["owner_uid"] != uid:

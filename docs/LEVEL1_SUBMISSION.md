@@ -44,7 +44,7 @@ heuristic with unchanged H2 weights and gates.
 
 Runtime services are local PostgreSQL/Compose, LogiFlow, FastAPI and the compiled SPA.
 Gemini is the sole investigation provider. AI Studio is used for owner quota inspection.
-GitHub hosts the private source and CI. Public dependency registries and advisory
+GitHub hosts the public source repository and CI as observed on 23 December 2026. Public dependency registries and advisory
 services support installation/auditing. No paid provisioning or public deployment was
 performed. Portable snapshot contents have no external model-dispatch path.
 

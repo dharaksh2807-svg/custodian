@@ -91,7 +91,10 @@ class Budget:
                     WHERE q.requested_at>clock_timestamp()-interval '60 seconds')
                 +interval '60 seconds'-clock_timestamp()
             ))::double precision AS rolling_retry_after_sec,
-            coalesce(sum(CASE WHEN q.operation='count_tokens'
+            coalesce(sum(CASE WHEN %(provider_id)s='groq'
+                THEN coalesce(r.total_tokens,coalesce(r.input_tokens,q.input_reserved)
+                    +coalesce(r.output_tokens,q.output_reserved))
+                WHEN q.operation='count_tokens'
                 AND r.safe_response->>'counted_input_tokens' IS NOT NULL
                 THEN (ceil((r.safe_response->>'counted_input_tokens')::numeric*1.1)+512)::int
                 ELSE coalesce(r.input_tokens,q.input_reserved) END)
@@ -325,11 +328,19 @@ class Budget:
                     raise BudgetStop(
                         "rpm_budget", retry_after_sec=capacity["rolling_retry_after_sec"]
                     )
-                if capacity["tpm"] + reserved_input > capacity["tpm_cap"]:
+                if target_provider == "groq" and operation == "generate":
+                    # Fit a complete request in one TPM window without changing the packet.
+                    output_reserved = min(output_reserved, capacity["tpm_cap"] - reserved_input)
+                    if output_reserved <= 0:
+                        raise BudgetStop("tpm_budget")
+                tpm_reserved = reserved_input + (
+                    output_reserved if target_provider == "groq" else 0
+                )
+                if capacity["tpm"] + tpm_reserved > capacity["tpm_cap"]:
                     raise BudgetStop(
                         "tpm_budget",
                         retry_after_sec=capacity["rolling_retry_after_sec"]
-                        if reserved_input <= capacity["tpm_cap"]
+                        if tpm_reserved <= capacity["tpm_cap"]
                         else None,
                     )
                 if (

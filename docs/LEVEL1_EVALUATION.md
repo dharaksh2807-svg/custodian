@@ -27,7 +27,7 @@ separately in the completion report.
 ## Independent teammate exercise
 
 Independent teammate and second-machine evaluation have not occurred. Use a fresh
-private clone and `python3 scripts/setup_local.py`. Record commit, OS/architecture,
+read-only clone and `python3 scripts/setup_local.py`. Record commit, OS/architecture,
 Docker/Node/Python versions, setup time, health, three complete windows and failures.
 Preserve the volume. Run the public portable example and read JSON/text exports.
 Confirm its synthetic provenance, two tool operations and zero provider requests.

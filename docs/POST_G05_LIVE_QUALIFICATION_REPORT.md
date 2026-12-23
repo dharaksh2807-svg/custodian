@@ -47,7 +47,7 @@ mechanism, strict timing, directed dependencies, complete negative controls and 
 separately contradicted rival. This was an offline feasibility check.
 
 Read-only Chrome inspection confirmed the enrolled account's selected project number
-`781233760859`, ID `gen-lang-client-0915637105`, Free tier and Gemini Helium limits of
+`OWNER_PROJECT_ALTERNATIVE_4`, ID `OWNER_PROJECT_ID`, Free tier and Gemini Helium limits of
 five RPM, 250,000 provider TPM and twenty RPD. The current-day RPD display was one.
 The all-operation rolling overview showed eleven, reconciling ten previously attributed
 prior-day requests and the one accepted hybrid T01. The dashboard declares up to fifteen

@@ -18,11 +18,9 @@ import asyncio
 import json
 import math
 import re
-import time
 from typing import Any, Literal
 
 import httpx
-from pydantic import ValidationError
 
 from custodian.agent.credentials import selected_credential
 from custodian.agent.execution import Execution
@@ -31,10 +29,7 @@ from custodian.agent.provider import (
     LLMProvider,
     ProviderError,
     ProviderTurn,
-    SmokeMetricRequest,
-    SmokeStructuredResponse,
     SmokeToolResult,
-    execute_smoke_tool,
 )
 from custodian.agent.providers import (
     ALLOWED_GROQ_BASE_URLS,
@@ -651,162 +646,17 @@ class GroqLiveProvider(LLMProvider):
                 provider_id="groq",
             ) from exc
 
-    def _smoke_post(self, body: dict[str, Any], timeout_sec: float) -> tuple[dict[str, Any], Any]:
-        try:
-            with httpx.Client(
-                timeout=httpx.Timeout(timeout_sec),
-                transport=self._transport,
-                follow_redirects=False,
-            ) as client:
-                response = client.post(
-                    f"{self.base_url}/chat/completions", headers=self._headers(), json=body
-                )
-        except httpx.TimeoutException as exc:
-            raise ProviderError(
-                "provider_timeout",
-                "Groq smoke request timed out",
-                retryable=True,
-                provider_id="groq",
-            ) from exc
-        except httpx.HTTPError as exc:
-            raise ProviderError(
-                "provider_connection_error",
-                _mask_secret(type(exc).__name__, self._api_key),
-                retryable=True,
-                provider_id="groq",
-            ) from exc
-        rl_headers = _extract_rate_limit_headers(response.headers)
-        self.last_rate_limit_headers = rl_headers
-        if response.status_code != 200:
-            raise _error_from_response(response, self._api_key)
-        try:
-            parsed = response.json()
-        except ValueError as exc:
-            raise ProviderError(
-                "invalid_structured_response",
-                "Groq response body was not valid JSON",
-                retryable=False,
-                provider_id="groq",
-            ) from exc
-        if not isinstance(parsed, dict):
-            raise ProviderError(
-                "invalid_structured_response",
-                "Groq response body must be a JSON object",
-                retryable=False,
-                provider_id="groq",
-            )
-        return parsed, rl_headers
-
     def run_smoke_function_call(
         self,
         *,
         metric_name: Literal["synthetic_health_ping", "synthetic_latency_sample"],
         timeout_sec: float,
     ) -> SmokeToolResult:
-        started = time.perf_counter()
-        prompt = (
-            f"Call the function get_smoke_test_metric with metric_name='{metric_name}'. "
-            "Do not invent values."
-        )
-        first_body: dict[str, Any] = {
-            "model": self.model_id,
-            "messages": [{"role": "user", "content": prompt}],
-            "tools": [
-                {
-                    "type": "function",
-                    "function": {
-                        "name": "get_smoke_test_metric",
-                        "description": "Return a deterministic synthetic smoke-test metric value.",
-                        "parameters": SmokeMetricRequest.model_json_schema(),
-                    },
-                }
-            ],
-            "tool_choice": "auto",
-            "parallel_tool_calls": False,
-            "temperature": 0.0,
-            "max_completion_tokens": 512,
-        }
-        if _supports_reasoning(self.model_id):
-            first_body["reasoning_effort"] = _reasoning_effort_for_groq(
-                self.model_id, self._reasoning_effort
-            )
-            first_body["reasoning_format"] = "hidden"
-        first_raw, first_rl = self._smoke_post(first_body, timeout_sec)
-        first_turn = _parse_chat_turn(
-            first_raw, model_id=self.model_id, free_tier=True, rate_limit_headers=first_rl
-        )
-        if not first_turn.calls:
-            raise ProviderError(
-                "missing_function_call",
-                "Groq model did not emit the requested function call",
-                retryable=False,
-                provider_id="groq",
-            )
-        call = first_turn.calls[0]
-        tool_output = execute_smoke_tool(call.name, call.arguments)
-
-        second_body: dict[str, Any] = {
-            "model": self.model_id,
-            "messages": [
-                {
-                    "role": "system",
-                    "content": (
-                        "Return JSON only matching keys: metric_name (str), "
-                        "observed_value (float), unit (str), status ('ok')."
-                    ),
-                },
-                {"role": "user", "content": prompt},
-                first_turn.content,
-                {
-                    "role": "tool",
-                    "tool_call_id": call.provider_call_id or "",
-                    "name": call.name,
-                    "content": json.dumps({"result": tool_output}, separators=(",", ":")),
-                },
-            ],
-            "response_format": {"type": "json_object"},
-            "temperature": 0.0,
-            "max_completion_tokens": 512,
-        }
-        if _supports_reasoning(self.model_id):
-            second_body["reasoning_effort"] = _reasoning_effort_for_groq(
-                self.model_id, self._reasoning_effort
-            )
-            second_body["reasoning_format"] = "hidden"
-        second_raw, second_rl = self._smoke_post(second_body, timeout_sec)
-        second_turn = _parse_chat_turn(
-            second_raw, model_id=self.model_id, free_tier=True, rate_limit_headers=second_rl
-        )
-        try:
-            structured = SmokeStructuredResponse.model_validate_json(second_turn.text)
-        except ValidationError as exc:
-            raise ProviderError(
-                "invalid_structured_response",
-                "Final Groq response failed SmokeStructuredResponse validation",
-                retryable=False,
-                provider_id="groq",
-            ) from exc
-
-        def _sum_usage(key: str) -> int | None:
-            v1 = first_turn.usage.get(key)
-            v2 = second_turn.usage.get(key)
-            if v1 is None and v2 is None:
-                return None
-            return int(v1 or 0) + int(v2 or 0)
-
-        elapsed_ms = int((time.perf_counter() - started) * 1000)
-        return SmokeToolResult(
-            provider_mode="live",
-            model_id=self.model_id,
-            sdk_version=GROQ_ADAPTER_VERSION,
-            request_count=2,
-            function_called=call.name,
-            function_args=call.arguments,
-            structured_response=structured,
-            latency_ms=elapsed_ms,
-            input_tokens=_sum_usage("input_tokens"),
-            output_tokens=_sum_usage("output_tokens"),
-            total_tokens=_sum_usage("total_tokens"),
+        raise ProviderError(
+            "standalone_smoke_disabled",
+            "Use the accounted owner CLI verify-model and run workflow",
+            retryable=False,
+            provider_id="groq",
         )
 
 

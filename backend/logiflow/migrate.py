@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
+from custodian.agent.execution import RUNTIME_UID
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
@@ -45,6 +46,23 @@ def apply(conn: psycopg.Connection[tuple[Any, ...]], directory: Path) -> None:
                 "INSERT INTO migration.schema_migrations(version,checksum) VALUES(%s,%s)",
                 (path.name, digest),
             )
+
+
+def enroll_owner(target: psycopg.Connection[tuple[Any, ...]]) -> None:
+    """Enroll only a non-runtime identity, preserving any existing owner authority."""
+    owner_uid = os.environ.get("CUSTODIAN_OWNER_UID", "")
+    if owner_uid:
+        uid = int(owner_uid)
+        if uid < 0 or uid == RUNTIME_UID:
+            raise ValueError("owner UID must be nonnegative and distinct from runtime UID")
+        target.execute(
+            "INSERT INTO app.local_owner(singleton,owner_uid) VALUES(true,%s) "
+            "ON CONFLICT DO NOTHING",
+            (uid,),
+        )
+        enrolled = target.execute("SELECT owner_uid FROM app.local_owner").fetchone()
+        if not enrolled or enrolled[0] != uid:
+            raise ValueError("owner enrollment differs from the existing authority")
 
 
 def main(*, preserve_existing: bool = False) -> None:
@@ -128,19 +146,8 @@ def main(*, preserve_existing: bool = False) -> None:
                 )
             with psycopg.connect(make_conninfo(admin, dbname=database)) as target:
                 apply(target, MIGRATIONS / database)
-                owner_uid = os.environ.get("CUSTODIAN_OWNER_UID", "")
-                if database == "custodian" and owner_uid:
-                    uid = int(owner_uid)
-                    if uid < 0:
-                        raise ValueError("owner UID must be nonnegative")
-                    target.execute(
-                        "INSERT INTO app.local_owner(singleton,owner_uid) VALUES(true,%s) "
-                        "ON CONFLICT DO NOTHING",
-                        (uid,),
-                    )
-                    enrolled = target.execute("SELECT owner_uid FROM app.local_owner").fetchone()
-                    if not enrolled or enrolled[0] != uid:
-                        raise ValueError("owner enrollment differs from the existing authority")
+                if database == "custodian":
+                    enroll_owner(target)
         conn.execute("SELECT pg_advisory_unlock(281701)")
     print("Migrations verified for logiflow and custodian")
 
@@ -177,6 +184,8 @@ def upgrade() -> None:
         for database in ("logiflow", "custodian"):
             with psycopg.connect(make_conninfo(admin, dbname=database)) as target:
                 apply(target, MIGRATIONS / database)
+                if database == "custodian":
+                    enroll_owner(target)
         conn.execute("SELECT pg_advisory_unlock(281701)")
     print("Additive migrations verified. Existing credentials preserved.")
 

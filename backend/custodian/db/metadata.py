@@ -572,9 +572,11 @@ class Metadata:
             "observation_bindings": bindings or {},
             "translated_draft": draft,
             "errors": errors,
-            "translated_draft_sha256": hashlib.sha256(canonical(draft).encode()).hexdigest(),
         }
         details = mask(details)
+        details["translated_draft_sha256"] = hashlib.sha256(
+            canonical(details["translated_draft"]).encode()
+        ).hexdigest()
         details["provenance_sha256"] = hashlib.sha256(canonical(details).encode()).hexdigest()
         if len(canonical(details).encode()) > 250000:
             raise InvestigationError("diagnostic_provenance_size")

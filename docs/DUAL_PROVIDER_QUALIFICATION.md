@@ -17,7 +17,7 @@ Both providers execute inside the exact same anomaly detector, 11-tool read-only
 - **Context / output:** 1M unified context; 64K / 1M max output (Custodian caps: 24,000 input / 2,000 gathering / 4,096 synthesis+repair).
 - **Function calling & structured output:** Manual function-calling loop (`automatic_function_calling.disable=True`); `response_mime_type="application/json"` with host-enforced schema in prompt (provider constrained decoding rejects nested Draft candidate/claim bounds).
 - **Token counting:** Supported via REST `countTokens` with `generateContentRequest`.
-- **Rate limits & quota (authorized Free tier project `781233760859`):** 5 RPM, 250,000 provider TPM (local cap 50,000), 20 RPD (local cap 12, demo reserve 3). Midnight Pacific reset.
+- **Rate limits & quota (authorized Free tier project `OWNER_PROJECT_ALTERNATIVE_4`):** 5 RPM, 250,000 provider TPM (local cap 50,000), 20 RPD (local cap 12, demo reserve 3). Midnight Pacific reset.
 - **Pricing:** Free tier $0 (content used to improve products). Paid tier listed at $1.50 input / $0.075 cached / $7.50 output incl. thinking per 1M tokens (paid tier not enabled).
 - **Observed reliability:** HTTP 503 ("high demand") blocked recent genuine T02 runs (`ab83f490`, `27123048`).
 
@@ -64,8 +64,8 @@ To enable genuine Grok qualification locally (never paste API keys into chat or 
    - `XAI_API_KEY=<your_local_xai_api_key>`
    - `XAI_PAID_AUTHORIZED=true` (only once you explicitly authorize bounded spend; default cap `$0.25` per job)
    - Keep `DEFAULT_PROVIDER=gemini` and `PROVIDER_FALLBACK_ENABLED=false` until Grok is independently qualified.
-3. Run the free model-list check and optional 2-call smoke check:
-   `backend/.venv/bin/python scripts/live_grok_smoke.py`
+3. Standalone live smoke is disabled in Phase 09. Use the accounted owner CLI workflow
+   below after quota registration and explicit owner authorization.
 4. Record a nonsecret quota attestation JSON (`provider_id: "grok"`, `account_id`, `model_id: "grok-4.3"`, `rpm`, `tpm`, `rpd`, `observed_daily_used`, `observed_at`, `paid_credits_confirmed: true`, `evidence_reference`) via:
    `docker compose --profile owner run --rm owner-cli register-provider-quota --provider grok --credential-profile default --quota-snapshot /owner/<snapshot>.json`
 5. Verify the model and run one bounded genuine T02 investigation (no answer key supplied):

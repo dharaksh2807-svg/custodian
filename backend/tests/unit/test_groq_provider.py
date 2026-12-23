@@ -231,69 +231,13 @@ async def test_groq_errors_mask_keys_and_classify_429_413_503() -> None:
 
 @pytest.mark.unit
 def test_groq_smoke_profiles_pricing_and_quota_snapshot() -> None:
-    calls = 0
-
     def handler(request: httpx.Request) -> httpx.Response:
-        nonlocal calls
-        calls += 1
-        if request.method == "GET" and request.url.path.endswith("/models"):
-            return httpx.Response(
-                200, json={"data": [{"id": "openai/gpt-oss-120b"}, {"id": "openai/gpt-oss-20b"}]}
-            )
-        if calls == 2:
-            return httpx.Response(
-                200,
-                json={
-                    "choices": [
-                        {
-                            "finish_reason": "tool_calls",
-                            "message": {
-                                "role": "assistant",
-                                "tool_calls": [
-                                    {
-                                        "id": "t1",
-                                        "type": "function",
-                                        "function": {
-                                            "name": "get_smoke_test_metric",
-                                            "arguments": '{"metric_name":"synthetic_health_ping"}',
-                                        },
-                                    }
-                                ],
-                            },
-                        }
-                    ],
-                    "usage": {"prompt_tokens": 40, "completion_tokens": 20, "total_tokens": 60},
-                },
-            )
-        return httpx.Response(
-            200,
-            json={
-                "choices": [
-                    {
-                        "finish_reason": "stop",
-                        "message": {
-                            "role": "assistant",
-                            "content": json.dumps(
-                                {
-                                    "metric_name": "synthetic_health_ping",
-                                    "observed_value": 42.0,
-                                    "unit": "ratio",
-                                    "status": "ok",
-                                }
-                            ),
-                        },
-                    }
-                ],
-                "usage": {"prompt_tokens": 60, "completion_tokens": 25, "total_tokens": 85},
-            },
-        )
+        pytest.fail("Disabled standalone smoke must send zero HTTP requests")
 
     live = GroqLiveProvider(_groq_settings(), transport=httpx.MockTransport(handler))
-    assert "openai/gpt-oss-120b" in live.list_available_models()
-    smoke = live.run_smoke_function_call(metric_name="synthetic_health_ping", timeout_sec=5.0)
-    assert smoke.structured_response.observed_value == 42.0
-    assert smoke.input_tokens == 100
-    assert smoke.total_tokens == 145
+    with pytest.raises(ProviderError, match="owner CLI") as blocked:
+        live.run_smoke_function_call(metric_name="synthetic_health_ping", timeout_sec=5.0)
+    assert blocked.value.code == "standalone_smoke_disabled"
 
     # Explicit A/B/C/D credential profiles require explicit authorization (no auto-rotation).
     s = _groq_settings(

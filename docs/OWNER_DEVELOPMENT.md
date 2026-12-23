@@ -47,7 +47,7 @@ Read `G04_GATHERING_REMEDIATION.md`. Every historical quota snapshot remains ret
 
 ## Earlier overnight disposition
 
-The owner explicitly authorized the new fixed profile alternative_4 for project 781233760859. UI project/key association, Free tier and current-day-covered usage were verified, its snapshot registered and one accounted model lookup confirmed Helium. The single T01 attempt ended inconclusive, leaving G04 PARTIAL. Six external requests were used including that lookup. The captured ledger retains eleven development requests and three protected demo requests. The existing continuation is PAUSED with identity/time/thread preserved to prevent a duplicate attempt. No retry or profile switch is authorized by unused capacity. Read `OVERNIGHT_EXECUTION_REPORT.md` for the blocker and owner decision. Earlier ACTIVE/default-profile continuation statements below describe historical plans.
+The owner explicitly authorized the new fixed profile alternative_4 for project OWNER_PROJECT_ALTERNATIVE_4. UI project/key association, Free tier and current-day-covered usage were verified, its snapshot registered and one accounted model lookup confirmed Helium. The single T01 attempt ended inconclusive, leaving G04 PARTIAL. Six external requests were used including that lookup. The captured ledger retains eleven development requests and three protected demo requests. The existing continuation is PAUSED with identity/time/thread preserved to prevent a duplicate attempt. No retry or profile switch is authorized by unused capacity. Read `OVERNIGHT_EXECUTION_REPORT.md` for the blocker and owner decision. Earlier ACTIVE/default-profile continuation statements below describe historical plans.
 
 ## Approved 300/60 budget qualification
 
@@ -88,14 +88,14 @@ the shared request ledger. RPM throttling conservatively includes metadata HTTP 
 ## Owner authorization
 
 The offline migration service enrolls one numeric OS owner UID from the private `.env`
-setting `CUSTODIAN_OWNER_UID`. The runtime metadata login has SELECT-only access to this
+setting `CUSTODIAN_OWNER_UID`. UID 65532 is reserved for the API and rejected by setup, offline enrollment and owner authorization. Bootstrap and additive migrations use the same enrollment checks. The simulator keeps UID 1000 and ownership of retained state volumes. The runtime metadata login has SELECT-only access to this
 authority. Re-enrollment with a different UID fails closed. The owner CLI compares the
 process's effective OS UID with that enrolled authority before creating owner jobs,
 selecting alternative credentials, recording quota evidence or reserving owner requests.
 
 The optional Compose `owner-cli` profile runs as that configured UID. It exposes no ports
 and receives only reader, metadata and Gemini configuration. The ordinary API container
-runs under its existing service UID and receives no alternative credential or enrollment
+runs as reserved UID 65532 and receives no alternative credential or enrollment
 setting. Public request contracts reject execution and credential overrides. The background
 worker claims production jobs through its default execution context. Job execution class,
 credential profile and provider scope become immutable at enqueue time.
@@ -302,7 +302,7 @@ the current complete synthesis packet. Insufficient initial capacity produces an
 inconclusive result before dispatch.
 
 The owner explicitly selected `alternative_1` for acceptance capacity verification. The
-verified independent project is `google-project/5401310034`, Free tier, 5 RPM, 250,000 TPM
+verified independent project is `google-project/OWNER_PROJECT_ALTERNATIVE_1`, Free tier, 5 RPM, 250,000 TPM
 and 20 RPD, with zero Helium usage displayed in the one-day view at inspection. The
 application still caps TPM at 50,000. The snapshot is in ignored
 `.local/owner/alternative_1-quota.json`. Its private evidence reference records the UI
@@ -376,8 +376,8 @@ for each before quota and model verification. See
 
 ## Earlier owner-attested enrollment and live stop
 
-The owner confirmed numeric project mappings `alternative_2` to `842095445267` and
-`alternative_3` to `634855028950`, with the supplied Free tier limits of 5 RPM,
+The owner confirmed numeric project mappings `alternative_2` to `OWNER_PROJECT_ALTERNATIVE_2` and
+`alternative_3` to `OWNER_PROJECT_ALTERNATIVE_3`, with the supplied Free tier limits of 5 RPM,
 250,000 TPM, 20 RPD and zero observed daily usage applying to both. Both original
 screenshots show the same project-ID URL. The subsequent owner confirmation of the
 numeric mappings is the enrollment authority, documented with that discrepancy in
@@ -454,8 +454,8 @@ requests are protected. Its retained path through complete counting and repair n
 and acceptance preflight protects capacity for up to eight investigation requests. Fresh
 live generation therefore waits for the next verified Pacific quota day. The verified reset
 is 21 December 2026 at 08:00 UTC, or 13:30 IST. The owner explicitly authorized read-only
-post-reset inspection in the correct Chrome profile for `dk603203a1@gmail.com`, using the
-confirmed selected project number `634855028950`. Current-day model limits, Free tier and
+post-reset inspection in the correct Chrome profile for `[owner account redacted]`, using the
+confirmed selected project number `OWNER_PROJECT_ALTERNATIVE_3`. Current-day model limits, Free tier and
 actual usage must be checked again, then the snapshot preserved, refreshed and registered.
 A calendar reset alone cannot attest available capacity. Existing model verification can
 be reused within its current twenty-four-hour validity.

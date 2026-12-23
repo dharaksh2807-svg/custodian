@@ -87,7 +87,7 @@ reserved it against this checkpoint without rewriting historical accounting.
 
 The last registered current-day quota and 09:02 UTC ledger show eleven available
 development requests outside all three protected demo requests on authorized project
-`781233760859`, profile `alternative_4`. Demo spend remains zero. Five SDK operations
+`OWNER_PROJECT_ALTERNATIVE_4`, profile `alternative_4`. Demo spend remains zero. Five SDK operations
 plus the conservative unattributed-operation reservation leave **two safely usable
 checkpoint operations**, below the unchanged three-request admission floor. Further
 live execution stopped. A future attempt requires fresh authorized quota and resolution

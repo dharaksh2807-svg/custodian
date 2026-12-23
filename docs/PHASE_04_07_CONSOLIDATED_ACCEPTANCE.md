@@ -6,7 +6,7 @@ It introduces no runtime implementation change and leaves earlier acceptance rec
 
 ## Release identity and evidence reuse
 
-Repository `dharaksh2807-svg/custodian` is private, branch `main`. Starting implementation
+Repository `dharaksh2807-svg/custodian` is public as observed on 23 December 2026, branch `main`. Starting implementation
 is `ad538ba5a1453a372391535c8cc67af65f0872e6`. Annotated
 `level1-integrated-offline-qualified-partial`, object
 `7af0fef3c67acaf176c449d1940c4d6f36cacc3b`, resolves to that commit. All seven
@@ -66,7 +66,7 @@ request limit to four and automatic provider retries to zero. All default budget
 causal gates, token bounds, quota controls and historical job policies remain unchanged.
 The scoped retry reduction implements the owner's availability-error stop instruction.
 
-Fresh AI Studio inspection confirmed the same authorized project `781233760859`,
+Fresh AI Studio inspection confirmed the same authorized project `OWNER_PROJECT_ALTERNATIVE_4`,
 Free tier, 5 RPM, 250,000 provider TPM and 20 RPD. All-operation hourly buckets for the
 current provider day showed five prior operations, while model-only usage showed two
 generations. The previous conservative six-operation upper bound was retained in a

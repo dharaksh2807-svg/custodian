@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def environment(path: Path, port: int) -> bool:
     """Create credentials exclusively. Concurrent or repeated invocations never overwrite."""
+    if os.getuid() == 65532:
+        raise ValueError("UID 65532 is reserved for runtime isolation")
     values = {
         "replace_with_random_bootstrap_password": secrets.token_urlsafe(32),
         "replace_with_random_writer_password": secrets.token_urlsafe(32),

@@ -373,95 +373,13 @@ async def test_grok_incomplete_response_maps_to_max_tokens() -> None:
 
 
 @pytest.mark.unit
-def test_grok_smoke_rejects_unpaid_and_unknown_tool() -> None:
-    unpaid = _grok_settings(xai_paid_authorized=False)
-    live = GrokLiveProvider(unpaid)
-    with pytest.raises(ProviderError, match="XAI_PAID_AUTHORIZED"):
-        live.run_smoke_function_call(metric_name="synthetic_health_ping", timeout_sec=5.0)
-
-    def unknown_tool(_request: httpx.Request) -> httpx.Response:
-        return httpx.Response(
-            200,
-            json={
-                "status": "completed",
-                "output": [
-                    {
-                        "type": "function_call",
-                        "call_id": "c9",
-                        "name": "drop_database",
-                        "arguments": "{}",
-                    }
-                ],
-            },
-        )
-
-    paid = GrokLiveProvider(_grok_settings(), transport=httpx.MockTransport(unknown_tool))
-    with pytest.raises(ProviderError) as exc:
-        paid.run_smoke_function_call(metric_name="synthetic_health_ping", timeout_sec=5.0)
-    assert exc.value.code == "invalid_tool_name"
-
-
-@pytest.mark.unit
-def test_grok_smoke_valid_round_trip_and_models_lookup() -> None:
-    calls = 0
-
+def test_grok_models_lookup_with_deterministic_transport() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        nonlocal calls
-        calls += 1
-        if request.method == "GET" and request.url.path.endswith("/models"):
-            return httpx.Response(
-                200, json={"object": "list", "data": [{"id": "grok-4.3"}, {"id": "grok-4.7"}]}
-            )
-        if calls == 2:
-            return httpx.Response(
-                200,
-                json={
-                    "status": "completed",
-                    "output": [
-                        {
-                            "type": "function_call",
-                            "call_id": "c1",
-                            "name": "get_smoke_test_metric",
-                            "arguments": '{"metric_name":"synthetic_health_ping"}',
-                        }
-                    ],
-                    "usage": {"input_tokens": 50, "output_tokens": 20, "total_tokens": 70},
-                },
-            )
-        return httpx.Response(
-            200,
-            json={
-                "status": "completed",
-                "output": [
-                    {
-                        "type": "message",
-                        "content": [
-                            {
-                                "type": "output_text",
-                                "text": json.dumps(
-                                    {
-                                        "metric_name": "synthetic_health_ping",
-                                        "observed_value": 42.0,
-                                        "unit": "ratio",
-                                        "status": "ok",
-                                    }
-                                ),
-                            }
-                        ],
-                    }
-                ],
-                "usage": {"input_tokens": 80, "output_tokens": 30, "total_tokens": 110},
-            },
-        )
+        assert request.method == "GET" and request.url.path.endswith("/models")
+        return httpx.Response(200, json={"data": [{"id": "grok-4.3"}]})
 
     live = GrokLiveProvider(_grok_settings(), transport=httpx.MockTransport(handler))
-    assert "grok-4.3" in live.list_available_models()
-    smoke = live.run_smoke_function_call(metric_name="synthetic_health_ping", timeout_sec=5.0)
-    assert smoke.function_called == "get_smoke_test_metric"
-    assert smoke.structured_response.observed_value == 42.0
-    assert smoke.input_tokens == 130
-    assert smoke.output_tokens == 50
-    assert smoke.total_tokens == 180
+    assert live.list_available_models() == ["grok-4.3"]
 
 
 @pytest.mark.unit
@@ -725,3 +643,13 @@ def test_secret_scan_detects_xai_key_pattern(tmp_path: Path) -> None:
     sample = "XAI_API_KEY=" + "xai-" + "AbCdEfGhIjKlMnOpQrStUvWxYz012345"
     assert any(label == "xAI API key" and pat.search(sample) for label, pat in mod.PATTERNS)
     assert uuid4()
+
+
+def test_grok_standalone_smoke_is_disabled_without_network() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        pytest.fail("Disabled standalone smoke must send zero HTTP requests")
+
+    live = GrokLiveProvider(_grok_settings(), transport=httpx.MockTransport(handler))
+    with pytest.raises(ProviderError, match="owner CLI") as blocked:
+        live.run_smoke_function_call(metric_name="synthetic_health_ping", timeout_sec=5.0)
+    assert blocked.value.code == "standalone_smoke_disabled"

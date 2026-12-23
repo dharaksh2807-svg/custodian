@@ -200,3 +200,32 @@ async def test_reference_contract_persistence_and_independent_verification(
             (records[-1]["audit_id"],),
         )
     assert meta.export(job) == result
+
+
+async def test_sanitized_translated_diagnostic_exports_with_matching_digests(prepared: Any) -> None:
+    from custodian.agent.budget import Budget
+    from custodian.agent.diagnostic import policy
+
+    settings, incident = prepared
+    meta = Metadata(settings)
+    job = meta.enqueue(incident, uuid4())
+    with meta.connect() as conn:
+        conn.execute(
+            "UPDATE app.investigations SET context=context || %s::jsonb WHERE investigation_id=%s",
+            (json.dumps({"diagnostic_policy": policy()}), job),
+        )
+    meta.claim(job)
+    request = Budget(settings).reserve(job, 1)
+    draft = {"summary": "Observed token=synthetic-private-draft", "input_tokens": 42}
+    meta.record_model_diagnostic(
+        job, request, '{"password":"synthetic-private-raw"}', [], draft, []
+    )
+    result = meta.export(job)
+    details = result["model_diagnostics"][0]["details"]
+    assert "synthetic-private" not in json.dumps(details)
+    assert details["translated_draft_sha256"] == digest(details["translated_draft"])
+    assert details["provenance_sha256"] == digest(
+        {k: v for k, v in details.items() if k != "provenance_sha256"}
+    )
+    assert json.loads(details["model_text"]) == details["model_output"]
+    assert meta.export(job) == result

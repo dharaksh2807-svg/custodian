@@ -14,6 +14,43 @@ correlation_id_var: contextvars.ContextVar[str] = contextvars.ContextVar(
     default="",
 )
 
+# Match complete sensitive names and prefixed fields while keeping token counters.
+SENSITIVE_KEY = re.compile(
+    r"(?:^|[_ .-])(?:password|passwd|secret|token|api[_-]?key|authorization|"
+    r"dsn|cookies?|ssn|phone|email|full_name|street_address|private_key)$",
+    re.I,
+)
+
+
+def sensitive_key(key: str) -> bool:
+    normalized = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", key)
+    return SENSITIVE_KEY.search(normalized) is not None
+
+
+# Keep escaped quote/backslash pairs inside JSON-encoded secret values.
+_SENSITIVE_ASSIGNMENT = re.compile(
+    r"(?P<prefix>\b[\w.-]*(?:password|passwd|secret|token|api[_-]?key|authorization|"
+    r"dsn|cookies?|ssn|phone|email|full_name|street_address|private_key)"
+    r"(?:\\?['\"])?\s*[:=]\s*)"
+    r'(?P<value>\\"(?:\\\\\\"|\\\\|\\[^\"]|[^\\\"])*\\"|'
+    r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|"
+    r"(?:Basic|Bearer)\s+[a-z0-9._~+/-]+=*|[^\s,;\"'}]+)",
+    re.I,
+)
+
+
+def _redact_assignment(match: re.Match[str]) -> str:
+    prefix, value = match.group("prefix", "value")
+    key = re.split(r"[=:]", prefix, maxsplit=1)[0].strip().rstrip("\\\"'")
+    if not sensitive_key(key):
+        return match.group()
+    if value.startswith('\\"'):
+        return prefix + '\\"[REDACTED]\\"'
+    if value.startswith(('"', "'")):
+        return prefix + value[0] + "[REDACTED]" + value[0]
+    return prefix + "[REDACTED]"
+
+
 _SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
         r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----[\s\S]*?"
@@ -32,16 +69,13 @@ _SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(xai-[0-9A-Za-z\-_]{16,})"),
     re.compile(r"(gh[pousr]_[0-9A-Za-z]{20,})"),
     re.compile(r"(sk-[0-9A-Za-z\-_]{16,})"),
-    re.compile(r"(postgresql(?:\+\w+)?://[^:\s]+:)([^@\s]+)(@)"),
-    re.compile(
-        r"(?i)(x-goog-api-key|api[_-]?key|authorization|password|token|secret)\s*[:=]\s*['\"]?([^\s'\",;]+)"
-    ),
+    re.compile(r"(postgres(?:ql)?(?:\+\w+)?://[^:\s]+:)([^@\s]+)(@)"),
 )
 
 
 def redact_text(value: str) -> str:
     """Mask potential API keys, bearer tokens, and DSN passwords."""
-    redacted = value
+    redacted = _SENSITIVE_ASSIGNMENT.sub(_redact_assignment, value)
     for pattern in _SECRET_PATTERNS:
         if pattern.groups == 3:
             redacted = pattern.sub(r"\1[REDACTED]\3", redacted)

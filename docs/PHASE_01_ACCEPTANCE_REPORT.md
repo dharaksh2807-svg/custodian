@@ -2,7 +2,7 @@
 
 **Date:** 19 December 2026 (IST)  
 **Owner:** Dharaksh Kataria  
-**Local path:** `/Users/dharaksh/Projects/Custodian`  
+**Local path:** `~/Projects/Custodian`
 **GitHub repository:** `https://github.com/dharaksh2807-svg/custodian` (private, `main`-only)  
 **Phase status:** **PASS (Technical G01 Complete; Organizer & Registration Confirmations Pending)**
 
@@ -21,7 +21,7 @@
 ## B. Environment Verification
 
 - Hardware: Apple M5 (`arm64`), 16 GB unified memory, macOS 26.5.2 (Build 25F84), 219 GiB free disk on `/`.
-- Git: `2.55.0` (`Dharaksh Kataria <dharaksh2807@gmail.com>`).
+- Git: `2.55.0` (`Dharaksh Kataria <[owner account redacted]>`).
 - GitHub CLI: `2.106.1` (authenticated active account: `dharaksh2807-svg`, token redacted).
 - Node.js / npm: `v22.23.2` / `10.9.8`.
 - Python 3.12: `3.12.14` (`/opt/homebrew/bin/python3.12`).
@@ -81,7 +81,7 @@
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Clean greenfield repository initialized | PASS | `/Users/dharaksh/Projects/Custodian`, `main` branch |
+| Clean greenfield repository initialized | PASS | `~/Projects/Custodian`, `main` branch |
 | Private repository visibility verified | PASS (at push) | Created as private `dharaksh2807-svg/custodian` |
 | Main-only workflow established | PASS | `main` only; documented in `AGENTS.md` |
 | Approved blueprint preserved | PASS | Exact SHA-256 copy at `docs/PHASE_00_MASTER_TECHNICAL_BLUEPRINT.md` |

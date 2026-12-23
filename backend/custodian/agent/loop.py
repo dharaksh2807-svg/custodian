@@ -831,6 +831,14 @@ class InvestigationLoop:
                     provider_id=active_live_id,
                     model_id=active_model_id,
                 )
+                if active_live_id == "groq":
+                    with self.meta.connect() as conn:
+                        reservation = conn.execute(
+                            "SELECT output_reserved FROM app.provider_requests WHERE request_id=%s",
+                            (request,),
+                        ).fetchone()
+                    assert reservation is not None
+                    output_tokens = reservation["output_reserved"]
                 try:
                     turn: ProviderTurn = await self.guarded(
                         active_provider.generate(

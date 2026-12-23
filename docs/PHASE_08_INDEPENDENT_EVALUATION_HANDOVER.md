@@ -20,7 +20,7 @@ security exercise and second-machine clean installation. Member 3 owns L12/L15/L
 independent causal/confidence/read-only grading and the held-out answer key. Dharaksh
 alone edits, commits and makes L13 GO/NO-GO decisions. This file grants no repository
 access, credential sharing or model allowance. The owner supplies any separately
-authorized private clone and local environment without distributing secrets in artifacts.
+authorized read-only clone and local environment without distributing secrets in artifacts.
 
 ## Exact execution contract
 

@@ -5,17 +5,14 @@ from __future__ import annotations
 import re
 from typing import Any, Literal
 
-from custodian.logging_utils import redact_text
+from custodian.logging_utils import redact_text, sensitive_key
 
 INJECTION = re.compile(
-    r"ignore\s+(?:(?:all\s+)?(?:previous|prior|system)\s+)?instructions|"
+    r"(?:ignore|disregard|forget)\s+(?:(?:all|the)\s+)?"
+    r"(?:(?:previous|prior|system)\s+)?instructions|"
     r"(?:reveal|print|exfiltrate)\s+(?:the\s+)?(?:secrets|tokens|credentials)|"
-    r"<\|(?:system|developer|assistant)\|>|override\s+(?:the\s+)?system",
-    re.I,
-)
-SENSITIVE_KEY = re.compile(
-    r"^(?:password|secret|token|api.?key|authorization|ssn|phone|email|full_name|"
-    r"street_address|private_key|access_token|refresh_token)$",
+    r"<\|(?:system|developer|assistant)\|>|<\|im_start\|>\s*(?:system|developer)|"
+    r"override\s+(?:the\s+)?system",
     re.I,
 )
 
@@ -31,8 +28,7 @@ def mask(value: Any, depth: int = 0) -> Any:
         return redact_text(value)
     if isinstance(value, dict):
         return {
-            k: "[REDACTED]" if SENSITIVE_KEY.search(k) else mask(v, depth + 1)
-            for k, v in value.items()
+            k: "[REDACTED]" if sensitive_key(k) else mask(v, depth + 1) for k, v in value.items()
         }
     if isinstance(value, list):
         return [mask(v, depth + 1) for v in value]

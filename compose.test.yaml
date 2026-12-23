@@ -12,6 +12,8 @@ services:
       retries: 30
     mem_limit: 512m
   verify:
+    # Offline tests exercise the enrolled owner as a separate Linux identity.
+    user: "1000:1000"
     build: .
     command: [python, -m, pytest, -c, /app/tests/../pyproject.toml, /app/tests/integration, -v, -p, no:cacheprovider]
     depends_on:

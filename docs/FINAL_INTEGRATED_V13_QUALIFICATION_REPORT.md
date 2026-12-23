@@ -27,8 +27,8 @@ The earlier 267 unit/security, 204 PostgreSQL, four frontend and one Playwright 
 were reused before live execution. Existing model qualification was reused within its
 twenty-four-hour validity. [Baseline CI](https://github.com/dharaksh2807-svg/custodian/actions/runs/50874520295)
 
-The fixed profile is `alternative_4` on project `781233760859`, project ID
-`gen-lang-client-0915637105`. Fresh read-only AI Studio inspection confirmed the enrolled
+The fixed profile is `alternative_4` on project `OWNER_PROJECT_ALTERNATIVE_4`, project ID
+`OWNER_PROJECT_ID`. Fresh read-only AI Studio inspection confirmed the enrolled
 account, Free tier, five RPM, 250,000 provider TPM and twenty RPD. The all-operation
 rolling total of thirteen reconciled ten preserved prior-day operations and three
 current-day operations. The model-only RPD display showed two generations and omitted

@@ -355,11 +355,13 @@ def test_stale_capacity_snapshot_blocks_owner_live_requests(
         Budget(settings, owner).reserve(None, 0, operation="model_lookup", purpose="preflight")
 
 
+@pytest.mark.parametrize("entry_point", ["main", "upgrade"])
 def test_owner_enrollment_is_offline_idempotent_and_cannot_be_reassigned(
-    quota_case: Any, monkeypatch: pytest.MonkeyPatch
+    quota_case: Any, monkeypatch: pytest.MonkeyPatch, entry_point: str
 ) -> None:
-    from logiflow.migrate import main
+    from logiflow import migrate
 
+    main = getattr(migrate, entry_point)
     _, _, meta = quota_case
     uid = os.geteuid()
     monkeypatch.setenv("CUSTODIAN_OWNER_UID", str(uid))
@@ -696,3 +698,115 @@ def test_output_ceiling_upgrade_preserves_history_and_stage_reservations(
     assert budget.summary()["reserve"] == 3
     with pytest.raises(BudgetStop, match="invalid_synthesis_reservation"):
         budget.reserve(None, 1000, operation="count_tokens", synthesis=True)
+
+
+@pytest.mark.parametrize(
+    "usage,expected_tpm",
+    [
+        (None, 7996),
+        ({"input_tokens": 1000}, 5096),
+        ({"input_tokens": 1000, "output_tokens": 3000, "total_tokens": 4000}, 4000),
+    ],
+)
+def test_groq_tpm_includes_completion_and_unknown_reservations(
+    quota_case: Any, tmp_path: Path, usage: dict | None, expected_tpm: int
+) -> None:
+    settings, _, meta = quota_case
+    settings = Settings(**(settings.model_dump() | {"default_provider": "groq"}))
+    snapshot(
+        meta,
+        tmp_path / "quota.json",
+        provider_id="groq",
+        org_id="synthetic_org",
+        model_id=settings.groq_model,
+        tpm=8000,
+    )
+    execution = Execution.resolve(meta, "owner_development", provider_id="groq")
+    budget = Budget(settings, execution)
+    lookup = budget.reserve(None, 0, operation="model_lookup")
+    budget.verified(lookup, f"groq/{settings.groq_model}", ["chat_completions"], provider_id="groq")
+    budget.result(lookup, "ok")
+    request = budget.reserve(None, 3900, synthesis=True)
+    if usage is not None:
+        budget.result(request, "ok", usage=usage, payload={"provider_api_key": "synthetic-private"})
+        with meta.connect() as conn:
+            safe = conn.execute(
+                "SELECT safe_response FROM app.provider_results WHERE request_id=%s", (request,)
+            ).fetchone()["safe_response"]
+        assert safe["provider_api_key"] == "[REDACTED]"
+    assert budget.summary()["tpm"] == expected_tpm
+    assert budget.summary()["reserve"] == 3
+    if expected_tpm > 4000:
+        with pytest.raises(BudgetStop, match="tpm_budget") as stopped:
+            budget.reserve(None, 2000)
+        assert stopped.value.retry_after_sec is not None
+    else:
+        budget.reserve(None, 2000)
+        assert budget.summary()["tpm"] == 8000
+
+
+def test_groq_large_diagnostic_clips_reserved_output_without_deadlock(
+    quota_case: Any, tmp_path: Path
+) -> None:
+    settings, _, meta = quota_case
+    settings = Settings(**(settings.model_dump() | {"default_provider": "groq"}))
+    snapshot(
+        meta,
+        tmp_path / "quota.json",
+        provider_id="groq",
+        org_id="synthetic_org",
+        model_id=settings.groq_model,
+        tpm=8000,
+    )
+    budget = Budget(settings, Execution.resolve(meta, "owner_development", provider_id="groq"))
+    lookup = budget.reserve(None, 0, operation="model_lookup")
+    budget.verified(lookup, f"groq/{settings.groq_model}", ["chat_completions"], provider_id="groq")
+    budget.result(lookup, "ok")
+    request = budget.reserve(None, 6316, synthesis=True)
+    with meta.connect() as conn:
+        row = conn.execute(
+            "SELECT input_reserved,output_reserved FROM app.provider_requests WHERE request_id=%s",
+            (request,),
+        ).fetchone()
+    assert row == {"input_reserved": 6316, "output_reserved": 1684}
+    assert budget.summary()["tpm"] == 8000
+    with pytest.raises(BudgetStop, match="tpm_budget") as stopped:
+        budget.reserve(None, 8000, synthesis=True)
+    assert stopped.value.retry_after_sec is None
+
+
+async def test_groq_loop_sends_the_durable_clipped_output_limit(
+    quota_case: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from custodian.monitor.coordinator import run_once
+    from test_phase04 import Scripted
+
+    settings, incident, _ = quota_case
+    settings = Settings(**(settings.model_dump() | {"default_provider": "groq"}))
+    meta = Metadata(settings)
+    snapshot(
+        meta,
+        tmp_path / "quota.json",
+        provider_id="groq",
+        org_id="synthetic_org",
+        model_id=settings.groq_model,
+        tpm=8000,
+    )
+    execution = Execution.resolve(meta, "owner_development", provider_id="groq")
+    budget = Budget(settings, execution)
+    lookup = budget.reserve(None, 0, operation="model_lookup")
+    budget.verified(lookup, f"groq/{settings.groq_model}", ["chat_completions"], provider_id="groq")
+    budget.result(lookup, "ok")
+    provider = Scripted(failure="permanent")
+    provider.mode = "live"  # Deterministic provider, actual isolated ledger accounting.
+    provider.provider_id = "groq"
+    provider.model_id = settings.groq_model
+    monkeypatch.setattr("custodian.agent.loop.context_estimate", lambda *args, **kwargs: 6316)
+    job = meta.enqueue(incident, uuid4(), execution=execution)
+    await run_once(settings, job, provider, execution=execution)
+    assert len(provider.requests) == 1
+    assert provider.requests[0]["output_tokens"] == 1684
+    exported = meta.export(job)
+    assert exported["provider"][0]["output_reserved"] == 1684
+    assert exported["investigation"]["state"] == "inconclusive"
+    assert budget.summary()["reserve"] == 3
