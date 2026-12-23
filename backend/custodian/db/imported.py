@@ -15,6 +15,7 @@ from pydantic import ValidationError
 from custodian.agent.credentials import credential_revision
 from custodian.agent.execution import Execution
 from custodian.agent.imported import SnapshotQuery, SnapshotSource
+from custodian.agent.imported_diagnostic import VERSION as DIAGNOSTIC_VERSION
 from custodian.agent.imported_diagnostic import SnapshotProposal
 from custodian.agent.imported_verifier import VERSION, SnapshotDiagnosis, policy, verify
 from custodian.agent.providers import PROVIDER_POLICY_VERSION
@@ -252,7 +253,7 @@ class ImportedStore:
             parsed = None
         if isinstance(parsed, dict):
             try:
-                if parsed.get("model_contract") == "snapshot-selections-1":
+                if parsed.get("model_contract") == DIAGNOSTIC_VERSION:
                     SnapshotProposal.model_validate(parsed)
                 else:
                     SnapshotDiagnosis.model_validate(parsed)
@@ -289,6 +290,42 @@ class ImportedStore:
                 "VALUES(clock_timestamp(),'imported_model_output','agent',%s,%s,'received',%s)",
                 (job, str(request), Jsonb(details)),
             )
+
+    def translation(
+        self, job: UUID, request: UUID, original_sha256: str, draft: dict[str, Any]
+    ) -> dict[str, Any]:
+        details = mask(
+            {
+                "model_contract": DIAGNOSTIC_VERSION,
+                "original_sha256": original_sha256,
+                "translated_draft": draft,
+                "policy": policy(),
+                "verification_state": "unverified_translation",
+            }
+        )
+        details["translated_sha256"] = digest(details["translated_draft"])
+        details["sha256"] = digest(details)
+        with self.meta.connect() as conn:
+            scoped = conn.execute(
+                "SELECT 1 FROM app.provider_requests q JOIN app.investigations j "
+                "USING(investigation_id) WHERE q.request_id=%s AND q.investigation_id=%s "
+                "AND j.state='running' FOR UPDATE OF j",
+                (request, job),
+            ).fetchone()
+            if not scoped:
+                raise InvestigationError("translation_scope")
+            row = conn.execute(
+                "INSERT INTO app.audit_events "
+                "(occurred_at,action,actor_type,investigation_id,target,outcome,details) "
+                "VALUES(clock_timestamp(),'imported_translation','agent',%s,%s,'translated',%s) "
+                "RETURNING audit_id",
+                (job, str(request), Jsonb(details)),
+            ).fetchone()
+            assert row is not None
+        return dict(row) | {
+            "translated_sha256": details["translated_sha256"],
+            "sha256": details["sha256"],
+        }
 
 
 def load_input(conn: Any, job: UUID) -> dict[str, Any]:

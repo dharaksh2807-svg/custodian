@@ -176,6 +176,12 @@ normalized-output and window counts reconcile with zero rejections/errors. Actua
 usage was 18,705 rows and 40,400,575 bytes. Metadata used 15,128,255 bytes. All source
 rows, fault-window observations, native reports and accounting remain retained.
 
+Full redacted translated drafts now persist in append-only translation audit records.
+The general operational trace truncates long strings, so it now contains only source and
+translation hashes plus audit linkage. Scoped JSON and trace exports include and verify
+the translation records. A long-draft regression proves exact stored-draft hash consistency.
+Targeted qualification passes 107 unit tests and four affected PostgreSQL cases.
+
 ## Historical resumption preflight, superseded by the checkpoint below
 
 The offline source baseline is local main `5814359c640b9bb57c7d1ffdbedeeaa1127ffbdb`.

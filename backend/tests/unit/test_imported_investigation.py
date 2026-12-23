@@ -1015,3 +1015,39 @@ def test_snapshot_optional_observations_cannot_select_incompatible_fields(
     proposal.observations = [ObservationSelection(record=proposal.cause.actual, field="observed")]
     with pytest.raises(ValueError, match="selected_observation_not_retrieved"):
         translate(proposal, calls)
+
+
+def test_translation_audit_preserves_long_public_draft_and_valid_hashes(selected_snapshot_proposal):
+    from contextlib import contextmanager
+    from uuid import uuid4
+
+    from custodian.agent.imported_diagnostic import translate
+    from custodian.db.imported import ImportedStore
+    from custodian.evidence.ledger import digest
+
+    _, calls, proposal = selected_snapshot_proposal
+    proposal.summary = "Full public assessment. " * 18
+    internal = translate(proposal, calls).model_dump(mode="json")
+    captured = []
+
+    class Meta:
+        @contextmanager
+        def connect(self):
+            yield self
+
+        def execute(self, query, parameters):
+            if query.startswith("INSERT"):
+                captured.append(parameters[-1].obj)
+            return self
+
+        def fetchone(self):
+            return {"audit_id": 9}
+
+    store = ImportedStore.__new__(ImportedStore)
+    store.meta = Meta()
+    result = store.translation(uuid4(), uuid4(), "f" * 64, internal)
+    details = captured[0]
+    assert len(details["translated_draft"]["summary"]) > 240
+    assert details["translated_draft"] == internal
+    assert details["translated_sha256"] == digest(internal) == result["translated_sha256"]
+    assert details["sha256"] == digest({k: v for k, v in details.items() if k != "sha256"})

@@ -464,6 +464,10 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                     raise ValueError("truncated_or_oversize_proposal")
                 selected = SnapshotProposal.model_validate_json(turn.text)
                 proposal = translate(selected, calls)
+                original_sha256 = hashlib.sha256(turn.text.encode()).hexdigest()
+                translated = store.translation(
+                    identity, request, original_sha256, proposal.model_dump(mode="json")
+                )
                 loop.meta.trace(
                     identity,
                     "imported_proposal_translated",
@@ -471,11 +475,10 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                         "request_id": str(request),
                         "model_contract": selected.model_contract,
                         "verification_state": "unverified_translation",
-                        "original_sha256": hashlib.sha256(turn.text.encode()).hexdigest(),
-                        "translated_draft": proposal.model_dump(mode="json"),
-                        "translated_sha256": hashlib.sha256(
-                            canonical(proposal.model_dump(mode="json")).encode()
-                        ).hexdigest(),
+                        "original_sha256": original_sha256,
+                        "translation_audit_id": translated["audit_id"],
+                        "translated_sha256": translated["translated_sha256"],
+                        "translation_sha256": translated["sha256"],
                     },
                 )
                 result = verify(

@@ -300,6 +300,11 @@ def exported(request: Request, settings: Settings, job: UUID) -> dict[str, Any]:
             "AND action='imported_model_output' ORDER BY audit_id",
             (job,),
         ).fetchall()
+        translations = conn.execute(
+            "SELECT audit_id,details FROM app.audit_events WHERE investigation_id=%s "
+            "AND action='imported_translation' ORDER BY audit_id",
+            (job,),
+        ).fetchall()
     if result and digest(result["result"]) != result["result_sha256"]:
         raise HTTPException(503, "Investigation result integrity failed.")
     if any(digest(c["response"]) != c["response_sha256"] for c in calls):
@@ -309,6 +314,12 @@ def exported(request: Request, settings: Settings, job: UUID) -> dict[str, Any]:
         for x in outputs
     ):
         raise HTTPException(503, "Investigation model provenance integrity failed.")
+    if any(
+        digest({k: v for k, v in x["details"].items() if k != "sha256"}) != x["details"]["sha256"]
+        or digest(x["details"]["translated_draft"]) != x["details"]["translated_sha256"]
+        for x in translations
+    ):
+        raise HTTPException(503, "Investigation translation integrity failed.")
     return cast(
         dict[str, Any],
         safe_json(
@@ -320,6 +331,7 @@ def exported(request: Request, settings: Settings, job: UUID) -> dict[str, Any]:
                 "trace": trace,
                 "provider": provider,
                 "model_outputs": outputs,
+                "translations": translations,
             }
         ),
     )
@@ -382,7 +394,9 @@ def readable(job: UUID, request: Request, response: Response, settings: Settings
 def trace(job: UUID, request: Request, response: Response, settings: SettingsDep) -> dict[str, Any]:
     response.headers["Cache-Control"] = "private, no-store"
     value = exported(request, settings, job)
-    return {key: value[key] for key in ("investigation", "tools", "trace", "provider")}
+    return {
+        key: value[key] for key in ("investigation", "tools", "trace", "provider", "translations")
+    }
 
 
 @router.post("/investigations/{job}/cancel")
