@@ -1017,3 +1017,11 @@ one additional accounted recovery verification, with a four-operation verificati
 maximum. Every probe still consumes the unchanged provider/application ledger and
 respects the protected reserves. This is a bounded implementation allocation within
 the owner-approved allowance and supplies no external quota increase.
+
+The owner separately authorizes the existing default Groq profile for hosted native
+and custom qualification, with six new external operations in aggregate. Hosted Groq
+is explicitly opt-in, default-profile production only, no fallback or owner authority,
+and guarded by an append-only lifetime count of hosted production operations. Local
+Groq dispatch pauses during this checkpoint. Combined actual project/organization
+accounting and all three demonstration reserves remain required. No other hosted
+credential profile or provider authorization is implied.

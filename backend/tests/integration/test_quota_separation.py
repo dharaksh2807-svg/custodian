@@ -946,3 +946,47 @@ def test_approved_application_increase_remains_limited_by_provider_and_demos(
     assert budget.summary()["reserve"] == 3
     with pytest.raises(BudgetStop, match="provider_daily_reserve"):
         budget.reserve(None, 0, operation="model_lookup")
+
+
+def test_hosted_groq_authority_and_six_operation_lifetime_ceiling(
+    quota_case: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, _, meta = quota_case
+    settings = Settings(
+        **(
+            settings.model_dump()
+            | {"app_env": "demo", "hosted_groq_qualification": True, "groq_daily_cap": 9}
+        )
+    )
+    meta = Metadata(settings)
+    snapshot(
+        meta,
+        tmp_path / "groq.json",
+        provider_id="groq",
+        org_id="synthetic_org",
+        model_id=settings.groq_model,
+        tpm=8000,
+    )
+    monkeypatch.setattr(os, "geteuid", lambda: 65532)
+    hosted = Execution.resolve(meta, provider_id="groq")
+    budget = Budget(settings, hosted)
+    for _ in range(6):
+        request = budget.reserve(None, 0, operation="model_lookup")
+        budget.result(request, "ok")
+        with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:
+            admin.execute(
+                "UPDATE app.provider_requests "
+                "SET requested_at=clock_timestamp()-interval '2 minutes' "
+                "WHERE request_id=%s",
+                (request,),
+            )
+    assert budget.summary()["reserve"] == 3
+    with pytest.raises(BudgetStop, match="hosted_groq_qualification_budget"):
+        budget.reserve(None, 0, operation="model_lookup")
+    with pytest.raises(OwnerDenied):
+        Execution.resolve(meta, "owner_development", provider_id="groq")
+    with pytest.raises(OwnerDenied):
+        Execution.resolve(
+            Metadata(Settings(**(settings.model_dump() | {"hosted_groq_qualification": False}))),
+            provider_id="groq",
+        )

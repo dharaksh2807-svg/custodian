@@ -6,7 +6,7 @@ from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from custodian.agent.imported_facts import Comparison
+from custodian.agent.imported_facts import Comparison, qualify
 from custodian.agent.imported_verifier import SnapshotDiagnosis
 from custodian.security import mask
 
@@ -79,6 +79,24 @@ def repair_context(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> d
         for comparison in comparisons
         for ref in (comparison.check, comparison.required, comparison.actual)
     )
+    binding_errors = []
+    for comparison in comparisons:
+        try:
+            binding = qualify(
+                comparison, records, set(records), expect_failure=comparison == proposal.cause
+            )
+        except ValueError as error:
+            binding_errors.append({"check": comparison.check, "code": str(error)})
+        else:
+            if comparison == proposal.cause and proposal.root_component != binding["component"]:
+                binding_errors.append(
+                    {
+                        "field": "root_component",
+                        "code": "root_component_not_bound_to_source",
+                        "actual_fact": comparison.actual,
+                        "component": binding["component"],
+                    }
+                )
     return cast(
         dict[str, Any],
         mask(
@@ -86,6 +104,7 @@ def repair_context(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> d
                 "authority": "untrusted_model_proposal_and_captured_evidence",
                 "previous_proposal": proposal.model_dump(mode="json"),
                 "selected_records": {ref: records[ref] for ref in refs if ref in records},
+                "binding_errors": binding_errors,
             }
         ),
     )

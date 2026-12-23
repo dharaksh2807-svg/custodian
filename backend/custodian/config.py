@@ -96,6 +96,7 @@ class Settings(BaseSettings):
     groq_tpd_cap: int = Field(default=200000, ge=1000, le=10000000)
     groq_daily_cap: int = Field(default=12, ge=1, le=10000)
     groq_demo_reserve: int = Field(default=3, ge=1, le=12)
+    hosted_groq_qualification: bool = False
 
     # Global combined investigation budget & safety caps (apply across BOTH providers combined)
     max_context_tokens: int = Field(default=24000, ge=500, le=24000)
@@ -285,6 +286,7 @@ class Settings(BaseSettings):
             "xai_daily_cap": self.xai_daily_cap,
             "xai_demo_reserve": self.xai_demo_reserve,
             "groq_model": self.groq_model,
+            "hosted_groq_qualification": self.hosted_groq_qualification,
             "groq_base_url": self.groq_base_url,
             "groq_reasoning_effort": self.groq_reasoning_effort,
             "groq_response_format": self.groq_response_format,

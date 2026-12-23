@@ -311,6 +311,16 @@ class Budget:
             )
             request_scope = self._scope_for_provider(conn, target_provider)
             if mode == "live":
+                if target_provider == "groq" and self.execution.classification == "production":
+                    if not self.settings.hosted_groq_qualification:
+                        raise BudgetStop("hosted_groq_not_authorized")
+                    hosted = conn.execute(
+                        "SELECT count(*) AS n FROM app.provider_requests WHERE "
+                        "provider_mode='live' AND provider_id='groq' "
+                        "AND execution_class='production'"
+                    ).fetchone()
+                    if not hosted or hosted["n"] >= 6:
+                        raise BudgetStop("hosted_groq_qualification_budget")
                 if target_provider == "gemini" and model != "gemini-helium":
                     raise BudgetStop("unapproved_model")
                 if (

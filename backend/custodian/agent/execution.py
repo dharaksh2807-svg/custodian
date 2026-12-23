@@ -66,7 +66,15 @@ class Execution:
             raise ValueError("fallback_provider_required")
         if self.fallback_enabled and self.fallback_provider == self.provider_id:
             raise ValueError("fallback_provider_matches_primary")
-        if (
+        hosted_groq = (
+            meta.settings.hosted_groq_qualification
+            and meta.settings.app_env == "demo"
+            and self.classification == "production"
+            and self.credential_profile == "default"
+            and self.provider_id == "groq"
+            and not self.fallback_enabled
+        )
+        if not hosted_groq and (
             self.classification != "production"
             or self.credential_profile != "default"
             or self.provider_id != "gemini"
