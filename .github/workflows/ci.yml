@@ -156,7 +156,7 @@ jobs:
   postgres-integration:
     name: PostgreSQL 18 ${{ matrix.group }} and role security
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: ${{ matrix.group == 'investigations' && 15 || 10 }}
     strategy:
       fail-fast: false
       matrix:

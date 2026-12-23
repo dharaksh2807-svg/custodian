@@ -349,6 +349,7 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                         "category": error.category,
                         "stage": "synthesis" if final else "gathering",
                         "status_code": error.status_code,
+                        "message": error.message,
                     },
                 )
                 if (

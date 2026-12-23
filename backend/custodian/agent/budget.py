@@ -23,6 +23,7 @@ from custodian.db.metadata import Metadata
 
 QUOTA_LOCK = 281707
 PACIFIC = ZoneInfo("America/Los_Angeles")
+PRODUCTION_VERIFICATION_LIMIT = 3
 
 
 class BudgetStop(ValueError):
@@ -388,6 +389,17 @@ class Budget:
                     and job is None
                     and purpose == "preflight"
                 )
+                if verification_preflight and self.execution.classification == "production":
+                    probes = conn.execute(
+                        "SELECT count(*) AS n FROM app.provider_requests "
+                        "WHERE provider_mode='live' AND provider_id=%s "
+                        "AND credential_profile=%s AND purpose='preflight' "
+                        "AND requested_at>=date_trunc('day',clock_timestamp() AT TIME ZONE "
+                        "'America/Los_Angeles') AT TIME ZONE 'America/Los_Angeles'",
+                        (target_provider, self.execution.credential_profile),
+                    ).fetchone()
+                    if not probes or probes["n"] >= PRODUCTION_VERIFICATION_LIMIT:
+                        raise BudgetStop("production_verification_budget")
                 if (
                     self.execution.classification in {"owner_development", "production"}
                     and not capacity["capacity_snapshot_current"]

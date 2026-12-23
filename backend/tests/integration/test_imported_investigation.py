@@ -267,6 +267,33 @@ def new_imported_job(settings):
     )
 
 
+async def test_imported_provider_rejection_retains_redacted_diagnostic(prepared: Any) -> None:
+    from custodian.agent.provider import ProviderError
+
+    class Rejected(ImportedScript):
+        async def generate(self, *args: Any, **kwargs: Any) -> ProviderTurn:
+            raise ProviderError(
+                "provider_bad_request",
+                "Unexpected tool argument for get_records; api_key=private-fixture-value",
+                status_code=400,
+                provider_id="groq",
+            )
+
+    settings, _ = prepared
+    job = new_imported_job(settings)
+    await run_once(settings, job, Rejected())
+    with Metadata(settings).connect() as conn:
+        row = conn.execute(
+            "SELECT r.safe_response FROM app.provider_results r "
+            "JOIN app.provider_requests q USING(request_id) WHERE q.investigation_id=%s",
+            (job,),
+        ).fetchone()
+    detail = row["safe_response"]
+    assert detail["status_code"] == 400 and detail["stage"] == "gathering"
+    assert "Unexpected tool argument" in detail["message"]
+    assert "private-fixture-value" not in json.dumps(detail)
+
+
 @pytest.mark.parametrize("stage", ["gathering", "synthesis", "repair", "quota"])
 async def test_imported_cancellation_closes_accounting_and_preserves_scoped_result(
     prepared: Any,

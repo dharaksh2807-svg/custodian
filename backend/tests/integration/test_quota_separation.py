@@ -892,6 +892,7 @@ def test_production_dispatch_cannot_bypass_expired_or_failed_availability_lease(
     production = Budget(settings, Execution.resolve(meta))
     with pytest.raises(BudgetStop, match="provider_capacity_unverified"):
         production.reserve(None, 128)
+
     # Only the explicitly bounded preflight path can establish fresh availability.
     proof = budget.reserve(None, 128, purpose="preflight", owner_verification=True)
     budget.result(
@@ -901,3 +902,23 @@ def test_production_dispatch_cannot_bypass_expired_or_failed_availability_lease(
     production.result(request, "error", error="service_unavailable")
     with pytest.raises(BudgetStop, match="provider_capacity_unverified"):
         production.reserve(None, 128)
+
+
+def test_production_verification_allows_one_refresh_within_unchanged_reserves(
+    quota_case: Any, tmp_path: Path
+) -> None:
+    settings, _, meta = quota_case
+    snapshot(meta, tmp_path / "quota.json")
+    budget = Budget(settings)
+    lookup = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+    budget.verified(lookup, "models/gemini-helium", ["generateContent"])
+    budget.result(lookup, "ok")
+    for _ in range(2):
+        proof = budget.reserve(None, 128, purpose="preflight")
+        budget.result(proof, "ok", payload={"owner_capacity_verification": True})
+    with pytest.raises(BudgetStop, match="production_verification_budget"):
+        budget.reserve(None, 128, purpose="preflight")
+    summary = budget.summary()
+    assert summary["production_spent"] == 3
+    assert summary["production_available"] == settings.gemini_daily_cap - 6
+    assert summary["reserve"] == 3
