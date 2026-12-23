@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     gemini_rpm_cap: int = Field(default=5, ge=1, le=600)
     gemini_tpm_cap: int = Field(default=50000, ge=1000, le=2000000)
     # Conservative 12-request daily default until account-specific quota is confirmed.
-    gemini_daily_cap: int = Field(default=12, ge=1, le=10000)
+    gemini_daily_cap: int = Field(default=12, ge=1, le=30)
     gemini_demo_reserve: int = Field(default=3, ge=1, le=12)
 
     # xAI Grok API (API service only, NEVER expose to frontend/CI)
@@ -175,7 +175,7 @@ class Settings(BaseSettings):
         groq_names = [profile.name for profile in self.groq_credential_profiles]
         if len(groq_names) != len(set(groq_names)) or "default" in groq_names:
             raise ValueError("duplicate_or_reserved_groq_credential_profile")
-        if self.gemini_daily_cap > 12 or self.gemini_rpm_cap > 5 or self.gemini_tpm_cap > 50000:
+        if self.gemini_rpm_cap > 5 or self.gemini_tpm_cap > 50000:
             raise ValueError("Unverified quotas cannot exceed conservative application caps")
         if self.xai_daily_cap > 12 or self.xai_rpm_cap > 5 or self.xai_tpm_cap > 50000:
             raise ValueError("Unverified xAI quotas cannot exceed conservative application caps")

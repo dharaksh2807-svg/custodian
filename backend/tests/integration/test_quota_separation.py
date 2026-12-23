@@ -922,3 +922,20 @@ def test_production_verification_allows_one_refresh_within_unchanged_reserves(
     assert summary["production_spent"] == 3
     assert summary["production_available"] == settings.gemini_daily_cap - 6
     assert summary["reserve"] == 3
+
+
+def test_approved_application_increase_remains_limited_by_provider_and_demos(
+    quota_case: Any, tmp_path: Path
+) -> None:
+    settings, _, meta = quota_case
+    settings = Settings(**(settings.model_dump() | {"gemini_daily_cap": 30}))
+    snapshot(meta, tmp_path / "quota.json", rpd=20)
+    execution = Execution.resolve(meta)
+    budget = Budget(settings, execution)
+    assert budget.summary()["available"] == 17
+    history(meta, 17, execution)
+    assert budget.summary()["production_available"] == 10
+    assert budget.summary()["available"] == 0
+    assert budget.summary()["reserve"] == 3
+    with pytest.raises(BudgetStop, match="provider_daily_reserve"):
+        budget.reserve(None, 0, operation="model_lookup")

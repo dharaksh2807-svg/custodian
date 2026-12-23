@@ -990,3 +990,23 @@ All web references consulted 19 December 2026. External claims above are paraphr
 - **Project inputs:** user-supplied Phase 00 master prompt (Pasted text(2).txt), 19 Dec single-developer tracker (Custodian_Hackathon_Team_Tracker_Single_Developer.xlsx), startup-to-hackathon planning context (Pasted text.txt), and user's finalized main-only/private-repo/one-agent decision. Read the tracker task definitions and Test Lab, no edits made. The prior plan's early milestones are planning records, not completed work.
 
 **STOP. Phase 01 has not begun.**
+
+## Owner-approved final Level 1 qualification amendment
+
+24 December 2026 IST. The final consolidated completion authorization permits twenty
+additional owner-only development investigations under a new immutable checkpoint,
+and a separate fourteen-case independent-evaluation allowance. The original ten-case
+checkpoint and every historical record remain unchanged. Preparing the evaluation
+mechanism grants no permission to execute blind evaluation during this completion task.
+
+The owner-approved production application daily maximum is thirty, conditional on
+actual authorized provider capacity. The default remains twelve. Admission continues
+to enforce provider quota, accounted requests, RPM/TPM and three protected demonstration
+requests. This bounded authorization supersedes the earlier twelve-operation application
+ceiling and its conservative planning allocation for this qualification. It grants no
+external quota increase, paid usage, credential switching or other resource increase.
+Public imported admission remains capped at three per rolling day, independently of
+the increased application allowance. Per-job limits, read-only permissions, retention,
+storage admission, immutable evidence, historical tags and the PAUSED continuation remain.
+All non-evaluation Level 1 submission preparation is authorized. Independent blind
+execution, portal submission and Level 2 remain excluded.

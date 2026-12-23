@@ -39,7 +39,7 @@ def block_network_transports(monkeypatch: pytest.MonkeyPatch) -> None:
         ("job_max_concurrent", 2),
         ("provider_max_retries", 2),
         ("provider_request_timeout_sec", 61),
-        ("gemini_daily_cap", 13),
+        ("gemini_daily_cap", 31),
         ("gemini_rpm_cap", 6),
         ("gemini_tpm_cap", 50001),
     ],

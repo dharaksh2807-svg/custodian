@@ -121,6 +121,7 @@ class ImportedScript(Scripted):
 
 async def test_imported_normal_entry_point_shares_accounting_and_preserves_origin(
     prepared: Any,
+    tmp_path: Path,
 ) -> None:
     settings, _ = prepared
     meta = Metadata(settings)
@@ -162,6 +163,15 @@ async def test_imported_normal_entry_point_shares_accounting_and_preserves_origi
     )
     assert row["result"]["execution_mode"] == "mock"
     assert row["result"]["root_cause"]["component"] == "warehouse/loader"
+    from custodian.qualification import export_result
+
+    receipt = export_result(meta, job, tmp_path)
+    assert receipt["result_sha256"] == row["result_sha256"]
+    assert json.loads((tmp_path / "report.json").read_text()) == row["result"]
+    assert "Host confidence 100/100" in (tmp_path / "report.txt").read_text()
+    assert all((tmp_path / name).stat().st_mode & 0o777 == 0o600 for name in receipt["files"])
+    with pytest.raises(FileExistsError):
+        export_result(meta, job, tmp_path)
     with pytest.raises(InvestigationError, match="scoped_export"):
         meta.export(job)
     with meta.connect() as conn, pytest.raises(psycopg.errors.InsufficientPrivilege):
@@ -371,14 +381,21 @@ async def test_imported_restart_abstains_without_changing_immutable_input(prepar
     assert result["root_cause"] is None and result["confidence"]["score"] == 0
 
 
+@pytest.mark.parametrize("production_cap", [12, 30])
 async def test_owner_qualification_is_fixed_separate_and_preserves_public_limits(
     quota_case: Any,
+    production_cap: int,
 ) -> None:
     from custodian.agent.execution import Execution
     from custodian.db.imported import OWNER_QUALIFICATION_CHECKPOINT
 
     live_settings, _, _ = quota_case
-    settings = Settings(**(live_settings.model_dump() | {"provider_mode": "mock"}))
+    settings = Settings(
+        **(
+            live_settings.model_dump()
+            | {"provider_mode": "mock", "gemini_daily_cap": production_cap}
+        )
+    )
     meta = Metadata(settings)
     first = new_imported_job(settings)
     original = meta.status(first)
@@ -387,7 +404,7 @@ async def test_owner_qualification_is_fixed_separate_and_preserves_public_limits
     bundle = store.source(first)
     meta.finish(first, "inconclusive", "OFFLINE admission fixture")
     execution = Execution.resolve(meta, "owner_development")
-    for _ in range(10):
+    for _ in range(20):
         key = uuid4()
         job = store.enqueue(
             session, bundle, key, kind="custom", execution=execution, owner_qualification=True
@@ -423,6 +440,66 @@ async def test_owner_qualification_is_fixed_separate_and_preserves_public_limits
         )
     with meta.connect() as conn:
         assert conn.execute("SELECT count(*) AS n FROM app.provider_requests").fetchone()["n"] == 0
+
+
+async def test_independent_allowance_is_separate_bounded_and_owner_only(quota_case: Any) -> None:
+    from custodian.agent.execution import Execution
+
+    live_settings, _, _ = quota_case
+    settings = Settings(**(live_settings.model_dump() | {"provider_mode": "mock"}))
+    meta = Metadata(settings)
+    original = new_imported_job(settings)
+    session = UUID(meta.status(original)["context"]["session_id"])
+    store = ImportedStore(settings)
+    bundle = store.source(original)
+    meta.finish(original, "inconclusive", "OFFLINE admission fixture")
+    with pytest.raises(InvestigationError, match="owner_development"):
+        store.enqueue(session, bundle, uuid4(), kind="custom", independent_evaluation=True)
+    owner = Execution.resolve(meta, "owner_development")
+    with pytest.raises(InvestigationError, match="qualification_mode"):
+        store.enqueue(
+            session,
+            bundle,
+            uuid4(),
+            kind="custom",
+            execution=owner,
+            owner_qualification=True,
+            independent_evaluation=True,
+        )
+    for _ in range(14):
+        job = store.enqueue(
+            session,
+            bundle,
+            uuid4(),
+            kind="custom",
+            execution=owner,
+            independent_evaluation=True,
+        )
+        assert (
+            meta.status(job)["context"]["qualification_checkpoint"]
+            == "level1-independent-evaluation-1"
+        )
+        meta.finish(job, "inconclusive", "OFFLINE admission fixture")
+    with pytest.raises(InvestigationError, match="owner_qualification_budget"):
+        store.enqueue(
+            session,
+            bundle,
+            uuid4(),
+            kind="custom",
+            execution=owner,
+            independent_evaluation=True,
+        )
+    development = store.enqueue(
+        session,
+        bundle,
+        uuid4(),
+        kind="custom",
+        execution=owner,
+        owner_qualification=True,
+    )
+    meta.finish(development, "inconclusive", "OFFLINE admission fixture")
+    public = store.enqueue(session, bundle, uuid4(), kind="custom")
+    assert meta.status(public)["execution_class"] == "production"
 
 
 async def test_owner_qualification_cannot_be_selected_by_public_or_runtime_identity(

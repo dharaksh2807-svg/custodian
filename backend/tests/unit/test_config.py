@@ -22,6 +22,15 @@ def test_default_safety_budgets_match_owner_amended_blueprint() -> None:
     assert settings.replay_enabled is False
 
 
+@pytest.mark.parametrize("daily_cap", [13, 17, 30])
+def test_owner_approved_production_daily_allowance_preserves_other_limits(daily_cap: int) -> None:
+    settings = Settings(_env_file=None, gemini_daily_cap=daily_cap)
+    assert settings.gemini_daily_cap == daily_cap
+    assert settings.gemini_demo_reserve == 3
+    assert settings.gemini_rpm_cap == 5 and settings.gemini_tpm_cap == 50000
+    assert settings.job_max_requests == 8 and settings.job_max_tools == 12
+
+
 @pytest.mark.unit
 def test_demo_env_rejects_mock_provider() -> None:
     with pytest.raises(ValidationError):
