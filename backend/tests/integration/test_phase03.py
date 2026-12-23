@@ -652,3 +652,47 @@ def test_detector_waits_for_complete_window_and_recovers_partial_cursor(
         assert conn.execute(
             "SELECT cursor_at FROM app.monitor_state WHERE run_id=%s", (sim.run,)
         ).fetchone()["cursor_at"] == anchor + timedelta(seconds=30)
+
+
+def test_detector_uses_physical_heartbeat_while_waiting_for_logical_window(
+    sim: Simulator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import custodian.monitor.service as service
+
+    ticks(sim, 7)
+    anchor = sim.settings.sim_anchor_utc
+    with psycopg.connect(dsn(), autocommit=True) as conn:
+        conn.execute(
+            "UPDATE data.pipeline_runs SET started_at=%s,finished_at=%s",
+            (anchor, anchor + timedelta(seconds=5)),
+        )
+        conn.execute(
+            "INSERT INTO data.pipeline_runs SELECT "
+            "(jsonb_populate_record(NULL::data.pipeline_runs,to_jsonb(p)||%s::jsonb)).* "
+            "FROM data.pipeline_runs p LIMIT 1",
+            (
+                json.dumps(
+                    {
+                        "pipeline_run_id": str(uuid4()),
+                        "bucket_start": (anchor + timedelta(seconds=120)).isoformat(),
+                        "bucket_end": (anchor + timedelta(seconds=180)).isoformat(),
+                        "started_at": (anchor + timedelta(seconds=108)).isoformat(),
+                        "finished_at": (anchor + timedelta(seconds=110)).isoformat(),
+                    }
+                ),
+            ),
+        )
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return anchor + timedelta(seconds=120)
+
+    monkeypatch.setattr(service, "datetime", Clock)
+    assert poll(settings())["windows"] == 1
+    with psycopg.connect(dsn("custodian_meta", "custodian"), row_factory=dict_row) as conn:
+        state = conn.execute(
+            "SELECT * FROM app.monitor_state WHERE run_id=%s", (sim.run,)
+        ).fetchone()
+        assert state["cursor_at"] == anchor + timedelta(seconds=30)
+        assert state["state"]["source_status"] == "live"

@@ -39,11 +39,13 @@ def poll(settings: Settings) -> dict[str, Any]:
             return {"windows": 0, "signals": 0, "status": "busy", "as_of": now.isoformat()}
         with connect(settings.logiflow_reader_dsn.get_secret_value()) as source:
             runs = source.execute(
-                """SELECT run_id,min(bucket_start) AS first,
-                max(finished_at) AS latest,max(bucket_end) AS last_window FROM observe.pipeline_runs
-                WHERE finished_at<=%s AND bucket_end<=%s
-                GROUP BY run_id ORDER BY run_id LIMIT 100""",
-                (now, now),
+                """SELECT run_id,min(bucket_start) FILTER(WHERE bucket_end<=%s) AS first,
+                max(finished_at) AS latest,
+                max(bucket_end) FILTER(WHERE bucket_end<=%s) AS last_window
+                FROM observe.pipeline_runs WHERE finished_at<=%s
+                GROUP BY run_id HAVING max(bucket_end) FILTER(WHERE bucket_end<=%s) IS NOT NULL
+                ORDER BY run_id LIMIT 100""",
+                (now, now, now, now),
             ).fetchall()
             for run in runs:
                 key = f"g2/{run['run_id']}"
