@@ -269,6 +269,7 @@ class Settings(BaseSettings):
             "provider_fallback_enabled": self.provider_fallback_enabled,
             "provider_fallback_provider": self.provider_fallback_provider,
             "gemini_model": self.gemini_model,
+            "gemini_thinking_policy": "minimal-all-stages-v1",
             "xai_model": self.xai_model,
             "xai_base_url": self.xai_base_url,
             "xai_reasoning_effort": self.xai_reasoning_effort,

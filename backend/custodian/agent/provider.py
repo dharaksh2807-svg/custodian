@@ -499,7 +499,9 @@ def investigation_config(
         "temperature": 0.0,
         "max_output_tokens": output_tokens,
         "automatic_function_calling": types.AutomaticFunctionCallingConfig(disable=True),
-        "thinking_config": types.ThinkingConfig(include_thoughts=False),
+        "thinking_config": types.ThinkingConfig(
+            include_thoughts=False, thinking_level=types.ThinkingLevel.MINIMAL
+        ),
     }
     if final:
         config["thinking_config"] = types.ThinkingConfig(

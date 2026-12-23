@@ -74,6 +74,52 @@ The ten-owner-investigation checkpoint counts failed attempts. It does not autho
 independent blind evaluation. Genuine nine-class coverage and native/sample/custom
 production acceptance remain open. No PASS tag, blind evaluation or Level 2 work occurs.
 
+## Production execution and bounded-thinking correction
+
+Reviewed main `801796ac20616778d7c84f14d0d7940f4e10075f` passed exact-commit
+CI `51395574698`, all seven jobs. It passed 474 backend/security, 241 PostgreSQL and
+19 frontend tests, with two browser passes and two explicit skips. Railway deployment
+`997d3e97-90cc-4fb1-8d91-e923cb0682f1` served that exact commit in demo/live mode
+with default Gemini and automatic native investigation disabled. Its accounted model
+lookup and minimal generation succeeded. Production application capacity then permitted
+seven further operations outside three demos. Remote remaining quota remains unknown.
+
+A genuine native investigation `242ac028-863b-4e2f-acdd-27a48a3ff813` followed actual
+detector incident `51f67e90-1e7c-4b00-a68f-454ecb2723eb`. Actual source output fell
+from 30 eligible records to 20, with a changed transformation artifact. The 180-second
+operator-only synthetic fault restored itself. An initial operator wrapper failed on
+Python settings initialization, temporarily interrupting intake. Direct module entry
+corrected it. Two deployment preflights awaited a fresh persistent signal and exited
+without provider requests before the detector confirmed the incident.
+
+The genuine job used investigation-v21, seven read-only tools, one complete-request
+count and one Gemini generation in 10.579 seconds. Counted/measured input was 7,639
+and total generation usage 9,639. All 2,000 generated tokens were thinking tokens,
+with MAX_TOKENS and no text or calls. The host correctly returned inconclusive 0/100,
+no eligible candidate and an immutable report. This is not diagnostic acceptance.
+Gathering had left the provider's thinking level implicit. The minimal-thinking setting
+already used for synthesis now also applies to gathering, preserving the 2,000 gathering
+and 4,096 synthesis budgets. Its regression fails before the correction and passes after.
+Provider/imported targeted tests pass 61 cases. The configuration fingerprint now
+includes the thinking-policy version, so queued jobs cannot silently cross this change.
+Historical limits, configurations and results remain untouched. Native requalification
+remains pending.
+
+Production workspace access returns live mode and neutral samples. Cookies are Secure,
+HttpOnly and SameSite=strict. Unauthorized custom admission and cross-origin access
+return 403. Session-isolation/export checks require pending genuine imported jobs.
+The API pre-deploy commands and timeout were restored to empty/default after the run.
+The simulator's configured start command is restored to its original normal command.
+
+Railway's physical-volume metric shows approximately 0.171 GB used of the existing
+500 MB allocation. This tighter physical allocation remains distinct from the 4 GB
+source operating ceiling. No volume or budget was enlarged. Source restoration and
+three subsequent complete healthy windows are being checked. Five production
+application operations remain today, so three fully accepted workflows cannot be
+promised within the remaining application allowance. Six local owner slots have been
+used, with four remaining. Broader genuine coverage, production diagnosis acceptance
+and independent evaluation remain open. The candidate has no phase-09d-pass tag.
+
 ## Historical resumption preflight, superseded by the checkpoint below
 
 The offline source baseline is local main `5814359c640b9bb57c7d1ffdbedeeaa1127ffbdb`.

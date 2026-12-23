@@ -88,3 +88,17 @@ def test_execute_smoke_tool_rejects_arbitrary_sql() -> None:
     with pytest.raises(ProviderError) as exc_info:
         execute_smoke_tool("run_sql", {"query": "SELECT 1"})
     assert exc_info.value.code == "invalid_tool_name"
+
+
+def test_investigation_gathering_uses_bounded_minimal_thinking():
+    from custodian.agent.provider import investigation_config
+
+    gathering = investigation_config("Read-only evidence", final=False, output_tokens=2000)
+    synthesis = investigation_config("Read-only evidence", final=True, output_tokens=4096)
+    assert gathering.thinking_config.thinking_level.value == "MINIMAL"
+    assert synthesis.thinking_config.thinking_level.value == "MINIMAL"
+    assert gathering.thinking_config.include_thoughts is False
+    assert synthesis.thinking_config.include_thoughts is False
+    assert gathering.max_output_tokens == 2000
+    assert synthesis.max_output_tokens == 4096
+    assert gathering.tools and synthesis.tools is None
