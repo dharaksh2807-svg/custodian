@@ -1005,8 +1005,15 @@ to enforce provider quota, accounted requests, RPM/TPM and three protected demon
 requests. This bounded authorization supersedes the earlier twelve-operation application
 ceiling and its conservative planning allocation for this qualification. It grants no
 external quota increase, paid usage, credential switching or other resource increase.
-Public imported admission remains capped at three per rolling day, independently of
-the increased application allowance. Per-job limits, read-only permissions, retention,
+A subsequent explicit owner approval raises public imported admission to six per
+rolling 24 hours, independently of the increased application allowance. Per-job limits, read-only permissions, retention,
 storage admission, immutable evidence, historical tags and the PAUSED continuation remain.
 All non-evaluation Level 1 submission preparation is authorized. Independent blind
 execution, portal submission and Level 2 remain excluded.
+
+The implementation retains three accounted production verification operations at the
+default twelve-operation application ceiling. An elevated authorized ceiling permits
+one additional accounted recovery verification, with a four-operation verification
+maximum. Every probe still consumes the unchanged provider/application ledger and
+respects the protected reserves. This is a bounded implementation allocation within
+the owner-approved allowance and supplies no external quota increase.

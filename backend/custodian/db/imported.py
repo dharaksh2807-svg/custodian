@@ -36,7 +36,7 @@ QUALIFICATION_CHECKPOINTS = (
     OWNER_QUALIFICATION_CHECKPOINT,
     INDEPENDENT_EVALUATION_CHECKPOINT,
 )
-PUBLIC_DAILY_JOB_LIMIT = 3
+PUBLIC_DAILY_JOB_LIMIT = 6
 
 
 class ImportedStore:
@@ -146,11 +146,7 @@ class ImportedStore:
                 "'app.imported_investigations','app.imported_tool_calls','app.imported_results']) t"
             ).fetchone()
             assert admissions and storage
-            caps = self.settings.provider_caps(execution.provider_id)
-            daily_jobs = min(
-                PUBLIC_DAILY_JOB_LIMIT, max(0, (caps["daily_cap"] - caps["demo_reserve"]) // 3)
-            )
-            if not qualified and admissions["daily"] >= daily_jobs:
+            if not qualified and admissions["daily"] >= PUBLIC_DAILY_JOB_LIMIT:
                 raise InvestigationError("public_admission_budget")
             # Reserve space for an entire bounded case before storing its input.
             # Existing reports remain intact when admission closes.

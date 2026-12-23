@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from custodian.agent.imported_facts import Comparison
 from custodian.agent.imported_verifier import SnapshotDiagnosis
+from custodian.security import mask
 
 VERSION = "snapshot-selections-1"
 
@@ -63,6 +64,31 @@ def selected_records(calls: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
                 raise ValueError("ambiguous_selected_reference")
             records[row["ref"]] = row
     return records
+
+
+def repair_context(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> dict[str, Any]:
+    """Retain the rejected selection and localize its already captured evidence."""
+    records = selected_records(calls)
+    comparisons = (
+        ([proposal.cause] if proposal.cause else [])
+        + [alternative.comparison for alternative in proposal.alternatives]
+        + proposal.healthy_comparisons
+    )
+    refs = dict.fromkeys(
+        ref
+        for comparison in comparisons
+        for ref in (comparison.check, comparison.required, comparison.actual)
+    )
+    return cast(
+        dict[str, Any],
+        mask(
+            {
+                "authority": "untrusted_model_proposal_and_captured_evidence",
+                "previous_proposal": proposal.model_dump(mode="json"),
+                "selected_records": {ref: records[ref] for ref in refs if ref in records},
+            }
+        ),
+    )
 
 
 def translate(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> SnapshotDiagnosis:

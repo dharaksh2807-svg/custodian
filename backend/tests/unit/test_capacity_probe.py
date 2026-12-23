@@ -79,9 +79,11 @@ def test_verification_requires_explicit_live_mode(verify):
         verify(Settings(_env_file=None, provider_mode="mock"))
 
 
-@pytest.mark.parametrize("probes,expected_calls", [(2, 1), (3, 0)])
+@pytest.mark.parametrize(
+    "probes,daily_cap,expected_calls", [(2, 12, 1), (3, 12, 0), (3, 17, 1), (4, 17, 0)]
+)
 def test_runtime_refresh_reuses_model_and_retains_bounded_verification(
-    monkeypatch, probes, expected_calls
+    monkeypatch, probes, daily_cap, expected_calls
 ):
     events = []
 
@@ -133,7 +135,12 @@ def test_runtime_refresh_reuses_model_and_retains_bounded_verification(
         lambda **kwargs: client(transport=httpx.MockTransport(respond), **kwargs),
     )
     result = probe.verify_gemini_capacity(
-        Settings(_env_file=None, provider_mode="live", gemini_api_key=SecretStr("offline-value"))
+        Settings(
+            _env_file=None,
+            provider_mode="live",
+            gemini_daily_cap=daily_cap,
+            gemini_api_key=SecretStr("offline-value"),
+        )
     )
     assert events.count("dispatched") == expected_calls
     if expected_calls:

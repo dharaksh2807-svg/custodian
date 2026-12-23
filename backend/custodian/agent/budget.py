@@ -26,6 +26,11 @@ PACIFIC = ZoneInfo("America/Los_Angeles")
 PRODUCTION_VERIFICATION_LIMIT = 3
 
 
+def production_verification_limit(settings: Settings) -> int:
+    """One additional accounted recovery probe under the approved elevated allowance."""
+    return PRODUCTION_VERIFICATION_LIMIT + int(settings.gemini_daily_cap > 12)
+
+
 class BudgetStop(ValueError):
     def __init__(self, code: str, *, retry_after_sec: float | None = None):
         super().__init__(code)
@@ -398,7 +403,7 @@ class Budget:
                         "'America/Los_Angeles') AT TIME ZONE 'America/Los_Angeles'",
                         (target_provider, self.execution.credential_profile),
                     ).fetchone()
-                    if not probes or probes["n"] >= PRODUCTION_VERIFICATION_LIMIT:
+                    if not probes or probes["n"] >= production_verification_limit(self.settings):
                         raise BudgetStop("production_verification_budget")
                 if (
                     self.execution.classification in {"owner_development", "production"}

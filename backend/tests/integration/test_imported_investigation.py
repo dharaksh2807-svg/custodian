@@ -180,6 +180,43 @@ async def test_imported_normal_entry_point_shares_accounting_and_preserves_origi
         )
 
 
+async def test_imported_repair_receives_rejected_proposal_and_selected_captured_records(
+    prepared: Any,
+) -> None:
+    class Repairing(ImportedScript):
+        final_calls = 0
+
+        async def generate(self, contents: list[Any], system: str, **kwargs: Any) -> ProviderTurn:
+            turn = await super().generate(contents, system, **kwargs)
+            if not kwargs["final"]:
+                return turn
+            self.final_calls += 1
+            if self.final_calls == 1:
+                proposal = json.loads(turn.text)
+                proposal["cause"]["predicate"] = "at_least"
+                proposal["root_component"] = "analytics/orders"
+                turn.text = json.dumps(proposal)
+            else:
+                packet = json.loads(contents[0]["user"])
+                repair = packet["repair_context"]
+                assert repair["previous_proposal"]["cause"]["predicate"] == "at_least"
+                assert repair["previous_proposal"]["root_component"] == "analytics/orders"
+                cause = repair["previous_proposal"]["cause"]
+                assert (
+                    repair["selected_records"][cause["actual"]]["data"]["component"]
+                    == "warehouse/loader"
+                )
+                assert packet["repair_errors"][0]["code"] == "mechanism_check_mismatch"
+            return turn
+
+    settings, _ = prepared
+    job = new_imported_job(settings)
+    provider = Repairing()
+    await run_once(settings, job, provider)
+    assert provider.final_calls == 2
+    assert Metadata(settings).status(job)["state"] == "diagnosed"
+
+
 async def test_judge_session_authorization_isolation_reports_and_public_bounds(
     prepared: Any,
     monkeypatch: pytest.MonkeyPatch,
@@ -429,8 +466,9 @@ async def test_owner_qualification_is_fixed_separate_and_preserves_public_limits
     meta.finish(second, "inconclusive", "OFFLINE admission fixture")
     with pytest.raises(InvestigationError, match="session_budget"):
         store.enqueue(session, bundle, uuid4(), kind="custom")
-    third = new_imported_job(settings)
-    meta.finish(third, "inconclusive", "OFFLINE admission fixture")
+    for _ in range(4):
+        public = new_imported_job(settings)
+        meta.finish(public, "inconclusive", "OFFLINE admission fixture")
     with pytest.raises(InvestigationError, match="public_admission_budget"):
         new_imported_job(settings)
     with meta.connect() as conn, pytest.raises(psycopg.Error):

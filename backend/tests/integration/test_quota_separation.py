@@ -904,23 +904,30 @@ def test_production_dispatch_cannot_bypass_expired_or_failed_availability_lease(
         production.reserve(None, 128)
 
 
+@pytest.mark.parametrize("daily_cap,verification_limit", [(12, 3), (17, 4)])
 def test_production_verification_allows_one_refresh_within_unchanged_reserves(
-    quota_case: Any, tmp_path: Path
+    quota_case: Any, tmp_path: Path, daily_cap: int, verification_limit: int
 ) -> None:
     settings, _, meta = quota_case
+    settings = Settings(**(settings.model_dump() | {"gemini_daily_cap": daily_cap}))
     snapshot(meta, tmp_path / "quota.json")
     budget = Budget(settings)
     lookup = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
     budget.verified(lookup, "models/gemini-helium", ["generateContent"])
     budget.result(lookup, "ok")
-    for _ in range(2):
+    for _ in range(verification_limit - 1):
         proof = budget.reserve(None, 128, purpose="preflight")
-        budget.result(proof, "ok", payload={"owner_capacity_verification": True})
+        budget.result(
+            proof,
+            "ok",
+            usage={"input_tokens": 37, "total_tokens": 40},
+            payload={"owner_capacity_verification": True},
+        )
     with pytest.raises(BudgetStop, match="production_verification_budget"):
         budget.reserve(None, 128, purpose="preflight")
     summary = budget.summary()
-    assert summary["production_spent"] == 3
-    assert summary["production_available"] == settings.gemini_daily_cap - 6
+    assert summary["production_spent"] == verification_limit
+    assert summary["production_available"] == settings.gemini_daily_cap - 3 - verification_limit
     assert summary["reserve"] == 3
 
 

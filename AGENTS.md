@@ -94,7 +94,7 @@ checkpoint. The host-only `level1-independent-evaluation-1` allowance is bounded
 fourteen cases and must remain unexecuted during this task. Production application
 allowance may increase to at most thirty, subject to actual authorized provider capacity,
 all three protected demonstrations and unchanged provider/per-job safeguards. Public
-admission remains three imported jobs per rolling day. Complete remaining Phase 09D
+admission is owner-approved at six imported jobs per rolling 24 hours. Complete remaining Phase 09D
 qualification and all non-evaluation submission preparation on main as one editor.
 Do not execute blind evaluation, submit to the portal or begin Level 2. Earlier budget
 and phase dispositions are dated historical records. Preserve their records and tags.

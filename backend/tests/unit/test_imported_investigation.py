@@ -1051,3 +1051,21 @@ def test_translation_audit_preserves_long_public_draft_and_valid_hashes(selected
     assert details["translated_draft"] == internal
     assert details["translated_sha256"] == digest(internal) == result["translated_sha256"]
     assert details["sha256"] == digest({k: v for k, v in details.items() if k != "sha256"})
+
+
+def test_repair_context_preserves_wrong_selections_and_only_captured_support(
+    selected_snapshot_proposal,
+):
+    from custodian.agent.imported_diagnostic import repair_context
+
+    _, calls, proposal = selected_snapshot_proposal
+    proposal.cause.predicate = "at_least"
+    proposal.root_component = "unrelated/component"
+    proposal.summary = "api_key=private-repair-fixture"
+    context = repair_context(proposal, calls)
+    assert context["previous_proposal"]["cause"]["predicate"] == "at_least"
+    assert context["previous_proposal"]["root_component"] == "unrelated/component"
+    captured = {r["ref"]: r for c in calls for r in c["response"]["records"] if "ref" in r}
+    assert all(captured[ref] == row for ref, row in context["selected_records"].items())
+    assert "private-repair-fixture" not in json.dumps(context)
+    assert "confidence" not in context["previous_proposal"]

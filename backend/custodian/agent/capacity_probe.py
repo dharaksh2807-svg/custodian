@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from custodian.agent.budget import PRODUCTION_VERIFICATION_LIMIT, Budget
+from custodian.agent.budget import Budget, production_verification_limit
 from custodian.agent.credentials import GeminiCredential, GroqCredential, selected_credential
 from custodian.agent.execution import Execution, record_quota_snapshot
 from custodian.agent.groq_provider import _error_from_response, _parse_chat_turn
@@ -175,7 +175,7 @@ def verify_gemini_capacity(settings: Settings) -> dict[str, Any]:
         ).fetchone()
     if not prior or not prior["free_tier_confirmed"]:
         return {"status": "tier_attestation_required"}
-    if probes and probes["n"] + (1 if verified else 2) > PRODUCTION_VERIFICATION_LIMIT:
+    if probes and probes["n"] + (1 if verified else 2) > production_verification_limit(settings):
         return {"status": "verification_budget_exhausted"}
     if not verified:
         GeminiLiveProvider(settings, execution).list_available_models(timeout_sec=30)

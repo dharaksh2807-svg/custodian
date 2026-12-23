@@ -14,7 +14,12 @@ from pydantic import Field, ValidationError
 
 from custodian.agent.budget import BudgetStop
 from custodian.agent.imported import SnapshotQuery, SnapshotSource
-from custodian.agent.imported_diagnostic import SnapshotProposal, model_schema, translate
+from custodian.agent.imported_diagnostic import (
+    SnapshotProposal,
+    model_schema,
+    repair_context,
+    translate,
+)
 from custodian.agent.imported_verifier import policy, verify
 from custodian.agent.loop import context_estimate
 from custodian.agent.provider import ProviderError
@@ -175,6 +180,7 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
     requested_ids: set[str] = set()
     public_summary = ""
     errors: list[dict[str, Any]] = []
+    previous_proposal: SnapshotProposal | None = None
 
     async def capture(query: SnapshotQuery) -> dict[str, Any]:
         task = asyncio.create_task(asyncio.to_thread(store.tool, identity, query))
@@ -257,6 +263,8 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                     "public_hypotheses": public_summary,
                     "repair_errors": errors,
                 }
+                if repair and previous_proposal is not None:
+                    packet["repair_context"] = repair_context(previous_proposal, calls)
                 # Gemini's qualified JSON mode carries its schema in the packet.
                 # Groq carries the identical selection schema in response_format.
                 if provider_id == "gemini":
@@ -464,6 +472,7 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                 if len(turn.text.encode()) > 24000 or turn.finish_reason.endswith("MAX_TOKENS"):
                     raise ValueError("truncated_or_oversize_proposal")
                 selected = SnapshotProposal.model_validate_json(turn.text)
+                previous_proposal = selected
                 proposal = translate(selected, calls)
                 original_sha256 = hashlib.sha256(turn.text.encode()).hexdigest()
                 translated = store.translation(
@@ -496,8 +505,22 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                 )
                 errors.append(
                     {
-                        "expected": "Select only retrieved refs of the declared type, "
-                        "or abstain with missing_evidence."
+                        "expected": {
+                            "mechanism_check_mismatch": (
+                                "Bind the captured check's exact expected/observed scalars with "
+                                "equal. Other predicates require a boolean expected=true check "
+                                "whose observed value is the evaluated relation. The cause "
+                                "must evaluate false. Recheck the selected source fact owner."
+                            ),
+                            "root_component_not_bound_to_source": (
+                                "The root component must match the selected actual fact's "
+                                "component. Its applies_to identifies the affected validator."
+                            ),
+                        }.get(
+                            str(error),
+                            "Select only retrieved refs of the declared type, "
+                            "or abstain with missing_evidence.",
+                        )
                     }
                 )
                 loop.meta.trace(identity, "imported_draft_rejected", {"errors": errors})
