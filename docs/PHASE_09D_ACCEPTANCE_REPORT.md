@@ -4,6 +4,68 @@
 
 **PARTIAL — offline implementation qualified. Genuine development and production gates remain blocked.**
 
+## Live-resumption preflight, 23 December 2026
+
+The offline source baseline is local main `5814359c640b9bb57c7d1ffdbedeeaa1127ffbdb`.
+Its completed suites were reused. This resumption consumed zero provider operations.
+
+Railway CLI authentication is restored for the original owner/workspace. The original
+project, production environment and service identities match. Deployment
+`f2a5a90e-4f39-4b48-88fb-2ec7c19379ca` remains SUCCESS, with `canRedeploy=true` and
+`canRollback=true`. Read-only runtime configuration still selects mock mode and default
+Gemini, with fallback disabled and zero active/queued investigations. Production Gemini
+and Groq default credentials match the corresponding local authorized default profiles.
+A read-only SSH probe stops because the SSH agent and `~/.ssh` contain no identity.
+An owner-supplied SSH identity is needed for production shell-based checks and operations.
+No SSH credential was created or registered in this resumption.
+
+All five configured authorized Gemini profiles have stale quota evidence. The default
+profile binds project `263363791889`, model `gemini-helium`; its model verification also
+needs refresh. Default Groq binds organization `org_01m3d4s898epes8g4hehr0vemf`, model
+`openai/gpt-oss-120b`. Its quota evidence is stale while its existing model verification
+remains valid at preflight. Three other configured Groq profiles have no registered quota
+binding. Current admitted owner-development capacity is zero for every configured profile.
+Provider switching and redundant verification were not performed. Current nonsecret quota
+attestation for the exact selected project/organization is required before dispatch.
+
+The owner approved a separate bounded qualification allowance during resumption.
+The host-only imported admission interface now accepts `owner_qualification=True` only
+with the existing enrolled `owner_development` authority. Its fixed checkpoint
+`phase-09d-live-qualification-1` permits ten investigations in aggregate across profiles
+and dates. Failed/cancelled jobs consume their slot. Idempotent replay consumes no new
+slot. Its immutable context marker separates it from public session and daily counters.
+Public API bodies expose no qualification switch. Storage, queue, request, token,
+provider authorization and three-demo-reserve guards continue to apply. No migration
+or change to existing quota accounting was required. Three targeted PostgreSQL tests pass,
+covering the ten-job boundary, idempotency, immutable scope, public limits, ordinary API
+behavior and denial to public/runtime identities. Changed-file Ruff and strict mypy pass.
+
+For Checkpoint F, ten jobs have a maximum of 80 investigation operations under the existing
+eight-operation job cap. The scripted request path suggests approximately 40 operations,
+plus any required model verification. These are planning bounds, not genuine usage.
+Production native/sample/custom qualification has a maximum of 24 job operations. A
+one-operation native run and two four-operation imported runs would consume nine, before
+model lookup or additional repair. Production currently permits nine daily operations
+outside its three protected demos. Completion may require another quota day. Fresh
+provider-wide RPM/TPM/RPD/TPD capacity must independently accommodate every dispatch.
+No new aggregate provider allowance or guarantee of same-day completion is implied.
+
+Public limits remain two jobs/session/day, three imported jobs/day globally, four
+sessions/client/day and 256 sessions/day globally. Three public jobs permit at most three
+one-run judge sessions daily. The separate future 14-case evaluation would require at
+least five rolling 24-hour admission windows, or nine for 26 cases, if it uses public
+admission. The ten-case owner qualification allowance grants no independent-evaluation
+authority. That later stage needs its own admission decision or multi-day execution.
+The 32 MiB retained-import allocation guard and 8 MiB/pending-case headroom remain.
+Actual retained growth must establish sufficiency for 14/26 cases. Eight MiB is reserved
+for pending work and is not charged permanently per completed case.
+
+Checkpoint F remains blocked by fresh quota evidence. Production shell access additionally
+requires an available SSH identity. The public default Gemini authorization boundary is
+preserved. Hosted Groq still requires a separate authorization decision. No live
+investigation, deployment, PASS tag, candidate freeze or independent evaluation occurred.
+The historical offline checkpoint details below remain preserved.
+
 Recorded 23 December 2026. The latest consolidated owner authorization is the
 implementation specification. The original standalone Phase 09D specification is
 unavailable. Its contents have not been reconstructed or invented.
@@ -180,7 +242,7 @@ Read-only Railway HTTP checks also found health/readiness passing, reconciled pr
 about 41-second freshness and 24,090,303 source-database bytes on the preserved release.
 The complete physical volume and production metadata headroom were not requalified.
 
-## External blockers and release status
+## Historical offline blockers and release status
 
 No genuine Phase 09D provider operation has been consumed. The current-day registered
 Gemini and Groq quota snapshots are stale. The accessible AI Studio project differs from

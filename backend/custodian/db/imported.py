@@ -24,6 +24,9 @@ from custodian.logging_utils import redact_text
 from custodian.monitor.service import safe_json
 from custodian.security import mask
 
+OWNER_QUALIFICATION_CHECKPOINT = "phase-09d-live-qualification-1"
+OWNER_QUALIFICATION_LIMIT = 10
+
 
 class ImportedStore:
     def __init__(self, settings: Settings):
@@ -38,11 +41,14 @@ class ImportedStore:
         *,
         kind: str,
         execution: Execution | None = None,
+        owner_qualification: bool = False,
     ) -> UUID:
         execution = execution or Execution.resolve(
             self.meta, provider_id=self.settings.default_provider
         )
         execution.authorize(self.meta)
+        if owner_qualification and execution.classification != "owner_development":
+            raise InvestigationError("owner_qualification_requires_owner_development")
         if execution.fallback_enabled or execution.provider_id == "grok":
             raise InvestigationError("imported_provider_not_qualified")
         SnapshotSource(bundle)
@@ -54,6 +60,8 @@ class ImportedStore:
             "input_sha256": input_digest,
             "imported_policy": policy(),
         }
+        if owner_qualification:
+            context["qualification_checkpoint"] = OWNER_QUALIFICATION_CHECKPOINT
         live = self.settings.provider_mode == "live"
         provider = execution.provider_id if live else "mock"
         model = (
@@ -83,19 +91,32 @@ class ImportedStore:
                 raise InvestigationError("queue_full")
             # A session grants admission to its own cases, never owner/profile authority.
             spent = conn.execute(
-                "SELECT count(*) AS n FROM app.imported_investigations "
-                "WHERE session_id=%s AND admitted_at>clock_timestamp()-interval '24 hours'",
-                (session,),
+                "SELECT count(*) AS n FROM app.imported_investigations p "
+                "JOIN app.investigations j USING(investigation_id) "
+                "WHERE p.session_id=%s AND p.admitted_at>clock_timestamp()-interval '24 hours' "
+                "AND j.context->>'qualification_checkpoint' IS DISTINCT FROM %s",
+                (session, OWNER_QUALIFICATION_CHECKPOINT),
             ).fetchone()
             assert spent is not None
-            if spent["n"] >= 2:
+            if not owner_qualification and spent["n"] >= 2:
                 raise InvestigationError("session_budget")
             admissions = conn.execute(
-                "SELECT count(*) AS daily,count(*) FILTER (WHERE j.state IN ('queued','running')) "
+                "SELECT count(*) FILTER (WHERE j.context->>'qualification_checkpoint' "
+                "IS DISTINCT FROM %s AND p.admitted_at>clock_timestamp()-interval '24 hours') "
+                "AS daily,count(*) FILTER (WHERE j.state IN ('queued','running')) "
                 "AS pending FROM app.imported_investigations p "
-                "JOIN app.investigations j USING(investigation_id) "
-                "WHERE p.admitted_at>clock_timestamp()-interval '24 hours'"
+                "JOIN app.investigations j USING(investigation_id)",
+                (OWNER_QUALIFICATION_CHECKPOINT,),
             ).fetchone()
+            if owner_qualification:
+                qualified = conn.execute(
+                    "SELECT count(*) AS n FROM app.investigations "
+                    "WHERE context->>'qualification_checkpoint'=%s",
+                    (OWNER_QUALIFICATION_CHECKPOINT,),
+                ).fetchone()
+                assert qualified is not None
+                if qualified["n"] >= OWNER_QUALIFICATION_LIMIT:
+                    raise InvestigationError("owner_qualification_budget")
             storage = conn.execute(
                 "SELECT sum(pg_total_relation_size(t::regclass)) AS bytes FROM unnest(ARRAY["
                 "'app.imported_investigations','app.imported_tool_calls','app.imported_results']) t"
@@ -103,7 +124,7 @@ class ImportedStore:
             assert admissions and storage
             caps = self.settings.provider_caps(execution.provider_id)
             daily_jobs = max(0, (caps["daily_cap"] - caps["demo_reserve"]) // 3)
-            if admissions["daily"] >= daily_jobs:
+            if not owner_qualification and admissions["daily"] >= daily_jobs:
                 raise InvestigationError("public_admission_budget")
             # Reserve space for an entire bounded case before storing its input.
             # Existing reports remain intact when admission closes.

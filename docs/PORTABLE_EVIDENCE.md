@@ -256,3 +256,16 @@ collection requirements and focused positive, missing, contradictory and unfamil
 cases. The generic fallback serves unknown classes. The core worker requires no rewrite.
 A mechanism outside the typed predicate contract needs separate verifier implementation
 and qualification. Source text, old incidents and class labels alone cannot prove it.
+
+
+### Owner-only Phase 09D qualification allowance
+
+The owner-approved resumption permits ten imported qualification investigations in total
+under the immutable `phase-09d-live-qualification-1` checkpoint. The host admission call
+uses `owner_qualification=True` and the existing enrolled `owner_development` execution.
+It runs through the same investigation worker and provider accounting. Public request
+schemas expose no qualification option. Failed and cancelled investigations consume a
+slot, while idempotent replay preserves the original admission. The public two-per-session
+and three-per-day counters exclude this owner checkpoint. Provider limits, protected
+reserves, the queue, deadlines and storage admission still apply. Fresh provider quota is
+mandatory. This allowance grants no independent blind-evaluation authority.

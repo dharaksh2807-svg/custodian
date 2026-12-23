@@ -10,6 +10,7 @@ import psycopg
 import pytest
 from custodian.agent.imported import SnapshotQuery
 from custodian.agent.provider import FunctionRequest, ProviderTurn
+from custodian.config import Settings
 from custodian.db.imported import ImportedStore
 from custodian.db.metadata import InvestigationError, Metadata
 from custodian.monitor.coordinator import run_once
@@ -20,6 +21,7 @@ from test_phase04 import Scripted
 from test_phase04 import prepared as prepared
 from test_platform import migrated as migrated
 from test_platform import sim as sim
+from test_quota_separation import quota_case as quota_case
 
 pytestmark = pytest.mark.integration
 
@@ -328,3 +330,82 @@ async def test_imported_restart_abstains_without_changing_immutable_input(prepar
             "SELECT result FROM app.imported_results WHERE investigation_id=%s", (job,)
         ).fetchone()["result"]
     assert result["root_cause"] is None and result["confidence"]["score"] == 0
+
+
+async def test_owner_qualification_is_fixed_separate_and_preserves_public_limits(
+    quota_case: Any,
+) -> None:
+    from custodian.agent.execution import Execution
+    from custodian.db.imported import OWNER_QUALIFICATION_CHECKPOINT
+
+    live_settings, _, _ = quota_case
+    settings = Settings(**(live_settings.model_dump() | {"provider_mode": "mock"}))
+    meta = Metadata(settings)
+    first = new_imported_job(settings)
+    original = meta.status(first)
+    session = UUID(original["context"]["session_id"])
+    store = ImportedStore(settings)
+    bundle = store.source(first)
+    meta.finish(first, "inconclusive", "OFFLINE admission fixture")
+    execution = Execution.resolve(meta, "owner_development")
+    for _ in range(10):
+        key = uuid4()
+        job = store.enqueue(
+            session, bundle, key, kind="custom", execution=execution, owner_qualification=True
+        )
+        assert (
+            store.enqueue(
+                session, bundle, key, kind="custom", execution=execution, owner_qualification=True
+            )
+            == job
+        )
+        row = meta.status(job)
+        assert row["execution_class"] == "owner_development"
+        assert row["context"]["qualification_checkpoint"] == OWNER_QUALIFICATION_CHECKPOINT
+        assert row["request_limit"] == 8 and row["tool_limit"] == 12
+        meta.finish(job, "inconclusive", "OFFLINE admission fixture")
+    with pytest.raises(InvestigationError, match="owner_qualification_budget"):
+        store.enqueue(
+            session, bundle, uuid4(), kind="custom", execution=execution, owner_qualification=True
+        )
+    # Owner cases neither consume nor enlarge public per-session/global admission.
+    second = store.enqueue(session, bundle, uuid4(), kind="custom")
+    meta.finish(second, "inconclusive", "OFFLINE admission fixture")
+    with pytest.raises(InvestigationError, match="session_budget"):
+        store.enqueue(session, bundle, uuid4(), kind="custom")
+    third = new_imported_job(settings)
+    meta.finish(third, "inconclusive", "OFFLINE admission fixture")
+    with pytest.raises(InvestigationError, match="public_admission_budget"):
+        new_imported_job(settings)
+    with meta.connect() as conn, pytest.raises(psycopg.Error):
+        conn.execute(
+            "UPDATE app.investigations SET context=context||%s WHERE investigation_id=%s",
+            (Jsonb({"qualification_checkpoint": OWNER_QUALIFICATION_CHECKPOINT}), first),
+        )
+    with meta.connect() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM app.provider_requests").fetchone()["n"] == 0
+
+
+async def test_owner_qualification_cannot_be_selected_by_public_or_runtime_identity(
+    prepared: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from custodian.agent.execution import Execution, OwnerDenied
+
+    settings, _ = prepared
+    job = new_imported_job(settings)
+    store = ImportedStore(settings)
+    row = Metadata(settings).status(job)
+    session = UUID(row["context"]["session_id"])
+    bundle = store.source(job)
+    with pytest.raises(InvestigationError, match="requires_owner_development"):
+        store.enqueue(session, bundle, uuid4(), kind="custom", owner_qualification=True)
+    monkeypatch.setattr("os.geteuid", lambda: 65532)
+    with pytest.raises(OwnerDenied, match="local_owner_required"):
+        store.enqueue(
+            session,
+            bundle,
+            uuid4(),
+            kind="custom",
+            owner_qualification=True,
+            execution=Execution(classification="owner_development"),
+        )
