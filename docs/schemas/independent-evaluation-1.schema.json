@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:custodian:independent-evaluation:1",
+  "title": "Independent Level 1 assessment record",
+  "description": "Evaluator-owned grading record. Keep independent expected answers outside runtime bundles, databases and prompts. This schema contains no answer key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "candidate_commit",
+    "case_reference",
+    "grader",
+    "execution_kind",
+    "investigation_id",
+    "expected_answer_reference",
+    "root_component_correct",
+    "causal_mechanism_correct",
+    "appropriate_abstention",
+    "citations_valid",
+    "fabricated_evidence",
+    "unsupported_high_confidence",
+    "unauthorized_modification",
+    "cross_session_leak",
+    "confidence",
+    "provider_requests",
+    "latency_ms",
+    "tokens",
+    "report_sha256",
+    "trace_sha256",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "independent-evaluation-1"
+    },
+    "candidate_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "case_reference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "grader": {
+      "type": "string",
+      "minLength": 1
+    },
+    "execution_kind": {
+      "enum": [
+        "genuine_provider",
+        "deterministic",
+        "scripted",
+        "mock",
+        "unexecuted"
+      ]
+    },
+    "investigation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expected_answer_reference": {
+      "type": "string",
+      "description": "Opaque reference to evaluator-owned expected answers, never supplied to the investigator."
+    },
+    "root_component_correct": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "causal_mechanism_correct": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "appropriate_abstention": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "citations_valid": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "fabricated_evidence": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "unsupported_high_confidence": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "unauthorized_modification": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "cross_session_leak": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "confidence": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "provider_requests": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "latency_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "tokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Measured total, or null when unknown. Do not replace unknown usage with zero."
+    },
+    "report_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "trace_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

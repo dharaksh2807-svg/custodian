@@ -2154,7 +2154,8 @@
                 "enum": [
                   "import",
                   "manifest",
-                  "telemetry"
+                  "telemetry",
+                  "facts"
                 ],
                 "title": "Name",
                 "type": "string"
@@ -2611,6 +2612,324 @@
           "summary": "Get Verification",
           "tags": [
             "foundation"
+          ]
+        }
+      },
+      "/api/v1/judge/import": {
+        "post": {
+          "operationId": "custom_start_api_v1_judge_import_post",
+          "responses": {
+            "202": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Custom Start Api V1 Judge Import Post",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          },
+          "summary": "Custom Start",
+          "tags": [
+            "judge workspace"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations": {
+        "get": {
+          "operationId": "history_api_v1_judge_investigations_get",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response History Api V1 Judge Investigations Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          },
+          "summary": "History",
+          "tags": [
+            "judge workspace"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{job}": {
+        "get": {
+          "operationId": "status_api_v1_judge_investigations__job__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "job",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Job",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Status Api V1 Judge Investigations  Job  Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Status",
+          "tags": [
+            "judge workspace"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{job}/cancel": {
+        "post": {
+          "operationId": "cancel_api_v1_judge_investigations__job__cancel_post",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "job",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Job",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Cancel Api V1 Judge Investigations  Job  Cancel Post",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Cancel",
+          "tags": [
+            "judge workspace"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{job}/report.txt": {
+        "get": {
+          "operationId": "readable_api_v1_judge_investigations__job__report_txt_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "job",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Job",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Readable",
+          "tags": [
+            "judge workspace"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{job}/trace": {
+        "get": {
+          "operationId": "trace_api_v1_judge_investigations__job__trace_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "job",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Job",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Trace Api V1 Judge Investigations  Job  Trace Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Trace",
+          "tags": [
+            "judge workspace"
+          ]
+        }
+      },
+      "/api/v1/judge/samples/{name}": {
+        "post": {
+          "operationId": "sample_start_api_v1_judge_samples__name__post",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "name",
+              "required": true,
+              "schema": {
+                "enum": [
+                  "sample-01",
+                  "sample-02"
+                ],
+                "title": "Name",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "202": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Sample Start Api V1 Judge Samples  Name  Post",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Sample Start",
+          "tags": [
+            "judge workspace"
+          ]
+        }
+      },
+      "/api/v1/judge/validate": {
+        "post": {
+          "operationId": "validate_api_v1_judge_validate_post",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Validate Api V1 Judge Validate Post",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          },
+          "summary": "Validate",
+          "tags": [
+            "judge workspace"
+          ]
+        }
+      },
+      "/api/v1/judge/workspace": {
+        "get": {
+          "operationId": "workspace_api_v1_judge_workspace_get",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": true,
+                    "title": "Response Workspace Api V1 Judge Workspace Get",
+                    "type": "object"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          },
+          "summary": "Workspace",
+          "tags": [
+            "judge workspace"
           ]
         }
       },

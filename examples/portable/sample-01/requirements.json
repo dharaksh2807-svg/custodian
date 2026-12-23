@@ -1,0 +1,35 @@
+{
+  "schema_version": "portable-facts-1",
+  "facts": [
+    {
+      "id": "f1",
+      "component": "warehouse/loader",
+      "execution_id": "r1",
+      "check_id": "c1",
+      "attribute": "replica_quorum",
+      "role": "required",
+      "value": 3,
+      "effective_at": "2026-12-22T07:30:00Z"
+    },
+    {
+      "id": "f2",
+      "component": "warehouse/loader",
+      "execution_id": "r2",
+      "check_id": "c2",
+      "attribute": "replica_quorum",
+      "role": "required",
+      "value": 3,
+      "effective_at": "2026-12-22T07:59:00Z"
+    },
+    {
+      "id": "f3",
+      "component": "warehouse/loader",
+      "execution_id": "r2",
+      "check_id": "c3",
+      "attribute": "service_reachable",
+      "role": "required",
+      "value": true,
+      "effective_at": "2026-12-22T07:59:00Z"
+    }
+  ]
+}

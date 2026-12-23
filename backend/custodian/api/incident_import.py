@@ -8,12 +8,15 @@ import json
 import re
 import tempfile
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from custodian.agent.imported_facts import Facts
 from custodian.config import Settings, get_settings
 from custodian.db.metadata import Metadata
 from custodian.portable import MAX_BUNDLE, MAX_FILE, Bundle
@@ -50,6 +53,44 @@ def authorize(request: Request, settings: Settings) -> None:
         raise HTTPException(403, "Use the same-origin dashboard for incident import.")
 
 
+@contextmanager
+def staged_envelope(envelope: ImportEnvelope) -> Iterator[Path]:
+    with tempfile.TemporaryDirectory(prefix="custodian-import-") as directory:
+        root = Path(directory)
+        if set(envelope.files) != {f.path for f in envelope.manifest.files}:
+            raise ValueError("Evidence files must exactly match manifest.files paths.")
+        size = 0
+        for name, content in envelope.files.items():
+            if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_./-]{0,239}", name):
+                raise ValueError(
+                    "Use relative snapshot file names without URLs or special characters."
+                )
+            if any(part in ("", ".", "..") or part.startswith(".") for part in name.split("/")):
+                raise ValueError("Traversal and hidden path components are forbidden.")
+            if name == "bundle.json":
+                raise ValueError("bundle.json is reserved for the manifest.")
+            if Path(name).suffix.lower() not in {".json", ".txt", ".log", ".md"}:
+                raise ValueError("Evidence files must use .json, .txt, .log or .md snapshot names.")
+            data = content.encode("utf-8")
+            size += len(data)
+            if len(data) > MAX_FILE or size > MAX_BUNDLE or b"\x00" in data:
+                raise ValueError(
+                    "Evidence exceeds size limits or contains binary data. "
+                    "Use at most 64 KiB per file and 1 MiB total."
+                )
+            # Validate depth before writing any untrusted content to temporary storage.
+            try:
+                structured = json.loads(content)
+            except json.JSONDecodeError:
+                structured = content
+            mask(structured)
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content, encoding="utf-8")
+        (root / "bundle.json").write_text(envelope.manifest.model_dump_json())
+        yield root
+
+
 def execute(envelope: ImportEnvelope, settings: Settings, save: bool) -> dict[str, Any]:
     if not SLOT.acquire(blocking=False):
         raise HTTPException(409, "Another import is running. Retry after it completes.")
@@ -57,43 +98,7 @@ def execute(envelope: ImportEnvelope, settings: Settings, save: bool) -> dict[st
         with Metadata(settings).runner_lock() as acquired:
             if not acquired:
                 raise HTTPException(409, "Investigation runner busy. Retry after it completes.")
-            with tempfile.TemporaryDirectory(prefix="custodian-import-") as directory:
-                root = Path(directory)
-                if set(envelope.files) != {f.path for f in envelope.manifest.files}:
-                    raise ValueError("Evidence files must exactly match manifest.files paths.")
-                size = 0
-                for name, content in envelope.files.items():
-                    if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_./-]{0,239}", name):
-                        raise ValueError(
-                            "Use relative snapshot file names without URLs or special characters."
-                        )
-                    if any(
-                        part in ("", ".", "..") or part.startswith(".") for part in name.split("/")
-                    ):
-                        raise ValueError("Traversal and hidden path components are forbidden.")
-                    if name == "bundle.json":
-                        raise ValueError("bundle.json is reserved for the manifest.")
-                    if Path(name).suffix.lower() not in {".json", ".txt", ".log", ".md"}:
-                        raise ValueError(
-                            "Evidence files must use .json, .txt, .log or .md snapshot names."
-                        )
-                    data = content.encode("utf-8")
-                    size += len(data)
-                    if len(data) > MAX_FILE or size > MAX_BUNDLE or b"\x00" in data:
-                        raise ValueError(
-                            "Evidence exceeds size limits or contains binary data. "
-                            "Use at most 64 KiB per file and 1 MiB total."
-                        )
-                    # Validate depth before writing any untrusted content to temporary storage.
-                    try:
-                        structured = json.loads(content)
-                    except json.JSONDecodeError:
-                        structured = content
-                    mask(structured)
-                    target = root / name
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_text(content, encoding="utf-8")
-                (root / "bundle.json").write_text(envelope.manifest.model_dump_json())
+            with staged_envelope(envelope) as root:
                 result = investigate_bundle(root, "bundle.json", timeout_seconds=10)
                 return persist(result, settings) if save else result
     except (ValueError, RecursionError, OSError) as error:
@@ -146,7 +151,9 @@ def sample(name: Literal["warehouse-quorum", "unfamiliar-cache"]) -> dict[str, A
 
 
 @router.get("/schema/{name}")
-def schema(name: Literal["import", "manifest", "telemetry"]) -> dict[str, Any]:
+def schema(name: Literal["import", "manifest", "telemetry", "facts"]) -> dict[str, Any]:
     if name == "import":
         return ImportEnvelope.model_json_schema()
+    if name == "facts":
+        return Facts.model_json_schema()
     return Bundle.model_json_schema() if name == "manifest" else Telemetry.model_json_schema()

@@ -1,0 +1,118 @@
+{
+  "schema_version": "portable-telemetry-1",
+  "checks": [
+    {
+      "id": "c1",
+      "component": "warehouse/loader",
+      "execution_id": "r1",
+      "kind": "configuration",
+      "expected": 3,
+      "observed": 3,
+      "effective_at": "2026-12-22T07:30:00Z",
+      "inspected": 43,
+      "failed": 0,
+      "observer": "validator"
+    },
+    {
+      "id": "c2",
+      "component": "warehouse/loader",
+      "execution_id": "r2",
+      "kind": "configuration",
+      "expected": 3,
+      "observed": 1,
+      "effective_at": "2026-12-22T07:59:00Z",
+      "inspected": 43,
+      "failed": 43,
+      "observer": "validator"
+    },
+    {
+      "id": "c3",
+      "component": "warehouse/loader",
+      "execution_id": "r2",
+      "kind": "availability",
+      "expected": true,
+      "observed": true,
+      "effective_at": "2026-12-22T07:59:00Z",
+      "inspected": 43,
+      "failed": 0,
+      "observer": "validator"
+    }
+  ],
+  "executions": [
+    {
+      "id": "r1",
+      "component": "warehouse/loader",
+      "start": "2026-12-22T07:40:00Z",
+      "end": "2026-12-22T07:50:00Z",
+      "input": 43,
+      "output": 43,
+      "rejected": 0,
+      "state": "succeeded",
+      "check_ids": [
+        "c1"
+      ],
+      "observer": "executor",
+      "blocked_by": null
+    },
+    {
+      "id": "r2",
+      "component": "warehouse/loader",
+      "start": "2026-12-22T08:00:00Z",
+      "end": "2026-12-22T08:01:00Z",
+      "input": 43,
+      "output": 0,
+      "rejected": 43,
+      "state": "failed",
+      "check_ids": [
+        "c2",
+        "c3"
+      ],
+      "observer": "executor",
+      "blocked_by": null
+    },
+    {
+      "id": "r3",
+      "component": "analytics/orders",
+      "start": "2026-12-22T08:01:00Z",
+      "end": "2026-12-22T08:02:00Z",
+      "input": 43,
+      "output": 0,
+      "rejected": 43,
+      "state": "failed",
+      "check_ids": [],
+      "observer": "executor",
+      "blocked_by": "r2"
+    },
+    {
+      "id": "r4",
+      "component": "billing/loader",
+      "start": "2026-12-22T08:00:00Z",
+      "end": "2026-12-22T08:01:00Z",
+      "input": 43,
+      "output": 43,
+      "rejected": 0,
+      "state": "succeeded",
+      "check_ids": [],
+      "observer": "executor",
+      "blocked_by": null
+    }
+  ],
+  "dependencies": [
+    {
+      "upstream": "warehouse/loader",
+      "downstream": "analytics/orders",
+      "valid_from": "2026-12-22T00:00:00Z",
+      "valid_to": null
+    }
+  ],
+  "policies": [
+    {
+      "component": "warehouse/loader",
+      "owner": "data-operations",
+      "business_service": "Order analytics",
+      "minimum_window_output": 43,
+      "valid_from": "2026-12-22T00:00:00Z",
+      "valid_to": null
+    }
+  ]
+}

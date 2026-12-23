@@ -1,0 +1,8 @@
+{
+  "past_incidents": [
+    {
+      "reference": "synthetic-prior-context",
+      "summary": "A previous batch was delayed. Its outcome does not establish the cause of this incident."
+    }
+  ]
+}

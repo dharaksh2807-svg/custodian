@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { API_BASE } from "../../api/client";
 import { Button, Notice, Panel, Tag } from "../../components/ui/primitives";
-import { PortableCases } from "./PortableCases";
 
 type Envelope = {
   schema_version: string;
@@ -12,28 +11,57 @@ type Envelope = {
   };
   files: Record<string, string>;
 };
-type Assessment = {
-  case_id: string;
-  outcome: string;
-  root_cause: { component: string; check_kind: string } | null;
-  confidence: {
-    selection: string;
-    candidates: {
-      score: number;
-      contributions: unknown;
-      blocking_gates: string[];
-    }[];
-  };
-  claims: unknown[];
-  missing_evidence: string[];
-  evidence: { observations: unknown[] };
-  impact: unknown;
-  hypotheses: unknown[];
-  limitations: string[];
-  trace: unknown[];
+type Workspace = {
+  samples: { id: string; description: string }[];
+  provider_mode: string;
 };
-function download(name: string, content: string, type = "application/json") {
-  const url = URL.createObjectURL(new Blob([content], { type }));
+type Investigation = {
+  investigation: {
+    investigation_id: string;
+    state: string;
+    request_count: number;
+    tool_count: number;
+    wall_ms: number | null;
+    model_id: string;
+  };
+  report: {
+    outcome: string;
+    root_cause: {
+      component: string;
+      check_kind: string;
+      expected?: unknown;
+      observed?: unknown;
+    } | null;
+    confidence: { score: number };
+    missing_evidence: string[];
+    claims: unknown[];
+    impact: unknown;
+    alternatives?: unknown;
+    limitations?: string[];
+  } | null;
+  trace: unknown[];
+  tools: unknown[];
+  provider: unknown[];
+  model_outputs: unknown[];
+};
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE}/judge${path}`, {
+    ...init,
+    credentials: "same-origin",
+  });
+  const value = await response.json();
+  if (!response.ok)
+    throw Error(
+      value.error?.message ??
+        value.detail ??
+        `Request unavailable (HTTP ${response.status})`,
+    );
+  return value as T;
+}
+function download(name: string, content: unknown) {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(content, null, 2)], { type: "application/json" }),
+  );
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = name;
@@ -41,33 +69,79 @@ function download(name: string, content: string, type = "application/json") {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function ImportIncident() {
+  const [custom, setCustom] = useState(false);
+  const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [input, setInput] = useState("");
   const [capability, setCapability] = useState("");
   const [preview, setPreview] = useState<Envelope | null>(null);
-  const [result, setResult] = useState<Assessment | null>(null);
+  const [result, setResult] = useState<Investigation | null>(null);
+  const [job, setJob] = useState("");
+  const [history, setHistory] = useState<
+    { investigation_id: string; state: string }[]
+  >([]);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const [historyKey, setHistoryKey] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    request<Workspace>("/workspace", { signal: controller.signal })
+      .then(setWorkspace)
+      .catch((e: Error) => {
+        if (!controller.signal.aborted) setError(e.message);
+      });
+    return () => controller.abort();
+  }, []);
+  useEffect(() => {
+    if (!workspace) return;
+    const controller = new AbortController();
+    request<{ items: typeof history }>("/investigations", {
+      signal: controller.signal,
+    })
+      .then((v) => setHistory(v.items))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [workspace, job, result?.investigation.state]);
+  useEffect(() => {
+    if (!job) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      try {
+        const value = await request<Investigation>(`/investigations/${job}`, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        setResult(value);
+        const active = ["queued", "running"].includes(
+          value.investigation.state,
+        );
+        setBusy(active);
+        setStatus(
+          active
+            ? `Investigation ${value.investigation.state} · ${value.investigation.tool_count} tools · ${value.investigation.request_count} provider operations`
+            : `Investigation ${value.investigation.state}`,
+        );
+        if (active) timer = setTimeout(() => void poll(), 2000);
+      } catch (e) {
+        if (!controller.signal.aborted) {
+          setError(
+            e instanceof Error ? e.message : "Investigation status unavailable",
+          );
+          setBusy(false);
+        }
+      }
+    }
+    void poll();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [job]);
   function edit(value: string) {
     setStatus("");
     setInput(value);
     setPreview(null);
-    setResult(null);
     setError("");
-  }
-  async function sample(name: string) {
-    try {
-      const response = await fetch(`${API_BASE}/import/sample/${name}`);
-      if (!response.ok) throw Error("Sample unavailable");
-      const value = (await response.json()) as Envelope;
-      edit(JSON.stringify(value, null, 2));
-      setPreview(value);
-    } catch {
-      setError(
-        "Sample unavailable. Retry or use the repository example files.",
-      );
-    }
   }
   async function upload(files: FileList | File[]) {
     try {
@@ -109,198 +183,204 @@ export function ImportIncident() {
       setError(e instanceof Error ? e.message : "Invalid upload");
     }
   }
-  async function investigate(save: boolean) {
+  async function start(sampleId?: string, validateOnly = false) {
     setError("");
-    setResult(null);
+    setBusy(true);
     try {
-      if (!capability)
-        throw Error(
-          "Enter the dedicated import capability. The owner provisions it with scripts/authorize_import.py.",
-        );
-      if (new TextEncoder().encode(input).length > 7 * 1024 * 1024)
-        throw Error("Import exceeds the 7 MiB transport limit.");
-      const parsed = JSON.parse(input) as Envelope;
-      if (
-        !parsed.manifest ||
-        !parsed.files ||
-        parsed.schema_version !== "custodian-import-1"
-      )
-        throw Error(
-          "Supply a custodian-import-1 envelope with manifest and files. A manifest alone contains no evidence.",
-        );
-      setBusy(true);
-      setStatus(
-        save
-          ? "Validating hashes, collecting snapshots and verifying causal evidence…"
-          : "Validating schema, hashes and evidence bindings…",
-      );
-      const response = await fetch(
-        `${API_BASE}/import/investigate?save=${save}`,
-        {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      let payload: unknown = { idempotency_key: crypto.randomUUID() };
+      let path = `/samples/${sampleId}`;
+      if (!sampleId) {
+        if (!capability)
+          throw Error("Enter the dedicated import access token.");
+        if (new TextEncoder().encode(input).length > 7 * 1024 * 1024)
+          throw Error("Import exceeds the 7 MiB transport limit.");
+        const incident = JSON.parse(input) as Envelope;
+        if (
+          incident.schema_version !== "custodian-import-1" ||
+          !incident.manifest ||
+          !incident.files
+        )
+          throw Error(
+            "Supply a custodian-import-1 envelope with manifest and files.",
+          );
+        headers["X-Import-Token"] = capability;
+        payload = validateOnly
+          ? incident
+          : { idempotency_key: crypto.randomUUID(), incident };
+        path = validateOnly ? "/validate" : "/import";
+        setPreview(incident);
+      }
+      if (validateOnly) {
+        await request(path, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Import-Token": capability,
-          },
-          body: input,
-        },
-      );
-      const value = await response.json();
-      if (!response.ok)
-        throw Error(
-          typeof value.detail === "string"
-            ? value.detail
-            : "Import failed. Check the schema and required evidence files.",
+          headers,
+          body: JSON.stringify(payload),
+        });
+        setStatus(
+          "Schema, hashes and snapshot structure validated. Zero provider operations.",
         );
-      setPreview(parsed);
-      setResult(value as Assessment);
-      setStatus(
-        save
-          ? "Investigation completed and appended to history."
-          : "Validation completed. Preview result has not been saved.",
-      );
-      if (save) setHistoryKey((k) => k + 1);
+        setBusy(false);
+      } else {
+        const admitted = await request<{ investigation_id: string }>(path, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload),
+        });
+        setResult(null);
+        setJob(admitted.investigation_id);
+        setStatus("Investigation queued");
+      }
     } catch (e) {
-      setError(
-        e instanceof SyntaxError
-          ? "Malformed JSON. Check quoting, commas and braces."
-          : e instanceof Error
-            ? e.message
-            : "Import unavailable",
-      );
-      setStatus("");
-    } finally {
+      setError(e instanceof Error ? e.message : "Investigation unavailable");
       setBusy(false);
     }
   }
-  const score = result?.confidence.candidates[0]?.score ?? 0;
+  async function cancel() {
+    try {
+      await request(`/investigations/${job}/cancel`, { method: "POST" });
+      setStatus("Cancellation requested");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Cancellation unavailable");
+    }
+  }
   return (
     <section className="space-y-5 min-w-0">
       <header>
         <p className="text-xs text-[#576675]">
-          External snapshots · read-only analysis
+          External snapshots · read-only investigation
         </p>
-        <h1 className="text-2xl font-semibold">Import Incident</h1>
+        <h1 className="text-2xl font-semibold">Investigate an incident</h1>
         <div className="mt-2">
-          <Tag>Deterministic Evidence Verification</Tag>
+          <Tag>Autonomous AI · independent host verification</Tag>
         </div>
         <p className="mt-2 text-sm text-[#576675]">
-          Supply an approved snapshot bundle. The existing host verifier checks
-          evidence and abstains when support is insufficient. Zero provider
-          requests.
+          Start a new provider-backed investigation. Evidence provenance, causal
+          support and confidence are checked by the host. Sessions retain access
+          for 24 hours.
         </p>
       </header>
       <Panel className="p-5 space-y-4">
-        <div className="flex flex-wrap gap-3">
-          <Button
-            disabled={busy}
-            onClick={() => void sample("warehouse-quorum")}
-          >
-            Load sample incident
-          </Button>
-          <Button
-            disabled={busy}
-            onClick={() => void sample("unfamiliar-cache")}
-          >
-            Load unfamiliar cache
-          </Button>
-          <a
-            className="text-sm text-[#0F6A6E] underline"
-            href={`${API_BASE}/import/sample/warehouse-quorum`}
-            download="warehouse-quorum.import.json"
-          >
-            Download sample bundle
-          </a>
-          <a
-            className="text-sm text-[#0F6A6E] underline"
-            href={`${API_BASE}/import/schema/import`}
-            download="import.schema.json"
-          >
-            Download schema
-          </a>
-          <a
-            className="text-sm text-[#0F6A6E] underline"
-            href={`${API_BASE}/import/schema/telemetry`}
-            download="telemetry.schema.json"
-          >
-            Telemetry schema
-          </a>
-        </div>
-        <div
-          className="rounded-lg border border-dashed border-[#AEBCC5] p-6 text-sm"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            if (!busy) void upload(e.dataTransfer.files);
-          }}
-        >
-          <p>
-            Drop import JSON here, or select bundle.json together with all
-            evidence files.
-          </p>
-          <label className="mt-3 inline-block text-[#0F6A6E] font-medium">
-            Browse files
-            <input
-              disabled={busy}
-              className="block mt-2 max-w-full text-xs"
-              type="file"
-              multiple
-              onChange={(e) => {
-                if (e.target.files) void upload(e.target.files);
-                e.target.value = "";
-              }}
-            />
-          </label>
-        </div>
-        <label className="block text-sm font-medium">
-          Paste JSON
-          <textarea
-            aria-label="Paste JSON"
-            disabled={busy}
-            className="mt-2 w-full rounded-md border border-[#DDE3EA] p-3 font-mono text-xs"
-            rows={10}
-            value={input}
-            onChange={(e) => edit(e.target.value)}
-            placeholder='{"schema_version":"custodian-import-1","manifest":{…},"files":{"telemetry.json":"…"}}'
-          />
-        </label>
-        <label className="block text-sm font-medium">
-          Import capability
+        <label className="flex items-center gap-2 text-sm font-medium">
           <input
-            aria-label="Import capability"
-            type="password"
-            autoComplete="off"
-            className="mt-2 block w-full rounded-md border border-[#DDE3EA] p-2"
-            value={capability}
+            type="checkbox"
+            checked={custom}
+            disabled={busy}
             onChange={(e) => {
-              setCapability(e.target.value);
+              setCustom(e.target.checked);
               setError("");
             }}
           />
+          Use custom incident data
         </label>
-        <p className="text-xs text-[#576675]">
-          Dedicated import-only authorization. Kept in this screen's memory.
-          Never enter provider keys or owner credentials.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Button
-            disabled={busy || !input}
-            onClick={() => void investigate(false)}
-          >
-            Validate & Preview
-          </Button>
-          <Button
-            variant="primary"
-            disabled={busy || !input}
-            onClick={() => void investigate(true)}
-          >
-            Validate & Investigate
-          </Button>
-        </div>
+        {!custom ? (
+          <div className="space-y-3">
+            <p className="text-sm">
+              Choose a sample. The server supplies the evidence and authorized
+              provider access.
+            </p>
+            {workspace?.samples.map((s) => (
+              <Button
+                key={s.id}
+                disabled={busy}
+                onClick={() => void start(s.id)}
+              >
+                {s.description}
+              </Button>
+            ))}
+            {workspace && workspace.provider_mode !== "live" && (
+              <Notice tone="warn">
+                Live provider execution is currently unavailable on this server.
+              </Notice>
+            )}
+          </div>
+        ) : (
+          <>
+            <a
+              className="text-sm underline"
+              href={`${API_BASE}/import/schema/import`}
+              download="import.schema.json"
+            >
+              Supported import schema
+            </a>
+            <div
+              className="rounded-lg border border-dashed border-[#AEBCC5] p-6 text-sm"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (!busy) void upload(e.dataTransfer.files);
+              }}
+            >
+              <p>
+                Drop an import JSON, or bundle.json together with its evidence
+                files.
+              </p>
+              <label>
+                Browse files
+                <input
+                  disabled={busy}
+                  className="block mt-2 max-w-full text-xs"
+                  type="file"
+                  multiple
+                  onChange={(e) => {
+                    if (e.target.files) void upload(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
+            <label className="block text-sm font-medium">
+              Paste JSON
+              <textarea
+                aria-label="Paste JSON"
+                disabled={busy}
+                className="mt-2 w-full rounded-md border border-[#DDE3EA] p-3 font-mono text-xs"
+                rows={10}
+                value={input}
+                onChange={(e) => edit(e.target.value)}
+              />
+            </label>
+            <label className="block text-sm font-medium">
+              Import access token
+              <input
+                aria-label="Import access token"
+                type="password"
+                autoComplete="off"
+                className="mt-2 block w-full rounded-md border border-[#DDE3EA] p-2"
+                value={capability}
+                onChange={(e) => setCapability(e.target.value)}
+              />
+            </label>
+            <p className="text-xs text-[#576675]">
+              Dedicated import-only authorization, held in this screen’s memory.
+              Keep provider keys and owner credentials private.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                disabled={busy || !input || !workspace}
+                onClick={() => void start(undefined, true)}
+              >
+                Validate evidence
+              </Button>
+              <Button
+                variant="primary"
+                disabled={busy || !input || !workspace}
+                onClick={() => void start()}
+              >
+                Start AI investigation
+              </Button>
+            </div>
+          </>
+        )}
         {status && (
           <p role="status" className="text-sm">
             {status}
           </p>
+        )}
+        {busy && job && (
+          <Button onClick={() => void cancel()}>Cancel investigation</Button>
         )}
         {error && (
           <Notice tone="error" role="alert">
@@ -308,17 +388,16 @@ export function ImportIncident() {
           </Notice>
         )}
       </Panel>
-      {preview && (
+      {custom && preview && (
         <Panel className="p-5 space-y-2">
           <h2 className="font-semibold">Incident and evidence preview</h2>
           <p className="text-sm break-words">{preview.manifest.signal}</p>
           <p className="text-xs">
-            Supplied provenance · {preview.manifest.provenance} · Original
-            hashes checked before masking
+            Supplied provenance · {preview.manifest.provenance}
           </p>
-          <ul className="text-sm">
+          <ul>
             {preview.manifest.files.map((f) => (
-              <li className="break-all" key={f.path}>
+              <li className="text-sm break-all" key={f.path}>
                 {f.path} · {f.kind}
               </li>
             ))}
@@ -328,39 +407,51 @@ export function ImportIncident() {
       {result && (
         <Panel className="p-5 space-y-4">
           <h2 className="text-lg font-semibold">
-            {result.outcome === "diagnosed"
-              ? "Verified bound precondition failure"
-              : "Inconclusive — no verified root cause"}
+            {result.report?.outcome === "diagnosed"
+              ? "Evidence-verified diagnosis"
+              : result.report
+                ? result.report.outcome === "dismissed"
+                  ? "No incident in the verified captured scope"
+                  : "Inconclusive investigation"
+                : "Investigation in progress"}
           </h2>
           <p className="text-sm">
-            {result.root_cause
-              ? `${result.root_cause.component} · ${result.root_cause.check_kind}`
-              : "Evidence does not support a selected cause."}
+            {result.report?.root_cause
+              ? `${result.report.root_cause.component} · ${result.report.root_cause.check_kind}`
+              : "A diagnosis requires sufficient independently verified causal evidence."}
           </p>
-          <p className="font-medium">
-            Host confidence {score}/100 · evidence-strength heuristic
+          {result.report?.root_cause && (
+            <p className="text-sm">
+              Expected {JSON.stringify(result.report.root_cause.expected)} ·
+              observed {JSON.stringify(result.report.root_cause.observed)}
+            </p>
+          )}
+          {result.report && (
+            <p className="font-medium">
+              Host confidence {result.report.confidence.score}/100 ·
+              uncalibrated evidence-strength heuristic
+            </p>
+          )}
+          <p className="text-xs">
+            {result.investigation.model_id} · {result.investigation.tool_count}{" "}
+            tools · {result.investigation.request_count} provider operations ·{" "}
+            {result.investigation.wall_ms === null
+              ? "Running"
+              : `${result.investigation.wall_ms} ms`}
           </p>
-          <p className="text-sm">
-            {result.confidence.selection}. Mechanism, temporal ordering,
-            dependencies, controls and rivals govern selection.
-          </p>
-          {result.missing_evidence.length > 0 && (
+          {!!result.report?.missing_evidence.length && (
             <Notice tone="warn">
-              Missing evidence · {result.missing_evidence.join(", ")}
+              Missing evidence · {result.report.missing_evidence.join(", ")}
             </Notice>
           )}
           {(
             [
-              ["Supporting evidence and claim operands", result.claims],
-              [
-                "Confidence explanation, contradictions and gates",
-                result.confidence,
-              ],
-              ["Affected components and impact", result.impact],
-              ["Hypotheses", result.hypotheses],
-              ["Captured evidence and provenance", result.evidence],
-              ["Trace", result.trace],
-              ["Limitations", result.limitations],
+              ["Verified claims and causal operands", result.report?.claims],
+              ["Impact and first observed failure", result.report?.impact],
+              ["Confidence and alternatives", result.report],
+              ["Retrieved evidence and provenance", result.tools],
+              ["Public investigation trace", result.trace],
+              ["Actual provider usage", result.provider],
             ] as [string, unknown][]
           ).map(([label, value]) => (
             <details key={label}>
@@ -373,34 +464,24 @@ export function ImportIncident() {
             </details>
           ))}
           <nav className="flex flex-wrap gap-3">
-            <Button
-              onClick={() =>
-                download(
-                  "incident-report.json",
-                  JSON.stringify(result, null, 2),
-                )
-              }
-            >
+            <Button onClick={() => download("incident-report.json", result)}>
               Download JSON
             </Button>
-            <Button
-              onClick={() =>
-                download(
-                  "incident-report.txt",
-                  "CUSTODIAN — Deterministic Evidence Verification\n\n" +
-                    JSON.stringify(result, null, 2),
-                  "text/plain",
-                )
-              }
+            <a
+              className="text-sm underline"
+              href={`${API_BASE}/judge/investigations/${job}/report.txt`}
+              target="_blank"
+              rel="noreferrer"
             >
               Readable report
-            </Button>
+            </a>
             <Button
               onClick={() =>
-                download(
-                  "incident-trace.json",
-                  JSON.stringify(result.trace, null, 2),
-                )
+                download("incident-trace.json", {
+                  trace: result.trace,
+                  tools: result.tools,
+                  provider: result.provider,
+                })
               }
             >
               Download trace
@@ -408,10 +489,18 @@ export function ImportIncident() {
           </nav>
         </Panel>
       )}
-      <div>
-        <h2 className="mb-3 font-semibold">Imported incident history</h2>
-        <PortableCases key={historyKey} />
-      </div>
+      <Panel className="p-5 space-y-3">
+        <h2 className="font-semibold">This session’s investigations</h2>
+        {history.map((h) => (
+          <Button
+            key={h.investigation_id}
+            disabled={busy}
+            onClick={() => setJob(h.investigation_id)}
+          >
+            {h.investigation_id.slice(0, 8)} · {h.state}
+          </Button>
+        ))}
+      </Panel>
     </section>
   );
 }

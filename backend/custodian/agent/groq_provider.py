@@ -407,11 +407,13 @@ def build_groq_request_body(
     output_tokens: int,
     reasoning_effort: str,
     response_format: str = "json_object",
+    tool_declarations: list[dict[str, Any]] | None = None,
+    response_schema: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Serialize one Groq OpenAI-compatible Chat Completions request body."""
     messages = _flatten_messages(contents, system)
     supplied_schema = None
-    if final and response_format == "json_schema":
+    if final and (response_format == "json_schema" or response_schema is not None):
         try:
             supplied_schema = json.loads(messages[-1]["content"])["output_contract"]["schema"]
         except (ValueError, KeyError, TypeError):
@@ -455,9 +457,32 @@ def build_groq_request_body(
         else:
             body["response_format"] = {"type": "json_object"}
     else:
-        body["tools"] = groq_tools_payload()
+        body["tools"] = (
+            groq_tools_payload()
+            if tool_declarations is None
+            else [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": declaration["name"],
+                        "description": declaration["description"],
+                        "parameters": declaration["parameters"],
+                    },
+                }
+                for declaration in tool_declarations
+            ]
+        )
         body["tool_choice"] = "auto"
         body["parallel_tool_calls"] = model_id not in GROQ_MODELS_NO_PARALLEL_TOOLS
+    if final and response_schema is not None:
+        body["response_format"] = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "custodian_imported",
+                "strict": True,
+                "schema": _strict_schema_node(response_schema),
+            },
+        }
     return body
 
 
@@ -666,6 +691,8 @@ class GroqInvestigationProvider:
     mode = "live"
     provider_id: Literal["groq"] = "groq"
     diagnostic_contract = True
+    tool_declarations: list[dict[str, Any]] | None = None
+    response_schema: dict[str, Any] | None = None
 
     def __init__(
         self,
@@ -710,6 +737,8 @@ class GroqInvestigationProvider:
             output_tokens=output_tokens,
             reasoning_effort=self.settings.groq_reasoning_effort,
             response_format=self.settings.groq_response_format,
+            tool_declarations=self.tool_declarations,
+            response_schema=self.response_schema,
         )
 
     def estimate_tokens(

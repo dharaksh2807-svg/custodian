@@ -1,0 +1,1 @@
+Synthetic read-only repository snapshot. The executor validates the configured quorum before admitting a batch. Source text alone does not prove execution behavior.

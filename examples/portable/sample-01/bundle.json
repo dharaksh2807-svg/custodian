@@ -1,0 +1,51 @@
+{
+  "schema_version": "custodian-bundle-1",
+  "provenance": "synthetic",
+  "cutoff_at": "2026-12-22T08:03:00Z",
+  "failure_class": "generic",
+  "signal": "Recent processing windows produced no downstream output",
+  "files": [
+    {
+      "path": "records.json",
+      "kind": "telemetry",
+      "sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "settings.json",
+      "kind": "configuration",
+      "sha256": "dc2aeafb83b1b38dac63dc9d4bc0972f0f3b32054059cb3b393b44c53da09491",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "logs.json",
+      "kind": "logs",
+      "sha256": "b42b464286a5dc67faa38ba980bc32071501611ff4c8eaf2773afc02777a3b15",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "repository.txt",
+      "kind": "repository",
+      "sha256": "2ad0b8a02e8c4cb13a483f80120d8b782c5a48b186425b653e43c11b6b2fce84",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "history.json",
+      "kind": "history",
+      "sha256": "25bf86ae302ed6349b575e2ea4fa86a9f12685f175b74affb1428e09fc3983ee",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "requirements.json",
+      "kind": "configuration",
+      "sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+      "observed_at": "2026-12-22T08:02:00Z"
+    },
+    {
+      "path": "observations.json",
+      "kind": "telemetry",
+      "sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+      "observed_at": "2026-12-22T08:02:00Z"
+    }
+  ]
+}

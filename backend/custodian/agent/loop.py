@@ -399,6 +399,11 @@ class InvestigationLoop:
                 await self.guarded(asyncio.sleep(delay), job, deadline)
 
     async def run(self, job: dict[str, Any]) -> None:
+        if job["context"].get("origin") == "imported_snapshot":
+            from custodian.agent.imported_runtime import run_imported
+
+            await run_imported(self, job)
+            return
         identity = UUID(str(job["investigation_id"]))
         provider_timeout = min(
             self.settings.provider_request_timeout_sec,

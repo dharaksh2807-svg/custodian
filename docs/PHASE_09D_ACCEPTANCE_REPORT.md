@@ -1,0 +1,225 @@
+# Phase 09D technical acceptance
+
+## Disposition
+
+**PARTIAL — offline implementation qualified. Genuine development and production gates remain blocked.**
+
+Recorded 23 December 2026. The latest consolidated owner authorization is the
+implementation specification. The original standalone Phase 09D specification is
+unavailable. Its contents have not been reconstructed or invented.
+
+The baseline is main `ad616325e9eddadcdca1c0f6402991eaf6828613`, matching origin/main.
+Exact-commit baseline CI `51308687148` passed. The candidate is the local commit
+containing this report. Its push, exact-commit CI and production deployment remain gated.
+The preserved Railway release is `1e2a754a92afed610c7035b7da7580cdc806ec33`, deployment
+`f2a5a90e-4f39-4b48-88fb-2ec7c19379ca`. Its live health and readiness checks pass.
+It currently uses the mock provider.
+
+## Scope reconciliation
+
+The master blueprint, owner-supplied problem statement, Phase 08 handover and Phase
+09B/09C reports supplied the historical requirements. The owner identifies imported
+AI, nine-class generalization, independent blind evaluation, unfamiliar-mechanism RCA
+and judge configuration friction as five gaps. These are gap descriptions. Comparative
+rankings and independent diagnostic accuracy have not been established. The referenced
+independent clone was checked for commit identity only. Hidden cases and answer keys
+were not accessed. The reported independent evaluation used zero live provider calls.
+
+| Existing capability | Phase 09D addition | Measured disposition |
+| --- | --- | --- |
+| Native detector, hybrid investigation, read-only tools, ledger and verifier | Preserve accepted native behavior and qualify genuine production execution | Historical evidence preserved. New production execution blocked |
+| Deterministic portable assessment and immutable reports | Model-directed imported discovery, retrieval, hypotheses, follow-up and synthesis | Normal-entry scripted execution and independent host verification pass offline |
+| Nine inventory labels and generic fallback | Retrieved source-operand comparisons, producer attribution, transitive impact and independent rivals | Typed-contract development replay passes. Broad provider-backed generalization remains unestablished |
+| Token-authorized custom import | Default neutral samples and optional custom upload | Session-scoped API and UI pass offline checks |
+| Existing independent evaluation handover | Current interfaces, export instructions and machine-readable grading schema | Prepared. Candidate freeze and independent evaluation remain pending |
+
+The official supplied statement remains owner-supplied organizer material with
+unconfirmed independent provenance. Organizer interoperability of the portable format
+is unresolved. The owner’s 24 December deadlines are internal working targets, subject
+to the portal. No additional portal deadline verification is claimed here.
+
+## Implementation
+
+Imported jobs use the existing durable queue, single-runner lock, investigation identity,
+provider reservations/results, cancellation and deadline primitives. Their source
+origin is explicitly `imported_snapshot`. They receive no native LogiFlow identifiers
+or source database authority. Migration 014 is additive and was exercised only against
+isolated PostgreSQL. Previously applied migrations remain byte-identical.
+
+The model discovers snapshot inventory and arbitrary component names, selects read-only
+queries, emits public hypothesis updates and selects retrieved references for synthesis.
+A bounded follow-up round can retrieve missing evidence. A single repair and transport
+retry remain bounded by the existing job and provider limits. Capture replay, source
+hashes, exact record scope, cutoff, temporal order, execution populations, dependencies,
+affected output, baseline, controls and rivals are independently checked by the host.
+
+`portable-facts-1` binds required and actual source operands to checks and executions.
+Typed equality, subset, minimum, maximum and type predicates operate on actual captured
+values. Separate producer ownership requires an active dependency through the affected
+execution. Passing rival comparisons receive the same source-origin checks. Controls
+inside the causal scope cannot establish negative-control support. Ambiguous, missing,
+foreign, incompatible, future, contradictory and secret-masked support fails closed.
+The original confidence policy, thresholds, selection margin and native verifier remain
+in force. Model prose is explicitly unverified. Missing support permits abstention.
+Complete healthy captured scopes can be dismissed without a causal diagnosis.
+
+Original public model output is retained when it uses only public contract fields and masking
+rules. Its original hash is always retained. Unrequested private fields are excluded.
+Resolved claims, verification, immutable policy/input hashes and provider accounting are
+persisted separately from native evidence. JSON, readable reports and public traces use
+the same result. No private model chain-of-thought is requested or exported.
+
+Changed implementation groups include `agent/imported*.py`, provider catalog/schema
+hooks, `agent/loop.py`, `db/imported.py`, origin-aware metadata dispatch, migration 014,
+`api/judge.py`, reusable import staging, portable assessment/projection, coordinator and
+lifespan wiring, security masking, the Import Incident screen, samples, schemas and
+focused tests. `PORTABLE_EVIDENCE.md` documents the current custom format and extension
+procedure. The staged manifest in the execution artifacts records the exact file set.
+
+## Development qualification
+
+| Official class inventory | Representative retrieved check operands | Qualification |
+| --- | --- | --- |
+| Data pipeline failures | Availability required and observed values | Deterministic model-selection replay |
+| Schema/data contracts | Required and observed field types | Deterministic model-selection replay |
+| SQL/transformation errors | Required and observed query validity | Deterministic model-selection replay |
+| GCP service degradation/configuration | Required ready and observed degraded state | Deterministic model-selection replay |
+| Authentication/permissions/connectivity | Required access and observed denial | Deterministic model-selection replay |
+| Infrastructure/configuration | Required quorum and observed quorum | Deterministic model-selection replay |
+| API/rate-limit/dependency failures | Required and observed response conditions | Deterministic model-selection replay |
+| Data quality/source conditions | Required and observed validation condition | Deterministic model-selection replay |
+| Framework/application defects | Required and observed argument compatibility | Deterministic model-selection replay |
+| Unfamiliar domain | Generic inventory and typed source comparisons | Deterministic replay and honest missing-evidence handling |
+
+Separate regressions exercise set membership, numeric minimum/maximum, type mismatch,
+producer/validator separation, expired dependencies, transitive propagation, competing
+conditions, controls, unknown references and healthy/insufficient scopes. These tests
+qualify the bounded instrumentation contract. They establish no class-wide or genuine
+model accuracy. Arbitrary code semantics, arbitrary SQL semantics and unsupported
+mechanisms still require additional evidence or verifier extensions.
+
+The final full backend/security run passed 466 tests. Changed-path qualification covers
+51 imported-path tests, including provider-error and healthy-scope contradiction cases. The full
+isolated PostgreSQL suite passed 235 tests. Seven imported integration tests passed again
+after the final security/causal changes. They cover normal worker execution, accounting,
+origin separation, append-only results, session isolation, API/export consistency,
+cancellation during gathering/synthesis/repair/quota waits and restart handling.
+In-memory tests also exercise the actual imported counting/generation interruption paths.
+
+Frontend qualification passed 18 tests, with three final changed-path tests covering
+sample/custom controls and the local proxy. Proxy host preservation fixes same-origin
+admission in Vite development. Production build, TypeScript, Ruff, strict mypy,
+contract drift, secret scanning and diff whitespace checks pass. Browser smoke passed
+two tests. Two retained-record browser checks were explicitly skipped because their
+optional record IDs were absent. Eight release-example/schema checks also pass. Packaging
+review caught an excluded sample log fixture, which now uses an included text filename.
+The final container build also loads both samples read-only with networking disabled.
+Native accepted records were checked through immutable exports instead. Test transports, deterministic replay and scripted providers consume
+zero live requests.
+
+Offline Groq serialization of the sample’s 15 records uses two evidence pages and a
+12,650-byte synthesis request. The existing estimator reports 4,519 input tokens,
+leaving 3,481 output tokens within the unchanged 8,000-TPM limit. This is a serialization
+measurement, with no claim of provider dispatch or measured model token usage.
+
+## Judge workflow and security
+
+`Use custom incident data` is unchecked by default. Neutral samples need no upload,
+import token or judge-supplied provider credentials. Custom mode requires the existing
+server-validated import capability. Both investigation actions use provider-backed
+admission. Validation-only remains explicit and consumes zero provider operations.
+
+A random 256-bit session credential is stored as a hash. The browser cookie is HttpOnly,
+SameSite Strict and Secure over HTTPS, with a 24-hour lifetime. Reports, tools, traces,
+model output, history and cancellation require session ownership. Native export routes
+reject imported origins. Historical deterministic portable HTTP reports require operator
+authorization remotely. Import authority grants no operator/profile authority.
+
+New conservative public admission bounds were selected within this implementation.
+They permit two jobs/session/day, four sessions/client/day, 256 sessions globally/day
+and a daily imported-job allowance derived from the existing production allowance divided
+by the three-operation admission floor. With the current 12/3 policy this is three jobs.
+Imported persistence closes admission at a 32 MiB allocation budget, reserving 8 MiB per
+pending case. Historical records are retained when admission closes. These new bounds
+may limit sustained judge traffic and require owner review before any enlargement.
+
+The existing eight external operations, twelve tools, 24,000 input tokens, 2,000 gathering
+output, 4,096 synthesis/repair output/thinking, 300-second job deadline and clipped
+60-second provider timeout remain enforced. Existing RPM/TPM/daily limits, one active
+job, queue bounds, source-query timeouts, counting and protected demo reserves remain.
+Groq’s existing OS-owner restriction is retained. Hosted Groq delegation would require
+an explicit security decision if the authorized Gemini production profile is unavailable.
+
+Snapshots are inert and untrusted. Their hashes are checked before masking. Injection
+flags confer no instruction authority. New attribute/value secret operands are masked
+and rejected before source dispatch. Original monitored-system permissions and credential
+separation remain intact. No write, shell, arbitrary SQL or network-fetch investigation
+tool was added. Free-text personal information remains subject to the documented limits
+of heuristic redaction. Supplied provenance remains independently unauthenticated.
+
+## Preservation and actual source observations
+
+All 38 native export hashes and accepted T01/T02 snapshot hashes match the baseline.
+Accepted T01 `8e91a12e-0989-4966-a939-47800d20dad2` and T02
+`1b519247-2f11-491f-ad73-dcca26f87d08` remain preserved with their selected 100/100
+assessments and earlier history. Neither was rerun. Provider reservations remain 101,
+with zero protected-demo spends and zero active investigations. All three reserves,
+original Phase 05 files, phase tags, uncommitted gap proposal and unrelated output
+artifacts remain preserved. The continuation remains PAUSED with its original identity,
+13:45 IST schedule and target thread.
+
+Independent local reader queries at 12:26 UTC found three consecutive complete windows,
+each with 90 inputs, 90 actual outputs, zero rejects, completeness 1 and error rate 0.
+Latest processing completion was approximately 28 seconds old. The synthetic logical
+source clock is distinct from wall-clock completion. Source usage was 581,370 rows,
+leaving 1,418,630 rows. Storage was 852,604,607 bytes, leaving 3,080,286,529 bytes below
+the decimal 4 GB ceiling after the 64 MiB reserve. Logical retention age was 53.7569 hours
+against 168 hours. No retention guard was changed.
+
+Read-only Railway HTTP checks also found health/readiness passing, reconciled processing,
+about 41-second freshness and 24,090,303 source-database bytes on the preserved release.
+The complete physical volume and production metadata headroom were not requalified.
+
+## External blockers and release status
+
+No genuine Phase 09D provider operation has been consumed. The current-day registered
+Gemini and Groq quota snapshots are stale. The accessible AI Studio project differs from
+the configured project, and the Groq console is unauthenticated. Numerical application
+balances from stale snapshots are insufficient evidence for dispatch. Current quota for
+the configured project/organization must be verified before development qualification.
+The captured Gemini application balance was nine and the Groq owner balance zero.
+Neither establishes current admitted capacity while its snapshot is stale.
+All three demo reserves remain protected.
+
+The Railway connector became unavailable during execution. The installed CLI reports
+Unauthorized. Existing deployment identity, rollback capability and configuration were
+read before this access loss. No Railway configuration, credentials, database or service
+was changed. The previous working release remains the production fallback.
+
+Checkpoint F is blocked. Consequently the new candidate’s push, exact-commit CI,
+deployment, genuine native/sample/custom production investigations and PASS tag are
+pending. The checkpoint is preserved as a reviewed local offline commit. Authenticated
+deployment/rollback access and fresh provider quota are required to continue the release
+sequence. Earlier green CI is baseline evidence only. No `phase-09d-pass` tag was created.
+
+## Independent evaluation handover
+
+The session-scoped report, readable and trace endpoints, format guide and
+`schemas/independent-evaluation-1.schema.json` prepare the evaluation interface.
+Independent expected answers stay outside runtime inputs, mounts, databases and prompts.
+Export results before session expiry. Record candidate/input/policy hashes, genuine versus
+scripted execution, source-correct component and mechanism, material citation decisions,
+abstention, confidence, latency, actual usage, unauthorized modifications and isolation.
+
+The subsequent minimum set is nine diagnosable official-class cases, one unfamiliar
+class, two insufficient-evidence cases and two healthy/benign controls. Twenty-six cases
+remain the preferred expansion. The proposed 80% component-and-mechanism target and
+100% valid material citations, with zero fabricated evidence, unsupported high-confidence
+results, unauthorized modifications or cross-session leakage, are internal targets.
+They are not organizer thresholds or measured results.
+
+The candidate is not yet frozen for independent evaluation. Genuine development and all
+three genuine production workflows, exact-commit CI, deployment identity, production
+security checks and full storage headroom remain mandatory. Broader RCA accuracy,
+independent human/second-machine reviews and organizer questions remain unresolved.
+Independent blind evaluation, final submission and Level 2 were not started.

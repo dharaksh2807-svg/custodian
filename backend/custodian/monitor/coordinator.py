@@ -110,7 +110,30 @@ async def coordinate(settings: Settings, stopped: asyncio.Event) -> None:
     while not stopped.is_set():
         try:
             enqueue_observed(settings)
-            await run_once(settings)
+            if settings.investigation_enabled:
+                await run_once(settings)
+            else:
+                # Explicit judge admission does not enable native auto-investigation.
+                meta = Metadata(settings)
+                with meta.connect() as conn:
+                    conn.read_only = True
+                    pending = conn.execute(
+                        "SELECT investigation_id FROM app.investigations "
+                        "WHERE state='queued' AND context->>'origin'='imported_snapshot' "
+                        "AND execution_class='production' AND credential_profile='default' "
+                        "AND requested_provider=%s ORDER BY queued_at LIMIT 1",
+                        (
+                            settings.default_provider
+                            if settings.provider_mode == "live"
+                            else "mock",
+                        ),
+                    ).fetchone()
+                if pending:
+                    await run_once(settings, pending["investigation_id"])
+                else:
+                    with meta.runner_lock() as acquired:
+                        if acquired:
+                            meta.recover()
         except asyncio.CancelledError:
             raise
         except Exception:

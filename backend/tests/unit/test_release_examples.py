@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+from custodian.agent.imported_facts import Facts
 from custodian.portable import Bundle
 from custodian.portable_workflow import Telemetry, investigate_bundle
 
@@ -16,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[3]
     [
         ("warehouse-quorum", "diagnosed", "configuration", "warehouse/loader"),
         ("unfamiliar-cache", "inconclusive", "generic", None),
+        ("sample-01", "diagnosed", "generic", "warehouse/loader"),
+        ("sample-02", "inconclusive", "generic", None),
     ],
 )
 def test_release_examples_preserve_source_and_truthful_outcomes(
@@ -39,7 +42,12 @@ def test_release_examples_preserve_source_and_truthful_outcomes(
 
 
 @pytest.mark.parametrize(
-    "name,model", [("custodian-bundle-1", Bundle), ("portable-telemetry-1", Telemetry)]
+    "name,model",
+    [
+        ("custodian-bundle-1", Bundle),
+        ("portable-telemetry-1", Telemetry),
+        ("portable-facts-1", Facts),
+    ],
 )
 def test_published_schemas_match_current_models(name, model) -> None:
     assert (

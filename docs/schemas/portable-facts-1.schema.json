@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "applies_to": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Applies To"
+        },
+        "attribute": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Attribute",
+          "type": "string"
+        },
+        "check_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Check Id",
+          "type": "string"
+        },
+        "component": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Component",
+          "type": "string"
+        },
+        "effective_at": {
+          "format": "date-time",
+          "title": "Effective At",
+          "type": "string"
+        },
+        "execution_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Execution Id",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-zA-Z0-9_.-]{1,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "required",
+            "actual"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "execution_id",
+        "check_id",
+        "attribute",
+        "role",
+        "value",
+        "effective_at"
+      ],
+      "title": "Fact",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/Fact"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Facts",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "portable-facts-1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "facts"
+  ],
+  "title": "Facts",
+  "type": "object"
+}

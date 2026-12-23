@@ -334,7 +334,10 @@ class Metadata:
                 conn,
                 job,
                 "started",
-                {"prompt_version": VERSION, "provider_mode": selected["provider_mode"]},
+                {
+                    "prompt_version": selected["prompt_version"],
+                    "provider_mode": selected["provider_mode"],
+                },
             )
             return row
 
@@ -405,6 +408,11 @@ class Metadata:
         ).fetchone()
         if not row or row["state"] not in ("queued", "running"):
             return
+        if row["context"].get("origin") == "imported_snapshot":
+            from custodian.db.imported import finish_imported
+
+            finish_imported(conn, row, state, code, draft)
+            return
         result = draft or inconclusive(code).model_dump(mode="json")
         conn.execute(
             """INSERT INTO app.investigation_drafts
@@ -471,6 +479,16 @@ class Metadata:
         from custodian.evidence.report import VerificationExpired, verify_draft
 
         current = self.status(job)
+        if current["context"].get("origin") == "imported_snapshot":
+            from custodian.db.imported import finish_imported
+
+            with self.connect() as conn:
+                imported = conn.execute(
+                    "SELECT * FROM app.investigations WHERE investigation_id=%s FOR UPDATE", (job,)
+                ).fetchone()
+                if imported and imported["state"] in ("queued", "running"):
+                    finish_imported(conn, imported, state, code, draft, cancelled=cancelled)
+            return
         policy = current["context"].get("verification_policy")
         verification = None
         if (
@@ -684,6 +702,8 @@ class Metadata:
             job_status = conn.execute(
                 "SELECT * FROM app.investigations WHERE investigation_id=%s", (job,)
             ).fetchone()
+            if job_status and job_status["context"].get("origin") == "imported_snapshot":
+                raise InvestigationError("imported_origin_requires_scoped_export")
             if not job_status:
                 raise InvestigationError("unknown_investigation")
             job_status.pop("credential_revision", None)

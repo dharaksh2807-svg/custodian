@@ -481,7 +481,13 @@ class InvestigationProvider(Protocol):
     def results(self, calls: list[FunctionRequest], results: list[dict[str, Any]]) -> Any: ...
 
 
-def investigation_config(system: str, *, final: bool, output_tokens: int) -> Any:
+def investigation_config(
+    system: str,
+    *,
+    final: bool,
+    output_tokens: int,
+    tool_declarations: list[dict[str, Any]] | None = None,
+) -> Any:
     """One config source for estimation, complete-request counting and generation."""
     from google.genai import types
 
@@ -508,10 +514,10 @@ def investigation_config(system: str, *, final: bool, output_tokens: int) -> Any
                 function_declarations=[
                     types.FunctionDeclaration(
                         name=d["name"],
-                        description=TOOL_DESCRIPTIONS[d["name"]],
+                        description=d.get("description", TOOL_DESCRIPTIONS.get(d["name"], "")),
                         parameters_json_schema=d["parameters"],
                     )
-                    for d in declarations()
+                    for d in (declarations() if tool_declarations is None else tool_declarations)
                 ]
             )
         ]
@@ -519,12 +525,19 @@ def investigation_config(system: str, *, final: bool, output_tokens: int) -> Any
 
 
 def investigation_request(
-    contents: list[Any], system: str, *, final: bool, output_tokens: int = 2000
+    contents: list[Any],
+    system: str,
+    *,
+    final: bool,
+    output_tokens: int = 2000,
+    tool_declarations: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Serialize through the pinned SDK converter, verified against its HTTP body."""
     from google.genai import _common, models, types
 
-    config = investigation_config(system, final=final, output_tokens=output_tokens)
+    config = investigation_config(
+        system, final=final, output_tokens=output_tokens, tool_declarations=tool_declarations
+    )
     if not all(isinstance(content, types.Content) for content in contents):
         # Deterministic fixture providers have their own text-only envelope.
         return {"contents": contents, "config": config.model_dump(mode="json", exclude_none=True)}
@@ -542,6 +555,18 @@ def investigation_request(
 class GeminiInvestigationProvider:
     mode = "live"
     provider_id: Literal["gemini"] = "gemini"
+    tool_declarations: list[dict[str, Any]] | None = None
+
+    def serialize_request(
+        self, contents: list[Any], system: str, *, final: bool, output_tokens: int
+    ) -> dict[str, Any]:
+        return investigation_request(
+            contents,
+            system,
+            final=final,
+            output_tokens=output_tokens,
+            tool_declarations=self.tool_declarations,
+        )
 
     def __init__(self, settings: Settings, execution: Execution | None = None):
         self.settings = settings
@@ -598,7 +623,7 @@ class GeminiInvestigationProvider:
         from google import genai
         from google.genai import types
 
-        body = investigation_request(contents, system, final=final, output_tokens=output_tokens)
+        body = self.serialize_request(contents, system, final=final, output_tokens=output_tokens)
         body["model"] = "models/" + self.settings.gemini_model
         try:
             async with genai.Client(
@@ -658,7 +683,12 @@ class GeminiInvestigationProvider:
             raise ProviderError(
                 "invalid_synthesis_context", "Synthesis requires one fresh text-only user message"
             )
-        config = investigation_config(system, final=final, output_tokens=output_tokens)
+        config = investigation_config(
+            system,
+            final=final,
+            output_tokens=output_tokens,
+            tool_declarations=self.tool_declarations,
+        )
         try:
             async with genai.Client(
                 api_key=self.legacy._api_key,

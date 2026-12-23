@@ -129,11 +129,29 @@ def failure(check: Check) -> bool:
 
 
 def investigate_bundle(
-    root: Path, manifest: str, *, timeout_seconds: float | None = None
+    root: Path,
+    manifest: str,
+    *,
+    timeout_seconds: float | None = None,
+    collected_refs: frozenset[str] | None = None,
 ) -> dict[str, Any]:
     started = time.monotonic()
-    deadline = started + timeout_seconds if timeout_seconds is not None else float("inf")
     bundle = inspect_bundle(root, manifest)
+    return assess_bundle(
+        bundle, timeout_seconds=timeout_seconds, collected_refs=collected_refs, started_at=started
+    )
+
+
+def assess_bundle(
+    bundle: dict[str, Any],
+    *,
+    timeout_seconds: float | None = None,
+    collected_refs: frozenset[str] | None = None,
+    started_at: float | None = None,
+) -> dict[str, Any]:
+    """Independent assessment of a pinned, sanitized snapshot and retrieved record roster."""
+    started = time.monotonic() if started_at is None else started_at
+    deadline = started + timeout_seconds if timeout_seconds is not None else float("inf")
     policy_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     identifier = str(uuid5(NAMESPACE_URL, digest([bundle, policy_sha, DEFAULT_POLICY.sha256])))
     cutoff = datetime.fromisoformat(bundle["cutoff_at"])
@@ -141,6 +159,7 @@ def investigate_bundle(
     telemetry: Telemetry | None = None
     evidence_path = None
     evidence_at = cutoff
+    missing_collected_telemetry = False
     # All listed snapshots are hash-verified and masked before collection. One fixed
     # list operation and at most ten bounded file reads fit the twelve-tool ceiling.
     if len(bundle["observations"]) > 10:
@@ -162,15 +181,27 @@ def investigate_bundle(
             except ValueError:
                 continue
             if isinstance(value, dict) and value.get("schema_version") == "portable-telemetry-1":
+                if collected_refs is not None:
+                    required = {
+                        f"{item['path']}#/{group}/{index}"
+                        for group in ("checks", "executions", "dependencies", "policies")
+                        for index, _ in enumerate(value.get(group, []))
+                    }
+                    if not required or not required <= collected_refs:
+                        missing_collected_telemetry = True
+                        continue
                 if telemetry is not None:
                     raise ValueError("ambiguous_telemetry_document")
                 telemetry = Telemetry.model_validate_json(item["content"])
                 evidence_path = item["path"]
                 evidence_at = datetime.fromisoformat(item["observed_at"])
+    if missing_collected_telemetry:
+        telemetry = None
     trace.insert(0, {"tool": "list_snapshots", "count": len(bundle["observations"])})
     assessments = []
     claims = []
     hypotheses = []
+    impacts = {}
     context: dict[str, Any] = {"business_service": None, "owner": None, "sla_breach": None}
     if telemetry is not None:
         times = [c.effective_at for c in telemetry.checks]
@@ -233,26 +264,43 @@ def investigate_bundle(
                 and e.valid_from <= run.start
                 and (e.valid_to is None or run.end <= e.valid_to)
             ]
-            effects = [
-                r
-                for r in telemetry.executions
-                if run
-                and r.start >= run.end
-                and r.blocked_by == run.id
-                and r.state == "failed"
-                and r.input == r.rejected > 0
-                and r.output == 0
-                and any(
-                    e.downstream == r.component and (e.valid_to is None or r.end <= e.valid_to)
-                    for e in edges
-                )
-            ]
+            propagated = {run.id: run} if run else {}
+            potential = {run.component} if run else set()
+            # At most 32 edges. Follow the supplied topology, including unfamiliar names.
+            for _ in telemetry.dependencies:
+                for edge in telemetry.dependencies:
+                    if (
+                        run
+                        and edge.upstream in potential
+                        and edge.valid_from <= run.start
+                        and (edge.valid_to is None or run.end <= edge.valid_to)
+                    ):
+                        potential.add(edge.downstream)
+            effects = []
+            for downstream in sorted(telemetry.executions, key=lambda r: r.start):
+                parent = propagated.get(downstream.blocked_by or "")
+                if (
+                    parent
+                    and downstream.start >= parent.end
+                    and downstream.state == "failed"
+                    and downstream.output == 0
+                    and downstream.input == downstream.rejected > 0
+                    and any(
+                        e.upstream == parent.component
+                        and e.downstream == downstream.component
+                        and e.valid_from <= parent.start
+                        and (e.valid_to is None or downstream.end <= e.valid_to)
+                        for e in telemetry.dependencies
+                    )
+                ):
+                    effects.append(downstream)
+                    propagated[downstream.id] = downstream
             controls = [
                 r
                 for r in telemetry.executions
                 if run
                 and r.component != run.component
-                and r.component not in {e.downstream for e in edges}
+                and r.component not in potential
                 and r.start == run.start
                 and r.end == run.end
                 and r.state == "succeeded"
@@ -337,7 +385,7 @@ def investigate_bundle(
                     "rejected": run.rejected,
                     "window_start": run.start.isoformat(),
                     "window_end": run.end.isoformat(),
-                    "potential_downstream": [e.downstream for e in edges],
+                    "potential_downstream": sorted(potential - {run.component}),
                     "observed_affected_components": [r.component for r in effects],
                     "business_service": None,
                     "owner": None,
@@ -355,6 +403,7 @@ def investigate_bundle(
                         ),
                         policy_source=evidence_path,
                     )
+                impacts[key] = context
         failed = sorted(
             (r for r in telemetry.executions if r.state == "failed"), key=lambda r: r.start
         )
@@ -369,6 +418,10 @@ def investigate_bundle(
         raise ValueError("portable_execution_timeout")
     selection = select_candidate(tuple(assessments))
     selected = next((h for h in hypotheses if h["key"] == selection.selected_key), None)
+    first_observed = {key: value for key, value in context.items() if key.startswith("first_")}
+    context = (
+        impacts.get(selection.selected_key or "", {"candidate_impacts": impacts}) | first_observed
+    )
     trace.append(
         {
             "step": "host_verification",

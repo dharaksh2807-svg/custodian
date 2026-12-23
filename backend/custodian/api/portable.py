@@ -2,20 +2,36 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 from typing import Annotated, Any
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 
 from custodian.config import Settings, get_settings
 from custodian.db.metadata import InvestigationError, Metadata
 from custodian.evidence.ledger import digest
 
-router = APIRouter(prefix="/api/v1/portable", tags=["portable"])
 SettingsDep = Annotated[Settings, Depends(get_settings)]
+
+
+def owner_reports(request: Request, settings: SettingsDep) -> None:
+    """Historical imports predate session ownership and require operator authority remotely."""
+    if settings.app_env in {"local", "test"} and settings.operator_token is None:
+        return
+    token = settings.operator_token
+    if token is None or not hmac.compare_digest(
+        request.headers.get("X-Operator-Token", "").encode(), token.get_secret_value().encode()
+    ):
+        raise HTTPException(403, "Operator authorization required for historical portable reports.")
+
+
+router = APIRouter(
+    prefix="/api/v1/portable", tags=["portable"], dependencies=[Depends(owner_reports)]
+)
 
 
 @router.get("")

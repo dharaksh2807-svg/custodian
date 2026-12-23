@@ -27,8 +27,12 @@ def mask(value: Any, depth: int = 0) -> Any:
     if isinstance(value, str):
         return redact_text(value)
     if isinstance(value, dict):
+        named_secret = isinstance(value.get("attribute"), str) and sensitive_key(value["attribute"])
         return {
-            k: "[REDACTED]" if sensitive_key(k) else mask(v, depth + 1) for k, v in value.items()
+            k: "[REDACTED]"
+            if sensitive_key(k) or (k == "value" and named_secret)
+            else mask(v, depth + 1)
+            for k, v in value.items()
         }
     if isinstance(value, list):
         return [mask(v, depth + 1) for v in value]

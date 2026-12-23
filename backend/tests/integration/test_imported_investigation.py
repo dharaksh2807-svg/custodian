@@ -1,0 +1,330 @@
+"""Scripted provider fixtures over isolated PostgreSQL. No live provider dispatch."""
+
+import json
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+from uuid import UUID, uuid4
+
+import psycopg
+import pytest
+from custodian.agent.imported import SnapshotQuery
+from custodian.agent.provider import FunctionRequest, ProviderTurn
+from custodian.db.imported import ImportedStore
+from custodian.db.metadata import InvestigationError, Metadata
+from custodian.monitor.coordinator import run_once
+from custodian.portable import inspect_bundle
+from psycopg.types.json import Jsonb
+from pydantic import SecretStr
+from test_phase04 import Scripted
+from test_phase04 import prepared as prepared
+from test_platform import migrated as migrated
+from test_platform import sim as sim
+
+pytestmark = pytest.mark.integration
+
+
+class ImportedScript(Scripted):
+    async def generate(self, contents: list[Any], system: str, **kwargs: Any) -> ProviderTurn:
+        self.turns += 1
+        if not kwargs["final"]:
+            if self.turns == 1:
+                initial = json.loads(contents[0]["user"])
+                assert "root_cause" not in initial and "cause" not in initial
+            operation = "list_snapshots" if self.turns == 1 else "get_records"
+            offset = next(
+                (
+                    r["next_offset"]
+                    for c in reversed(contents)
+                    for r in c.get("responses", [])
+                    if r.get("next_offset") is not None
+                ),
+                0,
+            )
+            return ProviderTurn(
+                content={"model": "SCRIPTED"},
+                calls=[
+                    FunctionRequest(
+                        "inspect_snapshot",
+                        SnapshotQuery(operation=operation, offset=offset).model_dump(mode="json")
+                        | {
+                            "hypothesis": "SCRIPTED public hypothesis",
+                            "hypothesis_state": "testing",
+                        },
+                        str(self.turns),
+                    )
+                ],
+                usage={"input_tokens": 100, "output_tokens": 50, "total_tokens": 150},
+            )
+        packet = json.loads(contents[0]["user"])
+        records = [r for c in packet["retrieved_evidence"] for r in c["records"] if "ref" in r]
+        cause = next(r for r in records if r["kind"] == "check" and r["data"]["failed"] > 0)
+        rival = next(
+            r
+            for r in records
+            if r["kind"] == "check"
+            and r["data"]["execution_id"] == cause["data"]["execution_id"]
+            and r["data"]["kind"] != cause["data"]["kind"]
+            and r["data"]["failed"] == 0
+        )
+        proposal = dict(
+            outcome="candidate",
+            summary="SCRIPTED provider fixture",
+            cause=cause["ref"],
+            root_component=cause["data"]["component"],
+            mechanism=cause["data"]["kind"],
+            alternatives=[rival["ref"]],
+            comparisons=[
+                dict(
+                    check=c["ref"],
+                    predicate="equal",
+                    **{
+                        role: next(
+                            r["ref"]
+                            for r in records
+                            if r["kind"] == "fact"
+                            and r["data"]["check_id"] == c["data"]["id"]
+                            and r["data"]["role"] == role
+                        )
+                        for role in ("required", "actual")
+                    },
+                )
+                for c in (cause, rival)
+            ],
+            claims=[
+                dict(record=cause["ref"], field="observed", relation="supports"),
+                dict(record=rival["ref"], field="observed", relation="contradicts"),
+            ],
+            missing_evidence=[],
+            limitations=["Offline scripted provider"],
+        )
+        return ProviderTurn(
+            content={"model": "SCRIPTED"},
+            text=json.dumps(proposal),
+            usage={"input_tokens": 100, "output_tokens": 50, "total_tokens": 150},
+        )
+
+
+async def test_imported_normal_entry_point_shares_accounting_and_preserves_origin(
+    prepared: Any,
+) -> None:
+    settings, _ = prepared
+    meta = Metadata(settings)
+    session = uuid4()
+    now = datetime.now(UTC)
+    with meta.connect() as conn:
+        conn.execute(
+            "INSERT INTO app.investigation_sessions "
+            "(session_id,token_sha256,client_sha256,created_at,expires_at) VALUES(%s,%s,%s,%s,%s)",
+            (session, "a" * 64, "b" * 64, now, now + timedelta(hours=1)),
+        )
+    root = Path(__file__).resolve().parents[2]
+    if root.name == "backend":
+        root = root.parent
+    bundle = inspect_bundle(root / "examples/portable/sample-01", "bundle.json")
+    store = ImportedStore(settings)
+    job = store.enqueue(session, bundle, uuid4(), kind="custom")
+    provider = ImportedScript()
+    assert await run_once(settings, job, provider)
+    assert provider.tool_declarations is None and provider.response_schema is None
+    with meta.connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM app.imported_results WHERE investigation_id=%s", (job,)
+        ).fetchone()
+        status = conn.execute(
+            "SELECT * FROM app.investigations WHERE investigation_id=%s", (job,)
+        ).fetchone()
+        requests = conn.execute(
+            "SELECT count(*) AS n FROM app.provider_requests WHERE investigation_id=%s", (job,)
+        ).fetchone()["n"]
+        native = conn.execute(
+            "SELECT count(*) AS n FROM app.evidence WHERE investigation_id=%s", (job,)
+        ).fetchone()["n"]
+    assert status["state"] == "diagnosed" and row["result"]["confidence"]["score"] == 100
+    assert status["incident_id"] is None and native == 0
+    assert (
+        requests == status["request_count"] == provider.turns
+        and status["tool_count"] == provider.turns - 1
+    )
+    assert row["result"]["execution_mode"] == "mock"
+    assert row["result"]["root_cause"]["component"] == "warehouse/loader"
+    with pytest.raises(InvestigationError, match="scoped_export"):
+        meta.export(job)
+    with meta.connect() as conn, pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute(
+            "UPDATE app.imported_results SET result=%s WHERE investigation_id=%s", (Jsonb({}), job)
+        )
+
+
+async def test_judge_session_authorization_isolation_reports_and_public_bounds(
+    prepared: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from custodian.api import judge
+    from custodian.main import create_app
+    from fastapi.testclient import TestClient
+
+    settings, _ = prepared
+    token = "synthetic-import-session-capability-" + str(uuid4())
+    settings = settings.model_copy(update={"portable_import_token": SecretStr(token)})
+    app = create_app(settings)
+    with TestClient(app) as first, TestClient(app) as other:
+        workspace = first.get("/api/v1/judge/workspace")
+        assert workspace.status_code == 200
+        assert "HttpOnly" in workspace.headers["set-cookie"]
+        assert "SameSite=strict" in workspace.headers["set-cookie"]
+        assert other.get("/api/v1/judge/workspace").status_code == 200
+        assert (
+            first.get(
+                "/api/v1/judge/workspace", headers={"Origin": "https://foreign.invalid"}
+            ).status_code
+            == 403
+        )
+        path = "/api/v1/judge/samples/sample-01"
+        key = str(uuid4())
+        # Real API never represents a mock response as public live execution.
+        assert first.post(path, json={"idempotency_key": key}).status_code == 503
+        assert first.post("/api/v1/judge/import", content="{").status_code == 403
+        # Only this offline fixture bypasses live admission. Worker remains explicitly mock.
+        monkeypatch.setattr(judge, "live_admission", lambda _: None)
+        assert (
+            first.post(path, json={"idempotency_key": key, "provider": "groq"}).status_code == 422
+        )
+        admitted = first.post(path, json={"idempotency_key": key})
+        assert admitted.status_code == 202, admitted.text
+        job = admitted.json()["investigation_id"]
+        assert first.post(path, json={"idempotency_key": key}).json()["investigation_id"] == job
+        assert other.get(f"/api/v1/judge/investigations/{job}").status_code == 404
+        assert other.post(f"/api/v1/judge/investigations/{job}/cancel").status_code == 404
+        assert other.get("/api/v1/judge/investigations").json()["items"] == []
+        assert await run_once(settings, UUID(job), ImportedScript())
+        result = first.get(f"/api/v1/judge/investigations/{job}")
+        assert result.status_code == 200, result.text
+        assert result.headers["cache-control"] == "private, no-store"
+        assert result.json()["report"]["outcome"] == "diagnosed"
+        assert result.json()["report"]["execution_mode"] == "mock"
+        assert len(result.json()["provider"]) >= 3
+        assert result.json()["model_outputs"][0]["details"]["original_sha256"]
+        assert first.get(f"/api/v1/judge/investigations/{job}/report.txt").status_code == 200
+        assert (
+            first.get(f"/api/v1/judge/investigations/{job}/trace").json()["tools"]
+            == result.json()["tools"]
+        )
+        assert first.get(f"/api/v1/investigations/{job}/export").status_code != 200
+        second = first.post(path, json={"idempotency_key": str(uuid4())})
+        assert second.status_code == 202
+        assert first.post(path, json={"idempotency_key": str(uuid4())}).status_code == 429
+        assert (
+            first.post(
+                f"/api/v1/judge/investigations/{second.json()['investigation_id']}/cancel"
+            ).status_code
+            == 200
+        )
+        historical = create_app(settings.model_copy(update={"app_env": "demo"}))
+        with TestClient(historical) as public:
+            assert public.get("/api/v1/portable").status_code == 403
+
+
+def new_imported_job(settings):
+    import hashlib
+
+    session = uuid4()
+    now = datetime.now(UTC)
+    with Metadata(settings).connect() as conn:
+        conn.execute(
+            "INSERT INTO app.investigation_sessions "
+            "(session_id,token_sha256,client_sha256,created_at,expires_at) "
+            "VALUES(%s,%s,%s,%s,%s)",
+            (
+                session,
+                hashlib.sha256(session.bytes).hexdigest(),
+                "d" * 64,
+                now,
+                now + timedelta(hours=1),
+            ),
+        )
+    root = Path(__file__).resolve().parents[2]
+    root = root.parent if root.name == "backend" else root
+    return ImportedStore(settings).enqueue(
+        session,
+        inspect_bundle(root / "examples/portable/sample-01", "bundle.json"),
+        uuid4(),
+        kind="custom",
+    )
+
+
+@pytest.mark.parametrize("stage", ["gathering", "synthesis", "repair", "quota"])
+async def test_imported_cancellation_closes_accounting_and_preserves_scoped_result(
+    prepared: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    stage: str,
+) -> None:
+    import asyncio
+
+    from custodian.agent.budget import Budget, BudgetStop
+
+    entered = asyncio.Event()
+
+    class Waiting(ImportedScript):
+        final_seen = False
+
+        async def generate(self, contents: list[Any], system: str, **kwargs: Any) -> ProviderTurn:
+            if stage == "gathering" or (
+                kwargs["final"] and (stage == "synthesis" or self.final_seen)
+            ):
+                entered.set()
+                await asyncio.sleep(60)
+            turn = await super().generate(contents, system, **kwargs)
+            if stage == "repair" and kwargs["final"]:
+                self.final_seen = True
+                turn.text = "{invalid"
+            return turn
+
+    if stage == "quota":
+
+        def congested(*args: Any, **kwargs: Any) -> UUID:
+            entered.set()
+            raise BudgetStop("rpm_budget", retry_after_sec=1)
+
+        monkeypatch.setattr(Budget, "reserve", congested)
+    settings, _ = prepared
+    meta = Metadata(settings)
+    job = new_imported_job(settings)
+    task = asyncio.create_task(run_once(settings, job, Waiting()))
+    await asyncio.wait_for(entered.wait(), 3)
+    meta.cancel(job)
+    await asyncio.wait_for(task, 3)
+    assert meta.status(job)["termination_code"] == "cancelled"
+    with meta.connect() as conn:
+        rows = conn.execute(
+            "SELECT q.request_id,r.status FROM app.provider_requests q "
+            "LEFT JOIN app.provider_results r USING(request_id) "
+            "WHERE q.investigation_id=%s ORDER BY q.requested_at",
+            (job,),
+        ).fetchall()
+        report = conn.execute(
+            "SELECT result FROM app.imported_results WHERE investigation_id=%s", (job,)
+        ).fetchone()["result"]
+    assert all(r["status"] is not None for r in rows)
+    assert not rows if stage == "quota" else rows[-1]["status"] == "interrupted"
+    assert report["root_cause"] is None and report["confidence"]["score"] == 0
+
+
+async def test_imported_restart_abstains_without_changing_immutable_input(prepared: Any) -> None:
+    from custodian.evidence.ledger import digest
+
+    settings, _ = prepared
+    meta = Metadata(settings)
+    job = new_imported_job(settings)
+    store = ImportedStore(settings)
+    source = digest(store.source(job))
+    assert meta.claim(job)
+    meta.recover()
+    assert meta.status(job)["state"] == "interrupted"
+    assert meta.status(job)["termination_code"] == "service_restart"
+    assert digest(store.source(job)) == source
+    with meta.connect() as conn:
+        result = conn.execute(
+            "SELECT result FROM app.imported_results WHERE investigation_id=%s", (job,)
+        ).fetchone()["result"]
+    assert result["root_cause"] is None and result["confidence"]["score"] == 0
