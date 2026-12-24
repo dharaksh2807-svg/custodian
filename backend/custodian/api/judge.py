@@ -147,15 +147,9 @@ def live_admission(settings: Settings) -> None:
         capacity = Budget(settings, execution).summary()
     except (ValueError, psycopg.Error):
         raise HTTPException(503, "Provider admission is unavailable.") from None
-    if (
-        not (
-            capacity["capacity_snapshot_current"]
-            or capacity.get("machine_verification_current", False)
-        )
-        or capacity["available"] < 3
-    ):
+    if not capacity["production_policy_confirmed"] or capacity["available"] < 3:
         raise HTTPException(
-            503, "Fresh verified provider capacity is required outside protected reserves."
+            503, "Provider quota is unavailable outside protected reserves."
         )
 
 

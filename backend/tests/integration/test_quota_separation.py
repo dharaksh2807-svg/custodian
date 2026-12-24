@@ -875,7 +875,7 @@ def test_accounted_availability_is_bounded_and_does_not_fabricate_quota(
         budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
 
 
-def test_production_dispatch_cannot_bypass_expired_or_failed_availability_lease(
+def test_production_dispatch_uses_confirmed_policy_without_manual_availability_lease(
     quota_case: Any, tmp_path: Path
 ) -> None:
     settings, _, meta = quota_case
@@ -890,18 +890,21 @@ def test_production_dispatch_cannot_bypass_expired_or_failed_availability_lease(
             "UPDATE app.provider_quota_policies SET observed_at=clock_timestamp()-interval '2 days'"
         )
     production = Budget(settings, Execution.resolve(meta))
-    with pytest.raises(BudgetStop, match="provider_capacity_unverified"):
-        production.reserve(None, 128)
+    assert production.summary()["production_policy_confirmed"]
+    assert not production.summary()["capacity_snapshot_current"]
+    admitted = production.reserve(None, 128, counted=True)
+    production.result(admitted, "ok", usage={"total_tokens": 40})
 
-    # Only the explicitly bounded preflight path can establish fresh availability.
+    # Historical availability probes remain recorded independently of admission.
     proof = budget.reserve(None, 128, purpose="preflight", owner_verification=True)
     budget.result(
         proof, "ok", usage={"total_tokens": 40}, payload={"owner_capacity_verification": True}
     )
     request = production.reserve(None, 0, operation="model_lookup")
     production.result(request, "error", error="service_unavailable")
-    with pytest.raises(BudgetStop, match="provider_capacity_unverified"):
-        production.reserve(None, 128)
+    admitted = production.reserve(None, 128, counted=True)
+    production.result(admitted, "ok", usage={"total_tokens": 40})
+    assert production.summary()["reserve"] == 3
 
 
 @pytest.mark.parametrize("daily_cap,verification_limit", [(12, 3), (17, 4)])
@@ -990,3 +993,22 @@ def test_hosted_groq_authority_and_seven_operation_lifetime_ceiling(
             Metadata(Settings(**(settings.model_dump() | {"hosted_groq_qualification": False}))),
             provider_id="groq",
         )
+
+
+def test_production_manual_lease_removal_preserves_policy_and_daily_reserve(
+    quota_case: Any, tmp_path: Path
+) -> None:
+    settings, _, meta = quota_case
+    budget = Budget(settings)
+    with pytest.raises(BudgetStop, match="provider_policy_unconfirmed"):
+        budget.reserve(None, 0, operation="model_lookup")
+    snapshot(meta, tmp_path / "quota.json", rpd=3)
+    budget = Budget(settings)
+    with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:
+        admin.execute(
+            "UPDATE app.provider_quota_policies SET observed_at=clock_timestamp()-interval '2 days'"
+        )
+    assert budget.summary()["production_policy_confirmed"]
+    assert budget.summary()["available"] == 0
+    with pytest.raises(BudgetStop, match="provider_daily_reserve"):
+        budget.reserve(None, 0, operation="model_lookup")

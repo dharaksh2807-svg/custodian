@@ -193,7 +193,7 @@ class Budget:
         available = provider_available
         if self.execution.classification == "production":
             available = min(available, production_available)
-        if not fresh and lease_remaining:
+        if self.execution.classification != "production" and not fresh and lease_remaining:
             available = min(available, lease_remaining)
         elif self.execution.classification == "owner_development" and not fresh:
             available = 0
@@ -214,6 +214,7 @@ class Budget:
             "reserve": reserve,
             "available": available,
             "quota_verified": bool(policy),
+            "production_policy_confirmed": bool(policy and policy["free_tier_confirmed"]),
             "capacity_snapshot_current": fresh,
             "machine_verification_current": lease_remaining > 0,
             "machine_verification_remaining": lease_remaining,
@@ -416,12 +417,17 @@ class Budget:
                     if not probes or probes["n"] >= production_verification_limit(self.settings):
                         raise BudgetStop("production_verification_budget")
                 if (
-                    self.execution.classification in {"owner_development", "production"}
+                    self.execution.classification == "owner_development"
                     and not capacity["capacity_snapshot_current"]
                     and not capacity["machine_verification_current"]
                     and not verification_preflight
                 ):
                     raise BudgetStop("provider_capacity_unverified")
+                if (
+                    self.execution.classification == "production"
+                    and not capacity["production_policy_confirmed"]
+                ):
+                    raise BudgetStop("provider_policy_unconfirmed")
                 quota_counted = (
                     operation != "model_lookup" or capacity["metadata_counts_toward_quota"]
                 )
