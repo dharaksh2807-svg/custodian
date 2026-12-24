@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from custodian.agent.imported_facts import Comparison, qualify
 from custodian.agent.imported_verifier import SnapshotDiagnosis
+from custodian.portable_workflow import Check, failure
 from custodian.security import mask
 
 VERSION = "snapshot-selections-1"
@@ -66,6 +68,45 @@ def selected_records(calls: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return records
 
 
+def binding_catalog(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Offer all captured check bindings that pass operand/scope validation, without ranking."""
+    records = selected_records(calls)
+    facts = [(ref, row["data"]) for ref, row in records.items() if row["kind"] == "fact"]
+    options = []
+    for ref, row in records.items():
+        if row["kind"] != "check":
+            continue
+        check = Check.model_validate_json(json.dumps(row["data"]))
+        required = [r for r, f in facts if f["role"] == "required" and f["check_id"] == check.id]
+        actual = [r for r, f in facts if f["role"] == "actual" and f["check_id"] == check.id]
+        for need in required:
+            for observed in actual:
+                predicates = []
+                for predicate in ("equal", "subset", "at_least", "at_most", "type_is"):
+                    comparison = Comparison(
+                        check=ref, required=need, actual=observed, predicate=predicate
+                    )
+                    try:
+                        bound = qualify(
+                            comparison, records, set(records), expect_failure=failure(check)
+                        )
+                    except ValueError:
+                        continue
+                    predicates.append(predicate)
+                if predicates:
+                    options.append(
+                        dict(
+                            check=ref,
+                            required=need,
+                            actual=observed,
+                            predicates=predicates,
+                            producer=bound["component"],
+                            reporting_component=check.component,
+                        )
+                    )
+    return options
+
+
 def repair_context(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> dict[str, Any]:
     """Retain the rejected selection and localize its already captured evidence."""
     records = selected_records(calls)
@@ -105,6 +146,7 @@ def repair_context(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> d
                 "previous_proposal": proposal.model_dump(mode="json"),
                 "selected_records": {ref: records[ref] for ref in refs if ref in records},
                 "binding_errors": binding_errors,
+                "captured_binding_options": binding_catalog(calls),
             }
         ),
     )
@@ -160,7 +202,11 @@ def translate(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> Snapsh
             "outcome": proposal.outcome,
             "summary": proposal.summary,
             "cause": proposal.cause.check if proposal.cause else None,
-            "root_component": proposal.root_component,
+            "root_component": (
+                qualify(proposal.cause, records, set(records), expect_failure=True)["component"]
+                if proposal.outcome == "candidate" and proposal.cause
+                else proposal.root_component
+            ),
             "mechanism": proposal.mechanism,
             "alternatives": [alternative.comparison.check for alternative in proposal.alternatives],
             "comparisons": [comparison.model_dump() for comparison in comparisons],
@@ -174,6 +220,14 @@ def translate(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> Snapsh
 def model_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
     records = selected_records(calls)
     schema = SnapshotProposal.model_json_schema()
+    schema["properties"]["root_component"]["description"] = (
+        "Public attribution label. The host independently binds the root from the selected "
+        "actual fact owner and verifies its dependency path to the reporting check owner."
+    )
+    schema["$defs"]["Comparison"]["description"] = (
+        "Captured valid operand options (choose explicitly, never invent refs): "
+        + json.dumps(binding_catalog(calls), separators=(",", ":"))
+    )
     schema["properties"]["model_contract"] = {"type": "string", "enum": [VERSION]}
     schema["properties"]["mechanism"] = SnapshotDiagnosis.model_json_schema()["properties"][
         "mechanism"

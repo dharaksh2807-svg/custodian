@@ -71,8 +71,14 @@ class Execution:
             and meta.settings.app_env == "demo"
             and self.classification == "production"
             and self.credential_profile == "default"
-            and self.provider_id == "groq"
-            and not self.fallback_enabled
+            and (
+                (self.provider_id == "groq" and not self.fallback_enabled)
+                or (
+                    self.provider_id == "gemini"
+                    and self.fallback_enabled
+                    and self.fallback_provider == "groq"
+                )
+            )
         )
         if not hosted_groq and (
             self.classification != "production"

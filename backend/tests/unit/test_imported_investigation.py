@@ -573,6 +573,7 @@ def test_complete_healthy_scope_can_be_dismissed_without_a_causal_diagnosis(tmp_
         "unbound_target",
         "control_at_origin",
         "expired_dependency",
+        "two_hop",
     ],
 )
 def test_producer_is_distinct_from_the_first_observed_validator(defect):
@@ -605,6 +606,16 @@ def test_producer_is_distinct_from_the_first_observed_validator(defect):
                 valid_to=None,
             )
         )
+        if defect == "two_hop":
+            data["dependencies"][-1]["downstream"] = "gateway/indirect"
+            data["dependencies"].append(
+                dict(
+                    upstream="gateway/indirect",
+                    downstream=validator,
+                    valid_from="2026-12-22T00:00:00Z",
+                    valid_to=None,
+                )
+            )
         if defect == "control_at_origin":
             next(r for r in data["executions"] if r["component"] == "billing/loader")[
                 "component"
@@ -614,7 +625,7 @@ def test_producer_is_distinct_from_the_first_observed_validator(defect):
         telemetry["content"] = json.dumps(data)
         telemetry["sanitized_sha256"] = hashlib.sha256(telemetry["content"].encode()).hexdigest()
     calls = retrieve_all(SnapshotSource(adapter.bundle))
-    if defect:
+    if defect and defect != "two_hop":
         with pytest.raises(ValueError):
             verify(adapter.bundle, calls, proposal)
     else:
@@ -1105,3 +1116,37 @@ def test_neutral_healthy_comparisons_remain_context(selected_snapshot_proposal, 
     assert result["outcome"] == "inconclusive"
     assert result["confidence"]["score"] == 0
     assert result["root_cause"] is None
+
+
+def test_binding_catalog_exposes_only_qualified_captured_options(selected_snapshot_proposal):
+    from custodian.agent.imported_diagnostic import binding_catalog
+    from custodian.agent.imported_facts import Comparison, qualify
+
+    adapter, calls, proposal = selected_snapshot_proposal
+    options = binding_catalog(calls)
+    assert options
+    cause = next(o for o in options if o["check"] == proposal.cause.check)
+    assert cause["predicates"] == ["equal"]
+    for option in options:
+        for predicate in option["predicates"]:
+            result = qualify(
+                Comparison(
+                    **{k: option[k] for k in ("check", "required", "actual")}, predicate=predicate
+                ),
+                adapter.records,
+                set(adapter.records),
+                expect_failure=option["check"] == proposal.cause.check,
+            )
+            assert result["component"] == option["producer"]
+
+
+def test_compiler_binds_root_to_selected_source_not_model_label(selected_snapshot_proposal):
+    from custodian.agent.imported_diagnostic import translate
+    from custodian.agent.imported_verifier import verify
+
+    adapter, calls, proposal = selected_snapshot_proposal
+    proposal.root_component = "untrusted/reporting-label"
+    internal = translate(proposal, calls)
+    assert internal.root_component == adapter.records[proposal.cause.actual]["data"]["component"]
+    assert proposal.root_component == "untrusted/reporting-label"
+    assert verify(adapter.bundle, calls, internal)["outcome"] == "diagnosed"

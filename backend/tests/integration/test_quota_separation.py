@@ -951,14 +951,20 @@ def test_approved_application_increase_remains_limited_by_provider_and_demos(
         budget.reserve(None, 0, operation="model_lookup")
 
 
+@pytest.mark.parametrize("lifetime", [7, 9])
 def test_hosted_groq_authority_and_seven_operation_lifetime_ceiling(
-    quota_case: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    quota_case: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lifetime: int
 ) -> None:
     settings, _, meta = quota_case
     settings = Settings(
         **(
             settings.model_dump()
-            | {"app_env": "demo", "hosted_groq_qualification": True, "groq_daily_cap": 10}
+            | {
+                "app_env": "demo",
+                "hosted_groq_qualification": True,
+                "hosted_groq_operation_limit": lifetime,
+                "groq_daily_cap": lifetime + 3,
+            }
         )
     )
     meta = Metadata(settings)
@@ -973,7 +979,7 @@ def test_hosted_groq_authority_and_seven_operation_lifetime_ceiling(
     monkeypatch.setattr(os, "geteuid", lambda: 65532)
     hosted = Execution.resolve(meta, provider_id="groq")
     budget = Budget(settings, hosted)
-    for _ in range(7):
+    for _ in range(lifetime):
         request = budget.reserve(None, 0, operation="model_lookup")
         budget.result(request, "ok")
         with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:
@@ -984,6 +990,10 @@ def test_hosted_groq_authority_and_seven_operation_lifetime_ceiling(
                 (request,),
             )
     assert budget.summary()["reserve"] == 3
+    fallback = Execution.resolve(
+        meta, provider_id="gemini", fallback_enabled=True, fallback_provider="groq"
+    )
+    assert fallback.classification == "production"
     with pytest.raises(BudgetStop, match="hosted_groq_qualification_budget"):
         budget.reserve(None, 0, operation="model_lookup")
     with pytest.raises(OwnerDenied):

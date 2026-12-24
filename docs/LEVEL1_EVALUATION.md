@@ -1,5 +1,7 @@
 # Level 1 evaluation and teammate handover
 
+[Immediate two-teammate handover](INDEPENDENT_TEAMMATE_EVALUATION.md) covers clean installation, independent case authoring, withheld answer keys and separate root/mechanism grading.
+
 ## Targeted agent-blinded checkpoint, 24 December 2026
 
 Three of the fourteen prepared slots have now been executed under the final targeted owner authorization. Inputs and a separate answer-key digest were frozen before runtime. Frozen-key agreement was 2/3. A post-run source audit found one invalid expected-diagnosable key because it omitted a distinct-mechanism rival. The two scorable cases passed, comprising one diagnosis and one insufficient-evidence abstention. The generator defect and original results remain published. This developer-run exercise establishes a very small agent-blinded result. External evaluator independence and a reliable diagnostic-accuracy estimate remain pending. Eleven prepared slots remain unused. This checkpoint supersedes earlier unexecuted-slot statements below.
