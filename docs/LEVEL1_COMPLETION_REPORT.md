@@ -1,5 +1,7 @@
 # Consolidated Level 1 completion and qualification
 
+The [final reliability checkpoint](PHASE_09D_ACCEPTANCE_REPORT.md#final-reliability-sprint-24-december-2026) is current. Corrected runtime `e20ee4f` is deployed. Latest hosted native qualification remains inconclusive at 49/100. [Public results and traces](../submission/evidence/reliability-final/README.md) retain all original outcomes. Overall qualification remains PARTIAL.
+
 ## Final Level 1 consolidated completion
 
 24 December 2026 IST. The latest Phase 09D report supersedes earlier feasibility NO-GO

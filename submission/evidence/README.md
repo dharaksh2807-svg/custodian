@@ -1,15 +1,19 @@
 # Genuine investigation packages for human review
 
-These are sanitized, selective projections of retained genuine provider-backed investigations against synthetic or owner-supplied evidence, from frozen application commit [2d9fc04](https://github.com/dharaksh2807-svg/custodian/tree/2d9fc04d1d7c6b395a208b7a030c0b3f41d58358). Each case has a machine-readable report, a human-readable report and a recorded event/tool/provider metadata trace. Reports preserve the recorded model proposal where available, host assessment, alternatives, missing evidence and limitations. Model prose is not independently verified merely because it is reproduced here.
+This index contains sanitized projections of genuine provider-backed investigations against synthetic or owner-supplied evidence. Each package declares its runtime, original-source digest and projection format. The original seven historical packages originate from frozen application commit [2d9fc04](https://github.com/dharaksh2807-svg/custodian/tree/2d9fc04d1d7c6b395a208b7a030c0b3f41d58358). Later targeted and reliability packages identify their separate frozen runtimes. Reports preserve actual model proposals where available, host assessments, alternatives, evidence gaps and limitations. Model prose requires supporting host verification.
 
-These are Level 1 diagnostic packages for human review, not Level 2 remediation approval or execution functionality. Raw source records, tool responses, trace payloads, argument values, credentials and operational IDs are omitted. The trace is a metadata projection, not a full verbatim reasoning transcript. Some native reports identify evidence by removed IDs, so independent reconstruction from these public projections is limited. Original private records remain unchanged. Each JSON includes the SHA-256 of its original private source; that digest does not authenticate the altered projection and an external reader cannot verify it without the original. [SHA-256 manifest](SHA256SUMS) checks the public copies.
+These are read-only Level 1 diagnostic packages for human review. Level 2 remediation approval and execution are outside this release. The original seven packages use metadata projections that omit raw source/tool payloads and operational IDs, limiting independent reconstruction. The later targeted and reliability packages include fuller sanitized observations, model selections and tool/evidence traces with consistent pseudonymous references, as described in their wrappers. Credentials, private data and sensitive account/scope identifiers are removed from shareable copies. Original private records remain unchanged. Original-source SHA-256 digests identify private bytes and require those originals for comparison. The [SHA-256 manifest](SHA256SUMS) checks the public copies.
 
 [Latest targeted native qualification and three agent-blinded holdouts](targeted-final/README.md) include new reports, traces, grades and reconciled usage.
+
+[Final reliability sprint, two genuine hosted responses and retained failure witnesses](reliability-final/README.md) include the corrected source-grain evidence, final 49/100 abstention, actual traces and current usage. Qualification remains PARTIAL.
 
 ## Case index
 
 | Genuine case | JSON report | Human report | Event and tool trace |
 | --- | --- | --- | --- |
+| Latest hosted native, inconclusive 49/100 | [JSON](reliability-final/hosted-native-final/report.json) | [Report](reliability-final/hosted-native-final/report.md) | [Trace](reliability-final/hosted-native-final/trace.json) |
+| First sprint hosted native, inconclusive 0/100 | [JSON](reliability-final/hosted-native-attempt/report.json) | [Report](reliability-final/hosted-native-attempt/report.md) | [Trace](reliability-final/hosted-native-attempt/trace.json) |
 | Retained T01: selected later host assessment; original abstention 65/100 | [JSON](retained-t01/report.json) | [Report](retained-t01/report.md) | [Trace](retained-t01/trace.json) |
 | Retained T02: selected host assessment | [JSON](retained-t02/report.json) | [Report](retained-t02/report.md) | [Trace](retained-t02/trace.json) |
 | Hosted default sample: selected diagnosis | [JSON](production-sample/report.json) | [Report](production-sample/report.md) | [Trace](production-sample/trace.json) |

@@ -1,0 +1,58 @@
+[
+  {
+    "case": "d01-1",
+    "outcome": "diagnosed",
+    "confidence": 100,
+    "translated_draft_unchanged": true,
+    "new_provider_operations": 0
+  },
+  {
+    "case": "d02-1",
+    "outcome": "diagnosed",
+    "confidence": 100,
+    "translated_draft_unchanged": true,
+    "new_provider_operations": 0
+  },
+  {
+    "case": "d03-1",
+    "outcome": "diagnosed",
+    "confidence": 100,
+    "translated_draft_unchanged": true,
+    "new_provider_operations": 0
+  },
+  {
+    "case": "d04-1",
+    "outcome": "diagnosed",
+    "confidence": 100,
+    "translated_draft_unchanged": true,
+    "new_provider_operations": 0
+  },
+  {
+    "case": "d09-1",
+    "outcome": "diagnosed",
+    "confidence": 100,
+    "translated_draft_unchanged": true,
+    "new_provider_operations": 0
+  },
+  {
+    "case": "production-sample",
+    "outcome": "diagnosed",
+    "confidence": 100,
+    "translated_draft_unchanged": true,
+    "new_provider_operations": 0
+  },
+  {
+    "case": "production-custom",
+    "outcome": "diagnosed",
+    "confidence": 100,
+    "translated_draft_unchanged": true,
+    "new_provider_operations": 0
+  },
+  {
+    "case": "local-import",
+    "outcome": "diagnosed",
+    "confidence": 100,
+    "translated_draft_unchanged": true,
+    "new_provider_operations": 0
+  }
+]

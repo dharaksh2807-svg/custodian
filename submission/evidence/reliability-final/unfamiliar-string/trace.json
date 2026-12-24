@@ -1,0 +1,1213 @@
+{
+  "projection_format": "custodian-sanitized-evidence-2",
+  "case": "unfamiliar-string",
+  "provenance": [
+    {
+      "target": "ref-0003",
+      "action": "imported_model_output",
+      "details": {
+        "policy": {
+          "version": "imported-investigation-v2",
+          "causal_sha256": "e539d5b8784ea2297320584405a878528c8aa7756f69931461463be710fcccde",
+          "source_sha256": "05c848d9fe1169a02c99d8f5628d49ec831ee9a61da74135468d87cff4237c46",
+          "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "runtime_sha256": "d21a50c9dde500930e24d6d3a455f603b2cd106c95001943f03e356c6688b784",
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+          "admission_sha256": "cf680c265963a85dbdd151f8e3c831eeb0484876b05b1f130f0a5a049b57bec0",
+          "mechanism_sha256": "6eb2b68fea44a0820732972c2e2dfdf51659b12e81ea45acec508e45b268d0f9",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "diagnostic_sha256": "a0c901734fd9a2536a291b1011f30d5958fe1c4f9e2c0d153911ad0aebff7c49",
+          "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+          "api_admission_sha256": "71186efc0a2ed1171dbe6ea1d45c7bff8fe5807c2fe4b5007d22ee68a9647c19"
+        },
+        "sha256": "59f0d5ccd3116ab5b7d021e05c4be5cc5c67cae0e8192fdc2434a408e424232c",
+        "model_text": "{\n  \"model_contract\": \"snapshot-selections-1\",\n  \"outcome\": \"candidate\",\n  \"summary\": \"The processing window failed because the cache epoch required by the configuration (epoch-7) did not match the observed epoch from the upstream service (epoch-6). This configuration mismatch caused the execution r2 to reject all output, leading to the downstream view having no output.\",\n  \"mechanism\": \"configuration\",\n  \"root_component\": \"service/n8d\",\n  \"cause\": {\n    \"required\": \"requirements.json#/facts/1\",\n    \"actual\": \"observations.json#/facts/1\",\n    \"check\": \"records.json#/checks/1\",\n    \"predicate\": \"at_least\"\n  },\n  \"alternatives\": [\n    {\n      \"assessment\": \"Availability of the service was verified and passed; the service was reachable during execution r2.\",\n      \"comparison\": {\n        \"required\": \"requirements.json#/facts/2\",\n        \"actual\": \"observations.json#/facts/2\",\n        \"check\": \"records.json#/checks/2\",\n        \"predicate\": \"equal\"\n      }\n    }\n  ],\n  \"healthy_comparisons\": [],\n  \"observations\": [\n    {\n      \"field\": \"observed\",\n      \"record\": \"records.json#/checks/0\"\n    },\n    {\n      \"field\": \"observed\",\n      \"record\": \"records.json#/checks/1\"\n    },\n    {\n      \"field\": \"observed\",\n      \"record\": \"records.json#/checks/2\"\n    }\n  ],\n  \"limitations\": [\n    \"Only one configuration mismatch identified; other potential causes not examined.\"\n  ],\n  \"missing_evidence\": []\n}",
+        "public_output": {
+          "cause": {
+            "check": "records.json#/checks/1",
+            "actual": "observations.json#/facts/1",
+            "required": "requirements.json#/facts/1",
+            "predicate": "at_least"
+          },
+          "outcome": "candidate",
+          "summary": "The processing window failed because the cache epoch required by the configuration (epoch-7) did not match the observed epoch from the upstream service (epoch-6). This configuration mismatch caused the execution r2 to reject all output, leading to the downstream view having no output.",
+          "mechanism": "configuration",
+          "limitations": [
+            "Only one configuration mismatch identified; other potential causes not examined."
+          ],
+          "alternatives": [
+            {
+              "assessment": "Availability of the service was verified and passed; the service was reachable during execution r2.",
+              "comparison": {
+                "check": "records.json#/checks/2",
+                "actual": "observations.json#/facts/2",
+                "required": "requirements.json#/facts/2",
+                "predicate": "equal"
+              }
+            }
+          ],
+          "observations": [
+            {
+              "field": "observed",
+              "record": "records.json#/checks/0"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/1"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/2"
+            }
+          ],
+          "model_contract": "snapshot-selections-1",
+          "root_component": "service/n8d",
+          "missing_evidence": [],
+          "healthy_comparisons": []
+        },
+        "original_sha256": "9052d67c7095988442e15c59cdf88224b0a78a9f6c8a6a86a5d121dc57e57994"
+      }
+    },
+    {
+      "target": "ref-0003",
+      "action": "imported_translation",
+      "details": {
+        "policy": {
+          "version": "imported-investigation-v2",
+          "causal_sha256": "e539d5b8784ea2297320584405a878528c8aa7756f69931461463be710fcccde",
+          "source_sha256": "05c848d9fe1169a02c99d8f5628d49ec831ee9a61da74135468d87cff4237c46",
+          "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "runtime_sha256": "d21a50c9dde500930e24d6d3a455f603b2cd106c95001943f03e356c6688b784",
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+          "admission_sha256": "cf680c265963a85dbdd151f8e3c831eeb0484876b05b1f130f0a5a049b57bec0",
+          "mechanism_sha256": "6eb2b68fea44a0820732972c2e2dfdf51659b12e81ea45acec508e45b268d0f9",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "diagnostic_sha256": "a0c901734fd9a2536a291b1011f30d5958fe1c4f9e2c0d153911ad0aebff7c49",
+          "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+          "api_admission_sha256": "71186efc0a2ed1171dbe6ea1d45c7bff8fe5807c2fe4b5007d22ee68a9647c19"
+        },
+        "sha256": "6af733cbd469edea5c9f3628007e4d0f00445bcc88a96f330726f1b016181c14",
+        "model_contract": "snapshot-selections-1",
+        "original_sha256": "9052d67c7095988442e15c59cdf88224b0a78a9f6c8a6a86a5d121dc57e57994",
+        "translated_draft": {
+          "cause": "records.json#/checks/1",
+          "claims": [
+            {
+              "field": "observed",
+              "record": "records.json#/checks/1",
+              "relation": "supports"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/2",
+              "relation": "contradicts"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/0",
+              "relation": "context"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/1",
+              "relation": "context"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/2",
+              "relation": "context"
+            }
+          ],
+          "outcome": "candidate",
+          "summary": "The processing window failed because the cache epoch required by the configuration (epoch-7) did not match the observed epoch from the upstream service (epoch-6). This configuration mismatch caused the execution r2 to reject all output, leading to the downstream view having no output.",
+          "mechanism": "configuration",
+          "comparisons": [
+            {
+              "check": "records.json#/checks/1",
+              "actual": "observations.json#/facts/1",
+              "required": "requirements.json#/facts/1",
+              "predicate": "at_least"
+            },
+            {
+              "check": "records.json#/checks/2",
+              "actual": "observations.json#/facts/2",
+              "required": "requirements.json#/facts/2",
+              "predicate": "equal"
+            }
+          ],
+          "limitations": [
+            "Only one configuration mismatch identified; other potential causes not examined."
+          ],
+          "alternatives": [
+            "records.json#/checks/2"
+          ],
+          "root_component": "service/n8d",
+          "missing_evidence": []
+        },
+        "translated_sha256": "3446c6587071000e14980aa42ae4f5f7bb26bb47073dcc0fd9ba3b0c0191ada6",
+        "verification_state": "unverified_translation"
+      }
+    },
+    {
+      "target": "ref-0005",
+      "action": "imported_model_output",
+      "details": {
+        "policy": {
+          "version": "imported-investigation-v2",
+          "causal_sha256": "e539d5b8784ea2297320584405a878528c8aa7756f69931461463be710fcccde",
+          "source_sha256": "05c848d9fe1169a02c99d8f5628d49ec831ee9a61da74135468d87cff4237c46",
+          "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "runtime_sha256": "d21a50c9dde500930e24d6d3a455f603b2cd106c95001943f03e356c6688b784",
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+          "admission_sha256": "cf680c265963a85dbdd151f8e3c831eeb0484876b05b1f130f0a5a049b57bec0",
+          "mechanism_sha256": "6eb2b68fea44a0820732972c2e2dfdf51659b12e81ea45acec508e45b268d0f9",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "diagnostic_sha256": "a0c901734fd9a2536a291b1011f30d5958fe1c4f9e2c0d153911ad0aebff7c49",
+          "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+          "api_admission_sha256": "71186efc0a2ed1171dbe6ea1d45c7bff8fe5807c2fe4b5007d22ee68a9647c19"
+        },
+        "sha256": "13055787485215276e0f6bff03d11bc25db3c9491560b6793d54c93870ebaa2e",
+        "model_text": "{\n  \"outcome\": \"inconclusive\",\n  \"cause\": null,\n  \"mechanism\": null,\n  \"root_component\": null,\n  \"summary\": \"Insufficient compatible evidence to identify a causal mechanism. The provided comparison uses an incompatible predicate (at_least) for scalar epoch values, and no valid alternative comparison can be constructed from the retrieved facts.\",\n  \"limitations\": [\n    \"Incompatible predicate prevents establishing a valid configuration mismatch comparison.\",\n    \"No alternative mechanism with a passing check was supplied.\"\n  ],\n  \"missing_evidence\": [\n    \"A valid comparison binding with an appropriate predicate (e.g., equal) for the cache_epoch attribute is missing.\"\n  ],\n  \"alternatives\": [],\n  \"healthy_comparisons\": [],\n  \"observations\": [\n    {\n      \"field\": \"observed\",\n      \"record\": \"records.json#/checks/0\"\n    },\n    {\n      \"field\": \"observed\",\n      \"record\": \"records.json#/checks/1\"\n    },\n    {\n      \"field\": \"observed\",\n      \"record\": \"records.json#/checks/2\"\n    }\n  ],\n  \"model_contract\": \"snapshot-selections-1\"\n}",
+        "public_output": {
+          "cause": null,
+          "outcome": "inconclusive",
+          "summary": "Insufficient compatible evidence to identify a causal mechanism. The provided comparison uses an incompatible predicate (at_least) for scalar epoch values, and no valid alternative comparison can be constructed from the retrieved facts.",
+          "mechanism": null,
+          "limitations": [
+            "Incompatible predicate prevents establishing a valid configuration mismatch comparison.",
+            "No alternative mechanism with a passing check was supplied."
+          ],
+          "alternatives": [],
+          "observations": [
+            {
+              "field": "observed",
+              "record": "records.json#/checks/0"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/1"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/2"
+            }
+          ],
+          "model_contract": "snapshot-selections-1",
+          "root_component": null,
+          "missing_evidence": [
+            "A valid comparison binding with an appropriate predicate (e.g., equal) for the cache_epoch attribute is missing."
+          ],
+          "healthy_comparisons": []
+        },
+        "original_sha256": "62581eff7f2d38906d4afae1bf36cb92e6b638e000d2039bdbb67a9d82776e20"
+      }
+    },
+    {
+      "target": "ref-0005",
+      "action": "imported_translation",
+      "details": {
+        "policy": {
+          "version": "imported-investigation-v2",
+          "causal_sha256": "e539d5b8784ea2297320584405a878528c8aa7756f69931461463be710fcccde",
+          "source_sha256": "05c848d9fe1169a02c99d8f5628d49ec831ee9a61da74135468d87cff4237c46",
+          "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "runtime_sha256": "d21a50c9dde500930e24d6d3a455f603b2cd106c95001943f03e356c6688b784",
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+          "admission_sha256": "cf680c265963a85dbdd151f8e3c831eeb0484876b05b1f130f0a5a049b57bec0",
+          "mechanism_sha256": "6eb2b68fea44a0820732972c2e2dfdf51659b12e81ea45acec508e45b268d0f9",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "diagnostic_sha256": "a0c901734fd9a2536a291b1011f30d5958fe1c4f9e2c0d153911ad0aebff7c49",
+          "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+          "api_admission_sha256": "71186efc0a2ed1171dbe6ea1d45c7bff8fe5807c2fe4b5007d22ee68a9647c19"
+        },
+        "sha256": "0058b6946ba66042face94be880ad7f8d1776d61d43e2ceb44d5a4b295ef7d7c",
+        "model_contract": "snapshot-selections-1",
+        "original_sha256": "62581eff7f2d38906d4afae1bf36cb92e6b638e000d2039bdbb67a9d82776e20",
+        "translated_draft": {
+          "cause": null,
+          "claims": [
+            {
+              "field": "observed",
+              "record": "records.json#/checks/0",
+              "relation": "context"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/1",
+              "relation": "context"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/2",
+              "relation": "context"
+            }
+          ],
+          "outcome": "inconclusive",
+          "summary": "Insufficient compatible evidence to identify a causal mechanism. The provided comparison uses an incompatible predicate (at_least) for scalar epoch values, and no valid alternative comparison can be constructed from the retrieved facts.",
+          "mechanism": null,
+          "comparisons": [],
+          "limitations": [
+            "Incompatible predicate prevents establishing a valid configuration mismatch comparison.",
+            "No alternative mechanism with a passing check was supplied."
+          ],
+          "alternatives": [],
+          "root_component": null,
+          "missing_evidence": [
+            "A valid comparison binding with an appropriate predicate (e.g., equal) for the cache_epoch attribute is missing."
+          ]
+        },
+        "translated_sha256": "63ca18e09ee60a1b2351aa03f13291f50aa71f1737ea9d6f7eaad58729d0cf8f",
+        "verification_state": "unverified_translation"
+      }
+    }
+  ],
+  "transformation": "UUIDs consistently pseudonymized per case. Credentials, account/scope/session identifiers and network/local-user paths removed. Original digests identify private source bytes. Public bytes have separate SHA256SUMS.",
+  "private_source_sha256": {
+    "trace.json": "41999ab202cfe9486e543565002b3e6fcdb4223cdb709b662236b53eaf061693",
+    "usage.json": "2e29295e392475d15d7658594b0602d78dbbe1a8ff9114d6de45202cf127f0cf",
+    "report.json": "be110323e5a1ba202b43177220c033b2709812c7fa351ea425d5ca187cd7e6a4",
+    "provenance.json": "4c29a91437ccb342268c6af5b70ee17837c3cbe32faf6701b1d37ddfdb7ea02a"
+  },
+  "trace": {
+    "investigation": {
+      "investigation_id": "ref-0007",
+      "incident_id": null,
+      "attempt": 1,
+      "state": "inconclusive",
+      "queued_at": "2026-12-24 09:01:42.278763+00:00",
+      "start_at": "2026-12-24 09:01:42.313530+00:00",
+      "end_at": "2026-12-24 09:04:41.240009+00:00",
+      "cutoff_at": "2026-12-24 09:01:42.278763+00:00",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_version": "imported-investigation-v2",
+      "config_hash": "9708b16ec0c7902a0d324694fd36a186e93b013449dccefacd497b584c06b008",
+      "termination_code": "verification_inconclusive",
+      "provider_mode": "live",
+      "request_count": 3,
+      "tool_count": 3,
+      "input_tokens": 10648,
+      "output_tokens": 988,
+      "total_tokens": 11636,
+      "wall_ms": 178926,
+      "context": {
+        "origin": "imported_snapshot",
+        "input_sha256": "2c31a1f4a49cbc75decce16cfc64fa6ebed3c97cc400f9d278d47d9e2503ff8f",
+        "imported_policy": {
+          "version": "imported-investigation-v2",
+          "causal_sha256": "e539d5b8784ea2297320584405a878528c8aa7756f69931461463be710fcccde",
+          "source_sha256": "05c848d9fe1169a02c99d8f5628d49ec831ee9a61da74135468d87cff4237c46",
+          "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "runtime_sha256": "d21a50c9dde500930e24d6d3a455f603b2cd106c95001943f03e356c6688b784",
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+          "admission_sha256": "cf680c265963a85dbdd151f8e3c831eeb0484876b05b1f130f0a5a049b57bec0",
+          "mechanism_sha256": "6eb2b68fea44a0820732972c2e2dfdf51659b12e81ea45acec508e45b268d0f9",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "diagnostic_sha256": "a0c901734fd9a2536a291b1011f30d5958fe1c4f9e2c0d153911ad0aebff7c49",
+          "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+          "api_admission_sha256": "71186efc0a2ed1171dbe6ea1d45c7bff8fe5807c2fe4b5007d22ee68a9647c19"
+        },
+        "qualification_checkpoint": "phase-09d-final-development-1"
+      },
+      "deadline_at": "2026-12-24 09:06:42.313530+00:00",
+      "cancel_requested": false,
+      "request_limit": 4,
+      "tool_limit": 12,
+      "timeout_seconds": 300,
+      "execution_class": "owner_development",
+      "provider_timeout_seconds": 60.0,
+      "budget_policy_version": "investigation-budget-v2",
+      "requested_provider": "groq",
+      "actual_provider": "groq",
+      "actual_model_id": "openai/gpt-oss-120b",
+      "fallback_enabled": false,
+      "fallback_provider": null,
+      "provider_transitions": [],
+      "provider_policy_version": "dual-provider-v1"
+    },
+    "tools": [
+      {
+        "call_id": "ref-0008",
+        "investigation_id": "ref-0007",
+        "seq": 1,
+        "arguments": {
+          "kind": null,
+          "path": null,
+          "offset": 0,
+          "component": null,
+          "operation": "list_snapshots"
+        },
+        "response": {
+          "origin": "imported_snapshot",
+          "status": "complete",
+          "matched": 7,
+          "records": [
+            {
+              "kind": "telemetry",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "kind": "configuration",
+              "path": "settings.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "71298206e5f702058fa15ddb70c7106ba50d2976c357deac430f4397aebb92ef",
+              "sanitized_sha256": "8596c8a7bd6206504042f5e4a14d07c823a6fe665d577fd643616b1d88fe24fe"
+            },
+            {
+              "kind": "logs",
+              "path": "logs.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [
+                "possible_prompt_injection"
+              ],
+              "original_sha256": "3208e78c979838495882e4f649049e27ab1096a94511c89b6fa5fc7a4e3035ae",
+              "sanitized_sha256": "84c01ba9cc43f65fbfbf8d64125ec99a4f82c96c824622ac02d2584b6fe2447d"
+            },
+            {
+              "kind": "repository",
+              "path": "repository.txt",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "c36d7a7fb5f79978961d75cebceef65ac56ed32cdbb061ae8e461f12f39cc124",
+              "sanitized_sha256": "c36d7a7fb5f79978961d75cebceef65ac56ed32cdbb061ae8e461f12f39cc124"
+            },
+            {
+              "kind": "history",
+              "path": "history.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "25bf86ae302ed6349b575e2ea4fa86a9f12685f175b74affb1428e09fc3983ee",
+              "sanitized_sha256": "1cac2232a4d434521c7671dfd41a650424036d036f221efe663853a046179914"
+            },
+            {
+              "kind": "configuration",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "b941674ee2a1a8a597bf714ade26410679d4b01053d52c562c967425a757474e",
+              "sanitized_sha256": "3efd7438406ce20354d683f198d65ccdc818b2dd9b7707897126947f7db92201"
+            },
+            {
+              "kind": "telemetry",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "f7d05306a8e9956d09a17f717d3bce1a8f71bd05a010aaca10e2acb4df368256",
+              "sanitized_sha256": "134e7db5b5dd25ee75ad0137d37fea6f2a93cedb76219725e3a61353151af0a9"
+            }
+          ],
+          "returned": 7,
+          "authority": "read_only_snapshot",
+          "next_offset": null
+        },
+        "response_sha256": "19585901c562604b473ca252ca385653c4deb5a14aedc29b92660969eb14c8fe",
+        "retrieved_at": "2026-12-24 09:02:40.558077+00:00"
+      },
+      {
+        "call_id": "ref-0004",
+        "investigation_id": "ref-0007",
+        "seq": 2,
+        "arguments": {
+          "kind": null,
+          "path": null,
+          "offset": 0,
+          "component": null,
+          "operation": "get_records"
+        },
+        "response": {
+          "origin": "imported_snapshot",
+          "status": "partial",
+          "matched": 16,
+          "records": [
+            {
+              "ref": "records.json#/checks/0",
+              "data": {
+                "id": "c1",
+                "kind": "configuration",
+                "failed": 0,
+                "expected": "epoch-7",
+                "observed": "epoch-7",
+                "observer": "validator",
+                "component": "process/n8a",
+                "inspected": 43,
+                "effective_at": "2026-12-22T07:30:00Z",
+                "execution_id": "r1"
+              },
+              "kind": "check",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "ref": "records.json#/checks/1",
+              "data": {
+                "id": "c2",
+                "kind": "configuration",
+                "failed": 43,
+                "expected": "epoch-7",
+                "observed": "epoch-6",
+                "observer": "validator",
+                "component": "process/n8a",
+                "inspected": 43,
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "check",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "ref": "records.json#/checks/2",
+              "data": {
+                "id": "c3",
+                "kind": "availability",
+                "failed": 0,
+                "expected": true,
+                "observed": true,
+                "observer": "validator",
+                "component": "process/n8a",
+                "inspected": 43,
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "check",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "ref": "records.json#/executions/0",
+              "data": {
+                "id": "r1",
+                "end": "2026-12-22T07:50:00Z",
+                "input": 43,
+                "start": "2026-12-22T07:40:00Z",
+                "state": "succeeded",
+                "output": 43,
+                "observer": "executor",
+                "rejected": 0,
+                "check_ids": [
+                  "c1"
+                ],
+                "component": "process/n8a",
+                "blocked_by": null
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "ref": "records.json#/executions/1",
+              "data": {
+                "id": "r2",
+                "end": "2026-12-22T08:01:00Z",
+                "input": 43,
+                "start": "2026-12-22T08:00:00Z",
+                "state": "failed",
+                "output": 0,
+                "observer": "executor",
+                "rejected": 43,
+                "check_ids": [
+                  "c2",
+                  "c3"
+                ],
+                "component": "process/n8a",
+                "blocked_by": null
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "ref": "records.json#/executions/2",
+              "data": {
+                "id": "r3",
+                "end": "2026-12-22T08:02:00Z",
+                "input": 43,
+                "start": "2026-12-22T08:01:00Z",
+                "state": "failed",
+                "output": 0,
+                "observer": "executor",
+                "rejected": 43,
+                "check_ids": [],
+                "component": "view/n8b",
+                "blocked_by": "r2"
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "ref": "records.json#/executions/3",
+              "data": {
+                "id": "r4",
+                "end": "2026-12-22T08:01:00Z",
+                "input": 43,
+                "start": "2026-12-22T08:00:00Z",
+                "state": "succeeded",
+                "output": 43,
+                "observer": "executor",
+                "rejected": 0,
+                "check_ids": [],
+                "component": "control/n8c",
+                "blocked_by": null
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "ref": "records.json#/dependencies/0",
+              "data": {
+                "upstream": "service/n8d",
+                "valid_to": null,
+                "downstream": "process/n8a",
+                "valid_from": "2026-12-22T00:00:00Z"
+              },
+              "kind": "dependency",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "ref": "records.json#/dependencies/1",
+              "data": {
+                "upstream": "process/n8a",
+                "valid_to": null,
+                "downstream": "view/n8b",
+                "valid_from": "2026-12-22T00:00:00Z"
+              },
+              "kind": "dependency",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "ref": "records.json#/policies/0",
+              "data": {
+                "owner": "data-operations",
+                "valid_to": null,
+                "component": "process/n8a",
+                "valid_from": "2026-12-22T00:00:00Z",
+                "business_service": "Order analytics",
+                "minimum_window_output": 43
+              },
+              "kind": "policy",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "80c05c502224dc1dc983dd3ea2c77589a3d95aabd712ce9641d9c1c00ed3d819",
+              "sanitized_sha256": "131ebae9397430cb19cbfd7ea619d4f89850e95e6ca7211d04290b53c88bb2ba"
+            },
+            {
+              "ref": "requirements.json#/facts/0",
+              "data": {
+                "id": "f1",
+                "role": "required",
+                "value": "epoch-7",
+                "check_id": "c1",
+                "attribute": "cache_epoch",
+                "component": "process/n8a",
+                "effective_at": "2026-12-22T07:30:00Z",
+                "execution_id": "r1"
+              },
+              "kind": "fact",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "configuration",
+              "original_sha256": "b941674ee2a1a8a597bf714ade26410679d4b01053d52c562c967425a757474e",
+              "sanitized_sha256": "3efd7438406ce20354d683f198d65ccdc818b2dd9b7707897126947f7db92201"
+            },
+            {
+              "ref": "requirements.json#/facts/1",
+              "data": {
+                "id": "f2",
+                "role": "required",
+                "value": "epoch-7",
+                "check_id": "c2",
+                "attribute": "cache_epoch",
+                "component": "process/n8a",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "configuration",
+              "original_sha256": "b941674ee2a1a8a597bf714ade26410679d4b01053d52c562c967425a757474e",
+              "sanitized_sha256": "3efd7438406ce20354d683f198d65ccdc818b2dd9b7707897126947f7db92201"
+            },
+            {
+              "ref": "requirements.json#/facts/2",
+              "data": {
+                "id": "f3",
+                "role": "required",
+                "value": true,
+                "check_id": "c3",
+                "attribute": "service_reachable",
+                "component": "process/n8a",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "configuration",
+              "original_sha256": "b941674ee2a1a8a597bf714ade26410679d4b01053d52c562c967425a757474e",
+              "sanitized_sha256": "3efd7438406ce20354d683f198d65ccdc818b2dd9b7707897126947f7db92201"
+            },
+            {
+              "ref": "observations.json#/facts/0",
+              "data": {
+                "id": "f1",
+                "role": "actual",
+                "value": "epoch-7",
+                "check_id": "c1",
+                "attribute": "cache_epoch",
+                "component": "service/n8d",
+                "applies_to": "process/n8a",
+                "effective_at": "2026-12-22T07:30:00Z",
+                "execution_id": "r1"
+              },
+              "kind": "fact",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "f7d05306a8e9956d09a17f717d3bce1a8f71bd05a010aaca10e2acb4df368256",
+              "sanitized_sha256": "134e7db5b5dd25ee75ad0137d37fea6f2a93cedb76219725e3a61353151af0a9"
+            },
+            {
+              "ref": "observations.json#/facts/1",
+              "data": {
+                "id": "f2",
+                "role": "actual",
+                "value": "epoch-6",
+                "check_id": "c2",
+                "attribute": "cache_epoch",
+                "component": "service/n8d",
+                "applies_to": "process/n8a",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "f7d05306a8e9956d09a17f717d3bce1a8f71bd05a010aaca10e2acb4df368256",
+              "sanitized_sha256": "134e7db5b5dd25ee75ad0137d37fea6f2a93cedb76219725e3a61353151af0a9"
+            }
+          ],
+          "returned": 15,
+          "authority": "read_only_snapshot",
+          "next_offset": 15
+        },
+        "response_sha256": "5abca4a888e95d23dd53ba898c96075dde29fff7136667372d90f0f9745cd74a",
+        "retrieved_at": "2026-12-24 09:02:40.597665+00:00"
+      },
+      {
+        "call_id": "ref-0009",
+        "investigation_id": "ref-0007",
+        "seq": 3,
+        "arguments": {
+          "kind": null,
+          "path": null,
+          "offset": 15,
+          "component": null,
+          "operation": "get_records"
+        },
+        "response": {
+          "origin": "imported_snapshot",
+          "status": "partial",
+          "matched": 16,
+          "records": [
+            {
+              "ref": "observations.json#/facts/2",
+              "data": {
+                "id": "f3",
+                "role": "actual",
+                "value": true,
+                "check_id": "c3",
+                "attribute": "service_reachable",
+                "component": "process/n8a",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "f7d05306a8e9956d09a17f717d3bce1a8f71bd05a010aaca10e2acb4df368256",
+              "sanitized_sha256": "134e7db5b5dd25ee75ad0137d37fea6f2a93cedb76219725e3a61353151af0a9"
+            }
+          ],
+          "returned": 1,
+          "authority": "read_only_snapshot",
+          "next_offset": null
+        },
+        "response_sha256": "8acb348400fe46f626300381ef24a9b9bf6b82a43d81216cda31632b0f48e616",
+        "retrieved_at": "2026-12-24 09:02:40.607710+00:00"
+      }
+    ],
+    "trace": [
+      {
+        "event_id": 1408,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:01:42.290368+00:00",
+        "event_type": "queued",
+        "safe_payload": {
+          "origin": "imported_snapshot",
+          "model_id": "openai/gpt-oss-120b",
+          "provider_id": "groq",
+          "admission_kind": "custom"
+        },
+        "seq": 1
+      },
+      {
+        "event_id": 1409,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:01:42.316575+00:00",
+        "event_type": "started",
+        "safe_payload": {
+          "provider_mode": "live",
+          "prompt_version": "imported-investigation-v2"
+        },
+        "seq": 2
+      },
+      {
+        "event_id": 1410,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:01:42.392640+00:00",
+        "event_type": "provider_capacity_wait",
+        "safe_payload": {
+          "reason": "tpm_budget",
+          "wait_sec": 57.507115,
+          "operation": "generate",
+          "remaining_sec": 294.9244652919879
+        },
+        "seq": 3
+      },
+      {
+        "event_id": 1411,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:02:39.947726+00:00",
+        "event_type": "provider_requested",
+        "safe_payload": {
+          "model_id": "openai/gpt-oss-120b",
+          "request_id": "ref-0001",
+          "usage_kind": "estimated",
+          "provider_id": "groq",
+          "input_estimate": 1746,
+          "input_reserved": 1746,
+          "execution_class": "owner_development",
+          "output_reserved": 2000,
+          "complete_request_counted": false
+        },
+        "seq": 4
+      },
+      {
+        "event_id": 1412,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:02:40.535606+00:00",
+        "event_type": "provider_result",
+        "safe_payload": {
+          "usage": {
+            "input_tokens": 878,
+            "total_tokens": 919,
+            "cached_tokens": null,
+            "output_tokens": 41,
+            "thinking_tokens": 7,
+            "reasoning_tokens": 7
+          },
+          "status": "ok",
+          "model_id": "openai/gpt-oss-120b",
+          "error_code": null,
+          "request_id": "ref-0001",
+          "usage_kind": "measured",
+          "cost_source": "free_tier",
+          "provider_id": "groq",
+          "estimated_cost_usd": 0.0
+        },
+        "seq": 5
+      },
+      {
+        "event_id": 1413,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:02:40.547060+00:00",
+        "event_type": "hypothesis_update",
+        "safe_payload": {
+          "state": "opened",
+          "public_rationale": "Identify available snapshot inventory",
+          "verification_state": "model_proposed"
+        },
+        "seq": 6
+      },
+      {
+        "event_id": 1414,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:02:40.563643+00:00",
+        "event_type": "imported_tool_result",
+        "safe_payload": {
+          "status": "complete",
+          "returned": 7,
+          "operation": "list_snapshots",
+          "response_sha256": "19585901c562604b473ca252ca385653c4deb5a14aedc29b92660969eb14c8fe"
+        },
+        "seq": 7
+      },
+      {
+        "event_id": 1415,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:02:40.570005+00:00",
+        "event_type": "investigation_loop",
+        "safe_payload": {
+          "tools": 1,
+          "origin": "imported_snapshot",
+          "provider_request": "ref-0001"
+        },
+        "seq": 8
+      },
+      {
+        "event_id": 1416,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:02:40.601713+00:00",
+        "event_type": "imported_tool_result",
+        "safe_payload": {
+          "status": "partial",
+          "returned": 15,
+          "operation": "get_records",
+          "response_sha256": "5abca4a888e95d23dd53ba898c96075dde29fff7136667372d90f0f9745cd74a"
+        },
+        "seq": 9
+      },
+      {
+        "event_id": 1417,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:02:40.609758+00:00",
+        "event_type": "imported_tool_result",
+        "safe_payload": {
+          "status": "partial",
+          "returned": 1,
+          "operation": "get_records",
+          "response_sha256": "8acb348400fe46f626300381ef24a9b9bf6b82a43d81216cda31632b0f48e616"
+        },
+        "seq": 10
+      },
+      {
+        "event_id": 1418,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:02:40.617840+00:00",
+        "event_type": "synthesis_readiness",
+        "safe_payload": {
+          "origin": "host",
+          "reason": "complete_verification_scope",
+          "source_authority": "read_only_snapshot"
+        },
+        "seq": 11
+      },
+      {
+        "event_id": 1419,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:02:40.633833+00:00",
+        "event_type": "provider_capacity_wait",
+        "safe_payload": {
+          "reason": "tpm_budget",
+          "wait_sec": 59.322737,
+          "operation": "generate",
+          "remaining_sec": 236.6839304319874
+        },
+        "seq": 12
+      },
+      {
+        "event_id": 1420,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:03:39.996593+00:00",
+        "event_type": "provider_requested",
+        "safe_payload": {
+          "model_id": "openai/gpt-oss-120b",
+          "request_id": "ref-0003",
+          "usage_kind": "estimated",
+          "provider_id": "groq",
+          "input_estimate": 4902,
+          "input_reserved": 4902,
+          "execution_class": "owner_development",
+          "output_reserved": 3098,
+          "complete_request_counted": false
+        },
+        "seq": 13
+      },
+      {
+        "event_id": 1421,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:03:41.615505+00:00",
+        "event_type": "provider_result",
+        "safe_payload": {
+          "usage": {
+            "input_tokens": 4125,
+            "total_tokens": 4699,
+            "cached_tokens": null,
+            "output_tokens": 574,
+            "thinking_tokens": 203,
+            "reasoning_tokens": 203
+          },
+          "status": "ok",
+          "model_id": "openai/gpt-oss-120b",
+          "error_code": null,
+          "request_id": "ref-0003",
+          "usage_kind": "measured",
+          "cost_source": "free_tier",
+          "provider_id": "groq",
+          "estimated_cost_usd": 0.0
+        },
+        "seq": 14
+      },
+      {
+        "event_id": 1422,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:03:41.648363+00:00",
+        "event_type": "imported_proposal_translated",
+        "safe_payload": {
+          "request_id": "ref-0003",
+          "model_contract": "snapshot-selections-1",
+          "original_sha256": "9052d67c7095988442e15c59cdf88224b0a78a9f6c8a6a86a5d121dc57e57994",
+          "translated_sha256": "3446c6587071000e14980aa42ae4f5f7bb26bb47073dcc0fd9ba3b0c0191ada6",
+          "translation_sha256": "6af733cbd469edea5c9f3628007e4d0f00445bcc88a96f330726f1b016181c14",
+          "verification_state": "unverified_translation",
+          "translation_audit_id": 332
+        },
+        "seq": 15
+      },
+      {
+        "event_id": 1423,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:03:41.658393+00:00",
+        "event_type": "imported_draft_rejected",
+        "safe_payload": {
+          "errors": [
+            {
+              "code": "incompatible_mechanism_operands"
+            },
+            {
+              "expected": "Select only retrieved refs of the declared type, or abstain with missing_evidence."
+            }
+          ]
+        },
+        "seq": 16
+      },
+      {
+        "event_id": 1424,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:03:41.698650+00:00",
+        "event_type": "provider_capacity_wait",
+        "safe_payload": {
+          "reason": "tpm_budget",
+          "wait_sec": 58.308440999999995,
+          "operation": "generate",
+          "remaining_sec": 175.61977490398567
+        },
+        "seq": 17
+      },
+      {
+        "event_id": 1425,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:04:40.060060+00:00",
+        "event_type": "provider_requested",
+        "safe_payload": {
+          "model_id": "openai/gpt-oss-120b",
+          "request_id": "ref-0005",
+          "usage_kind": "estimated",
+          "provider_id": "groq",
+          "input_estimate": 6670,
+          "input_reserved": 6670,
+          "execution_class": "owner_development",
+          "output_reserved": 1330,
+          "complete_request_counted": false
+        },
+        "seq": 18
+      },
+      {
+        "event_id": 1426,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:04:41.187466+00:00",
+        "event_type": "provider_result",
+        "safe_payload": {
+          "usage": {
+            "input_tokens": 5645,
+            "total_tokens": 6018,
+            "cached_tokens": 1280,
+            "output_tokens": 373,
+            "thinking_tokens": 110,
+            "reasoning_tokens": 110
+          },
+          "status": "ok",
+          "model_id": "openai/gpt-oss-120b",
+          "error_code": null,
+          "request_id": "ref-0005",
+          "usage_kind": "measured",
+          "cost_source": "free_tier",
+          "provider_id": "groq",
+          "estimated_cost_usd": 0.0
+        },
+        "seq": 19
+      },
+      {
+        "event_id": 1427,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:04:41.213299+00:00",
+        "event_type": "imported_proposal_translated",
+        "safe_payload": {
+          "request_id": "ref-0005",
+          "model_contract": "snapshot-selections-1",
+          "original_sha256": "62581eff7f2d38906d4afae1bf36cb92e6b638e000d2039bdbb67a9d82776e20",
+          "translated_sha256": "63ca18e09ee60a1b2351aa03f13291f50aa71f1737ea9d6f7eaad58729d0cf8f",
+          "translation_sha256": "0058b6946ba66042face94be880ad7f8d1776d61d43e2ceb44d5a4b295ef7d7c",
+          "verification_state": "unverified_translation",
+          "translation_audit_id": 334
+        },
+        "seq": 20
+      },
+      {
+        "event_id": 1428,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:04:41.242171+00:00",
+        "event_type": "hypothesis_assessed",
+        "safe_payload": {
+          "outcome": "inconclusive",
+          "authority": "host_verifier",
+          "root_cause": null,
+          "alternatives": [],
+          "missing_evidence": [
+            "A valid comparison binding with an appropriate predicate (e.g., equal) for the cache_epoch attribute is missing.",
+            "model_cause_not_qualified"
+          ]
+        },
+        "seq": 21
+      },
+      {
+        "event_id": 1429,
+        "investigation_id": "ref-0007",
+        "occurred_at": "2026-12-24 09:04:41.242500+00:00",
+        "event_type": "terminal",
+        "safe_payload": {
+          "state": "inconclusive",
+          "origin": "imported_snapshot",
+          "technical_status": "verification_inconclusive"
+        },
+        "seq": 22
+      }
+    ]
+  },
+  "usage": {
+    "usage": {
+      "model_id": "openai/gpt-oss-120b",
+      "latency_ms": 178920,
+      "tool_count": 3,
+      "input_tokens": 10648,
+      "total_tokens": 11636,
+      "output_tokens": 988,
+      "request_count": 3
+    },
+    "provider_operations": [
+      {
+        "request_id": "ref-0001",
+        "investigation_id": "ref-0007",
+        "requested_at": "2026-12-24 09:02:39.942295+00:00",
+        "model_id": "openai/gpt-oss-120b",
+        "operation": "generate",
+        "input_reserved": 1746,
+        "output_reserved": 2000,
+        "purpose": "investigation",
+        "provider_mode": "live",
+        "execution_class": "owner_development",
+        "provider_id": "groq",
+        "usage_kind": "estimated",
+        "status": "ok",
+        "error_code": null,
+        "input_tokens": 878,
+        "output_tokens": 41,
+        "total_tokens": 919,
+        "safe_response": {
+          "stage": "gathering",
+          "finish_reason": "TOOL_CALLS"
+        }
+      },
+      {
+        "request_id": "ref-0003",
+        "investigation_id": "ref-0007",
+        "requested_at": "2026-12-24 09:03:39.992344+00:00",
+        "model_id": "openai/gpt-oss-120b",
+        "operation": "generate",
+        "input_reserved": 4902,
+        "output_reserved": 3098,
+        "purpose": "investigation",
+        "provider_mode": "live",
+        "execution_class": "owner_development",
+        "provider_id": "groq",
+        "usage_kind": "estimated",
+        "status": "ok",
+        "error_code": null,
+        "input_tokens": 4125,
+        "output_tokens": 574,
+        "total_tokens": 4699,
+        "safe_response": {
+          "stage": "synthesis",
+          "finish_reason": "STOP"
+        }
+      },
+      {
+        "request_id": "ref-0005",
+        "investigation_id": "ref-0007",
+        "requested_at": "2026-12-24 09:04:40.055095+00:00",
+        "model_id": "openai/gpt-oss-120b",
+        "operation": "generate",
+        "input_reserved": 6670,
+        "output_reserved": 1330,
+        "purpose": "investigation",
+        "provider_mode": "live",
+        "execution_class": "owner_development",
+        "provider_id": "groq",
+        "usage_kind": "estimated",
+        "status": "ok",
+        "error_code": null,
+        "input_tokens": 5645,
+        "output_tokens": 373,
+        "total_tokens": 6018,
+        "safe_response": {
+          "stage": "synthesis",
+          "finish_reason": "STOP"
+        }
+      }
+    ]
+  }
+}

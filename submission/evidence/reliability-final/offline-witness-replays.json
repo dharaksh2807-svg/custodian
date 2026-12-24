@@ -1,0 +1,484 @@
+{
+  "assessment_kind": "Offline replay of retained first model proposals against retained source; historical outcomes remain unchanged",
+  "rows": [
+    {
+      "case": "d07-4",
+      "kind": "OFFLINE retained genuine proposal replay; no provider calls",
+      "outcome": "diagnosed",
+      "root": {
+        "key": "candidate_0",
+        "component": "service/n5d",
+        "mechanism": "bound_precondition_failure",
+        "check_kind": "rate_limit",
+        "observed_failure_component": "process/n5a",
+        "expected": 200,
+        "observed": 429,
+        "attribute": "response_status",
+        "predicate": "equal",
+        "check_expected": 200,
+        "check_observed": 429,
+        "effective_at": "2026-12-22T07:59:00+00:00",
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "evidence_ref": "records.json#/checks/1",
+        "source_authority": "read_only_snapshot"
+      },
+      "score": 100,
+      "binding_options": [
+        {
+          "check": "records.json#/checks/0",
+          "required": "requirements.json#/facts/0",
+          "actual": "observations.json#/facts/0",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n5d",
+          "reporting_component": "process/n5a"
+        },
+        {
+          "check": "records.json#/checks/1",
+          "required": "requirements.json#/facts/1",
+          "actual": "observations.json#/facts/1",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n5d",
+          "reporting_component": "process/n5a"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "required": "requirements.json#/facts/2",
+          "actual": "observations.json#/facts/2",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n5a",
+          "reporting_component": "process/n5a"
+        }
+      ],
+      "historical_outcome": "inconclusive",
+      "historical_confidence": 0,
+      "new_provider_operations": 0,
+      "historical_report_sha256": "7f32ad6c0c429abfd87222ab71fddbb8394ef8dca650ccf83baea31468b95422"
+    },
+    {
+      "case": "d08-1",
+      "kind": "OFFLINE retained genuine proposal replay; no provider calls",
+      "outcome": "diagnosed",
+      "root": {
+        "key": "candidate_0",
+        "component": "service/n6d",
+        "mechanism": "bound_precondition_failure",
+        "check_kind": "quality",
+        "observed_failure_component": "process/n6a",
+        "expected": 0,
+        "observed": 9,
+        "attribute": "invalid_quantity_rows",
+        "predicate": "equal",
+        "check_expected": 0,
+        "check_observed": 9,
+        "effective_at": "2026-12-22T07:59:00+00:00",
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "evidence_ref": "records.json#/checks/1",
+        "source_authority": "read_only_snapshot"
+      },
+      "score": 100,
+      "binding_options": [
+        {
+          "check": "records.json#/checks/0",
+          "required": "requirements.json#/facts/0",
+          "actual": "observations.json#/facts/0",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n6d",
+          "reporting_component": "process/n6a"
+        },
+        {
+          "check": "records.json#/checks/1",
+          "required": "requirements.json#/facts/1",
+          "actual": "observations.json#/facts/1",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n6d",
+          "reporting_component": "process/n6a"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "required": "requirements.json#/facts/2",
+          "actual": "observations.json#/facts/2",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n6a",
+          "reporting_component": "process/n6a"
+        }
+      ],
+      "historical_outcome": "inconclusive",
+      "historical_confidence": 0,
+      "new_provider_operations": 0,
+      "historical_report_sha256": "ba2a1563a1100b0f90c79706916017fe5f6e74295cf83feb69e95681707100b6"
+    },
+    {
+      "case": "d10-1",
+      "kind": "OFFLINE retained genuine proposal replay; no provider calls",
+      "rejected": "incompatible_mechanism_operands",
+      "binding_options": [
+        {
+          "check": "records.json#/checks/0",
+          "required": "requirements.json#/facts/0",
+          "actual": "observations.json#/facts/0",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n8d",
+          "reporting_component": "process/n8a"
+        },
+        {
+          "check": "records.json#/checks/1",
+          "required": "requirements.json#/facts/1",
+          "actual": "observations.json#/facts/1",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n8d",
+          "reporting_component": "process/n8a"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "required": "requirements.json#/facts/2",
+          "actual": "observations.json#/facts/2",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n8a",
+          "reporting_component": "process/n8a"
+        }
+      ],
+      "historical_outcome": "inconclusive",
+      "historical_confidence": 0,
+      "new_provider_operations": 0,
+      "historical_report_sha256": "be110323e5a1ba202b43177220c033b2709812c7fa351ea425d5ca187cd7e6a4"
+    },
+    {
+      "case": "d12-1",
+      "kind": "OFFLINE retained genuine proposal replay; no provider calls",
+      "outcome": "inconclusive",
+      "root": null,
+      "score": 0,
+      "binding_options": [
+        {
+          "check": "records.json#/checks/0",
+          "required": "requirements.json#/facts/0",
+          "actual": "observations.json#/facts/0",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n8d",
+          "reporting_component": "process/n8a"
+        },
+        {
+          "check": "records.json#/checks/1",
+          "required": "requirements.json#/facts/1",
+          "actual": "observations.json#/facts/1",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n8d",
+          "reporting_component": "process/n8a"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "required": "requirements.json#/facts/2",
+          "actual": "observations.json#/facts/2",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n8a",
+          "reporting_component": "process/n8a"
+        }
+      ],
+      "historical_outcome": "inconclusive",
+      "historical_confidence": 0,
+      "new_provider_operations": 0,
+      "historical_report_sha256": "0f10aa54302cdf65a703542728cbff44419c4899acb69ee7052851fbb0efe71f"
+    },
+    {
+      "case": "d01-1",
+      "kind": "OFFLINE retained genuine proposal replay; no provider calls",
+      "outcome": "diagnosed",
+      "root": {
+        "key": "candidate_0",
+        "component": "process/n1a",
+        "mechanism": "bound_precondition_failure",
+        "check_kind": "availability",
+        "observed_failure_component": "process/n1a",
+        "expected": "RUNNING",
+        "observed": "PAUSED",
+        "attribute": "scheduler_state",
+        "predicate": "equal",
+        "check_expected": "RUNNING",
+        "check_observed": "PAUSED",
+        "effective_at": "2026-12-22T07:59:00+00:00",
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "evidence_ref": "records.json#/checks/1",
+        "source_authority": "read_only_snapshot"
+      },
+      "score": 100,
+      "binding_options": [
+        {
+          "check": "records.json#/checks/0",
+          "required": "requirements.json#/facts/0",
+          "actual": "observations.json#/facts/0",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n1a",
+          "reporting_component": "process/n1a"
+        },
+        {
+          "check": "records.json#/checks/1",
+          "required": "requirements.json#/facts/1",
+          "actual": "observations.json#/facts/1",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n1a",
+          "reporting_component": "process/n1a"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "required": "requirements.json#/facts/2",
+          "actual": "observations.json#/facts/2",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n1a",
+          "reporting_component": "process/n1a"
+        }
+      ],
+      "historical_outcome": "diagnosed",
+      "historical_confidence": 100,
+      "new_provider_operations": 0,
+      "historical_report_sha256": "cdc1b4468243827dafd902626009d72be960ec5049f04775b9b27bd66b9d639a"
+    },
+    {
+      "case": "d02-1",
+      "kind": "OFFLINE retained genuine proposal replay; no provider calls",
+      "outcome": "diagnosed",
+      "root": {
+        "key": "candidate_0",
+        "component": "service/n2d",
+        "mechanism": "bound_precondition_failure",
+        "check_kind": "contract",
+        "observed_failure_component": "process/n2a",
+        "expected": "status:string;revision:1",
+        "observed": "status:object;revision:2",
+        "attribute": "event_contract",
+        "predicate": "equal",
+        "check_expected": "status:string;revision:1",
+        "check_observed": "status:object;revision:2",
+        "effective_at": "2026-12-22T07:59:00+00:00",
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "evidence_ref": "records.json#/checks/1",
+        "source_authority": "read_only_snapshot"
+      },
+      "score": 100,
+      "binding_options": [
+        {
+          "check": "records.json#/checks/0",
+          "required": "requirements.json#/facts/0",
+          "actual": "observations.json#/facts/0",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n2d",
+          "reporting_component": "process/n2a"
+        },
+        {
+          "check": "records.json#/checks/1",
+          "required": "requirements.json#/facts/1",
+          "actual": "observations.json#/facts/1",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n2d",
+          "reporting_component": "process/n2a"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "required": "requirements.json#/facts/2",
+          "actual": "observations.json#/facts/2",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n2a",
+          "reporting_component": "process/n2a"
+        }
+      ],
+      "historical_outcome": "diagnosed",
+      "historical_confidence": 100,
+      "new_provider_operations": 0,
+      "historical_report_sha256": "fdf76aacce8ada3e257f2598a5111c042c2742dbc1fa0d3132a732cef70f6278"
+    },
+    {
+      "case": "d03-1",
+      "kind": "OFFLINE retained genuine proposal replay; no provider calls",
+      "outcome": "diagnosed",
+      "root": {
+        "key": "candidate_0",
+        "component": "process/n3a",
+        "mechanism": "bound_precondition_failure",
+        "check_kind": "query",
+        "observed_failure_component": "process/n3a",
+        "expected": "VALID",
+        "observed": "UNKNOWN_COLUMN",
+        "attribute": "query_validation",
+        "predicate": "equal",
+        "check_expected": "VALID",
+        "check_observed": "UNKNOWN_COLUMN",
+        "effective_at": "2026-12-22T07:59:00+00:00",
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "evidence_ref": "records.json#/checks/1",
+        "source_authority": "read_only_snapshot"
+      },
+      "score": 100,
+      "binding_options": [
+        {
+          "check": "records.json#/checks/0",
+          "required": "requirements.json#/facts/0",
+          "actual": "observations.json#/facts/0",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n3a",
+          "reporting_component": "process/n3a"
+        },
+        {
+          "check": "records.json#/checks/1",
+          "required": "requirements.json#/facts/1",
+          "actual": "observations.json#/facts/1",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n3a",
+          "reporting_component": "process/n3a"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "required": "requirements.json#/facts/2",
+          "actual": "observations.json#/facts/2",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n3a",
+          "reporting_component": "process/n3a"
+        }
+      ],
+      "historical_outcome": "diagnosed",
+      "historical_confidence": 100,
+      "new_provider_operations": 0,
+      "historical_report_sha256": "e4c7474cc5f60d3a8b20eadb085c766c6d2cf57b61bb8f9834542c1da0d3b8f8"
+    },
+    {
+      "case": "d04-1",
+      "kind": "OFFLINE retained genuine proposal replay; no provider calls",
+      "outcome": "diagnosed",
+      "root": {
+        "key": "candidate_0",
+        "component": "service/n4d",
+        "mechanism": "bound_precondition_failure",
+        "check_kind": "availability",
+        "observed_failure_component": "process/n4a",
+        "expected": "READY",
+        "observed": "RESOURCE_EXHAUSTED",
+        "attribute": "service_state",
+        "predicate": "equal",
+        "check_expected": "READY",
+        "check_observed": "RESOURCE_EXHAUSTED",
+        "effective_at": "2026-12-22T07:59:00+00:00",
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "evidence_ref": "records.json#/checks/1",
+        "source_authority": "read_only_snapshot"
+      },
+      "score": 100,
+      "binding_options": [
+        {
+          "check": "records.json#/checks/0",
+          "required": "requirements.json#/facts/0",
+          "actual": "observations.json#/facts/0",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n4d",
+          "reporting_component": "process/n4a"
+        },
+        {
+          "check": "records.json#/checks/1",
+          "required": "requirements.json#/facts/1",
+          "actual": "observations.json#/facts/1",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "service/n4d",
+          "reporting_component": "process/n4a"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "required": "requirements.json#/facts/2",
+          "actual": "observations.json#/facts/2",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n4a",
+          "reporting_component": "process/n4a"
+        }
+      ],
+      "historical_outcome": "diagnosed",
+      "historical_confidence": 100,
+      "new_provider_operations": 0,
+      "historical_report_sha256": "a296574b5fe4078ed6e3032422fb11deefe8539ce4a44cee1b5670f098558772"
+    },
+    {
+      "case": "d09-1",
+      "kind": "OFFLINE retained genuine proposal replay; no provider calls",
+      "rejected": "mechanism_does_not_match_observation",
+      "binding_options": [
+        {
+          "check": "records.json#/checks/0",
+          "required": "requirements.json#/facts/0",
+          "actual": "observations.json#/facts/0",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n7a",
+          "reporting_component": "process/n7a"
+        },
+        {
+          "check": "records.json#/checks/1",
+          "required": "requirements.json#/facts/1",
+          "actual": "observations.json#/facts/1",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n7a",
+          "reporting_component": "process/n7a"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "required": "requirements.json#/facts/2",
+          "actual": "observations.json#/facts/2",
+          "predicates": [
+            "equal"
+          ],
+          "producer": "process/n7a",
+          "reporting_component": "process/n7a"
+        }
+      ],
+      "historical_outcome": "diagnosed",
+      "historical_confidence": 100,
+      "new_provider_operations": 0,
+      "historical_report_sha256": "823bd82e1844f8e54bfb37c9ba977816835e8dd55100d4010bfe5a78e457022b"
+    }
+  ]
+}

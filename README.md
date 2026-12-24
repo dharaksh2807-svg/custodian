@@ -9,7 +9,7 @@ citations, alternatives, uncertainty and measured usage. Human review ends Level
 
 ## Hackathon Submission
 
-The latest targeted Level 1 qualification uses runtime commit [`f2f09c3`](https://github.com/dharaksh2807-svg/custodian/tree/f2f09c3626aa8405ec946d02b7488eee4ccca7f8). [New native and agent-blinded holdout packages](submission/evidence/targeted-final/README.md) include actual results, traces, usage and limitations. Historical submission evidence remains available below.
+The final reliability runtime [`e20ee4f`](https://github.com/dharaksh2807-svg/custodian/tree/e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214) is deployed and passed all seven CI jobs. **Qualification remains PARTIAL.** Two fresh hosted Gemini responses produced host abstentions at 0/100 and 49/100. [Final reliability results and genuine traces](submission/evidence/reliability-final/README.md) preserve both results, the actual defects, offline corrections, measured usage and remaining gates. Earlier [local native and agent-blinded holdout packages](submission/evidence/targeted-final/README.md) remain available.
 
 | Required deliverable | Judge-accessible artifact |
 | --- | --- |
@@ -28,7 +28,7 @@ use of “approval packages” should be confirmed against that distinction.
 
 | Evidence | Factual result and scope |
 | --- | --- |
-| Genuine investigations | Retained T01/T02 and hosted sample/custom have selected host diagnoses; a new local native run diagnosed filtering at 100/100 heuristic confidence, while the earlier hosted native run remains inconclusive. [Case reports](submission/evidence/README.md#case-index) retain failures and uncertainty. |
+| Genuine investigations | Retained T01/T02 and hosted sample/custom have selected host diagnoses; a local native run diagnosed filtering at 100/100 heuristic confidence. The latest genuine hosted native result remains inconclusive at 49/100 after all six captures passed integrity checks. [Case reports](submission/evidence/README.md#case-index) retain failures and uncertainty. |
 | Deterministic qualification | 18/18 synthetic diagnosable cases in a narrow bound-precondition evaluation; this is not broad class acceptance. [Evaluation](docs/LEVEL1_EVALUATION.md) |
 | Heuristic confidence | Some selected diagnoses scored 100/100 on an uncalibrated host evidence-strength heuristic; this is not diagnostic accuracy. |
 | Independent evaluation | Three developer-run agent-blinded holdouts yielded 2/3 frozen-key agreement. One diagnosis expectation proved invalid on source audit. The two audited valid cases passed, including the insufficient-evidence control. External independent testing, broader acceptance and dependable public-provider availability remain open. [Current qualification](docs/PHASE_09D_ACCEPTANCE_REPORT.md) |
@@ -39,8 +39,8 @@ Native LogiFlow incidents and imported snapshot incidents share bounded provider
 investigation, evidence integrity, independent host verification and immutable reporting.
 Retained genuine T01 and T02 have selected 100/100 host assessments. Their original
 records and earlier abstentions remain preserved. Phase 09D also has genuine verified
-local imported, hosted default-sample and authorized hosted-custom diagnoses. A fresh local native investigation now has an evidence-verified diagnosis. Earlier hosted native
-production qualification remains inconclusive 0/100. Several class/control gates and
+local imported, hosted default-sample and authorized hosted-custom diagnoses. A fresh local native investigation now has an evidence-verified diagnosis. The latest hosted native
+production result remains inconclusive at 49/100. Its model proposal omitted required metric operands and used a count predicate on a text status. Earlier 0/100 and interrupted records remain preserved. Several class/control gates and
 judge-facing provider availability remain open. The current acceptance report lists
 actual case IDs, models, failures, coverage, usage and every remaining gate.
 

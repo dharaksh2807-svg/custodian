@@ -1,5 +1,7 @@
 # Level 1 submission preparation and owner checklist
 
+The [final reliability checkpoint](PHASE_09D_ACCEPTANCE_REPORT.md#final-reliability-sprint-24-december-2026) is current. Corrected runtime `e20ee4f` is deployed. Latest hosted native qualification remains inconclusive at 49/100. [Public results and traces](../submission/evidence/reliability-final/README.md) retain all original outcomes. Overall qualification remains PARTIAL.
+
 24 December 2026 IST. Level 1 preparation is available for owner review. Technical
 qualification remains PARTIAL wherever the current acceptance report lists open gates.
 No portal submission or independent blind evaluation has occurred.

@@ -4,6 +4,23 @@
 between this release-preparation session and historical investigations. Account and
 project identifiers are omitted from this shareable declaration.
 
+## Final reliability sprint, 24 December 2026
+
+This sprint consumed **2 Gemini generations, 12 read-only tools and 14,854 measured tokens**. Input tokens total 10,717 and output tokens total 4,137. Both provider operations succeeded. The genuine diagnostic outcomes are inconclusive at 0/100 and 49/100. No new Groq call, model lookup, token-count call, retry, repair or protected-demo spend occurred. All three protected request reserves remain. Earlier interrupted hosted attempts and the prior Groq checkpoint are separate historical usage.
+
+| Genuine hosted job | Runtime | Input | Output | Total | Tools | Job seconds | Host outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| fe48e9d5 | 173d223 | 5,238 | 2,540 | 7,778 | 6 | 13.252 | Inconclusive 0/100 |
+| 6fdf12f3 | e20ee4f | 5,479 | 1,597 | 7,076 | 6 | 18.213 | Inconclusive 49/100 |
+
+Each job retained a three-operation ceiling, 300-second deadline, existing 60-second provider timeout and disabled automatic retry. Gemini retains the 17-operation daily application cap, five requests/minute and 50,000 input tokens/minute. Final preflight admitted three operations outside three reserves. The final job used one, leaving at most two outside reserves, below the unchanged three-operation admission floor. Remote provider remaining quota is unknown. Live qualification and development stopped after the result.
+
+Hosted Groq remains at six of seven authorized lifetime operations with its opt-in false. No additional allowance was granted. Local Groq remained paused. Earlier conservative Groq accounting, including the retained 11,950-token headroom and unknown-operation reservations, stays historical and unchanged. No fresh Groq availability or larger cross-ledger allowance is claimed. No credential rotation, paid provisioning or new billing occurred.
+
+Offline witness/compatibility replays and CI use zero provider operations. No independent-evaluation slot or external teammate test was executed during this sprint. Codex assisted implementation, debugging, testing, release operations and documentation. Coding-assistant session tokens are unavailable from these runtime ledgers and are excluded from the measured provider totals.
+
+[Machine-readable usage and both actual jobs](../submission/evidence/reliability-final/usage.json) · [Genuine results, traces and limitations](../submission/evidence/reliability-final/README.md)
+
 ## Targeted remediation and agent-blinded holdouts, 24 December 2026
 
 The targeted follow-up used 7 new external Groq generations, 12 read-only tools and 21,196 measured tokens across one fresh local native job and three frozen imported holdouts. All requests use the existing enrolled-owner default profile. Model lookups, availability probes and provider fallback operations were zero. Protected-demo spending is zero, leaving all three reserves.

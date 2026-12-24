@@ -1,0 +1,57 @@
+{
+  "assessment_kind": "Offline capture-integrity replay of a genuine hosted result. Original outcome stays inconclusive 0/100. This is not a fresh provider diagnosis.",
+  "runtime_commit": "e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214",
+  "private_original_export_sha256": "d38b0fd0a9f32ea4d1283cb8c9f15596d93406f2e308bfa64e0c96529f8f4ab4",
+  "source_window_seconds": 60,
+  "source_window_authority": "Exported immutable job incident-context signal window start/end, matching the recorded source metric grain. Runtime load_snapshot derives this scope from the joined detector signal row.",
+  "original_metric_window_start": "2026-12-24T12:32:00Z",
+  "corrected_metric_window_start": "2026-12-24T12:31:00+00:00",
+  "tools": [
+    {
+      "tool": "get_metrics",
+      "original_eligible": false,
+      "original_issues": [
+        "fact_scope"
+      ],
+      "corrected_eligible": true,
+      "corrected_issues": []
+    },
+    {
+      "tool": "get_dependencies",
+      "original_eligible": true,
+      "original_issues": [],
+      "corrected_eligible": true,
+      "corrected_issues": []
+    },
+    {
+      "tool": "get_pipeline_runs",
+      "original_eligible": true,
+      "original_issues": [],
+      "corrected_eligible": true,
+      "corrected_issues": []
+    },
+    {
+      "tool": "compare_counts",
+      "original_eligible": true,
+      "original_issues": [],
+      "corrected_eligible": true,
+      "corrected_issues": []
+    },
+    {
+      "tool": "get_quality",
+      "original_eligible": true,
+      "original_issues": [],
+      "corrected_eligible": true,
+      "corrected_issues": []
+    },
+    {
+      "tool": "get_changes",
+      "original_eligible": true,
+      "original_issues": [],
+      "corrected_eligible": true,
+      "corrected_issues": []
+    }
+  ],
+  "new_provider_operations": 0,
+  "diagnostic_requalification": "Pending fresh run. Capture eligibility does not establish causality."
+}

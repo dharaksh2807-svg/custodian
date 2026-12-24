@@ -1,0 +1,281 @@
+{
+  "projection_format": "custodian-sanitized-evidence-2",
+  "runtime_commit": "173d223a6d00c565075988e7cf831c344029ed4d",
+  "provenance": "Genuine Gemini investigation executed on Railway against its running synthetic LogiFlow source and metadata, using server-held credentials. Operator-triggered native workflow.",
+  "transformation": "UUIDs consistently pseudonymized within this case. Credentials, account/scope/session identifiers and network/local-user paths removed. Original source digest identifies private original bytes. The public SHA256SUMS manifest identifies sanitized bytes.",
+  "private_source_sha256": "d38b0fd0a9f32ea4d1283cb8c9f15596d93406f2e308bfa64e0c96529f8f4ab4",
+  "report": {
+    "usage": {
+      "time_ms": 13218,
+      "model_id": "gemini-helium",
+      "requests": 1,
+      "tool_calls": 6,
+      "input_tokens": 5238,
+      "output_tokens": 2540,
+      "provider_mode": "live",
+      "prompt_version": "investigation-v21"
+    },
+    "domain": "data_quality",
+    "outcome": "inconclusive",
+    "severity": "medium",
+    "signal_id": "ref-0020",
+    "confidence": {
+      "band": "low",
+      "kind": "heuristic",
+      "score": 0,
+      "breakdown": {
+        "selection": "critical_integrity_failure",
+        "candidates": [
+          {
+            "key": "contract_mismatch_rival",
+            "raw": 5,
+            "band": "low",
+            "caps": [
+              {
+                "reason": "mechanism_missing",
+                "maximum": 49
+              },
+              {
+                "reason": "symptom_missing",
+                "maximum": 49
+              },
+              {
+                "reason": "incomplete_coverage",
+                "maximum": 69
+              },
+              {
+                "reason": "alternative_unchecked",
+                "maximum": 69
+              },
+              {
+                "reason": "critical_integrity_failure",
+                "maximum": 0
+              },
+              {
+                "reason": "decisive_contradiction",
+                "maximum": 0
+              }
+            ],
+            "score": 0,
+            "missing": [
+              "affected_output",
+              "mechanism",
+              "time"
+            ],
+            "eligible": false,
+            "disqualified": true,
+            "contributions": [
+              [
+                "M",
+                0
+              ],
+              [
+                "T",
+                0
+              ],
+              [
+                "D",
+                15
+              ],
+              [
+                "S",
+                20
+              ],
+              [
+                "A",
+                0
+              ],
+              [
+                "C",
+                0
+              ],
+              [
+                "U",
+                -30
+              ]
+            ],
+            "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "blocking_gates": [
+              "affected_output_missing",
+              "alternative_unchecked",
+              "below_threshold",
+              "critical_integrity_failure",
+              "decisive_contradiction",
+              "incomplete_coverage",
+              "mechanism_missing",
+              "symptom_missing",
+              "time_missing"
+            ],
+            "policy_version": "confidence-h2-v1"
+          },
+          {
+            "key": "norm_filter_v2",
+            "raw": 20,
+            "band": "low",
+            "caps": [
+              {
+                "reason": "mechanism_missing",
+                "maximum": 49
+              },
+              {
+                "reason": "essential_claim_unverified",
+                "maximum": 49
+              },
+              {
+                "reason": "symptom_missing",
+                "maximum": 49
+              },
+              {
+                "reason": "incomplete_coverage",
+                "maximum": 69
+              },
+              {
+                "reason": "critical_integrity_failure",
+                "maximum": 0
+              }
+            ],
+            "score": 0,
+            "missing": [
+              "affected_output",
+              "mechanism",
+              "time"
+            ],
+            "eligible": false,
+            "disqualified": true,
+            "contributions": [
+              [
+                "M",
+                0
+              ],
+              [
+                "T",
+                0
+              ],
+              [
+                "D",
+                15
+              ],
+              [
+                "S",
+                20
+              ],
+              [
+                "A",
+                15
+              ],
+              [
+                "C",
+                0
+              ],
+              [
+                "U",
+                -30
+              ]
+            ],
+            "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "blocking_gates": [
+              "affected_output_missing",
+              "below_threshold",
+              "critical_integrity_failure",
+              "essential_claim_unverified",
+              "incomplete_coverage",
+              "mechanism_missing",
+              "symptom_missing",
+              "time_missing"
+            ],
+            "policy_version": "confidence-h2-v1"
+          }
+        ]
+      },
+      "explanation": "Host-qualified evidence-strength heuristic. Statistical calibration is unestablished."
+    },
+    "root_cause": null,
+    "limitations": [
+      "Proposed model prose remains unverified. Causal explanation is inferred.",
+      "Captured hashes establish integrity of sanitized observations.",
+      "Unsupported mechanisms and ambiguous operands require abstention.",
+      "Incomplete negative controls require abstention.",
+      "Event-level exclusion membership is unverified without matched event samples."
+    ],
+    "alternatives": [
+      {
+        "status": "insufficient",
+        "statement": "Causal mechanism remains unverified.",
+        "support_ids": [],
+        "hypothesis_id": "ref-0016",
+        "contradiction_ids": []
+      },
+      {
+        "status": "contradicted",
+        "statement": "Complete matched controls contradict contract_mismatch at contract_validate.",
+        "support_ids": [],
+        "hypothesis_id": "ref-0003",
+        "contradiction_ids": [
+          "ref-0015",
+          "ref-0007"
+        ]
+      }
+    ],
+    "causal_chain": [],
+    "observed_facts": [
+      {
+        "claim_id": "ref-0036",
+        "evidence_ids": [
+          "ref-0028"
+        ]
+      },
+      {
+        "claim_id": "ref-0006",
+        "evidence_ids": [
+          "ref-0037"
+        ]
+      },
+      {
+        "claim_id": "ref-0002",
+        "evidence_ids": [
+          "ref-0038"
+        ]
+      },
+      {
+        "claim_id": "ref-0023",
+        "evidence_ids": [
+          "ref-0012"
+        ]
+      },
+      {
+        "claim_id": "ref-0015",
+        "evidence_ids": [
+          "ref-0028"
+        ]
+      },
+      {
+        "claim_id": "ref-0007",
+        "evidence_ids": [
+          "ref-0012"
+        ]
+      }
+    ],
+    "schema_version": "1",
+    "investigation_id": "ref-0042",
+    "missing_evidence": [
+      "contract_mismatch_rival.affected_output_missing",
+      "contract_mismatch_rival.alternative_unchecked",
+      "contract_mismatch_rival.below_threshold",
+      "contract_mismatch_rival.critical_integrity_failure",
+      "contract_mismatch_rival.decisive_contradiction",
+      "contract_mismatch_rival.incomplete_coverage",
+      "contract_mismatch_rival.mechanism_missing",
+      "contract_mismatch_rival.symptom_missing",
+      "contract_mismatch_rival.time_missing",
+      "norm_filter_v2.affected_output_missing",
+      "norm_filter_v2.below_threshold",
+      "norm_filter_v2.critical_integrity_failure",
+      "norm_filter_v2.essential_claim_unverified",
+      "norm_filter_v2.incomplete_coverage",
+      "norm_filter_v2.mechanism_missing",
+      "norm_filter_v2.symptom_missing",
+      "norm_filter_v2.time_missing",
+      "critical_integrity_failure"
+    ]
+  }
+}

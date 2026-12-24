@@ -1,0 +1,39 @@
+{
+  "runtime_commit": "e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214",
+  "ci_url": "https://github.com/dharaksh2807-svg/custodian/actions/runs/51586726741",
+  "ci_conclusion": "success",
+  "ci_jobs_passed": 7,
+  "unit_security_tests_passed": 521,
+  "postgres_tests_passed": 261,
+  "frontend_tests_passed": 19,
+  "browser_tests_passed": 2,
+  "optional_browser_tests_skipped": 2,
+  "accepted_imported_results_replayed_unchanged": 8,
+  "new_native_first_capture_eligibility": "5/6 at original runtime, 6/6 under corrected recorded source grain offline",
+  "new_native_final_capture_eligibility": "6/6 in genuine hosted execution",
+  "genuine_diagnostic_outcomes": {
+    "diagnosed": 0,
+    "inconclusive": 2,
+    "provider_failures": 0
+  },
+  "independent_external_evaluations_executed": 0,
+  "new_independent_answer_keys_generated": 0,
+  "deployment_url": "https://custodian-production-aa92298d.up.railway.app",
+  "deployment_revision_verified": "e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214",
+  "api_predeploy_commands_cleared": true,
+  "simulator_normal_command_restored": true,
+  "historical_preservation": {
+    "before": 6,
+    "after": 8,
+    "all_historical_investigations_preserved": true,
+    "fields_checked": [
+      "investigation_id",
+      "investigation_state",
+      "latest_verification_id",
+      "latest_verification_outcome",
+      "latest_confidence_score",
+      "verification_count"
+    ]
+  },
+  "qualification_status": "PARTIAL"
+}

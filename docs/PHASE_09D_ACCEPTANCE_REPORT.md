@@ -1,5 +1,35 @@
 # Phase 09D technical acceptance
 
+## Final reliability sprint, 24 December 2026
+
+**PARTIAL.** Runtime `e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214` is deployed on Railway. All seven exact-runtime CI jobs pass. This checkpoint supersedes the earlier dated status summaries below. Development and live qualification stopped after the final genuine hosted result, within the 19:50 IST deadline.
+
+| Weakness | Status | Actual correction and qualification boundary |
+| --- | --- | --- |
+| Hosted provider reliability | Improved | Default Gemini responded successfully twice. The explicit hosted opt-in now admits the existing bounded Gemini-to-Groq native transition. Combined request, provider quota, session, reserve and single-transition safeguards remain enforced. Groq's seven-operation lifetime ceiling remains unchanged by default, with six used. Live fallback remains disabled without sufficient authorized allowance. Imported fallback stays disabled. |
+| Native source eligibility and predecessor coverage | Fixed defects, qualification incomplete | The ledger's fixed 30-second metric check rejected genuine 60-second source windows. Its expected grain now comes from the recorded detector signal. A fixed 60-second planner lookback omitted the previous healthy applied artifact. Planning now captures two preceding native windows within the existing allowed range. All six final captures pass. |
+| Producer attribution and predicate binding | Improved | Retained API/quality proposals selected upstream source operands but labeled the validator as root. Translation now binds the root to the selected actual-fact owner after existing operand/path validation. A bounded non-exhaustive catalog offers compatible captured predicates. First-proposal offline replays verify at 100/100. Fresh genuine class qualification remains pending. |
+| Healthy-signal dismissal | Improved | Neutral comparison claims retain context. Prompt guidance starts from an incident report and allows a false alarm, requiring complete successful execution/check scope before dismissal. The retained healthy proposal still abstains. Genuine dismissal remains unqualified. |
+| Unfamiliar mechanism generalization | Improved | Captured binding options, two-hop changed-topology regressions and incompatible string/numeric predicate checks improve the measured contract scope. The original epoch-ordering proposal still rejects. Broad unfamiliar causality remains unqualified. |
+| Independent evaluation support | Fixed handover | Two-teammate instructions cover clean setup, independently authored bundles, withheld external keys, separate root/mechanism grading, controls and exports. No new independent answer key or external result was generated. |
+
+### Genuine hosted outcomes
+
+| Job | Provider outcome | Diagnostic outcome | Operations / tools / measured tokens / seconds |
+| --- | --- | --- | --- |
+| fe48e9d5 | Gemini response succeeded | Inconclusive 0/100 due to the native capture-grain defect | 1 / 6 / 7,778 / 13.252 |
+| 6fdf12f3 | Gemini response succeeded | Inconclusive 49/100 after all six captures passed | 1 / 6 / 7,076 / 18.213 |
+
+The final proposal identified filtering but omitted explicit metric operands and selected `count_equal` for a text status. The independent verifier rejected the essential symptom and impact claims and selected no root. This is a diagnostic qualification failure. Both provider responses succeeded. Historical results remain unchanged.
+
+The sprint used 2 genuine Gemini generations, 10,717 input tokens and 4,137 output tokens, totaling 14,854 measured tokens, plus 12 read-only tools. New Groq calls, retries, repair, lookups and protected-demo spends are zero. At most two Gemini application operations remain outside all three protected reserves, below the unchanged three-operation floor. The prior Groq ceiling also prevents another job. No further live execution is admitted by these remaining balances.
+
+Checks pass 521 unit/security tests, 261 PostgreSQL tests, 19 frontend tests, two browser checks, Ruff, mypy, contracts and secrets. Two data-dependent browser tests explicitly skip without retained records. Eight accepted imported selections replay with identical drafts, roots and confidence. Six pre-sprint incident/investigation outcomes and verification selections remain unchanged. Temporary API commands are cleared and normal simulator startup is restored.
+
+Remaining gates are genuine hosted native diagnosis, fresh API/quality attribution qualification, healthy dismissal, unfamiliar mechanisms, external teammate evaluation and sustainable public-provider admission. Confidence remains an uncalibrated evidence-strength heuristic. Owner licensing and portal interpretation decisions remain in the submission guide. All functionality remains read-only Level 1.
+
+[Actual reports, original failures and sanitized traces](../submission/evidence/reliability-final/README.md) · [Measured usage](LEVEL1_USAGE.md) · [Two-teammate handover](INDEPENDENT_TEAMMATE_EVALUATION.md) · [Exact-runtime CI](https://github.com/dharaksh2807-svg/custodian/actions/runs/51586726741)
+
 ## Targeted remediation checkpoint, 24 December 2026
 
 **PARTIAL overall.** Fresh local native qualification now succeeds. The three pre-registered agent-blinded holdouts yielded 2/3 agreement with the frozen key. Post-run audit found one invalid diagnosis expectation, leaving two scorable cases, both correct. External independent testing and hosted native qualification remain open. The historical dispositions below retain their original scope and results.

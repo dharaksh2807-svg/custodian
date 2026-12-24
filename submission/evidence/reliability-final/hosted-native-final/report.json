@@ -1,0 +1,258 @@
+{
+  "projection_format": "custodian-sanitized-evidence-2",
+  "runtime_commit": "e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214",
+  "provenance": "Genuine Gemini investigation executed on Railway against its running synthetic LogiFlow source and metadata, using server-held credentials. Operator-triggered native workflow.",
+  "transformation": "UUIDs consistently pseudonymized within this case. Credentials, account/scope/session identifiers and network/local-user paths removed. Original source digest identifies private original bytes. The public SHA256SUMS manifest identifies sanitized bytes.",
+  "private_source_sha256": "0045dc853ba84cb190693593edd3c9bf63079d09ed4bf988d2c4cb962be7d29a",
+  "report": {
+    "usage": {
+      "time_ms": 18144,
+      "model_id": "gemini-helium",
+      "requests": 1,
+      "tool_calls": 6,
+      "input_tokens": 5479,
+      "output_tokens": 1597,
+      "provider_mode": "live",
+      "prompt_version": "investigation-v21"
+    },
+    "domain": "data_quality",
+    "outcome": "inconclusive",
+    "severity": "medium",
+    "signal_id": "ref-0038",
+    "confidence": {
+      "band": "low",
+      "kind": "heuristic",
+      "score": 49,
+      "breakdown": {
+        "selection": "no_eligible_candidate",
+        "candidates": [
+          {
+            "key": "norm_filter_v2",
+            "raw": 85,
+            "band": "low",
+            "caps": [
+              {
+                "reason": "essential_claim_unverified",
+                "maximum": 49
+              },
+              {
+                "reason": "symptom_missing",
+                "maximum": 49
+              },
+              {
+                "reason": "incomplete_coverage",
+                "maximum": 69
+              }
+            ],
+            "score": 49,
+            "missing": [
+              "affected_output"
+            ],
+            "eligible": false,
+            "disqualified": false,
+            "contributions": [
+              [
+                "M",
+                30
+              ],
+              [
+                "T",
+                20
+              ],
+              [
+                "D",
+                15
+              ],
+              [
+                "S",
+                20
+              ],
+              [
+                "A",
+                15
+              ],
+              [
+                "C",
+                0
+              ],
+              [
+                "U",
+                -15
+              ]
+            ],
+            "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "blocking_gates": [
+              "affected_output_missing",
+              "below_threshold",
+              "essential_claim_unverified",
+              "incomplete_coverage",
+              "symptom_missing"
+            ],
+            "policy_version": "confidence-h2-v1"
+          },
+          {
+            "key": "contract_reject_rival",
+            "raw": 20,
+            "band": "low",
+            "caps": [
+              {
+                "reason": "mechanism_missing",
+                "maximum": 49
+              },
+              {
+                "reason": "symptom_missing",
+                "maximum": 49
+              },
+              {
+                "reason": "incomplete_coverage",
+                "maximum": 69
+              },
+              {
+                "reason": "decisive_contradiction",
+                "maximum": 0
+              }
+            ],
+            "score": 0,
+            "missing": [
+              "affected_output",
+              "mechanism",
+              "time"
+            ],
+            "eligible": false,
+            "disqualified": true,
+            "contributions": [
+              [
+                "M",
+                0
+              ],
+              [
+                "T",
+                0
+              ],
+              [
+                "D",
+                15
+              ],
+              [
+                "S",
+                20
+              ],
+              [
+                "A",
+                15
+              ],
+              [
+                "C",
+                0
+              ],
+              [
+                "U",
+                -30
+              ]
+            ],
+            "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "blocking_gates": [
+              "affected_output_missing",
+              "below_threshold",
+              "decisive_contradiction",
+              "incomplete_coverage",
+              "mechanism_missing",
+              "symptom_missing",
+              "time_missing"
+            ],
+            "policy_version": "confidence-h2-v1"
+          }
+        ]
+      },
+      "explanation": "Host-qualified evidence-strength heuristic. Statistical calibration is unestablished."
+    },
+    "root_cause": null,
+    "limitations": [
+      "Proposed model prose remains unverified. Causal explanation is inferred.",
+      "Captured hashes establish integrity of sanitized observations.",
+      "Unsupported mechanisms and ambiguous operands require abstention.",
+      "Incomplete negative controls require abstention.",
+      "Event-level exclusion membership is unverified without matched event samples."
+    ],
+    "alternatives": [
+      {
+        "status": "insufficient",
+        "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+        "support_ids": [
+          "ref-0003",
+          "ref-0013",
+          "ref-0040"
+        ],
+        "hypothesis_id": "ref-0021",
+        "contradiction_ids": []
+      },
+      {
+        "status": "contradicted",
+        "statement": "Complete matched controls contradict contract_mismatch at contract_validate.",
+        "support_ids": [],
+        "hypothesis_id": "ref-0017",
+        "contradiction_ids": [
+          "ref-0044",
+          "ref-0004"
+        ]
+      }
+    ],
+    "causal_chain": [],
+    "observed_facts": [
+      {
+        "claim_id": "ref-0003",
+        "evidence_ids": [
+          "ref-0007"
+        ]
+      },
+      {
+        "claim_id": "ref-0013",
+        "evidence_ids": [
+          "ref-0012"
+        ]
+      },
+      {
+        "claim_id": "ref-0040",
+        "evidence_ids": [
+          "ref-0012",
+          "ref-0037"
+        ]
+      },
+      {
+        "claim_id": "ref-0020",
+        "evidence_ids": [
+          "ref-0018"
+        ]
+      },
+      {
+        "claim_id": "ref-0044",
+        "evidence_ids": [
+          "ref-0007"
+        ]
+      },
+      {
+        "claim_id": "ref-0004",
+        "evidence_ids": [
+          "ref-0018"
+        ]
+      }
+    ],
+    "schema_version": "1",
+    "investigation_id": "ref-0019",
+    "missing_evidence": [
+      "contract_reject_rival.affected_output_missing",
+      "contract_reject_rival.below_threshold",
+      "contract_reject_rival.decisive_contradiction",
+      "contract_reject_rival.incomplete_coverage",
+      "contract_reject_rival.mechanism_missing",
+      "contract_reject_rival.symptom_missing",
+      "contract_reject_rival.time_missing",
+      "norm_filter_v2.affected_output_missing",
+      "norm_filter_v2.below_threshold",
+      "norm_filter_v2.essential_claim_unverified",
+      "norm_filter_v2.incomplete_coverage",
+      "norm_filter_v2.symptom_missing",
+      "no_eligible_candidate"
+    ]
+  }
+}
