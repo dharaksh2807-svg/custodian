@@ -1,0 +1,299 @@
+{
+  "package_format": "custodian-public-projection-1",
+  "case": "local-import",
+  "provenance": "Genuine local imported investigation, Groq. Synthetic supplied evidence; provenance is owner-supplied.",
+  "frozen_source_commit": "2d9fc04d1d7c6b395a208b7a030c0b3f41d58358",
+  "source_report_sha256": "6d2a0dc43b3bfe388d93215a66b63641f302712c193375526d5d366930f37dc5",
+  "report": {
+    "usage": {
+      "model_id": "openai/gpt-oss-120b",
+      "latency_ms": 183048,
+      "tool_count": 7,
+      "input_tokens": 15634,
+      "total_tokens": 16459,
+      "output_tokens": 825,
+      "request_count": 6
+    },
+    "claims": [
+      {
+        "field": "observed",
+        "state": "verified",
+        "value": false,
+        "record": "records.json#/checks/1",
+        "source": "records.json",
+        "relation": "supports"
+      },
+      {
+        "field": "observed",
+        "state": "verified",
+        "value": true,
+        "record": "records.json#/checks/2",
+        "source": "records.json",
+        "relation": "contradicts"
+      },
+      {
+        "field": "observed",
+        "state": "verified",
+        "value": true,
+        "record": "records.json#/checks/0",
+        "source": "records.json",
+        "relation": "context"
+      },
+      {
+        "field": "observed",
+        "state": "verified",
+        "value": false,
+        "record": "records.json#/checks/1",
+        "source": "records.json",
+        "relation": "context"
+      },
+      {
+        "field": "observed",
+        "state": "verified",
+        "value": true,
+        "record": "records.json#/checks/2",
+        "source": "records.json",
+        "relation": "context"
+      }
+    ],
+    "impact": {
+      "input": 43,
+      "output": 0,
+      "rejected": 43,
+      "sla_breach": true,
+      "window_end": "2026-12-22T08:01:00+00:00",
+      "window_start": "2026-12-22T08:00:00+00:00",
+      "policy_source": "records.json",
+      "business_service": "Order analytics",
+      "potential_downstream": [
+        "report/node-m"
+      ],
+      "first_affected_limitation": "Earliest captured failed execution. Prior causal failures may be unobserved.",
+      "observed_affected_components": [
+        "report/node-m"
+      ],
+      "first_observed_failed_component": "collector/node-b"
+    },
+    "origin": "imported_snapshot",
+    "outcome": "diagnosed",
+    "confidence": {
+      "kind": "uncalibrated_heuristic",
+      "score": 100,
+      "breakdown": {
+        "kind": "heuristic",
+        "selection": "supported_candidate",
+        "candidates": [
+          {
+            "key": "candidate_0",
+            "raw": 100,
+            "band": "high",
+            "caps": [],
+            "score": 100,
+            "missing": [],
+            "eligible": true,
+            "disqualified": false,
+            "contributions": [
+              [
+                "M",
+                30
+              ],
+              [
+                "T",
+                20
+              ],
+              [
+                "D",
+                15
+              ],
+              [
+                "S",
+                20
+              ],
+              [
+                "A",
+                15
+              ],
+              [
+                "C",
+                0
+              ],
+              [
+                "U",
+                0
+              ]
+            ],
+            "blocking_gates": [],
+            "policy_version": "confidence-h2-v1"
+          }
+        ],
+        "scoring_policy": {
+          "margin": 15,
+          "version": "confidence-h2-v1",
+          "high_band": 80,
+          "threshold": 70,
+          "medium_band": 60,
+          "mechanism_cap": 49,
+          "incomplete_cap": 69,
+          "missing_penalty": 15,
+          "temporal_weight": 20,
+          "mechanism_weight": 30,
+          "dependency_weight": 15,
+          "alternative_weight": 15,
+          "corroboration_weight": 20,
+          "contradiction_penalty": 25
+        }
+      }
+    },
+    "root_cause": {
+      "key": "candidate_0",
+      "expected": true,
+      "observed": false,
+      "attribute": "read_access",
+      "component": "collector/node-b",
+      "mechanism": "bound_precondition_failure",
+      "predicate": "equal",
+      "check_kind": "permission",
+      "effective_at": "2026-12-22T07:59:00+00:00",
+      "evidence_ref": "records.json#/checks/1",
+      "check_expected": true,
+      "check_observed": false,
+      "source_authority": "read_only_snapshot",
+      "source_effective_at": "2026-12-22T07:59:00+00:00",
+      "observed_failure_component": "collector/node-b"
+    },
+    "limitations": [
+      "Owner-supplied provenance is unverified independently.",
+      "Only instrumented bound precondition failures are qualified.",
+      "Arbitrary code behavior and deeper root causes require more evidence.",
+      "Cloud-export telemetry does not establish direct cloud integration.",
+      "Confidence is an uncalibrated host evidence-strength heuristic.",
+      "Read-only advisory analysis ends at human review. No changes applied.",
+      "Only one failing permission check identified; other potential causes not examined."
+    ],
+    "alternatives": [
+      "records.json#/checks/2"
+    ],
+    "execution_mode": "live",
+    "model_proposal": {
+      "cause": "records.json#/checks/1",
+      "claims": [
+        {
+          "field": "observed",
+          "record": "records.json#/checks/1",
+          "relation": "supports"
+        },
+        {
+          "field": "observed",
+          "record": "records.json#/checks/2",
+          "relation": "contradicts"
+        },
+        {
+          "field": "observed",
+          "record": "records.json#/checks/0",
+          "relation": "context"
+        },
+        {
+          "field": "observed",
+          "record": "records.json#/checks/1",
+          "relation": "context"
+        },
+        {
+          "field": "observed",
+          "record": "records.json#/checks/2",
+          "relation": "context"
+        }
+      ],
+      "outcome": "candidate",
+      "summary": "The failure is caused by a permission check (c2) on collector/node-b that observed false while the required value was true, leading to a failed execution r2 and downstream blockage.",
+      "mechanism": "permission",
+      "comparisons": [
+        {
+          "check": "records.json#/checks/1",
+          "actual": "observations.json#/facts/1",
+          "required": "requirements.json#/facts/1",
+          "predicate": "equal"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "actual": "observations.json#/facts/2",
+          "required": "requirements.json#/facts/2",
+          "predicate": "equal"
+        }
+      ],
+      "limitations": [
+        "Only one failing permission check identified; other potential causes not examined."
+      ],
+      "alternatives": [
+        "records.json#/checks/2"
+      ],
+      "root_component": "collector/node-b",
+      "missing_evidence": []
+    },
+    "schema_version": "imported-report-1",
+    "missing_evidence": [],
+    "termination_code": "evidence_verified",
+    "causal_assessment": [
+      {
+        "state": "verified",
+        "source": "records.json",
+        "operands": {
+          "check": "c2",
+          "effect": [
+            "r3"
+          ],
+          "rivals": [
+            "c3"
+          ],
+          "control": [
+            "r4"
+          ],
+          "baseline": [
+            "r1"
+          ],
+          "execution": "r2"
+        },
+        "predicate": "bound_failed_precondition",
+        "candidate_key": "candidate_0"
+      }
+    ],
+    "mechanism_comparisons": [
+      {
+        "check": "records.json#/checks/1",
+        "state": "verified",
+        "actual": {
+          "ref": "observations.json#/facts/1",
+          "value": false
+        },
+        "required": {
+          "ref": "requirements.json#/facts/1",
+          "value": true
+        },
+        "attribute": "read_access",
+        "component": "collector/node-b",
+        "predicate": "equal",
+        "satisfied": false,
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "observed_failure_component": "collector/node-b"
+      },
+      {
+        "check": "records.json#/checks/2",
+        "state": "verified",
+        "actual": {
+          "ref": "observations.json#/facts/2",
+          "value": true
+        },
+        "required": {
+          "ref": "requirements.json#/facts/2",
+          "value": true
+        },
+        "attribute": "service_reachable",
+        "component": "collector/node-b",
+        "predicate": "equal",
+        "satisfied": true,
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "observed_failure_component": "collector/node-b"
+      }
+    ],
+    "proposal_prose_verification": "unverified_public_rationale"
+  }
+}

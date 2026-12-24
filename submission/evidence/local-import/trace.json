@@ -1,0 +1,281 @@
+{
+  "package_format": "custodian-public-trace-1",
+  "case": "local-import",
+  "source_trace_sha256": "0e0d1180ba1a610674c1ce7ec86137e265f014c64e0331138d6317d4dacb6a0f",
+  "events": [
+    {
+      "seq": 1,
+      "occurred_at": "2026-12-23 18:39:00.066641+00:00",
+      "event_type": "queued"
+    },
+    {
+      "seq": 2,
+      "occurred_at": "2026-12-23 18:39:00.098471+00:00",
+      "event_type": "started"
+    },
+    {
+      "seq": 3,
+      "occurred_at": "2026-12-23 18:39:00.181091+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 4,
+      "occurred_at": "2026-12-23 18:39:00.721624+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 5,
+      "occurred_at": "2026-12-23 18:39:00.730897+00:00",
+      "event_type": "hypothesis_update"
+    },
+    {
+      "seq": 6,
+      "occurred_at": "2026-12-23 18:39:00.743772+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 7,
+      "occurred_at": "2026-12-23 18:39:00.750248+00:00",
+      "event_type": "investigation_loop"
+    },
+    {
+      "seq": 8,
+      "occurred_at": "2026-12-23 18:39:00.785586+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 9,
+      "occurred_at": "2026-12-23 18:39:01.180434+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 10,
+      "occurred_at": "2026-12-23 18:39:01.191239+00:00",
+      "event_type": "hypothesis_update"
+    },
+    {
+      "seq": 11,
+      "occurred_at": "2026-12-23 18:39:01.204495+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 12,
+      "occurred_at": "2026-12-23 18:39:01.211253+00:00",
+      "event_type": "investigation_loop"
+    },
+    {
+      "seq": 13,
+      "occurred_at": "2026-12-23 18:39:01.245846+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 14,
+      "occurred_at": "2026-12-23 18:39:01.635460+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 15,
+      "occurred_at": "2026-12-23 18:39:01.647418+00:00",
+      "event_type": "hypothesis_update"
+    },
+    {
+      "seq": 16,
+      "occurred_at": "2026-12-23 18:39:01.662491+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 17,
+      "occurred_at": "2026-12-23 18:39:01.669369+00:00",
+      "event_type": "investigation_loop"
+    },
+    {
+      "seq": 18,
+      "occurred_at": "2026-12-23 18:39:01.707868+00:00",
+      "event_type": "provider_capacity_wait"
+    },
+    {
+      "seq": 19,
+      "occurred_at": "2026-12-23 18:40:00.238386+00:00",
+      "event_type": "provider_capacity_wait"
+    },
+    {
+      "seq": 20,
+      "occurred_at": "2026-12-23 18:40:00.847534+00:00",
+      "event_type": "provider_capacity_wait"
+    },
+    {
+      "seq": 21,
+      "occurred_at": "2026-12-23 18:40:01.305498+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 22,
+      "occurred_at": "2026-12-23 18:40:02.042671+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 23,
+      "occurred_at": "2026-12-23 18:40:02.051589+00:00",
+      "event_type": "hypothesis_update"
+    },
+    {
+      "seq": 24,
+      "occurred_at": "2026-12-23 18:40:02.063714+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 25,
+      "occurred_at": "2026-12-23 18:40:02.069752+00:00",
+      "event_type": "investigation_loop"
+    },
+    {
+      "seq": 26,
+      "occurred_at": "2026-12-23 18:40:02.106061+00:00",
+      "event_type": "provider_capacity_wait"
+    },
+    {
+      "seq": 27,
+      "occurred_at": "2026-12-23 18:41:01.373672+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 28,
+      "occurred_at": "2026-12-23 18:41:02.595244+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 29,
+      "occurred_at": "2026-12-23 18:41:02.606929+00:00",
+      "event_type": "hypothesis_update"
+    },
+    {
+      "seq": 30,
+      "occurred_at": "2026-12-23 18:41:02.622624+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 31,
+      "occurred_at": "2026-12-23 18:41:02.628880+00:00",
+      "event_type": "investigation_loop"
+    },
+    {
+      "seq": 32,
+      "occurred_at": "2026-12-23 18:41:02.659722+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 33,
+      "occurred_at": "2026-12-23 18:41:02.668550+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 34,
+      "occurred_at": "2026-12-23 18:41:02.677645+00:00",
+      "event_type": "synthesis_readiness"
+    },
+    {
+      "seq": 35,
+      "occurred_at": "2026-12-23 18:41:02.697451+00:00",
+      "event_type": "provider_capacity_wait"
+    },
+    {
+      "seq": 36,
+      "occurred_at": "2026-12-23 18:42:01.427052+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 37,
+      "occurred_at": "2026-12-23 18:42:03.081895+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 38,
+      "occurred_at": "2026-12-23 18:42:03.118348+00:00",
+      "event_type": "imported_proposal_translated"
+    },
+    {
+      "seq": 39,
+      "occurred_at": "2026-12-23 18:42:03.152041+00:00",
+      "event_type": "hypothesis_assessed"
+    },
+    {
+      "seq": 40,
+      "occurred_at": "2026-12-23 18:42:03.152560+00:00",
+      "event_type": "terminal"
+    }
+  ],
+  "tools": [
+    {
+      "seq": 1,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 2,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 3,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 4,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 5,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 6,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 7,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    }
+  ],
+  "provider_operations": [],
+  "note": "Metadata projection: payloads, tool results, argument values, operational IDs and credentials omitted. Model proposal and host reasoning are in report.json; this is not a verbatim full trace."
+}

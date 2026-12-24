@@ -1,0 +1,174 @@
+{
+  "package_format": "custodian-public-projection-1",
+  "case": "retained-t01",
+  "provenance": "Retained genuine T01; selected retrospective host assessment. Original terminal assessment abstained at 65/100.",
+  "frozen_source_commit": "2d9fc04d1d7c6b395a208b7a030c0b3f41d58358",
+  "source_report_sha256": "920008456c748d0bf214d2039969e71d55b922a4c58d5d251994fb059512ff6d",
+  "report": {
+    "schema_version": "1",
+    "outcome": "diagnosed",
+    "domain": "data_quality",
+    "severity": "medium",
+    "root_cause": {
+      "component_id": "normalize_transform",
+      "mechanism_code": "filtering",
+      "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred."
+    },
+    "causal_chain": [
+      {
+        "from_component": "normalize_transform",
+        "to_component": "tracking_mart",
+        "relation": "observed_effect",
+        "status": "inferred"
+      }
+    ],
+    "alternatives": [
+      {
+        "statement": "Complete matched controls contradict contract_mismatch at contract_validate.",
+        "status": "contradicted"
+      }
+    ],
+    "confidence": {
+      "score": 100,
+      "band": "high",
+      "kind": "heuristic",
+      "breakdown": {
+        "selection": "supported_candidate",
+        "candidates": [
+          {
+            "key": "filtering_transform",
+            "raw": 100,
+            "band": "high",
+            "caps": [],
+            "score": 100,
+            "missing": [],
+            "eligible": true,
+            "disqualified": false,
+            "contributions": [
+              [
+                "M",
+                30
+              ],
+              [
+                "T",
+                20
+              ],
+              [
+                "D",
+                15
+              ],
+              [
+                "S",
+                20
+              ],
+              [
+                "A",
+                15
+              ],
+              [
+                "C",
+                0
+              ],
+              [
+                "U",
+                0
+              ]
+            ],
+            "blocking_gates": [],
+            "policy_version": "confidence-h2-v1"
+          },
+          {
+            "key": "contract_rejections",
+            "raw": 20,
+            "band": "low",
+            "caps": [
+              {
+                "reason": "mechanism_missing",
+                "maximum": 49
+              },
+              {
+                "reason": "symptom_missing",
+                "maximum": 49
+              },
+              {
+                "reason": "incomplete_coverage",
+                "maximum": 69
+              },
+              {
+                "reason": "decisive_contradiction",
+                "maximum": 0
+              }
+            ],
+            "score": 0,
+            "missing": [
+              "affected_output",
+              "mechanism",
+              "time"
+            ],
+            "eligible": false,
+            "disqualified": true,
+            "contributions": [
+              [
+                "M",
+                0
+              ],
+              [
+                "T",
+                0
+              ],
+              [
+                "D",
+                15
+              ],
+              [
+                "S",
+                20
+              ],
+              [
+                "A",
+                15
+              ],
+              [
+                "C",
+                0
+              ],
+              [
+                "U",
+                -30
+              ]
+            ],
+            "blocking_gates": [
+              "affected_output_missing",
+              "below_threshold",
+              "decisive_contradiction",
+              "incomplete_coverage",
+              "mechanism_missing",
+              "symptom_missing",
+              "time_missing"
+            ],
+            "policy_version": "confidence-h2-v1"
+          }
+        ]
+      },
+      "explanation": "Host-qualified evidence-strength heuristic. Statistical calibration is unestablished."
+    },
+    "missing_evidence": [],
+    "limitations": [
+      "Proposed model prose remains unverified. Causal explanation is inferred.",
+      "Captured hashes establish integrity of sanitized observations.",
+      "Unsupported mechanisms and ambiguous operands require abstention.",
+      "Incomplete negative controls require abstention.",
+      "Event-level exclusion membership is unverified without matched event samples."
+    ],
+    "usage": {
+      "provider_mode": "live",
+      "model_id": "gemini-helium",
+      "prompt_version": "investigation-v13",
+      "requests": 3,
+      "tool_calls": 6,
+      "input_tokens": 6940,
+      "output_tokens": 1924,
+      "time_ms": 26186
+    }
+  }
+}

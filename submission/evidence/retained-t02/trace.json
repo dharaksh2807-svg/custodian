@@ -1,0 +1,276 @@
+{
+  "package_format": "custodian-public-trace-1",
+  "case": "retained-t02",
+  "source_trace_sha256": "e399b5a354289936d9d010060067db1fdbae4bb06fb2d4d8cf172571cab8eb76",
+  "events": [
+    {
+      "seq": 1,
+      "occurred_at": "2026-12-22 21:37:44.131964+00:00",
+      "event_type": "queued"
+    },
+    {
+      "seq": 2,
+      "occurred_at": "2026-12-22 21:37:44.188752+00:00",
+      "event_type": "started"
+    },
+    {
+      "seq": 3,
+      "occurred_at": "2026-12-22 21:37:44.200298+00:00",
+      "event_type": "framework_selected"
+    },
+    {
+      "seq": 4,
+      "occurred_at": "2026-12-22 21:37:44.211234+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 5,
+      "occurred_at": "2026-12-22 21:37:44.261085+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 6,
+      "occurred_at": "2026-12-22 21:37:44.270262+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 7,
+      "occurred_at": "2026-12-22 21:37:44.290056+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 8,
+      "occurred_at": "2026-12-22 21:37:44.298710+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 9,
+      "occurred_at": "2026-12-22 21:37:44.318422+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 10,
+      "occurred_at": "2026-12-22 21:37:44.326768+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 11,
+      "occurred_at": "2026-12-22 21:37:44.359724+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 12,
+      "occurred_at": "2026-12-22 21:37:44.368305+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 13,
+      "occurred_at": "2026-12-22 21:37:44.475129+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 14,
+      "occurred_at": "2026-12-22 21:37:44.488371+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 15,
+      "occurred_at": "2026-12-22 21:37:44.515937+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 16,
+      "occurred_at": "2026-12-22 21:37:44.531481+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 17,
+      "occurred_at": "2026-12-22 21:37:44.551925+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 18,
+      "occurred_at": "2026-12-22 21:37:44.560385+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 19,
+      "occurred_at": "2026-12-22 21:37:44.582516+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 20,
+      "occurred_at": "2026-12-22 21:37:44.586798+00:00",
+      "event_type": "framework_readiness"
+    },
+    {
+      "seq": 21,
+      "occurred_at": "2026-12-22 21:37:44.616991+00:00",
+      "event_type": "framework_readiness"
+    },
+    {
+      "seq": 22,
+      "occurred_at": "2026-12-22 21:37:44.621269+00:00",
+      "event_type": "stage_selected"
+    },
+    {
+      "seq": 23,
+      "occurred_at": "2026-12-22 21:37:44.626882+00:00",
+      "event_type": "context_prepared"
+    },
+    {
+      "seq": 24,
+      "occurred_at": "2026-12-22 21:37:44.910866+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 25,
+      "occurred_at": "2026-12-22 21:37:47.211031+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 26,
+      "occurred_at": "2026-12-22 21:37:47.441679+00:00",
+      "event_type": "terminal"
+    }
+  ],
+  "tools": [
+    {
+      "seq": 1,
+      "tool_name": "get_metrics",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 34,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "start_at",
+        "bucket_size",
+        "component_id",
+        "metric_names"
+      ]
+    },
+    {
+      "seq": 2,
+      "tool_name": "get_dependencies",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 1,
+      "duration_ms": 11,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "start_at",
+        "direction",
+        "max_depth",
+        "component_id"
+      ]
+    },
+    {
+      "seq": 3,
+      "tool_name": "get_pipeline_runs",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 10,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "status",
+        "start_at",
+        "component_id"
+      ]
+    },
+    {
+      "seq": 4,
+      "tool_name": "compare_counts",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 23,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "stage_a",
+        "stage_b",
+        "start_at",
+        "component_id"
+      ]
+    },
+    {
+      "seq": 5,
+      "tool_name": "get_quality",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 2,
+      "duration_ms": 96,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "group_by",
+        "start_at",
+        "rule_codes",
+        "component_id"
+      ]
+    },
+    {
+      "seq": 6,
+      "tool_name": "get_changes",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 0,
+      "duration_ms": 16,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "start_at",
+        "component_id",
+        "artifact_kind"
+      ]
+    },
+    {
+      "seq": 7,
+      "tool_name": "get_changes",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 1,
+      "duration_ms": 11,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "start_at",
+        "component_id",
+        "artifact_kind"
+      ]
+    },
+    {
+      "seq": 8,
+      "tool_name": "get_contracts",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 13,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "start_at",
+        "selection",
+        "component_id"
+      ]
+    }
+  ],
+  "provider_operations": [
+    {
+      "operation": "generate",
+      "model_id": "openai/gpt-oss-120b",
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4931,
+      "output_tokens": 1103,
+      "total_tokens": 6034,
+      "usage_kind": "measured"
+    }
+  ],
+  "note": "Metadata projection: payloads, tool results, argument values, operational IDs and credentials omitted. Model proposal and host reasoning are in report.json; this is not a verbatim full trace."
+}

@@ -10,18 +10,18 @@ No portal submission or independent blind evaluation has occurred.
 | --- | --- |
 | Public source and one-command setup | [Repository](https://github.com/dharaksh2807-svg/custodian), `README.md` |
 | Working judge dashboard | [Railway application](https://custodian-production-aa92298d.up.railway.app) |
-| Design within four pages | `docs/LEVEL1_DESIGN.md`, `output/pdf/LEVEL1_DESIGN.pdf` |
+| Design within four pages | [Design source](LEVEL1_DESIGN.md), [design PDF](../output/pdf/LEVEL1_DESIGN.pdf) |
 | Technical verdict, live case IDs and limitations | `docs/PHASE_09D_ACCEPTANCE_REPORT.md`, `docs/LEVEL1_COMPLETION_REPORT.md` |
 | Incident format and playbook extension | `docs/PORTABLE_EVIDENCE.md`, `docs/schemas/`, README |
-| Genuine and deterministic evidence packages | Private `.local/submission-final/` with SHA-256 manifest |
-| Measured usage and reproduction | `docs/LEVEL1_USAGE.md`, private machine-readable usage export |
+| Genuine diagnostic packages, reports and traces | [Public sanitized evidence index](../submission/evidence/README.md); originals remain private |
+| Measured usage and reproduction | [Usage declaration](LEVEL1_USAGE.md); original machine-readable ledger remains private |
 | Independent interface and grading | `docs/LEVEL1_EVALUATION.md`, `docs/schemas/independent-evaluation-1.schema.json` |
 | Attribution | `docs/THIRD_PARTY_NOTICES.md`, private dependency-license inventory |
 
 The public organizer page explicitly requests GitHub and presentation links for Level 1.
 Its general deliverables include design, traces, usage and a demo. The owner-supplied
-full statement is preserved verbatim with unauthenticated provenance. Level 2 remediation
-and approval-package implementation remain excluded from this Level 1 release. The owner
+full statement is preserved verbatim with unauthenticated provenance. Level 1 diagnostic packages support human review. Level 2 remediation
+and approval-package functionality remain excluded from this release. Confirm whether the portal accepts these Level 1 packages for its approval-package requirement. The owner
 must confirm portal-specific submission fields and the working 24 December deadline in
 the authenticated portal. The public page shows the registration deadline separately.
 [Public organizer listing](https://api.unstop.com/hackathons/shaastra-fedex-hackathon-2027-iit-madras-1866058)

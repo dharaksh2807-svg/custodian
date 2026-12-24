@@ -7,6 +7,32 @@ requests a provider-backed diagnosis and independently verifies its claims, caus
 mechanism and confidence. The enterprise dashboard exposes immutable assessments,
 citations, alternatives, uncertainty and measured usage. Human review ends Level 1.
 
+## Hackathon Submission
+
+The frozen application release is commit [`2d9fc04`](https://github.com/dharaksh2807-svg/custodian/tree/2d9fc04d1d7c6b395a208b7a030c0b3f41d58358); this packaging commit adds documentation and sanitized evidence only.
+
+| Required deliverable | Judge-accessible artifact |
+| --- | --- |
+| Code | [Source repository](https://github.com/dharaksh2807-svg/custodian) |
+| README | [This README](README.md) |
+| Design document | [Four-page design PDF](output/pdf/LEVEL1_DESIGN.pdf) · [source](docs/LEVEL1_DESIGN.md) |
+| Approval packages | [Level 1 diagnostic packages](submission/evidence/README.md) |
+| Reasoning traces | [Reasoning and tool-trace index](submission/evidence/README.md#case-index) |
+| Usage declaration | [Measured usage](docs/LEVEL1_USAGE.md) |
+
+[Live dashboard](https://custodian-production-aa92298d.up.railway.app) · [Submission guide](docs/LEVEL1_SUBMISSION.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
+
+The packages support human review of read-only Level 1 diagnoses. Level 2 remediation
+approval functionality and execution are not implemented in this release. The portal's
+use of “approval packages” should be confirmed against that distinction.
+
+| Evidence | Factual result and scope |
+| --- | --- |
+| Genuine investigations | Retained T01/T02 and hosted sample/custom have selected host diagnoses; the final native run was inconclusive 0/100. [Case reports](submission/evidence/README.md#case-index) retain failures and uncertainty. |
+| Deterministic qualification | 18/18 synthetic diagnosable cases in a narrow bound-precondition evaluation; this is not broad class acceptance. [Evaluation](docs/LEVEL1_EVALUATION.md) |
+| Heuristic confidence | Some selected diagnoses scored 100/100 on an uncalibrated host evidence-strength heuristic; this is not diagnostic accuracy. |
+| Independent evaluation | Blind independent evaluation has not run; broader acceptance and public-provider availability remain open. [Current qualification](docs/PHASE_09D_ACCEPTANCE_REPORT.md) |
+
 ## Qualification status
 
 Native LogiFlow incidents and imported snapshot incidents share bounded provider-backed
@@ -155,9 +181,8 @@ skip when those records are absent. [Independent evaluation guide](docs/LEVEL1_E
 ## Submission materials
 
 Use the four-page design, demonstration sequence, usage declaration, coverage matrix
-and owner checklist. Private JSON/text reports and traces are prepared separately
-under ignored local submission output. External submission, repository visibility and
-access remain owner actions. [Submission guide](docs/LEVEL1_SUBMISSION.md),
+and owner checklist. Sanitized genuine report and trace projections are available in the public evidence index.
+Original private evidence remains unchanged. External submission remains an owner action. [Submission guide](docs/LEVEL1_SUBMISSION.md),
 [design source](docs/LEVEL1_DESIGN.md), [third-party notices](docs/THIRD_PARTY_NOTICES.md)
 
 The source repository is public. Original project source remains under the owner's existing rights. Third-party

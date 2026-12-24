@@ -1,0 +1,152 @@
+{
+  "package_format": "custodian-public-trace-1",
+  "case": "production-custom-failed",
+  "source_trace_sha256": "13125af01396f9e621a5940c0e6f6bcec7df6c8557ecf4a5e23a02d984cf0fd3",
+  "events": [
+    {
+      "seq": 1,
+      "occurred_at": "2026-12-23 19:49:01.023291+00:00",
+      "event_type": "queued"
+    },
+    {
+      "seq": 2,
+      "occurred_at": "2026-12-23 19:49:04.033956+00:00",
+      "event_type": "started"
+    },
+    {
+      "seq": 3,
+      "occurred_at": "2026-12-23 19:49:06.431077+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 4,
+      "occurred_at": "2026-12-23 19:49:32.576588+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 5,
+      "occurred_at": "2026-12-23 19:49:32.627296+00:00",
+      "event_type": "hypothesis_update"
+    },
+    {
+      "seq": 6,
+      "occurred_at": "2026-12-23 19:49:32.665564+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 7,
+      "occurred_at": "2026-12-23 19:49:32.710347+00:00",
+      "event_type": "hypothesis_update"
+    },
+    {
+      "seq": 8,
+      "occurred_at": "2026-12-23 19:49:32.964306+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 9,
+      "occurred_at": "2026-12-23 19:49:33.008242+00:00",
+      "event_type": "investigation_loop"
+    },
+    {
+      "seq": 10,
+      "occurred_at": "2026-12-23 19:49:33.120372+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 11,
+      "occurred_at": "2026-12-23 19:49:33.170725+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 12,
+      "occurred_at": "2026-12-23 19:49:33.228226+00:00",
+      "event_type": "synthesis_readiness"
+    },
+    {
+      "seq": 13,
+      "occurred_at": "2026-12-23 19:49:33.751369+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 14,
+      "occurred_at": "2026-12-23 19:49:42.586541+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 15,
+      "occurred_at": "2026-12-23 19:49:43.707741+00:00",
+      "event_type": "hypothesis_assessed"
+    },
+    {
+      "seq": 16,
+      "occurred_at": "2026-12-23 19:49:43.709925+00:00",
+      "event_type": "terminal"
+    }
+  ],
+  "tools": [
+    {
+      "seq": 1,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 2,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 3,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 4,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    }
+  ],
+  "provider_operations": [
+    {
+      "operation": "generate",
+      "model_id": "gemini-helium",
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 1121,
+      "output_tokens": 78,
+      "total_tokens": 1222,
+      "usage_kind": "measured"
+    },
+    {
+      "operation": "generate",
+      "model_id": "gemini-helium",
+      "status": "error",
+      "error_code": "service_unavailable",
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "usage_kind": "unknown"
+    }
+  ],
+  "note": "Metadata projection: payloads, tool results, argument values, operational IDs and credentials omitted. Model proposal and host reasoning are in report.json; this is not a verbatim full trace."
+}

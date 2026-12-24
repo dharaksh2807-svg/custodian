@@ -1,0 +1,142 @@
+{
+  "package_format": "custodian-public-trace-1",
+  "case": "hosted-custom",
+  "source_trace_sha256": "77a6ba00627a673a1317983b81281a5c42f9b2d75b74f1e70bf81986f3c60aba",
+  "events": [
+    {
+      "seq": 1,
+      "occurred_at": "2026-12-23 20:26:16.699768+00:00",
+      "event_type": "queued"
+    },
+    {
+      "seq": 2,
+      "occurred_at": "2026-12-23 20:26:20.132588+00:00",
+      "event_type": "started"
+    },
+    {
+      "seq": 3,
+      "occurred_at": "2026-12-23 20:26:20.569043+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 4,
+      "occurred_at": "2026-12-23 20:26:21.118159+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 5,
+      "occurred_at": "2026-12-23 20:26:21.159227+00:00",
+      "event_type": "hypothesis_update"
+    },
+    {
+      "seq": 6,
+      "occurred_at": "2026-12-23 20:26:21.221907+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 7,
+      "occurred_at": "2026-12-23 20:26:21.314005+00:00",
+      "event_type": "investigation_loop"
+    },
+    {
+      "seq": 8,
+      "occurred_at": "2026-12-23 20:26:21.432172+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 9,
+      "occurred_at": "2026-12-23 20:26:21.477558+00:00",
+      "event_type": "imported_tool_result"
+    },
+    {
+      "seq": 10,
+      "occurred_at": "2026-12-23 20:26:21.561201+00:00",
+      "event_type": "synthesis_readiness"
+    },
+    {
+      "seq": 11,
+      "occurred_at": "2026-12-23 20:26:21.616113+00:00",
+      "event_type": "provider_capacity_wait"
+    },
+    {
+      "seq": 12,
+      "occurred_at": "2026-12-23 20:27:20.634602+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 13,
+      "occurred_at": "2026-12-23 20:27:21.791526+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 14,
+      "occurred_at": "2026-12-23 20:27:21.856939+00:00",
+      "event_type": "imported_proposal_translated"
+    },
+    {
+      "seq": 15,
+      "occurred_at": "2026-12-23 20:27:21.944198+00:00",
+      "event_type": "hypothesis_assessed"
+    },
+    {
+      "seq": 16,
+      "occurred_at": "2026-12-23 20:27:21.946014+00:00",
+      "event_type": "terminal"
+    }
+  ],
+  "tools": [
+    {
+      "seq": 1,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 2,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    },
+    {
+      "seq": 3,
+      "argument_names": [
+        "kind",
+        "path",
+        "offset",
+        "component",
+        "operation"
+      ]
+    }
+  ],
+  "provider_operations": [
+    {
+      "operation": "generate",
+      "model_id": "openai/gpt-oss-120b",
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 870,
+      "output_tokens": 48,
+      "total_tokens": 918,
+      "usage_kind": "measured"
+    },
+    {
+      "operation": "generate",
+      "model_id": "openai/gpt-oss-120b",
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4025,
+      "output_tokens": 574,
+      "total_tokens": 4599,
+      "usage_kind": "measured"
+    }
+  ],
+  "note": "Metadata projection: payloads, tool results, argument values, operational IDs and credentials omitted. Model proposal and host reasoning are in report.json; this is not a verbatim full trace."
+}

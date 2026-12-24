@@ -1,0 +1,291 @@
+{
+  "package_format": "custodian-public-trace-1",
+  "case": "retained-t01",
+  "source_trace_sha256": "fc6e623190054bf8309c41063943fc3c264df58a5ce524c155921b0a5cda8345",
+  "events": [
+    {
+      "seq": 1,
+      "occurred_at": "2026-12-21 19:13:44.597845+00:00",
+      "event_type": "queued"
+    },
+    {
+      "seq": 2,
+      "occurred_at": "2026-12-21 19:13:44.627461+00:00",
+      "event_type": "started"
+    },
+    {
+      "seq": 3,
+      "occurred_at": "2026-12-21 19:13:44.848420+00:00",
+      "event_type": "framework_selected"
+    },
+    {
+      "seq": 4,
+      "occurred_at": "2026-12-21 19:13:44.856661+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 5,
+      "occurred_at": "2026-12-21 19:13:44.893600+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 6,
+      "occurred_at": "2026-12-21 19:13:44.901135+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 7,
+      "occurred_at": "2026-12-21 19:13:44.917758+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 8,
+      "occurred_at": "2026-12-21 19:13:44.925688+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 9,
+      "occurred_at": "2026-12-21 19:13:44.942083+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 10,
+      "occurred_at": "2026-12-21 19:13:44.951557+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 11,
+      "occurred_at": "2026-12-21 19:13:44.980747+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 12,
+      "occurred_at": "2026-12-21 19:13:44.988926+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 13,
+      "occurred_at": "2026-12-21 19:13:45.044426+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 14,
+      "occurred_at": "2026-12-21 19:13:45.052276+00:00",
+      "event_type": "tool_requested"
+    },
+    {
+      "seq": 15,
+      "occurred_at": "2026-12-21 19:13:45.069572+00:00",
+      "event_type": "tool_result"
+    },
+    {
+      "seq": 16,
+      "occurred_at": "2026-12-21 19:13:45.073852+00:00",
+      "event_type": "framework_readiness"
+    },
+    {
+      "seq": 17,
+      "occurred_at": "2026-12-21 19:13:45.098760+00:00",
+      "event_type": "gathering_context_restarted"
+    },
+    {
+      "seq": 18,
+      "occurred_at": "2026-12-21 19:13:45.105072+00:00",
+      "event_type": "framework_readiness"
+    },
+    {
+      "seq": 19,
+      "occurred_at": "2026-12-21 19:13:45.109415+00:00",
+      "event_type": "stage_selected"
+    },
+    {
+      "seq": 20,
+      "occurred_at": "2026-12-21 19:13:45.113688+00:00",
+      "event_type": "context_prepared"
+    },
+    {
+      "seq": 21,
+      "occurred_at": "2026-12-21 19:13:45.125550+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 22,
+      "occurred_at": "2026-12-21 19:13:45.539979+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 23,
+      "occurred_at": "2026-12-21 19:13:45.553608+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 24,
+      "occurred_at": "2026-12-21 19:13:46.654834+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 25,
+      "occurred_at": "2026-12-21 19:13:46.665039+00:00",
+      "event_type": "provider_retry"
+    },
+    {
+      "seq": 26,
+      "occurred_at": "2026-12-21 19:13:47.704310+00:00",
+      "event_type": "framework_readiness"
+    },
+    {
+      "seq": 27,
+      "occurred_at": "2026-12-21 19:13:47.711538+00:00",
+      "event_type": "stage_selected"
+    },
+    {
+      "seq": 28,
+      "occurred_at": "2026-12-21 19:13:47.718665+00:00",
+      "event_type": "context_prepared"
+    },
+    {
+      "seq": 29,
+      "occurred_at": "2026-12-21 19:13:47.735293+00:00",
+      "event_type": "provider_requested"
+    },
+    {
+      "seq": 30,
+      "occurred_at": "2026-12-21 19:14:10.673748+00:00",
+      "event_type": "provider_result"
+    },
+    {
+      "seq": 31,
+      "occurred_at": "2026-12-21 19:14:10.810376+00:00",
+      "event_type": "terminal"
+    }
+  ],
+  "tools": [
+    {
+      "seq": 1,
+      "tool_name": "get_metrics",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 25,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "start_at",
+        "bucket_size",
+        "component_id",
+        "metric_names"
+      ]
+    },
+    {
+      "seq": 2,
+      "tool_name": "get_dependencies",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 1,
+      "duration_ms": 9,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "start_at",
+        "direction",
+        "max_depth",
+        "component_id"
+      ]
+    },
+    {
+      "seq": 3,
+      "tool_name": "get_pipeline_runs",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 9,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "status",
+        "start_at",
+        "component_id"
+      ]
+    },
+    {
+      "seq": 4,
+      "tool_name": "compare_counts",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 21,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "stage_a",
+        "stage_b",
+        "start_at",
+        "component_id"
+      ]
+    },
+    {
+      "seq": 5,
+      "tool_name": "get_quality",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 47,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "group_by",
+        "start_at",
+        "rule_codes",
+        "component_id"
+      ]
+    },
+    {
+      "seq": 6,
+      "tool_name": "get_changes",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 1,
+      "duration_ms": 9,
+      "argument_names": [
+        "limit",
+        "end_at",
+        "start_at",
+        "component_id",
+        "artifact_kind"
+      ]
+    }
+  ],
+  "provider_operations": [
+    {
+      "operation": "count_tokens",
+      "model_id": "gemini-helium",
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "usage_kind": null
+    },
+    {
+      "operation": "generate",
+      "model_id": "gemini-helium",
+      "status": "error",
+      "error_code": "provider_error",
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "usage_kind": null
+    },
+    {
+      "operation": "generate",
+      "model_id": "gemini-helium",
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 6940,
+      "output_tokens": 1924,
+      "total_tokens": 8864,
+      "usage_kind": null
+    }
+  ],
+  "note": "Metadata projection: payloads, tool results, argument values, operational IDs and credentials omitted. Model proposal and host reasoning are in report.json; this is not a verbatim full trace."
+}

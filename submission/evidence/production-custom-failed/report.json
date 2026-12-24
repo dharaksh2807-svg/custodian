@@ -1,0 +1,32 @@
+{
+  "package_format": "custodian-public-projection-1",
+  "case": "production-custom-failed",
+  "provenance": "Genuine hosted custom attempt with provider failure; retained as a failed result.",
+  "frozen_source_commit": "2d9fc04d1d7c6b395a208b7a030c0b3f41d58358",
+  "source_report_sha256": "41b4203c079c7a6ef4f270fb6d7435638b01fcd4cd3e0e3536c425b98aff1dd9",
+  "report": {
+    "usage": {
+      "model_id": "gemini-helium",
+      "latency_ms": 39667,
+      "tool_count": 4,
+      "input_tokens": 1121,
+      "total_tokens": 1222,
+      "output_tokens": 78,
+      "request_count": 2
+    },
+    "claims": [],
+    "origin": "imported_snapshot",
+    "outcome": "inconclusive",
+    "confidence": {
+      "kind": "uncalibrated_heuristic",
+      "score": 0
+    },
+    "root_cause": null,
+    "execution_mode": "live",
+    "schema_version": "imported-report-1",
+    "missing_evidence": [
+      "service_unavailable"
+    ],
+    "termination_code": "service_unavailable"
+  }
+}
