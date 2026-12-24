@@ -652,12 +652,14 @@ async def test_host_readiness_completes_scope_without_selecting_a_cause(prepared
     assert provider.turns == 3
 
 
+@pytest.mark.parametrize("stale_retry", [False, True])
 async def test_imported_synthesis_respects_actual_production_headroom(
-    quota_case: Any, tmp_path: Path
+    quota_case: Any, tmp_path: Path, stale_retry: bool
 ) -> None:
     """Deterministic transport with real ledger admission. Zero provider dispatches."""
     from custodian.agent.budget import Budget
     from custodian.agent.execution import Execution
+    from test_platform import dsn
     from test_quota_separation import history, snapshot
 
     settings, _, meta = quota_case
@@ -682,13 +684,32 @@ async def test_imported_synthesis_respects_actual_production_headroom(
         root = root.parent
     bundle = inspect_bundle(root / "examples/portable/sample-01", "bundle.json")
     job = ImportedStore(settings).enqueue(session, bundle, uuid4(), kind="sample")
-    provider = ImportedScript()
+    from custodian.agent.provider import ProviderError
+
+    class TransientScript(ImportedScript):
+        failed = False
+
+        async def generate(self, *args: Any, **kwargs: Any) -> ProviderTurn:
+            if stale_retry and kwargs["final"] and not self.failed:
+                self.failed = True
+                raise ProviderError(
+                    "service_unavailable", "OFFLINE transient fixture", retryable=True
+                )
+            return await super().generate(*args, **kwargs)
+
+    if stale_retry:
+        with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:
+            admin.execute(
+                "UPDATE app.provider_quota_policies "
+                "SET observed_at=clock_timestamp()-interval '2 days'"
+            )
+    provider = TransientScript()
     provider.mode = "live"
     assert await run_once(settings, job, provider)
     assert meta.status(job)["state"] == "diagnosed"
-    assert meta.status(job)["request_count"] == 2
+    assert meta.status(job)["request_count"] == 2 + int(stale_retry)
     assert meta.status(job)["tool_count"] == 3
-    assert budget.summary()["available"] == 3
+    assert budget.summary()["available"] == 3 - int(stale_retry)
     assert budget.summary()["reserve"] == 3
 
 

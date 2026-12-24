@@ -363,7 +363,11 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                 if (
                     error.retryable
                     and not retried
-                    and (capacity is None or capacity.get("capacity_snapshot_current", False))
+                    and (
+                        capacity is None
+                        or job.get("execution_class") == "production"
+                        or capacity.get("capacity_snapshot_current", False)
+                    )
                 ):
                     retried = True
                     await loop.guarded(asyncio.sleep(error.retry_after or 1), identity, deadline)
