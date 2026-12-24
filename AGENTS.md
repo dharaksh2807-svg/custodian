@@ -104,3 +104,12 @@ hosted native/custom qualification operations, with local Groq dispatch paused a
 combined actual quota reconciled. This explicit default-profile opt-in grants no owner,
 fallback or other credential authority. Preserve three demonstrations and all other
 provider, evidence, security and application limits.
+
+## Final bounded hosted qualification approval
+
+24 December 2026 IST. The owner extends the hosted default-profile Groq lifetime
+ceiling from six to seven external operations for one final native production job,
+bounded to at most three operations. Four hosted operations were previously used.
+Fresh combined quota, the three-request admission floor, existing provider limits and
+all three protected demonstration reserves remain mandatory. Local Groq calls pause
+during hosted execution. This approval grants no continuing hosted provider allowance.

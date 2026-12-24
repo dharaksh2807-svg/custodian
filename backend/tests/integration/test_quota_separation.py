@@ -948,14 +948,14 @@ def test_approved_application_increase_remains_limited_by_provider_and_demos(
         budget.reserve(None, 0, operation="model_lookup")
 
 
-def test_hosted_groq_authority_and_six_operation_lifetime_ceiling(
+def test_hosted_groq_authority_and_seven_operation_lifetime_ceiling(
     quota_case: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings, _, meta = quota_case
     settings = Settings(
         **(
             settings.model_dump()
-            | {"app_env": "demo", "hosted_groq_qualification": True, "groq_daily_cap": 9}
+            | {"app_env": "demo", "hosted_groq_qualification": True, "groq_daily_cap": 10}
         )
     )
     meta = Metadata(settings)
@@ -970,7 +970,7 @@ def test_hosted_groq_authority_and_six_operation_lifetime_ceiling(
     monkeypatch.setattr(os, "geteuid", lambda: 65532)
     hosted = Execution.resolve(meta, provider_id="groq")
     budget = Budget(settings, hosted)
-    for _ in range(6):
+    for _ in range(7):
         request = budget.reserve(None, 0, operation="model_lookup")
         budget.result(request, "ok")
         with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:

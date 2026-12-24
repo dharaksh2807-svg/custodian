@@ -319,7 +319,7 @@ class Budget:
                         "provider_mode='live' AND provider_id='groq' "
                         "AND execution_class='production'"
                     ).fetchone()
-                    if not hosted or hosted["n"] >= 6:
+                    if not hosted or hosted["n"] >= 7:
                         raise BudgetStop("hosted_groq_qualification_budget")
                 if target_provider == "gemini" and model != "gemini-helium":
                     raise BudgetStop("unapproved_model")
