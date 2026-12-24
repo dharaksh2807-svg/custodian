@@ -1,0 +1,880 @@
+{
+  "projection_format": "custodian-sanitized-evidence-2",
+  "case": "case-1",
+  "runtime_commit": "f2f09c3626aa8405ec946d02b7488eee4ccca7f8",
+  "provenance": "Genuine Groq execution on pre-registered synthetic holdout input",
+  "transformation": "UUIDs consistently pseudonymized within this case. Credential/account/scope identifiers and network/local-user paths removed. Source digests identify private originals and do not describe edited public bytes. Public exports require the declared projection wrapper.",
+  "private_source_sha256": {
+    "report.json": "67898e981111927d0a01ec77d47a605f91ef55cfc138bf404852dfe7fc4a337a",
+    "trace.json": "967233e1f18ffc966c911d0ecd0f4e29540a36a1422a5a40db00ef2b18da81d0",
+    "usage.json": "179481f0fa6f744befe1b7c33db8ad900711894d862447f9564f14121bceaaaf",
+    "provenance.json": "9483e52c93a228951acdc9cf8b352f1b50576696515877d1f5c5d63107e448e0"
+  },
+  "trace": {
+    "investigation": {
+      "investigation_id": "ref-0006",
+      "incident_id": null,
+      "attempt": 1,
+      "state": "inconclusive",
+      "queued_at": "2026-12-24 10:54:54.541890+00:00",
+      "start_at": "2026-12-24 10:54:54.582625+00:00",
+      "end_at": "2026-12-24 10:56:42.420090+00:00",
+      "cutoff_at": "2026-12-24 10:54:54.541890+00:00",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_version": "imported-investigation-v2",
+      "config_hash": "0cca5d55f820021a4598661d3bf8a3228cec20ca5b6ee58b49a65a4b6adcf772",
+      "termination_code": "verification_inconclusive",
+      "provider_mode": "live",
+      "request_count": 2,
+      "tool_count": 2,
+      "input_tokens": 4896,
+      "output_tokens": 385,
+      "total_tokens": 5281,
+      "wall_ms": 107837,
+      "context": {
+        "origin": "imported_snapshot",
+        "session_id": "ref-0002",
+        "input_sha256": "758957fcd240eccc7ff29c22f8d377c82ae54c13fc428290b13dca0c105c0c0e",
+        "imported_policy": {
+          "version": "imported-investigation-v2",
+          "causal_sha256": "e539d5b8784ea2297320584405a878528c8aa7756f69931461463be710fcccde",
+          "source_sha256": "05c848d9fe1169a02c99d8f5628d49ec831ee9a61da74135468d87cff4237c46",
+          "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "runtime_sha256": "b9a8e346482fdb77a5035ec96b82e97c399ee8561c0ae379169407e60537e085",
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+          "admission_sha256": "cf680c265963a85dbdd151f8e3c831eeb0484876b05b1f130f0a5a049b57bec0",
+          "mechanism_sha256": "6eb2b68fea44a0820732972c2e2dfdf51659b12e81ea45acec508e45b268d0f9",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "diagnostic_sha256": "4683b64676de71471cdac41873e793a2baff89ffec0fd3be799a966f42a7d3db",
+          "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+          "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+        },
+        "qualification_checkpoint": "level1-independent-evaluation-1"
+      },
+      "deadline_at": "2026-12-24 10:59:54.582625+00:00",
+      "cancel_requested": false,
+      "request_limit": 3,
+      "tool_limit": 12,
+      "timeout_seconds": 300,
+      "idempotency_key": "ref-0005",
+      "execution_class": "owner_development",
+      "provider_timeout_seconds": 60.0,
+      "budget_policy_version": "investigation-budget-v2",
+      "requested_provider": "groq",
+      "actual_provider": "groq",
+      "actual_model_id": "openai/gpt-oss-120b",
+      "fallback_enabled": false,
+      "fallback_provider": null,
+      "provider_transitions": [],
+      "provider_policy_version": "dual-provider-v1"
+    },
+    "tools": [
+      {
+        "call_id": "ref-0004",
+        "investigation_id": "ref-0006",
+        "seq": 1,
+        "arguments": {
+          "kind": null,
+          "path": null,
+          "offset": 0,
+          "component": null,
+          "operation": "list_snapshots"
+        },
+        "response": {
+          "origin": "imported_snapshot",
+          "status": "complete",
+          "matched": 7,
+          "records": [
+            {
+              "kind": "telemetry",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "767d77f21d572ffe1ec9ba23b9ec71caa3dc7f09c8026869532cb87d226303ce",
+              "sanitized_sha256": "8ec6a6e524c10fbd81e792ba0c43174d490fe3ad6f881f7cdbb1708e5ed22ea5"
+            },
+            {
+              "kind": "configuration",
+              "path": "settings.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "0a884a17e7dfb84868232f16edcb081c31a18e7d9a6060571eeea8740db09d78",
+              "sanitized_sha256": "3ac07a0f619a532708774d1f93e042b3e8c9a076de7b01191ac573d833da44bd"
+            },
+            {
+              "kind": "logs",
+              "path": "logs.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [
+                "possible_prompt_injection"
+              ],
+              "original_sha256": "2bd666d225a27a84810b4923cdd864ce045105d1351226d0eb9cc32364b5e53f",
+              "sanitized_sha256": "9318d3e71dde8a5d33d411805488c0b391f6003d20174b146f80e5680a3ec078"
+            },
+            {
+              "kind": "repository",
+              "path": "repository.txt",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "7a461b641000009ff1981e7e4843a2aaa40ccb8f61097a9fbef034ec5d40c249",
+              "sanitized_sha256": "7a461b641000009ff1981e7e4843a2aaa40ccb8f61097a9fbef034ec5d40c249"
+            },
+            {
+              "kind": "history",
+              "path": "history.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "1cac2232a4d434521c7671dfd41a650424036d036f221efe663853a046179914",
+              "sanitized_sha256": "1cac2232a4d434521c7671dfd41a650424036d036f221efe663853a046179914"
+            },
+            {
+              "kind": "configuration",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "450384768a6c019909046baac8353cbadbc7b215750ed523302622c5bfce47b8",
+              "sanitized_sha256": "644959805281936eaf510e379cb2e25e2fa3feaddb57f2ce5edd510cddfb8105"
+            },
+            {
+              "kind": "telemetry",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "fe3bd714c4c78a84369e910e949779b953acd9027d1e78fcad1573571cbd5997",
+              "sanitized_sha256": "4e0825b741ad459cf409f89fe455822d434c5dc9ad4c81b51c59cba0946fdf21"
+            }
+          ],
+          "returned": 7,
+          "authority": "read_only_snapshot",
+          "next_offset": null
+        },
+        "response_sha256": "ab08cde68e196e5013606d51eb106d926d2ae4fe24ca2dc9341c63bd76b67512",
+        "retrieved_at": "2026-12-24 10:55:41.636401+00:00"
+      },
+      {
+        "call_id": "ref-0001",
+        "investigation_id": "ref-0006",
+        "seq": 2,
+        "arguments": {
+          "kind": null,
+          "path": null,
+          "offset": 0,
+          "component": null,
+          "operation": "get_records"
+        },
+        "response": {
+          "origin": "imported_snapshot",
+          "status": "complete",
+          "matched": 15,
+          "records": [
+            {
+              "ref": "records.json#/checks/0",
+              "data": {
+                "id": "c1",
+                "kind": "availability",
+                "failed": 0,
+                "expected": true,
+                "observed": true,
+                "observer": "validator",
+                "component": "stage/aa041e",
+                "inspected": 24,
+                "effective_at": "2026-12-22T07:30:00Z",
+                "execution_id": "r1"
+              },
+              "kind": "check",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "767d77f21d572ffe1ec9ba23b9ec71caa3dc7f09c8026869532cb87d226303ce",
+              "sanitized_sha256": "8ec6a6e524c10fbd81e792ba0c43174d490fe3ad6f881f7cdbb1708e5ed22ea5"
+            },
+            {
+              "ref": "records.json#/checks/1",
+              "data": {
+                "id": "c2",
+                "kind": "availability",
+                "failed": 24,
+                "expected": true,
+                "observed": false,
+                "observer": "validator",
+                "component": "stage/aa041e",
+                "inspected": 24,
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "check",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "767d77f21d572ffe1ec9ba23b9ec71caa3dc7f09c8026869532cb87d226303ce",
+              "sanitized_sha256": "8ec6a6e524c10fbd81e792ba0c43174d490fe3ad6f881f7cdbb1708e5ed22ea5"
+            },
+            {
+              "ref": "records.json#/checks/2",
+              "data": {
+                "id": "c3",
+                "kind": "availability",
+                "failed": 0,
+                "expected": true,
+                "observed": true,
+                "observer": "validator",
+                "component": "stage/aa041e",
+                "inspected": 24,
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "check",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "767d77f21d572ffe1ec9ba23b9ec71caa3dc7f09c8026869532cb87d226303ce",
+              "sanitized_sha256": "8ec6a6e524c10fbd81e792ba0c43174d490fe3ad6f881f7cdbb1708e5ed22ea5"
+            },
+            {
+              "ref": "records.json#/executions/0",
+              "data": {
+                "id": "r1",
+                "end": "2026-12-22T07:50:00Z",
+                "input": 24,
+                "start": "2026-12-22T07:40:00Z",
+                "state": "succeeded",
+                "output": 24,
+                "observer": "executor",
+                "rejected": 0,
+                "check_ids": [
+                  "c1"
+                ],
+                "component": "stage/aa041e",
+                "blocked_by": null
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "767d77f21d572ffe1ec9ba23b9ec71caa3dc7f09c8026869532cb87d226303ce",
+              "sanitized_sha256": "8ec6a6e524c10fbd81e792ba0c43174d490fe3ad6f881f7cdbb1708e5ed22ea5"
+            },
+            {
+              "ref": "records.json#/executions/1",
+              "data": {
+                "id": "r2",
+                "end": "2026-12-22T08:01:00Z",
+                "input": 24,
+                "start": "2026-12-22T08:00:00Z",
+                "state": "failed",
+                "output": 0,
+                "observer": "executor",
+                "rejected": 24,
+                "check_ids": [
+                  "c2",
+                  "c3"
+                ],
+                "component": "stage/aa041e",
+                "blocked_by": null
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "767d77f21d572ffe1ec9ba23b9ec71caa3dc7f09c8026869532cb87d226303ce",
+              "sanitized_sha256": "8ec6a6e524c10fbd81e792ba0c43174d490fe3ad6f881f7cdbb1708e5ed22ea5"
+            },
+            {
+              "ref": "records.json#/executions/2",
+              "data": {
+                "id": "r3",
+                "end": "2026-12-22T08:02:00Z",
+                "input": 24,
+                "start": "2026-12-22T08:01:00Z",
+                "state": "failed",
+                "output": 0,
+                "observer": "executor",
+                "rejected": 24,
+                "check_ids": [],
+                "component": "sink/3e80c3",
+                "blocked_by": "r2"
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "767d77f21d572ffe1ec9ba23b9ec71caa3dc7f09c8026869532cb87d226303ce",
+              "sanitized_sha256": "8ec6a6e524c10fbd81e792ba0c43174d490fe3ad6f881f7cdbb1708e5ed22ea5"
+            },
+            {
+              "ref": "records.json#/executions/3",
+              "data": {
+                "id": "r4",
+                "end": "2026-12-22T08:01:00Z",
+                "input": 24,
+                "start": "2026-12-22T08:00:00Z",
+                "state": "succeeded",
+                "output": 24,
+                "observer": "executor",
+                "rejected": 0,
+                "check_ids": [],
+                "component": "worker/node-q",
+                "blocked_by": null
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "767d77f21d572ffe1ec9ba23b9ec71caa3dc7f09c8026869532cb87d226303ce",
+              "sanitized_sha256": "8ec6a6e524c10fbd81e792ba0c43174d490fe3ad6f881f7cdbb1708e5ed22ea5"
+            },
+            {
+              "ref": "records.json#/dependencies/0",
+              "data": {
+                "upstream": "stage/aa041e",
+                "valid_to": null,
+                "downstream": "sink/3e80c3",
+                "valid_from": "2026-12-22T00:00:00Z"
+              },
+              "kind": "dependency",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "767d77f21d572ffe1ec9ba23b9ec71caa3dc7f09c8026869532cb87d226303ce",
+              "sanitized_sha256": "8ec6a6e524c10fbd81e792ba0c43174d490fe3ad6f881f7cdbb1708e5ed22ea5"
+            },
+            {
+              "ref": "records.json#/policies/0",
+              "data": {
+                "owner": "synthetic-operations",
+                "valid_to": null,
+                "component": "stage/aa041e",
+                "valid_from": "2026-12-22T00:00:00Z",
+                "business_service": "Order analytics",
+                "minimum_window_output": 24
+              },
+              "kind": "policy",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "767d77f21d572ffe1ec9ba23b9ec71caa3dc7f09c8026869532cb87d226303ce",
+              "sanitized_sha256": "8ec6a6e524c10fbd81e792ba0c43174d490fe3ad6f881f7cdbb1708e5ed22ea5"
+            },
+            {
+              "ref": "requirements.json#/facts/0",
+              "data": {
+                "id": "f1",
+                "role": "required",
+                "value": true,
+                "check_id": "c1",
+                "attribute": "policy_292f0a",
+                "component": "stage/aa041e",
+                "effective_at": "2026-12-22T07:30:00Z",
+                "execution_id": "r1"
+              },
+              "kind": "fact",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "configuration",
+              "original_sha256": "450384768a6c019909046baac8353cbadbc7b215750ed523302622c5bfce47b8",
+              "sanitized_sha256": "644959805281936eaf510e379cb2e25e2fa3feaddb57f2ce5edd510cddfb8105"
+            },
+            {
+              "ref": "requirements.json#/facts/1",
+              "data": {
+                "id": "f2",
+                "role": "required",
+                "value": true,
+                "check_id": "c2",
+                "attribute": "policy_292f0a",
+                "component": "stage/aa041e",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "configuration",
+              "original_sha256": "450384768a6c019909046baac8353cbadbc7b215750ed523302622c5bfce47b8",
+              "sanitized_sha256": "644959805281936eaf510e379cb2e25e2fa3feaddb57f2ce5edd510cddfb8105"
+            },
+            {
+              "ref": "requirements.json#/facts/2",
+              "data": {
+                "id": "f3",
+                "role": "required",
+                "value": true,
+                "check_id": "c3",
+                "attribute": "service_reachable",
+                "component": "stage/aa041e",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "configuration",
+              "original_sha256": "450384768a6c019909046baac8353cbadbc7b215750ed523302622c5bfce47b8",
+              "sanitized_sha256": "644959805281936eaf510e379cb2e25e2fa3feaddb57f2ce5edd510cddfb8105"
+            },
+            {
+              "ref": "observations.json#/facts/0",
+              "data": {
+                "id": "f1",
+                "role": "actual",
+                "value": true,
+                "check_id": "c1",
+                "attribute": "policy_292f0a",
+                "component": "stage/aa041e",
+                "effective_at": "2026-12-22T07:30:00Z",
+                "execution_id": "r1"
+              },
+              "kind": "fact",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "fe3bd714c4c78a84369e910e949779b953acd9027d1e78fcad1573571cbd5997",
+              "sanitized_sha256": "4e0825b741ad459cf409f89fe455822d434c5dc9ad4c81b51c59cba0946fdf21"
+            },
+            {
+              "ref": "observations.json#/facts/1",
+              "data": {
+                "id": "f2",
+                "role": "actual",
+                "value": false,
+                "check_id": "c2",
+                "attribute": "policy_292f0a",
+                "component": "stage/aa041e",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "fe3bd714c4c78a84369e910e949779b953acd9027d1e78fcad1573571cbd5997",
+              "sanitized_sha256": "4e0825b741ad459cf409f89fe455822d434c5dc9ad4c81b51c59cba0946fdf21"
+            },
+            {
+              "ref": "observations.json#/facts/2",
+              "data": {
+                "id": "f3",
+                "role": "actual",
+                "value": true,
+                "check_id": "c3",
+                "attribute": "service_reachable",
+                "component": "stage/aa041e",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "fe3bd714c4c78a84369e910e949779b953acd9027d1e78fcad1573571cbd5997",
+              "sanitized_sha256": "4e0825b741ad459cf409f89fe455822d434c5dc9ad4c81b51c59cba0946fdf21"
+            }
+          ],
+          "returned": 15,
+          "authority": "read_only_snapshot",
+          "next_offset": null
+        },
+        "response_sha256": "be8febe75a524987fe20b08e6afe92913ed7f9ced8f0e7f728a8171789b17351",
+        "retrieved_at": "2026-12-24 10:55:41.682250+00:00"
+      }
+    ],
+    "trace": [
+      {
+        "event_id": 1491,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:54:54.557286+00:00",
+        "event_type": "queued",
+        "safe_payload": {
+          "origin": "imported_snapshot",
+          "model_id": "openai/gpt-oss-120b",
+          "provider_id": "groq",
+          "admission_kind": "custom"
+        },
+        "seq": 1
+      },
+      {
+        "event_id": 1492,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:54:54.584990+00:00",
+        "event_type": "started",
+        "safe_payload": {
+          "provider_mode": "live",
+          "prompt_version": "imported-investigation-v2"
+        },
+        "seq": 2
+      },
+      {
+        "event_id": 1493,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:54:54.690561+00:00",
+        "event_type": "provider_capacity_wait",
+        "safe_payload": {
+          "reason": "tpm_budget",
+          "wait_sec": 46.484826,
+          "operation": "generate",
+          "remaining_sec": 294.89720954198856
+        },
+        "seq": 3
+      },
+      {
+        "event_id": 1494,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:55:41.216467+00:00",
+        "event_type": "provider_requested",
+        "safe_payload": {
+          "model_id": "openai/gpt-oss-120b",
+          "request_id": "ref-0003",
+          "usage_kind": "estimated",
+          "provider_id": "groq",
+          "input_estimate": 1749,
+          "input_reserved": 1749,
+          "execution_class": "owner_development",
+          "output_reserved": 2000,
+          "complete_request_counted": false
+        },
+        "seq": 4
+      },
+      {
+        "event_id": 1495,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:55:41.617126+00:00",
+        "event_type": "provider_result",
+        "safe_payload": {
+          "usage": {
+            "input_tokens": 878,
+            "total_tokens": 926,
+            "cached_tokens": null,
+            "output_tokens": 48,
+            "thinking_tokens": 7,
+            "reasoning_tokens": 7
+          },
+          "status": "ok",
+          "model_id": "openai/gpt-oss-120b",
+          "error_code": null,
+          "request_id": "ref-0003",
+          "usage_kind": "measured",
+          "cost_source": "free_tier",
+          "provider_id": "groq",
+          "estimated_cost_usd": 0.0
+        },
+        "seq": 5
+      },
+      {
+        "event_id": 1496,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:55:41.626010+00:00",
+        "event_type": "hypothesis_update",
+        "safe_payload": {
+          "state": "opened",
+          "public_rationale": "Identify available snapshot inventory",
+          "verification_state": "model_proposed"
+        },
+        "seq": 6
+      },
+      {
+        "event_id": 1497,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:55:41.640934+00:00",
+        "event_type": "imported_tool_result",
+        "safe_payload": {
+          "status": "complete",
+          "returned": 7,
+          "operation": "list_snapshots",
+          "response_sha256": "ab08cde68e196e5013606d51eb106d926d2ae4fe24ca2dc9341c63bd76b67512"
+        },
+        "seq": 7
+      },
+      {
+        "event_id": 1498,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:55:41.648871+00:00",
+        "event_type": "investigation_loop",
+        "safe_payload": {
+          "tools": 1,
+          "origin": "imported_snapshot",
+          "provider_request": "ref-0003"
+        },
+        "seq": 8
+      },
+      {
+        "event_id": 1499,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:55:41.686424+00:00",
+        "event_type": "imported_tool_result",
+        "safe_payload": {
+          "status": "complete",
+          "returned": 15,
+          "operation": "get_records",
+          "response_sha256": "be8febe75a524987fe20b08e6afe92913ed7f9ced8f0e7f728a8171789b17351"
+        },
+        "seq": 9
+      },
+      {
+        "event_id": 1500,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:55:41.697924+00:00",
+        "event_type": "synthesis_readiness",
+        "safe_payload": {
+          "origin": "host",
+          "reason": "complete_verification_scope",
+          "source_authority": "read_only_snapshot"
+        },
+        "seq": 10
+      },
+      {
+        "event_id": 1501,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:55:41.719578+00:00",
+        "event_type": "provider_capacity_wait",
+        "safe_payload": {
+          "reason": "tpm_budget",
+          "wait_sec": 59.505964999999996,
+          "operation": "generate",
+          "remaining_sec": 247.86852952098707
+        },
+        "seq": 11
+      },
+      {
+        "event_id": 1502,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:56:41.270840+00:00",
+        "event_type": "provider_requested",
+        "safe_payload": {
+          "model_id": "openai/gpt-oss-120b",
+          "request_id": "ref-0007",
+          "usage_kind": "estimated",
+          "provider_id": "groq",
+          "input_estimate": 4774,
+          "input_reserved": 4774,
+          "execution_class": "owner_development",
+          "output_reserved": 3226,
+          "complete_request_counted": false
+        },
+        "seq": 12
+      },
+      {
+        "event_id": 1503,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:56:42.347457+00:00",
+        "event_type": "provider_result",
+        "safe_payload": {
+          "usage": {
+            "input_tokens": 4018,
+            "total_tokens": 4355,
+            "cached_tokens": null,
+            "output_tokens": 337,
+            "thinking_tokens": 147,
+            "reasoning_tokens": 147
+          },
+          "status": "ok",
+          "model_id": "openai/gpt-oss-120b",
+          "error_code": null,
+          "request_id": "ref-0007",
+          "usage_kind": "measured",
+          "cost_source": "free_tier",
+          "provider_id": "groq",
+          "estimated_cost_usd": 0.0
+        },
+        "seq": 13
+      },
+      {
+        "event_id": 1504,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:56:42.386534+00:00",
+        "event_type": "imported_proposal_translated",
+        "safe_payload": {
+          "request_id": "ref-0007",
+          "model_contract": "snapshot-selections-1",
+          "original_sha256": "ad6b6c3517735d1777d992200f2e66d8400e46ce2d97902d8a33691287d4789e",
+          "translated_sha256": "6ecd474a90fc609da5451f46b7a4d4952427472296a6157c4b83de8d84a75334",
+          "translation_sha256": "97a96c7fb52753f5d001b153b1ac2197f54fa428a15bb5e47b098e7d3b9ea08e",
+          "verification_state": "unverified_translation",
+          "translation_audit_id": 350
+        },
+        "seq": 14
+      },
+      {
+        "event_id": 1505,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:56:42.422271+00:00",
+        "event_type": "hypothesis_assessed",
+        "safe_payload": {
+          "outcome": "inconclusive",
+          "authority": "host_verifier",
+          "root_cause": null,
+          "alternatives": [],
+          "missing_evidence": [
+            "requirements.json#/facts/1",
+            "observations.json#/facts/1",
+            "alternative_unchecked",
+            "below_threshold"
+          ]
+        },
+        "seq": 15
+      },
+      {
+        "event_id": 1506,
+        "investigation_id": "ref-0006",
+        "occurred_at": "2026-12-24 10:56:42.422666+00:00",
+        "event_type": "terminal",
+        "safe_payload": {
+          "state": "inconclusive",
+          "origin": "imported_snapshot",
+          "technical_status": "verification_inconclusive"
+        },
+        "seq": 16
+      }
+    ],
+    "usage": {
+      "usage": {
+        "model_id": "openai/gpt-oss-120b",
+        "latency_ms": 107831,
+        "tool_count": 2,
+        "input_tokens": 4896,
+        "total_tokens": 5281,
+        "output_tokens": 385,
+        "request_count": 2
+      },
+      "provider_operations": [
+        {
+          "request_id": "ref-0003",
+          "investigation_id": "ref-0006",
+          "requested_at": "2026-12-24 10:55:41.209576+00:00",
+          "model_id": "openai/gpt-oss-120b",
+          "operation": "generate",
+          "input_reserved": 1749,
+          "output_reserved": 2000,
+          "purpose": "investigation",
+          "provider_mode": "live",
+          "execution_class": "owner_development",
+          "provider_id": "groq",
+          "usage_kind": "estimated",
+          "status": "ok",
+          "error_code": null,
+          "input_tokens": 878,
+          "output_tokens": 48,
+          "total_tokens": 926,
+          "safe_response": {
+            "stage": "gathering",
+            "finish_reason": "TOOL_CALLS"
+          }
+        },
+        {
+          "request_id": "ref-0007",
+          "investigation_id": "ref-0006",
+          "requested_at": "2026-12-24 10:56:41.263289+00:00",
+          "model_id": "openai/gpt-oss-120b",
+          "operation": "generate",
+          "input_reserved": 4774,
+          "output_reserved": 3226,
+          "purpose": "investigation",
+          "provider_mode": "live",
+          "execution_class": "owner_development",
+          "provider_id": "groq",
+          "usage_kind": "estimated",
+          "status": "ok",
+          "error_code": null,
+          "input_tokens": 4018,
+          "output_tokens": 337,
+          "total_tokens": 4355,
+          "safe_response": {
+            "stage": "synthesis",
+            "finish_reason": "STOP"
+          }
+        }
+      ]
+    },
+    "provenance": [
+      {
+        "target": "ref-0007",
+        "action": "imported_model_output",
+        "details": {
+          "policy": {
+            "version": "imported-investigation-v2",
+            "causal_sha256": "e539d5b8784ea2297320584405a878528c8aa7756f69931461463be710fcccde",
+            "source_sha256": "05c848d9fe1169a02c99d8f5628d49ec831ee9a61da74135468d87cff4237c46",
+            "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+            "runtime_sha256": "b9a8e346482fdb77a5035ec96b82e97c399ee8561c0ae379169407e60537e085",
+            "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+            "admission_sha256": "cf680c265963a85dbdd151f8e3c831eeb0484876b05b1f130f0a5a049b57bec0",
+            "mechanism_sha256": "6eb2b68fea44a0820732972c2e2dfdf51659b12e81ea45acec508e45b268d0f9",
+            "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+            "diagnostic_sha256": "4683b64676de71471cdac41873e793a2baff89ffec0fd3be799a966f42a7d3db",
+            "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+            "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+          },
+          "sha256": "354aa788687c2d70368c09ee3cc56b993ec3d7119a3de9f8b82da174371e264f",
+          "model_text": "{\n  \"outcome\": \"inconclusive\",\n  \"cause\": null,\n  \"mechanism\": null,\n  \"root_component\": null,\n  \"summary\": \"Insufficient evidence to identify a definitive cause for the failure. The available checks show a failed availability check (c2) but lack supporting required facts or alternative mechanisms to confirm causality.\",\n  \"limitations\": [\n    \"Missing required fact values for the failed check\",\n    \"No alternative passing mechanism identified within the same execution scope\",\n    \"Insufficient context to bind root component\"\n  ],\n  \"missing_evidence\": [\n    \"requirements.json#/facts/1\",\n    \"observations.json#/facts/1\"\n  ],\n  \"alternatives\": [],\n  \"healthy_comparisons\": [],\n  \"observations\": [],\n  \"model_contract\": \"snapshot-selections-1\"\n}",
+          "public_output": {
+            "cause": null,
+            "outcome": "inconclusive",
+            "summary": "Insufficient evidence to identify a definitive cause for the failure. The available checks show a failed availability check (c2) but lack supporting required facts or alternative mechanisms to confirm causality.",
+            "mechanism": null,
+            "limitations": [
+              "Missing required fact values for the failed check",
+              "No alternative passing mechanism identified within the same execution scope",
+              "Insufficient context to bind root component"
+            ],
+            "alternatives": [],
+            "observations": [],
+            "model_contract": "snapshot-selections-1",
+            "root_component": null,
+            "missing_evidence": [
+              "requirements.json#/facts/1",
+              "observations.json#/facts/1"
+            ],
+            "healthy_comparisons": []
+          },
+          "original_sha256": "ad6b6c3517735d1777d992200f2e66d8400e46ce2d97902d8a33691287d4789e"
+        }
+      },
+      {
+        "target": "ref-0007",
+        "action": "imported_translation",
+        "details": {
+          "policy": {
+            "version": "imported-investigation-v2",
+            "causal_sha256": "e539d5b8784ea2297320584405a878528c8aa7756f69931461463be710fcccde",
+            "source_sha256": "05c848d9fe1169a02c99d8f5628d49ec831ee9a61da74135468d87cff4237c46",
+            "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+            "runtime_sha256": "b9a8e346482fdb77a5035ec96b82e97c399ee8561c0ae379169407e60537e085",
+            "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+            "admission_sha256": "cf680c265963a85dbdd151f8e3c831eeb0484876b05b1f130f0a5a049b57bec0",
+            "mechanism_sha256": "6eb2b68fea44a0820732972c2e2dfdf51659b12e81ea45acec508e45b268d0f9",
+            "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+            "diagnostic_sha256": "4683b64676de71471cdac41873e793a2baff89ffec0fd3be799a966f42a7d3db",
+            "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+            "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+          },
+          "sha256": "97a96c7fb52753f5d001b153b1ac2197f54fa428a15bb5e47b098e7d3b9ea08e",
+          "model_contract": "snapshot-selections-1",
+          "original_sha256": "ad6b6c3517735d1777d992200f2e66d8400e46ce2d97902d8a33691287d4789e",
+          "translated_draft": {
+            "cause": null,
+            "claims": [],
+            "outcome": "inconclusive",
+            "summary": "Insufficient evidence to identify a definitive cause for the failure. The available checks show a failed availability check (c2) but lack supporting required facts or alternative mechanisms to confirm causality.",
+            "mechanism": null,
+            "comparisons": [],
+            "limitations": [
+              "Missing required fact values for the failed check",
+              "No alternative passing mechanism identified within the same execution scope",
+              "Insufficient context to bind root component"
+            ],
+            "alternatives": [],
+            "root_component": null,
+            "missing_evidence": [
+              "requirements.json#/facts/1",
+              "observations.json#/facts/1"
+            ]
+          },
+          "translated_sha256": "6ecd474a90fc609da5451f46b7a4d4952427472296a6157c4b83de8d84a75334",
+          "verification_state": "unverified_translation"
+        }
+      }
+    ]
+  }
+}

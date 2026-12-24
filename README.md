@@ -9,7 +9,7 @@ citations, alternatives, uncertainty and measured usage. Human review ends Level
 
 ## Hackathon Submission
 
-The frozen application release is commit [`2d9fc04`](https://github.com/dharaksh2807-svg/custodian/tree/2d9fc04d1d7c6b395a208b7a030c0b3f41d58358); this packaging commit adds documentation and sanitized evidence only.
+The latest targeted Level 1 qualification uses runtime commit [`f2f09c3`](https://github.com/dharaksh2807-svg/custodian/tree/f2f09c3626aa8405ec946d02b7488eee4ccca7f8). [New native and agent-blinded holdout packages](submission/evidence/targeted-final/README.md) include actual results, traces, usage and limitations. Historical submission evidence remains available below.
 
 | Required deliverable | Judge-accessible artifact |
 | --- | --- |
@@ -28,10 +28,10 @@ use of “approval packages” should be confirmed against that distinction.
 
 | Evidence | Factual result and scope |
 | --- | --- |
-| Genuine investigations | Retained T01/T02 and hosted sample/custom have selected host diagnoses; the final native run was inconclusive 0/100. [Case reports](submission/evidence/README.md#case-index) retain failures and uncertainty. |
+| Genuine investigations | Retained T01/T02 and hosted sample/custom have selected host diagnoses; a new local native run diagnosed filtering at 100/100 heuristic confidence, while the earlier hosted native run remains inconclusive. [Case reports](submission/evidence/README.md#case-index) retain failures and uncertainty. |
 | Deterministic qualification | 18/18 synthetic diagnosable cases in a narrow bound-precondition evaluation; this is not broad class acceptance. [Evaluation](docs/LEVEL1_EVALUATION.md) |
 | Heuristic confidence | Some selected diagnoses scored 100/100 on an uncalibrated host evidence-strength heuristic; this is not diagnostic accuracy. |
-| Independent evaluation | Blind independent evaluation has not run; broader acceptance and public-provider availability remain open. [Current qualification](docs/PHASE_09D_ACCEPTANCE_REPORT.md) |
+| Independent evaluation | Three developer-run agent-blinded holdouts yielded 2/3 frozen-key agreement. One diagnosis expectation proved invalid on source audit. The two audited valid cases passed, including the insufficient-evidence control. External independent testing, broader acceptance and dependable public-provider availability remain open. [Current qualification](docs/PHASE_09D_ACCEPTANCE_REPORT.md) |
 
 ## Qualification status
 
@@ -39,13 +39,13 @@ Native LogiFlow incidents and imported snapshot incidents share bounded provider
 investigation, evidence integrity, independent host verification and immutable reporting.
 Retained genuine T01 and T02 have selected 100/100 host assessments. Their original
 records and earlier abstentions remain preserved. Phase 09D also has genuine verified
-local imported, hosted default-sample and authorized hosted-custom diagnoses. Final native
-production qualification remained inconclusive 0/100. Several class/control gates and
+local imported, hosted default-sample and authorized hosted-custom diagnoses. A fresh local native investigation now has an evidence-verified diagnosis. Earlier hosted native
+production qualification remains inconclusive 0/100. Several class/control gates and
 judge-facing provider availability remain open. The current acceptance report lists
 actual case IDs, models, failures, coverage, usage and every remaining gate.
 
 Confidence is an uncalibrated host heuristic. Development examples and deterministic
-replays establish their measured scope. Independent blind diagnostic accuracy remains
+replays establish their measured scope. Three agent-blinded synthetic holdouts are measured in the submission package. External independent diagnostic accuracy remains
 unevaluated. Level 1 ends with evidence-grounded diagnosis and human review.
 [Current qualification](docs/PHASE_09D_ACCEPTANCE_REPORT.md)
 
@@ -207,4 +207,4 @@ The final development checkpoint allows twenty additional jobs. A separate fourt
 independent allowance is prepared for the subsequent authorized evaluation stage.
 Neither exemption is selectable through public API payloads. Global provider quotas,
 source integrity, storage, deadlines, request limits and three demos continue to apply.
-No independent blind evaluation has run. [Independent handover](docs/LEVEL1_EVALUATION.md)
+Three prepared evaluation slots have now been used for developer-run agent-blinded holdouts. [Independent handover](docs/LEVEL1_EVALUATION.md)

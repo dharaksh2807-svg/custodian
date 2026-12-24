@@ -1,0 +1,259 @@
+{
+  "projection_format": "custodian-sanitized-evidence-2",
+  "case": "native",
+  "runtime_commit": "f2f09c3626aa8405ec946d02b7488eee4ccca7f8",
+  "provenance": "Genuine Groq execution on synthetic source observations. Local native LogiFlow",
+  "transformation": "UUIDs consistently pseudonymized within this case. Credential/account/scope identifiers and network/local-user paths removed. Source digests identify private originals and do not describe edited public bytes. Public exports require the declared projection wrapper.",
+  "private_source_sha256": {
+    "export.json": "3443d418585be7c360c14b16368818ffe10a5e90c0966533033bee44b4fd11fc"
+  },
+  "report": {
+    "usage": {
+      "time_ms": 4477,
+      "model_id": "openai/gpt-oss-120b",
+      "requests": 1,
+      "tool_calls": 6,
+      "input_tokens": 3834,
+      "output_tokens": 1019,
+      "provider_mode": "live",
+      "prompt_version": "investigation-v21"
+    },
+    "domain": "data_quality",
+    "outcome": "diagnosed",
+    "severity": "medium",
+    "signal_id": "ref-0015",
+    "confidence": {
+      "band": "high",
+      "kind": "heuristic",
+      "score": 100,
+      "breakdown": {
+        "selection": "supported_candidate",
+        "candidates": [
+          {
+            "key": "h1",
+            "raw": 100,
+            "band": "high",
+            "caps": [],
+            "score": 100,
+            "missing": [],
+            "eligible": true,
+            "disqualified": false,
+            "contributions": [
+              [
+                "M",
+                30
+              ],
+              [
+                "T",
+                20
+              ],
+              [
+                "D",
+                15
+              ],
+              [
+                "S",
+                20
+              ],
+              [
+                "A",
+                15
+              ],
+              [
+                "C",
+                0
+              ],
+              [
+                "U",
+                0
+              ]
+            ],
+            "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "blocking_gates": [],
+            "policy_version": "confidence-h2-v1"
+          },
+          {
+            "key": "h2",
+            "raw": 20,
+            "band": "low",
+            "caps": [
+              {
+                "reason": "mechanism_missing",
+                "maximum": 49
+              },
+              {
+                "reason": "incomplete_coverage",
+                "maximum": 69
+              },
+              {
+                "reason": "decisive_contradiction",
+                "maximum": 0
+              }
+            ],
+            "score": 0,
+            "missing": [
+              "mechanism",
+              "time"
+            ],
+            "eligible": false,
+            "disqualified": true,
+            "contributions": [
+              [
+                "M",
+                0
+              ],
+              [
+                "T",
+                0
+              ],
+              [
+                "D",
+                15
+              ],
+              [
+                "S",
+                20
+              ],
+              [
+                "A",
+                15
+              ],
+              [
+                "C",
+                0
+              ],
+              [
+                "U",
+                -30
+              ]
+            ],
+            "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "blocking_gates": [
+              "below_threshold",
+              "decisive_contradiction",
+              "incomplete_coverage",
+              "mechanism_missing",
+              "time_missing"
+            ],
+            "policy_version": "confidence-h2-v1"
+          }
+        ]
+      },
+      "explanation": "Host-qualified evidence-strength heuristic. Statistical calibration is unestablished."
+    },
+    "root_cause": {
+      "claim_ids": [
+        "ref-0023",
+        "ref-0020",
+        "ref-0027",
+        "ref-0005",
+        "ref-0024"
+      ],
+      "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+      "component_id": "normalize_transform",
+      "mechanism_code": "filtering"
+    },
+    "limitations": [
+      "Proposed model prose remains unverified. Causal explanation is inferred.",
+      "Captured hashes establish integrity of sanitized observations.",
+      "Unsupported mechanisms and ambiguous operands require abstention.",
+      "Incomplete negative controls require abstention.",
+      "Event-level exclusion membership is unverified without matched event samples."
+    ],
+    "alternatives": [
+      {
+        "status": "contradicted",
+        "statement": "Complete matched controls contradict contract_mismatch at contract_validate.",
+        "support_ids": [],
+        "hypothesis_id": "ref-0001",
+        "contradiction_ids": [
+          "ref-0025",
+          "ref-0028"
+        ]
+      }
+    ],
+    "causal_chain": [
+      {
+        "status": "inferred",
+        "relation": "observed_effect",
+        "claim_ids": [
+          "ref-0017"
+        ],
+        "to_component": "tracking_mart",
+        "from_component": "normalize_transform"
+      }
+    ],
+    "observed_facts": [
+      {
+        "claim_id": "ref-0023",
+        "evidence_ids": [
+          "ref-0018"
+        ]
+      },
+      {
+        "claim_id": "ref-0020",
+        "evidence_ids": [
+          "ref-0021"
+        ]
+      },
+      {
+        "claim_id": "ref-0027",
+        "evidence_ids": [
+          "ref-0021"
+        ]
+      },
+      {
+        "claim_id": "ref-0005",
+        "evidence_ids": [
+          "ref-0018"
+        ]
+      },
+      {
+        "claim_id": "ref-0024",
+        "evidence_ids": [
+          "ref-0021",
+          "ref-0018"
+        ]
+      },
+      {
+        "claim_id": "ref-0033",
+        "evidence_ids": [
+          "ref-0018"
+        ]
+      },
+      {
+        "claim_id": "ref-0006",
+        "evidence_ids": [
+          "ref-0008"
+        ]
+      },
+      {
+        "claim_id": "ref-0031",
+        "evidence_ids": [
+          "ref-0008"
+        ]
+      },
+      {
+        "claim_id": "ref-0025",
+        "evidence_ids": [
+          "ref-0019"
+        ]
+      },
+      {
+        "claim_id": "ref-0028",
+        "evidence_ids": [
+          "ref-0008"
+        ]
+      },
+      {
+        "claim_id": "ref-0017",
+        "evidence_ids": [
+          "ref-0026"
+        ]
+      }
+    ],
+    "schema_version": "1",
+    "investigation_id": "ref-0035",
+    "missing_evidence": []
+  }
+}

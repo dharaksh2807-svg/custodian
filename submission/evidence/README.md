@@ -4,6 +4,8 @@ These are sanitized, selective projections of retained genuine provider-backed i
 
 These are Level 1 diagnostic packages for human review, not Level 2 remediation approval or execution functionality. Raw source records, tool responses, trace payloads, argument values, credentials and operational IDs are omitted. The trace is a metadata projection, not a full verbatim reasoning transcript. Some native reports identify evidence by removed IDs, so independent reconstruction from these public projections is limited. Original private records remain unchanged. Each JSON includes the SHA-256 of its original private source; that digest does not authenticate the altered projection and an external reader cannot verify it without the original. [SHA-256 manifest](SHA256SUMS) checks the public copies.
 
+[Latest targeted native qualification and three agent-blinded holdouts](targeted-final/README.md) include new reports, traces, grades and reconciled usage.
+
 ## Case index
 
 | Genuine case | JSON report | Human report | Event and tool trace |
@@ -16,4 +18,4 @@ These are Level 1 diagnostic packages for human review, not Level 2 remediation 
 | Final hosted native: inconclusive 0/100 | [JSON](native-final/report.json) | [Report](native-final/report.md) | [Trace](native-final/trace.json) |
 | Local imported investigation: selected diagnosis | [JSON](local-import/report.json) | [Report](local-import/report.md) | [Trace](local-import/trace.json) |
 
-Scores are uncalibrated host heuristics, not accuracy measurements. The sample/custom input provenance was supplied by the owner and was not independently verified. No blind independent evaluation has been run. See the [qualification report](../../docs/PHASE_09D_ACCEPTANCE_REPORT.md) and [usage declaration](../../docs/LEVEL1_USAGE.md) for scope, failures and measured usage.
+Scores are uncalibrated host heuristics, not accuracy measurements. The sample/custom input provenance was supplied by the owner and was not independently verified. The later three-case agent-blinded holdout results are linked above. External independent testing remains pending. See the [qualification report](../../docs/PHASE_09D_ACCEPTANCE_REPORT.md) and [usage declaration](../../docs/LEVEL1_USAGE.md) for scope, failures and measured usage.

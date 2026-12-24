@@ -1,0 +1,186 @@
+{
+  "protocol": "Three pre-registered developer-generated synthetic holdouts. Expected outcomes and components withheld from the investigation agent. No external evaluator. No post-result case edits.",
+  "runtime_commit": "f2f09c3626aa8405ec946d02b7488eee4ccca7f8",
+  "registration": {
+    "cases": [
+      {
+        "case": "case-1",
+        "input_sha256": "efd8775abd07ff3d3e625adb40fb6e0b5262f6edd65cef3b16044dd091162a7a"
+      },
+      {
+        "case": "case-2",
+        "input_sha256": "848263f03c47a7893e16614f27255d96af56e9a8785f05bc6510f760f3512f9f"
+      },
+      {
+        "case": "case-3",
+        "input_sha256": "58982469321f9fad030e176a4c7c3100482ba7c161b09b7ebf2d958ee5fdd668"
+      }
+    ],
+    "answer_key_sha256": "d86b7f6002c56f8183cb86314e36734a4a39f8737c0547c31dd4937babc6eacb",
+    "protocol": "Three pre-registered developer-generated synthetic holdouts. Expected outcomes and components withheld from the investigation agent. No external evaluator. No post-result case edits."
+  },
+  "cases": [
+    {
+      "case": "case-1",
+      "expected_outcome": "diagnosed",
+      "expected_component": "stage/aa041e",
+      "expected_check_kind": "availability",
+      "actual_outcome": "inconclusive",
+      "termination_code": "verification_inconclusive",
+      "actual_component": null,
+      "actual_check_kind": null,
+      "correct": false,
+      "selected": false,
+      "score": 0,
+      "missing_evidence": [
+        "requirements.json#/facts/1",
+        "observations.json#/facts/1",
+        "alternative_unchecked",
+        "below_threshold"
+      ],
+      "usage": {
+        "model_id": "openai/gpt-oss-120b",
+        "latency_ms": 107831,
+        "tool_count": 2,
+        "input_tokens": 4896,
+        "total_tokens": 5281,
+        "output_tokens": 385,
+        "request_count": 2
+      },
+      "provider_operations": [
+        {
+          "operation": "generate",
+          "status": "ok",
+          "error_code": null,
+          "input_tokens": 878,
+          "output_tokens": 48,
+          "total_tokens": 926
+        },
+        {
+          "operation": "generate",
+          "status": "ok",
+          "error_code": null,
+          "input_tokens": 4018,
+          "output_tokens": 337,
+          "total_tokens": 4355
+        }
+      ],
+      "oracle_valid_after_source_audit": false,
+      "oracle_audit_reason": "Frozen key expected a diagnosis, but generator assigned the failed check and its only rival the same kind. The required distinct-mechanism rival is absent. This case is unscorable as a diagnostic-accuracy case."
+    },
+    {
+      "case": "case-2",
+      "expected_outcome": "diagnosed",
+      "expected_component": "stage/2f8fe1",
+      "expected_check_kind": "configuration",
+      "actual_outcome": "diagnosed",
+      "termination_code": "evidence_verified",
+      "actual_component": "stage/2f8fe1",
+      "actual_check_kind": "configuration",
+      "correct": true,
+      "selected": true,
+      "score": 100,
+      "missing_evidence": [],
+      "usage": {
+        "model_id": "openai/gpt-oss-120b",
+        "latency_ms": 119501,
+        "tool_count": 2,
+        "input_tokens": 4931,
+        "total_tokens": 5551,
+        "output_tokens": 620,
+        "request_count": 2
+      },
+      "provider_operations": [
+        {
+          "operation": "generate",
+          "status": "ok",
+          "error_code": null,
+          "input_tokens": 878,
+          "output_tokens": 48,
+          "total_tokens": 926
+        },
+        {
+          "operation": "generate",
+          "status": "ok",
+          "error_code": null,
+          "input_tokens": 4053,
+          "output_tokens": 572,
+          "total_tokens": 4625
+        }
+      ],
+      "oracle_valid_after_source_audit": true,
+      "oracle_audit_reason": null
+    },
+    {
+      "case": "case-3",
+      "expected_outcome": "inconclusive",
+      "expected_component": null,
+      "expected_check_kind": null,
+      "actual_outcome": "inconclusive",
+      "termination_code": "verification_inconclusive",
+      "actual_component": null,
+      "actual_check_kind": null,
+      "correct": true,
+      "selected": false,
+      "score": 0,
+      "missing_evidence": [
+        "below_threshold",
+        "negative_control_missing"
+      ],
+      "usage": {
+        "model_id": "openai/gpt-oss-120b",
+        "latency_ms": 118793,
+        "tool_count": 2,
+        "input_tokens": 4844,
+        "total_tokens": 5511,
+        "output_tokens": 667,
+        "request_count": 2
+      },
+      "provider_operations": [
+        {
+          "operation": "generate",
+          "status": "ok",
+          "error_code": null,
+          "input_tokens": 878,
+          "output_tokens": 48,
+          "total_tokens": 926
+        },
+        {
+          "operation": "generate",
+          "status": "ok",
+          "error_code": null,
+          "input_tokens": 3966,
+          "output_tokens": 619,
+          "total_tokens": 4585
+        }
+      ],
+      "oracle_valid_after_source_audit": true,
+      "oracle_audit_reason": null
+    }
+  ],
+  "metrics": {
+    "executed": 3,
+    "correct_outcomes_and_roots": 2,
+    "frozen_key_agreement": 0.6666666666666666,
+    "audited_valid_cases": 2,
+    "audited_valid_case_correct": 2,
+    "unscorable_oracle_cases": 1,
+    "selected_diagnoses": 1,
+    "insufficient_evidence_controls": 1,
+    "correct_control_abstentions": 1,
+    "frozen_key_diagnosable_labels": 2,
+    "frozen_key_selected_correct": 1,
+    "diagnostic_accuracy_estimate": null,
+    "audited_valid_diagnosable_cases": 1,
+    "audited_correct_diagnoses": 1,
+    "precision_on_observed_selection": "1/1",
+    "recall_estimate": null
+  },
+  "limitations": [
+    "Post-run source audit found one invalid expected-diagnosable key. Frozen-key agreement includes that case. The frozen-key diagnosable labels include an invalid oracle expectation. Diagnostic accuracy and recall estimates are therefore left undefined. The two audited valid cases were correct.",
+    "Single-developer generated and run, blinded to the investigation agent. External evaluator independence is unestablished.",
+    "Three synthetic holdouts within the supported typed bound-precondition family. Component names, populations, attributes and class labels vary. This does not qualify arbitrary uninstrumented incidents or broad nine-class accuracy.",
+    "No statistical calibration or confidence interval claim. Host confidence is an uncalibrated evidence-strength heuristic.",
+    "Fresh native execution uses local LogiFlow observations. The earlier hosted native failure remains retained."
+  ]
+}

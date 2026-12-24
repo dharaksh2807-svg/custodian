@@ -4,6 +4,18 @@
 between this release-preparation session and historical investigations. Account and
 project identifiers are omitted from this shareable declaration.
 
+## Targeted remediation and agent-blinded holdouts, 24 December 2026
+
+The targeted follow-up used 7 new external Groq generations, 12 read-only tools and 21,196 measured tokens across one fresh local native job and three frozen imported holdouts. All requests use the existing enrolled-owner default profile. Model lookups, availability probes and provider fallback operations were zero. Protected-demo spending is zero, leaving all three reserves.
+
+Native job b607ab46 used one generation, six tools, 3,834 input tokens and 1,019 output tokens, totaling 4,853 tokens, with 208 reported reasoning tokens already included in the provider totals. It completed in 4.491 seconds. Per-case imported usage and all failure statuses are published in the machine-readable package.
+
+Local admission used a 120,342-token cap, derived from the existing 200,000 daily cap after retaining 72,000 unknown tokens for nine previously unattributed operations and 7,658 separately hosted tokens. Current local token accounting is 108,392, leaving 11,950 conservative tokens. Combined request accounting includes two previously hosted operations after the local quota snapshot, totaling 44 used and 53 outside three protected requests. The earlier copied metadata receipt remains counted once. The prior unknown usage and historical measurements below remain recorded.
+
+Each new job had a three-operation ceiling, 300-second deadline, existing 60-second provider timeout and unchanged RPM/TPM, evidence, queue and source-role restrictions. Hosted Groq dispatch stayed paused. Three of fourteen prepared independent slots were used under the new owner authorization. The evaluation is developer-run and blinded to the investigation agent. Runtime source is f2f09c3. This checkpoint supersedes the earlier balances and unexecuted-slot statements below.
+
+[Per-case usage, actual results and reconciliation](../submission/evidence/targeted-final/usage.json)
+
 ## Final measured consolidated task, 24 December 2026 IST
 
 The task consumed 45 new external operations. Local reservations advanced from 158 to

@@ -1,6 +1,22 @@
 # Phase 09D technical acceptance
 
-## Disposition
+## Targeted remediation checkpoint, 24 December 2026
+
+**PARTIAL overall.** Fresh local native qualification now succeeds. The three pre-registered agent-blinded holdouts yielded 2/3 agreement with the frozen key. Post-run audit found one invalid diagnosis expectation, leaving two scorable cases, both correct. External independent testing and hosted native qualification remain open. The historical dispositions below retain their original scope and results.
+
+The retained native job `1315296e` first returned an empty limitations array. The provider schema had stripped its minimum length while the host required at least one limitation. The repair packet omitted the earlier candidate selections, and the model returned an inconclusive response. Diagnostic contract v6 exposes array bounds, explicitly requests honest limitations and supplies bounded validated previous hypothesis references during repair as untrusted data. Rationale text and missing-evidence prose are omitted from that context. Every repaired claim still passes the original translator, evidence verifier, causal gates and confidence policy. A missing production policy continues to block investigation dispatch. The already bounded model-verification preflight remains available for policy bootstrap, correcting two quota regression fixtures exposed by CI.
+
+Genuine new native job `b607ab46-4ff1-4f88-b88b-f1f8b1f137d6` diagnosed filtering at `normalize_transform` with one Groq generation, six tools, 4,853 tokens and 4.491 seconds. Host confidence is 100/100 on the uncalibrated evidence-strength heuristic. The local simulator control was restored byte-for-byte and three subsequent windows processed all 90 inputs with zero rejects or duplicates. Logical signal time is 21 December, with fresh physical processing and investigation on 24 December. The earlier hosted native job remains inconclusive in its original records.
+
+The holdout test froze three unfamiliar synthetic inputs and a separate answer-key hash before execution. Expected outcomes and components stayed outside input mounts and model context. The key labeled two cases diagnosable within typed bound-precondition instrumentation and one insufficient. Case-1 lacked a distinct-mechanism rival after randomized kind assignment, contradicting its expected diagnosis. Its abstention is defensible and the case is unscorable for diagnostic accuracy. Frozen-key agreement is 2/3. The two audited valid cases both passed, with one diagnosis and one correct insufficient-evidence abstention. This post-run fixture correction prevents a reliable diagnostic-accuracy or recall estimate. The original frozen key remains unchanged. The same developer generated and ran these tests. External evaluator independence and broad class coverage remain unestablished. The public grade file includes every result and limitation.
+
+Targeted checks pass 504 backend/security tests, seven PostgreSQL response/repair/quota regression cases, 19 frontend tests, build, Ruff, mypy, contracts and secret scanning. All seven exact-runtime CI jobs passed in [run 51570133696](https://github.com/dharaksh2807-svg/custodian/actions/runs/51570133696). Runtime source is `f2f09c3626aa8405ec946d02b7488eee4ccca7f8`. Sanitized packages preserve actual outputs and consistent pseudonymous citation links. Private source evidence and historical records remain unchanged.
+
+This task consumed 7 new Groq operations and 21,196 measured tokens, with zero protected-demo spending. Current conservative token headroom is 11,950. Local source recovery, quota and evaluation records are preserved privately. No further qualification is claimed beyond these measured cases.
+
+[New reports, traces, grading and usage](../submission/evidence/targeted-final/README.md)
+
+## Historical disposition
 
 **PARTIAL. Final bounded genuine qualification is complete. Mandatory diagnostic and provider-availability gates remain open.**
 

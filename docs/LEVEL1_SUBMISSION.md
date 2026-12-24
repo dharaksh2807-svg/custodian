@@ -4,6 +4,12 @@
 qualification remains PARTIAL wherever the current acceptance report lists open gates.
 No portal submission or independent blind evaluation has occurred.
 
+## Latest targeted checkpoint
+
+Fresh local native qualification now has a genuine evidence-verified diagnosis. Three pre-registered agent-blinded holdouts yielded 2/3 frozen-key agreement. A generator defect invalidated one expected diagnosis. The two audited valid cases passed, including the insufficient-evidence control. Overall qualification remains PARTIAL, with external independent testing, hosted native acceptance and dependable public-provider availability still open.
+
+[New sanitized native and holdout packages](../submission/evidence/targeted-final/README.md)
+
 ## Deliverables and working links
 
 | Deliverable | Location |

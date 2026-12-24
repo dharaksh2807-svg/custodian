@@ -1,0 +1,25 @@
+{
+  "runtime_commit": "f2f09c3626aa8405ec946d02b7488eee4ccca7f8",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "new_external_operations": 7,
+  "new_measured_tokens": 21196,
+  "new_tool_calls": 12,
+  "failed_operations": 0,
+  "protected_demo_operations": 0,
+  "demo_reserve": 3,
+  "conservative_local_token_cap": 120342,
+  "local_token_accounting_after": 108392,
+  "conservative_remaining_tokens": 11950,
+  "combined_request_used": 44,
+  "combined_requests_outside_three_demos": 53,
+  "prior_unattributed_operations": 9,
+  "prior_unknown_token_reserve": 72000,
+  "hosted_tokens_separately_reserved": 7658,
+  "notes": [
+    "All new operations are local enrolled-owner Groq operations. Hosted Groq dispatch remains paused.",
+    "The local token cap equals 200000 minus 72000 prior unknown-token reserve minus 7658 hosted tokens. Local quota accounting retains existing failed-request reservations.",
+    "Two previously hosted operations since the local quota snapshot remain added to combined request accounting. No duplicate metadata receipt is recounted.",
+    "Each new investigation has a three-operation ceiling, 300-second deadline and existing provider/tool/security limits."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "case": "case-1",
+      "input_sha256": "efd8775abd07ff3d3e625adb40fb6e0b5262f6edd65cef3b16044dd091162a7a"
+    },
+    {
+      "case": "case-2",
+      "input_sha256": "848263f03c47a7893e16614f27255d96af56e9a8785f05bc6510f760f3512f9f"
+    },
+    {
+      "case": "case-3",
+      "input_sha256": "58982469321f9fad030e176a4c7c3100482ba7c161b09b7ebf2d958ee5fdd668"
+    }
+  ],
+  "answer_key_sha256": "d86b7f6002c56f8183cb86314e36734a4a39f8737c0547c31dd4937babc6eacb",
+  "protocol": "Three pre-registered developer-generated synthetic holdouts. Expected outcomes and components withheld from the investigation agent. No external evaluator. No post-result case edits."
+}
