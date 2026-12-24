@@ -557,6 +557,7 @@ def investigation_request(
 class GeminiInvestigationProvider:
     mode = "live"
     provider_id: Literal["gemini"] = "gemini"
+    diagnostic_contract = True
     tool_declarations: list[dict[str, Any]] | None = None
 
     def serialize_request(

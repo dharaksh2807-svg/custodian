@@ -142,6 +142,8 @@ def diagnostic_prompt(output_tokens: int = 4096) -> str:
         "Use empty arrays where support is unavailable, and record missing evidence honestly. "
         "For temporal support explicitly choose cause and effect fact refs and their named time "
         "fields. The cause time must precede the effect. Match impact to the signal window. "
+        "Affected output requires a captured output metric or numeric output/count observation. "
+        "Execution status alone does not quantify affected output. "
         "Each hypothesis origin is the fact ref where its proposed cause originates, "
         "explicitly referenced by its claims. The fact owner becomes the causal component. "
         "~id values preserve identity equality. Distinguish producer changes from validator "

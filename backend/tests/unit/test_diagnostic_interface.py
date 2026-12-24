@@ -148,6 +148,31 @@ def test_translation_binds_operands_timing_impact_rival_and_deterministic_identi
     assert result.selection.candidates[0].score == 100
 
 
+def test_gemini_uses_reference_contract_for_metric_operands_and_typed_status():
+    from custodian.agent.provider import GeminiInvestigationProvider
+
+    assert GeminiInvestigationProvider.diagnostic_contract is True
+    proposal, catalog, context, _ = interface_case()
+    draft = translate(proposal, catalog, context)
+    metric = draft.candidates[0].claims[0]
+    assert metric.predicate == "metric_lt"
+    assert [o.field for o in metric.object.operands] == ["numerator", "denominator"]
+    run = next(row for row in catalog.data if row["fact"].get("status") == "partial")
+    status = catalog.claim(
+        FactSelection(
+            kind="impact", fact=run["ref"], field="status", test="observed",
+            relation="supports", reason="Captured partial execution status",
+        ),
+        context,
+    )
+    assert status["predicate"] == "error_code_observed"
+    assert status["object"]["value"] == "partial"
+    assert "status count_equal" not in [
+        value["field"] + " " + value["test"]
+        for value in catalog.observations(context).values()
+    ]
+
+
 @pytest.mark.parametrize("defect", ["reference", "field", "path", "rival", "missing_time"])
 def test_translation_never_fills_missing_or_unsupported_support(defect):
     proposal, catalog, context, _ = interface_case()
