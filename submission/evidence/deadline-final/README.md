@@ -1,0 +1,26 @@
+# Final deadline-bound remediation
+
+**PARTIAL.** Implementation commit `b5ece2cf8c896022a221d31368a43eb9a698cec6` passed all seven mandatory [CI jobs](https://github.com/dharaksh2807-svg/custodian/actions/runs/51596549350). The native candidate was not promoted because genuine qualification could not complete. Railway retains the prior `e20ee4f` application. Gemini's application cap is corrected from 17 to 20 under standing owner authorization, within its registered 20-operation provider quota and with three reserves preserved.
+
+The adapter mismatch was specific. Groq already advertised the captured-reference diagnostic contract. Gemini lacked that capability flag and received the legacy full-draft contract, making it reproduce metric operands and predicates manually. Gemini now selects the same captured-reference contract. The existing compiler constructs exact operands, identifiers and typed predicates from selected captured facts. The model retains hypothesis, mechanism and evidence selection. Affected-output guidance requires a metric or numeric count. Independent verification and confidence are unchanged.
+
+Offline checks pass 522 unit/security tests, 261 PostgreSQL tests, 19 frontend tests and two browser checks, with two retained-record browser skips. Eight accepted imported-result replays retain identical drafts, roots and scores. The regression reproduces omitted ratio operands and incompatible text/count semantics. No application logic changed after this verified commit.
+
+| Weakness | Classification | Fresh genuine result and expected versus actual |
+| --- | --- | --- |
+| Provider availability | PARTIAL | Gemini has 20 registered requests/day. The old application cap of 17 exposed only two operations outside reserves. Cap 20 safely exposed five before qualification. The fresh request returned HTTP 503 high demand. Afterward four remain outside reserves. Public imports are separately at 6/6. Groq has provider headroom but its hosted lifetime allowance remains 6/7 and local conservative token headroom is now 5,779. |
+| Native structured generation | IMPLEMENTED BUT UNVALIDATED | Expected `normalize_transform` / `filtering`. Fresh hosted job `96fb3ac5` received no model proposal because Gemini returned 503. Actual host root is null. One operation, six tools, unknown tokens, 14.587 seconds. |
+| API/dependency attribution | PARTIAL | Hosted admission was blocked at 6/6. Fresh local Groq job `86ca9459` selected the expected producer label `service/n5d` and rate-limit mechanism, but used `at_most` for an exact scalar comparison. The host rejected it. Actual selected root remains null, 0/100. Repair hit the preserved TPD guard. Two successful operations, three tools, 6,171 tokens, 120.282 seconds. |
+| Data quality | IMPLEMENTED BUT UNVALIDATED | Existing offline first-proposal replay verifies producer `service/n6d` and the bound quality precondition. Fresh genuine qualification was not run within the remaining safely admitted capacity. |
+| Healthy dismissal | IMPLEMENTED BUT UNVALIDATED | Existing complete healthy-scope unit tests pass with null root. Retained genuine healthy witness remains inconclusive. No fresh genuine dismissal is claimed. |
+| Unfamiliar mechanisms and insufficient evidence | PARTIAL | Existing changed-topology, compatible-predicate and insufficient-evidence regressions pass. Broad unfamiliar generalization and fresh genuine control qualification remain open. |
+| Independent external evaluation | UNRESOLVED | Owner confirmed no teammate-authored bundle is available. Existing handover instructions remain applicable. No external result or independent answer key was generated. |
+| Release protection | FIXED AND VALIDATED | Rollback checkpoint was verified before changes. Candidate promotion failed closed. Prior application, historical evidence, security boundaries and all three demo reserves remain preserved. |
+
+[Fresh hosted native report](native/report.md) · [Native JSON](native/report.json) · [Native genuine trace](native/trace.json) · [Fresh local API report](api-local/report.md) · [API JSON](api-local/report.json) · [API genuine trace](api-local/trace.json) · [Measured usage](usage.json)
+
+[Native dashboard result](https://custodian-production-aa92298d.up.railway.app/?view=incidents&investigation=96fb3ac5-b81d-4f28-ba77-bdd11cbd065f) · [Independent teammate instructions](../../../docs/INDEPENDENT_TEAMMATE_EVALUATION.md)
+
+The expectation hash was frozen before dispatch. These are developer-owned retained-witness checks, not independent blind evaluation. Native expectations came from the existing timed synthetic source control. Expected answers stayed outside model inputs. Public copies consistently pseudonymize operational IDs and omit private credentials/account/session data. Original private source evidence is preserved. SHA-256 source digests identify private originals, while the [public manifest](../SHA256SUMS) identifies sanitized bytes.
+
+Remaining blockers are genuine native validation of the Gemini reference interface, verified API/quality diagnoses after correction, healthy dismissal, unfamiliar mechanisms, independent evaluation, current public-import admission and intermittent provider availability. No Level 2, presentation or video changes were made.

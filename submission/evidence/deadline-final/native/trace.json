@@ -1,0 +1,1988 @@
+{
+  "projection_format": "custodian-sanitized-evidence-2",
+  "runtime_commit": "b5ece2cf8c896022a221d31368a43eb9a698cec6",
+  "provenance": "Genuine Gemini investigation executed on Railway against its running synthetic LogiFlow source and metadata, using server-held credentials. Operator-triggered native workflow.",
+  "transformation": "UUIDs consistently pseudonymized within this case. Credentials, account/scope/session identifiers and network/local-user paths removed. Original source digest identifies private original bytes. The public SHA256SUMS manifest identifies sanitized bytes.",
+  "private_source_sha256": "52c091f74d14d8164df5d5aa4cfda31fc1fca1aff408242fb5a97982902c9bb0",
+  "trace": {
+    "investigation": {
+      "investigation_id": "ref-0024",
+      "incident_id": "ref-0015",
+      "attempt": 1,
+      "state": "inconclusive",
+      "queued_at": "2026-12-24 13:56:05.134027+00:00",
+      "start_at": "2026-12-24 13:56:05.594595+00:00",
+      "end_at": "2026-12-24 13:56:20.181502+00:00",
+      "cutoff_at": "2026-12-24 13:56:05.134027+00:00",
+      "model_id": "gemini-helium",
+      "prompt_version": "investigation-v21",
+      "config_hash": "a0a80a827633f46e98856a99109b0d634c3ce453232d9508316756ed2961b13d",
+      "termination_code": "verification_inconclusive",
+      "provider_mode": "live",
+      "request_count": 1,
+      "tool_count": 6,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "wall_ms": 14587,
+      "context": {
+        "signal": {
+          "baseline": "1",
+          "observed": "0.666666666666667",
+          "severity": "medium",
+          "signal_id": "ref-0028",
+          "window_end": "2026-12-24T13:56:00+00:00",
+          "metric_name": "completeness_ratio",
+          "component_id": "tracking_mart",
+          "window_start": "2026-12-24T13:55:00+00:00",
+          "metric_source_ids": {
+            "stat_id": "ref-0017",
+            "metric_id": "ref-0030",
+            "pipeline_run_id": "ref-0001"
+          }
+        },
+        "cutoff_at": "2026-12-24T13:56:05.134027+00:00",
+        "synthetic": true,
+        "components": [
+          {
+            "domain": "contract",
+            "component_id": "contract_validate",
+            "display_name": "contract_validate"
+          },
+          {
+            "domain": "transformation",
+            "component_id": "normalize_transform",
+            "display_name": "normalize_transform"
+          },
+          {
+            "domain": "ingestion",
+            "component_id": "raw_ingest",
+            "display_name": "raw_ingest"
+          },
+          {
+            "domain": "source",
+            "component_id": "source_api",
+            "display_name": "source_api"
+          },
+          {
+            "domain": "data_quality",
+            "component_id": "tracking_mart",
+            "display_name": "tracking_mart"
+          }
+        ],
+        "allowed_end": "2026-12-24T13:56:00+00:00",
+        "allowed_start": "2026-12-24T13:49:00+00:00",
+        "metric_catalog": {
+          "latency_ms": [
+            "source_api",
+            "ms"
+          ],
+          "output_count": [
+            "tracking_mart",
+            "events"
+          ],
+          "backlog_count": [
+            "raw_ingest",
+            "events"
+          ],
+          "duplicate_rate": [
+            "raw_ingest",
+            "ratio"
+          ],
+          "rejection_rate": [
+            "contract_validate",
+            "ratio"
+          ],
+          "freshness_lag_s": [
+            "tracking_mart",
+            "seconds"
+          ],
+          "ingestion_count": [
+            "raw_ingest",
+            "events"
+          ],
+          "source_429_rate": [
+            "source_api",
+            "ratio"
+          ],
+          "completeness_ratio": [
+            "tracking_mart",
+            "ratio"
+          ],
+          "distinct_shipments": [
+            "tracking_mart",
+            "shipments"
+          ],
+          "pipeline_error_rate": [
+            "normalize_transform",
+            "ratio"
+          ],
+          "source_attempt_count": [
+            "source_api",
+            "requests"
+          ],
+          "source_success_count": [
+            "source_api",
+            "requests"
+          ],
+          "invalid_sequence_rate": [
+            "tracking_mart",
+            "ratio"
+          ]
+        },
+        "diagnostic_policy": {
+          "version": "diagnostic-references-v6",
+          "prompt_sha256": "89fea057343921dc7b095899e1bec7fa84078fb776693c6562a60165f2732052",
+          "schema_sha256": "001ffb114ddcd31e650b23622d1e64a8adfa7685a111cc074954c33d96722ab6",
+          "contracts_sha256": "0277ac8103ae5a58fdfd73cc826e5057757e5d7bbb1e0a5be49d09163df97984",
+          "implementation_sha256": "770a8dbd73d2f207977a14b6492a3a5731d70f3f533974305d13e136b17f3c61"
+        },
+        "diagnostic_baseline": 1.0,
+        "verification_policy": {
+          "sha256": "b8559d8bbbc42b89788d5ae4913964a41db6af30274df6002f1def2e32255203",
+          "configuration": {
+            "scoring": {
+              "margin": 15,
+              "version": "confidence-h2-v1",
+              "high_band": 80,
+              "threshold": 70,
+              "medium_band": 60,
+              "mechanism_cap": 49,
+              "incomplete_cap": 69,
+              "missing_penalty": 15,
+              "temporal_weight": 20,
+              "mechanism_weight": 30,
+              "dependency_weight": 15,
+              "alternative_weight": 15,
+              "corroboration_weight": 20,
+              "contradiction_penalty": 25
+            },
+            "version": "evidence-verifier-v1",
+            "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+            "integrity": "canonical-v1",
+            "mechanisms": {
+              "other": "unsupported mechanism",
+              "mapping": "unsupported without an independently bound expected mapping",
+              "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched eligible/output loss",
+              "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+              "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+              "demand_change": "unsupported without an independently bound demand observation",
+              "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+              "dependency_failure": "failed upstream run with observed downstream impact"
+            },
+            "predicates": "typed-v2",
+            "maximum_hops": 3,
+            "maximum_calls": 12,
+            "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "confidence_kind": "uncalibrated_heuristic",
+            "partial_absence": "unverified",
+            "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+            "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+            "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+            "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+            "historical_ambiguity": "unverified",
+            "implementation_sha256": {
+              "causal": "ca44e298b7a9b997d3bec192ebed47de4998e37d713fa5d43894011efaf5c558",
+              "ledger": "cd80359699a44e5957a37f09b53d5986ec2edacf93a995f4f16b036e6560b0e9",
+              "report": "91776a2913eebdcbfbb3b7691dadfe101959d4fde6739f69cf740294ae6ffbf2",
+              "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+              "validator": "41d8dee5897f0fe243f73f20ecc14431bc93a9f6dbca09aeab522f3568dd502c",
+              "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+            },
+            "maximum_capture_bytes": 8192,
+            "input_contracts_sha256": {
+              "tools": "55c64c3ab071e8a18d427f1b89ee10ccbd94cce24e4f7a102e23f753613ae3db",
+              "contracts": "0277ac8103ae5a58fdfd73cc826e5057757e5d7bbb1e0a5be49d09163df97984",
+              "tool_contracts": "0d6546867f9bee1d2a8df300b7019a508482475f2d69dd8990c86a85c5c2372d"
+            },
+            "maximum_snapshot_bytes": 2000000
+          }
+        },
+        "investigation_policy": {
+          "digest": "6d41f07afb2ab968038e8a7106f7af792ba20bf4eb74f9499e2e50a374dcf0ff",
+          "version": "hybrid-v4",
+          "playbooks": {
+            "access": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_logs",
+              "get_source_requests"
+            ],
+            "generic": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_quality",
+              "get_logs"
+            ],
+            "contract": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_quality",
+              "get_changes"
+            ],
+            "pipeline": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_quality",
+              "get_logs"
+            ],
+            "application": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_logs",
+              "get_changes"
+            ],
+            "gcp_service": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_logs",
+              "get_changes"
+            ],
+            "data_quality": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_quality",
+              "get_changes"
+            ],
+            "configuration": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_changes",
+              "get_logs"
+            ],
+            "dependency_api": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_source_requests",
+              "get_quality"
+            ],
+            "transformation": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_quality",
+              "get_changes"
+            ]
+          },
+          "count_reuse": "same_investigation_exact_complete_request_sha256",
+          "domain_aliases": {
+            "source": "dependency_api",
+            "ingestion": "pipeline"
+          },
+          "readiness_policy": "observed-categories-v3",
+          "initial_call_limit": 6,
+          "targeted_call_limit": 2,
+          "contract_revision_domains": [
+            "contract",
+            "source"
+          ]
+        },
+        "diagnostic_thresholds": {
+          "z": 4.0,
+          "rate": 0.1,
+          "rearm": 2,
+          "version": "g2-v1",
+          "windows": 12,
+          "rate_delta": 0.05,
+          "rate_scale": 0.02,
+          "count_scale": 3,
+          "freshness_s": 60,
+          "persistence": 2,
+          "completeness": 0.9,
+          "count_fraction": 0.1,
+          "latency_scale_ms": 5000,
+          "freshness_scale_s": 5,
+          "minimum_denominator": 20,
+          "invalid_sequence_rate": 0.05
+        },
+        "recorded_pipeline_components": [
+          {
+            "component_id": "normalize_transform"
+          }
+        ]
+      },
+      "deadline_at": "2026-12-24 14:01:05.594595+00:00",
+      "cancel_requested": false,
+      "request_limit": 3,
+      "tool_limit": 12,
+      "timeout_seconds": 300,
+      "execution_class": "production",
+      "provider_timeout_seconds": 60.0,
+      "budget_policy_version": "investigation-budget-v2",
+      "requested_provider": "gemini",
+      "actual_provider": "gemini",
+      "actual_model_id": "gemini-helium",
+      "fallback_enabled": false,
+      "fallback_provider": null,
+      "provider_transitions": [],
+      "provider_policy_version": "dual-provider-v1"
+    },
+    "draft": [
+      {
+        "investigation_id": "ref-0024",
+        "created_at": "2026-12-24 13:56:19.960292+00:00",
+        "schema_version": "draft-2",
+        "technical_status": "service_unavailable",
+        "draft": {
+          "outcome": "inconclusive",
+          "summary": "Investigation could not establish a supported candidate.",
+          "candidates": [],
+          "limitations": [
+            "Phase 04 draft only; semantic verification and confidence remain deferred."
+          ],
+          "causal_edges": [],
+          "schema_version": "draft-2",
+          "missing_evidence": [
+            "service_unavailable"
+          ]
+        },
+        "claim_refs": [],
+        "verification_state": "unverified"
+      }
+    ],
+    "verification": [
+      {
+        "verification_id": "ref-0006",
+        "investigation_id": "ref-0024",
+        "schema_version": "verification-1",
+        "policy_version": "evidence-verifier-v1",
+        "policy_sha256": "b8559d8bbbc42b89788d5ae4913964a41db6af30274df6002f1def2e32255203",
+        "snapshot_sha256": "5151a4ddf5c875ccf280bb0ea80956d898d8612608aca0a1458777255a99bb3b",
+        "result_sha256": "01fc5bb3221cd3b6a1b6899f330129de905c1de7c52117bcc30a2e00bcc579b2",
+        "result": {
+          "claims": [],
+          "policy": {
+            "scoring": {
+              "margin": 15,
+              "version": "confidence-h2-v1",
+              "high_band": 80,
+              "threshold": 70,
+              "medium_band": 60,
+              "mechanism_cap": 49,
+              "incomplete_cap": 69,
+              "missing_penalty": 15,
+              "temporal_weight": 20,
+              "mechanism_weight": 30,
+              "dependency_weight": 15,
+              "alternative_weight": 15,
+              "corroboration_weight": 20,
+              "contradiction_penalty": 25
+            },
+            "version": "evidence-verifier-v1",
+            "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+            "integrity": "canonical-v1",
+            "mechanisms": {
+              "other": "unsupported mechanism",
+              "mapping": "unsupported without an independently bound expected mapping",
+              "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched eligible/output loss",
+              "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+              "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+              "demand_change": "unsupported without an independently bound demand observation",
+              "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+              "dependency_failure": "failed upstream run with observed downstream impact"
+            },
+            "predicates": "typed-v2",
+            "maximum_hops": 3,
+            "maximum_calls": 12,
+            "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "confidence_kind": "uncalibrated_heuristic",
+            "partial_absence": "unverified",
+            "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+            "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+            "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+            "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+            "historical_ambiguity": "unverified",
+            "implementation_sha256": {
+              "causal": "ca44e298b7a9b997d3bec192ebed47de4998e37d713fa5d43894011efaf5c558",
+              "ledger": "cd80359699a44e5957a37f09b53d5986ec2edacf93a995f4f16b036e6560b0e9",
+              "report": "91776a2913eebdcbfbb3b7691dadfe101959d4fde6739f69cf740294ae6ffbf2",
+              "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+              "validator": "41d8dee5897f0fe243f73f20ecc14431bc93a9f6dbca09aeab522f3568dd502c",
+              "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+            },
+            "maximum_capture_bytes": 8192,
+            "input_contracts_sha256": {
+              "tools": "55c64c3ab071e8a18d427f1b89ee10ccbd94cce24e4f7a102e23f753613ae3db",
+              "contracts": "0277ac8103ae5a58fdfd73cc826e5057757e5d7bbb1e0a5be49d09163df97984",
+              "tool_contracts": "0d6546867f9bee1d2a8df300b7019a508482475f2d69dd8990c86a85c5c2372d"
+            },
+            "maximum_snapshot_bytes": 2000000
+          },
+          "report": {
+            "usage": {
+              "time_ms": 14530,
+              "model_id": "gemini-helium",
+              "requests": 1,
+              "tool_calls": 6,
+              "input_tokens": null,
+              "output_tokens": null,
+              "provider_mode": "live",
+              "prompt_version": "investigation-v21"
+            },
+            "domain": "data_quality",
+            "outcome": "inconclusive",
+            "severity": "medium",
+            "signal_id": "ref-0028",
+            "confidence": {
+              "band": "low",
+              "kind": "heuristic",
+              "score": 0,
+              "breakdown": {
+                "selection": "no_eligible_candidate",
+                "candidates": []
+              },
+              "explanation": "Host-qualified evidence-strength heuristic. Statistical calibration is unestablished."
+            },
+            "root_cause": null,
+            "limitations": [
+              "Proposed model prose remains unverified. Causal explanation is inferred.",
+              "Captured hashes establish integrity of sanitized observations.",
+              "Unsupported mechanisms and ambiguous operands require abstention.",
+              "Incomplete negative controls require abstention.",
+              "Event-level exclusion membership is unverified without matched event samples."
+            ],
+            "alternatives": [],
+            "causal_chain": [],
+            "observed_facts": [],
+            "schema_version": "1",
+            "investigation_id": "ref-0024",
+            "missing_evidence": [
+              "no_eligible_candidate"
+            ]
+          },
+          "provider": {
+            "actual_model_id": "gemini-helium",
+            "actual_provider": "gemini",
+            "fallback_enabled": false,
+            "fallback_provider": null,
+            "requested_provider": "gemini",
+            "provider_transitions": [],
+            "provider_policy_version": "dual-provider-v1"
+          },
+          "conflicts": [],
+          "cutoff_at": "2026-12-24 13:56:05.134027+00:00",
+          "integrity": {
+            "ref-0005": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            },
+            "ref-0009": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            },
+            "ref-0013": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            },
+            "ref-0023": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            },
+            "ref-0027": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            },
+            "ref-0029": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            }
+          },
+          "selection": "no_eligible_candidate",
+          "candidates": [],
+          "verified_at": "2026-12-24 13:56:20.126391+00:00",
+          "policy_sha256": "b8559d8bbbc42b89788d5ae4913964a41db6af30274df6002f1def2e32255203",
+          "retrospective": false,
+          "proposed_draft": {
+            "outcome": "inconclusive",
+            "summary": "Investigation could not establish a supported candidate.",
+            "candidates": [],
+            "limitations": [
+              "Phase 04 draft only; semantic verification and confidence remain deferred."
+            ],
+            "causal_edges": [],
+            "schema_version": "draft-2",
+            "missing_evidence": [
+              "service_unavailable"
+            ]
+          },
+          "schema_version": "verification-1",
+          "snapshot_sha256": "5151a4ddf5c875ccf280bb0ea80956d898d8612608aca0a1458777255a99bb3b",
+          "investigation_id": "ref-0024",
+          "original_verification_policy": {
+            "sha256": "b8559d8bbbc42b89788d5ae4913964a41db6af30274df6002f1def2e32255203",
+            "configuration": {
+              "scoring": {
+                "margin": 15,
+                "version": "confidence-h2-v1",
+                "high_band": 80,
+                "threshold": 70,
+                "medium_band": 60,
+                "mechanism_cap": 49,
+                "incomplete_cap": 69,
+                "missing_penalty": 15,
+                "temporal_weight": 20,
+                "mechanism_weight": 30,
+                "dependency_weight": 15,
+                "alternative_weight": 15,
+                "corroboration_weight": 20,
+                "contradiction_penalty": 25
+              },
+              "version": "evidence-verifier-v1",
+              "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+              "integrity": "canonical-v1",
+              "mechanisms": {
+                "other": "unsupported mechanism",
+                "mapping": "unsupported without an independently bound expected mapping",
+                "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched eligible/output loss",
+                "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+                "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+                "demand_change": "unsupported without an independently bound demand observation",
+                "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+                "dependency_failure": "failed upstream run with observed downstream impact"
+              },
+              "predicates": "typed-v2",
+              "maximum_hops": 3,
+              "maximum_calls": 12,
+              "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+              "confidence_kind": "uncalibrated_heuristic",
+              "partial_absence": "unverified",
+              "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+              "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+              "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+              "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+              "historical_ambiguity": "unverified",
+              "implementation_sha256": {
+                "causal": "ca44e298b7a9b997d3bec192ebed47de4998e37d713fa5d43894011efaf5c558",
+                "ledger": "cd80359699a44e5957a37f09b53d5986ec2edacf93a995f4f16b036e6560b0e9",
+                "report": "91776a2913eebdcbfbb3b7691dadfe101959d4fde6739f69cf740294ae6ffbf2",
+                "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+                "validator": "41d8dee5897f0fe243f73f20ecc14431bc93a9f6dbca09aeab522f3568dd502c",
+                "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+              },
+              "maximum_capture_bytes": 8192,
+              "input_contracts_sha256": {
+                "tools": "55c64c3ab071e8a18d427f1b89ee10ccbd94cce24e4f7a102e23f753613ae3db",
+                "contracts": "0277ac8103ae5a58fdfd73cc826e5057757e5d7bbb1e0a5be49d09163df97984",
+                "tool_contracts": "0d6546867f9bee1d2a8df300b7019a508482475f2d69dd8990c86a85c5c2372d"
+              },
+              "maximum_snapshot_bytes": 2000000
+            }
+          }
+        },
+        "created_at": "2026-12-24 13:56:20.176002+00:00"
+      }
+    ],
+    "trace": [
+      {
+        "event_id": 287,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:05.390590+00:00",
+        "event_type": "queued",
+        "safe_payload": {
+          "model_id": "gemini-helium",
+          "incident_id": "ref-0015",
+          "execution_class": "production",
+          "fallback_enabled": false,
+          "fallback_provider": null,
+          "requested_provider": "gemini",
+          "provider_policy_version": "dual-provider-v1"
+        },
+        "seq": 1
+      },
+      {
+        "event_id": 288,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:05.605900+00:00",
+        "event_type": "started",
+        "safe_payload": {
+          "provider_mode": "live",
+          "prompt_version": "investigation-v21"
+        },
+        "seq": 2
+      },
+      {
+        "event_id": 289,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:13.721305+00:00",
+        "event_type": "framework_selected",
+        "safe_payload": {
+          "digest": "6d41f07afb2ab968038e8a7106f7af792ba20bf4eb74f9499e2e50a374dcf0ff",
+          "version": "hybrid-v4",
+          "playbook": "data_quality"
+        },
+        "seq": 3
+      },
+      {
+        "event_id": 290,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:14.170915+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "get_metrics",
+          "origin": "host",
+          "arguments": {
+            "limit": 4,
+            "end_at": "2026-12-24T13:56:00+00:00",
+            "start_at": "2026-12-24T13:53:00+00:00",
+            "component_id": "tracking_mart",
+            "metric_names": [
+              "completeness_ratio"
+            ]
+          },
+          "provider_call_id": null
+        },
+        "seq": 4
+      },
+      {
+        "event_id": 291,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:15.990484+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0022",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0023"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 5
+      },
+      {
+        "event_id": 292,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:16.103488+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "get_dependencies",
+          "origin": "host",
+          "arguments": {
+            "limit": 4,
+            "end_at": "2026-12-24T13:56:00+00:00",
+            "start_at": "2026-12-24T13:53:00+00:00",
+            "direction": "both",
+            "max_depth": 3,
+            "component_id": "tracking_mart"
+          },
+          "provider_call_id": null
+        },
+        "seq": 6
+      },
+      {
+        "event_id": 293,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:16.349310+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0020",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0009"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 7
+      },
+      {
+        "event_id": 294,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:16.402834+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "get_pipeline_runs",
+          "origin": "host",
+          "arguments": {
+            "limit": 4,
+            "end_at": "2026-12-24T13:56:00+00:00",
+            "start_at": "2026-12-24T13:53:00+00:00",
+            "component_id": "normalize_transform"
+          },
+          "provider_call_id": null
+        },
+        "seq": 8
+      },
+      {
+        "event_id": 295,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:16.523686+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0031",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0029"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 9
+      },
+      {
+        "event_id": 296,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:16.602586+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "compare_counts",
+          "origin": "host",
+          "arguments": {
+            "limit": 4,
+            "end_at": "2026-12-24T13:56:00+00:00",
+            "stage_a": "eligible",
+            "stage_b": "normalized",
+            "start_at": "2026-12-24T13:53:00+00:00",
+            "component_id": "normalize_transform"
+          },
+          "provider_call_id": null
+        },
+        "seq": 10
+      },
+      {
+        "event_id": 297,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:16.766115+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0021",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0013"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 11
+      },
+      {
+        "event_id": 298,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:16.952406+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "get_quality",
+          "origin": "host",
+          "arguments": {
+            "limit": 6,
+            "end_at": "2026-12-24T13:56:00+00:00",
+            "start_at": "2026-12-24T13:55:00+00:00",
+            "rule_codes": [
+              "contract",
+              "duplicate",
+              "sequence"
+            ],
+            "component_id": "normalize_transform"
+          },
+          "provider_call_id": null
+        },
+        "seq": 12
+      },
+      {
+        "event_id": 299,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:17.236553+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0018",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0005"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 13
+      },
+      {
+        "event_id": 300,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:17.302492+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "get_changes",
+          "origin": "host",
+          "arguments": {
+            "limit": 4,
+            "end_at": "2026-12-24T13:56:00+00:00",
+            "start_at": "2026-12-24T13:49:00+00:00",
+            "component_id": "normalize_transform"
+          },
+          "provider_call_id": null
+        },
+        "seq": 14
+      },
+      {
+        "event_id": 301,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:17.429374+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0012",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0027"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 15
+      },
+      {
+        "event_id": 302,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:17.456803+00:00",
+        "event_type": "framework_readiness",
+        "safe_payload": {
+          "ready": true,
+          "missing": [],
+          "playbook": "data_quality",
+          "limitations": [],
+          "host_queries": 6
+        },
+        "seq": 16
+      },
+      {
+        "event_id": 303,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:17.649025+00:00",
+        "event_type": "gathering_context_restarted",
+        "safe_payload": {
+          "reason": "serialized_context_expansion",
+          "evidence_ids": [
+            "ref-0005",
+            "ref-0009",
+            "ref-0013",
+            "ref-0023",
+            "ref-0027",
+            "ref-0029"
+          ],
+          "omitted_evidence_ids": [],
+          "completed_protocol_messages": 1
+        },
+        "seq": 17
+      },
+      {
+        "event_id": 304,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:17.700126+00:00",
+        "event_type": "framework_readiness",
+        "safe_payload": {
+          "ready": true,
+          "missing": [],
+          "playbook": "data_quality",
+          "limitations": []
+        },
+        "seq": 18
+      },
+      {
+        "event_id": 305,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:17.734075+00:00",
+        "event_type": "stage_selected",
+        "safe_payload": {
+          "stage": "synthesis",
+          "reason": "host_coverage_ready",
+          "remaining_requests": 3,
+          "final_repair_reserve": 4
+        },
+        "seq": 19
+      },
+      {
+        "event_id": 306,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:17.771793+00:00",
+        "event_type": "context_prepared",
+        "safe_payload": {
+          "stage": "synthesis",
+          "method": "serialized_utf8_bytes_plus_1024",
+          "model_id": "gemini-helium",
+          "provider_id": "gemini",
+          "evidence_ids": [
+            "ref-0005",
+            "ref-0009",
+            "ref-0013",
+            "ref-0023",
+            "ref-0027",
+            "ref-0029"
+          ],
+          "estimated_tokens": 18457,
+          "history_selection": "fresh_synthesis",
+          "evidence_selection": "all_captures_lossless_tables",
+          "omitted_evidence_ids": []
+        },
+        "seq": 20
+      },
+      {
+        "event_id": 307,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:17.823547+00:00",
+        "event_type": "provider_requested",
+        "safe_payload": {
+          "model_id": "gemini-helium",
+          "request_id": "ref-0026",
+          "usage_kind": "estimated",
+          "provider_id": "gemini",
+          "input_estimate": 18457,
+          "input_reserved": 24000,
+          "execution_class": "production",
+          "output_reserved": 4096,
+          "complete_request_counted": false
+        },
+        "seq": 21
+      },
+      {
+        "event_id": 308,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:19.817888+00:00",
+        "event_type": "provider_result",
+        "safe_payload": {
+          "usage": {},
+          "status": "error",
+          "model_id": "gemini-helium",
+          "error_code": "service_unavailable",
+          "request_id": "ref-0026",
+          "usage_kind": "unknown",
+          "cost_source": "unknown",
+          "provider_id": "gemini",
+          "estimated_cost_usd": null
+        },
+        "seq": 22
+      },
+      {
+        "event_id": 309,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:19.897042+00:00",
+        "event_type": "budget_or_provider_stop",
+        "safe_payload": {
+          "code": "service_unavailable"
+        },
+        "seq": 23
+      },
+      {
+        "event_id": 310,
+        "investigation_id": "ref-0024",
+        "occurred_at": "2026-12-24 13:56:20.191471+00:00",
+        "event_type": "terminal",
+        "safe_payload": {
+          "state": "inconclusive",
+          "technical_status": "verification_inconclusive",
+          "verification_state": "evaluated"
+        },
+        "seq": 24
+      }
+    ],
+    "tools": [
+      {
+        "call_id": "ref-0022",
+        "investigation_id": "ref-0024",
+        "seq": 1,
+        "tool_name": "get_metrics",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-24T13:56:00Z",
+          "start_at": "2026-12-24T13:53:00Z",
+          "bucket_size": 30,
+          "component_id": "tracking_mart",
+          "metric_names": [
+            "completeness_ratio"
+          ]
+        },
+        "started_at": "2026-12-24 13:56:15.728948+00:00",
+        "finished_at": "2026-12-24 13:56:15.903648+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 3,
+        "duration_ms": 174,
+        "query_template_id": "get_metrics/v3",
+        "response_sha256": "a0098d28415fe38bb591214f8e3382510ddcccda0c3884b9017119cc9d072637"
+      },
+      {
+        "call_id": "ref-0020",
+        "investigation_id": "ref-0024",
+        "seq": 2,
+        "tool_name": "get_dependencies",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-24T13:56:00Z",
+          "start_at": "2026-12-24T13:53:00Z",
+          "direction": "both",
+          "max_depth": 3,
+          "component_id": "tracking_mart"
+        },
+        "started_at": "2026-12-24 13:56:16.132545+00:00",
+        "finished_at": "2026-12-24 13:56:16.295344+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 1,
+        "duration_ms": 162,
+        "query_template_id": "get_dependencies/v2",
+        "response_sha256": "9e5ed3e7166f1438189f9317edb0f352e10ef8b1d545ffb2e5a8e7e3b44e1686"
+      },
+      {
+        "call_id": "ref-0031",
+        "investigation_id": "ref-0024",
+        "seq": 3,
+        "tool_name": "get_pipeline_runs",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-24T13:56:00Z",
+          "status": null,
+          "start_at": "2026-12-24T13:53:00Z",
+          "component_id": "normalize_transform"
+        },
+        "started_at": "2026-12-24 13:56:16.413336+00:00",
+        "finished_at": "2026-12-24 13:56:16.484159+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 3,
+        "duration_ms": 70,
+        "query_template_id": "get_pipeline_runs/v2",
+        "response_sha256": "da1d32c3ce5b7195b7175aaf929ae8794b70f8c0ea2c9c07179f02d6e11ba07b"
+      },
+      {
+        "call_id": "ref-0021",
+        "investigation_id": "ref-0024",
+        "seq": 4,
+        "tool_name": "compare_counts",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-24T13:56:00Z",
+          "stage_a": "eligible",
+          "stage_b": "normalized",
+          "start_at": "2026-12-24T13:53:00Z",
+          "component_id": "normalize_transform"
+        },
+        "started_at": "2026-12-24 13:56:16.613062+00:00",
+        "finished_at": "2026-12-24 13:56:16.722274+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 3,
+        "duration_ms": 109,
+        "query_template_id": "compare_counts/v2",
+        "response_sha256": "dfcec7c958321bdb0c9e87dc6b1ff4e60d21bf71880e6f9d6bbcec583ad20216"
+      },
+      {
+        "call_id": "ref-0018",
+        "investigation_id": "ref-0024",
+        "seq": 5,
+        "tool_name": "get_quality",
+        "arguments": {
+          "limit": 6,
+          "end_at": "2026-12-24T13:56:00Z",
+          "group_by": "rule",
+          "start_at": "2026-12-24T13:55:00Z",
+          "rule_codes": [
+            "contract",
+            "duplicate",
+            "sequence"
+          ],
+          "component_id": "normalize_transform"
+        },
+        "started_at": "2026-12-24 13:56:16.976741+00:00",
+        "finished_at": "2026-12-24 13:56:17.193873+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 3,
+        "duration_ms": 216,
+        "query_template_id": "get_quality/v3",
+        "response_sha256": "d312df6417b82884c22d781e594af73f38d6139e2e345c984b241b38c31da1e5"
+      },
+      {
+        "call_id": "ref-0012",
+        "investigation_id": "ref-0024",
+        "seq": 6,
+        "tool_name": "get_changes",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-24T13:56:00Z",
+          "start_at": "2026-12-24T13:49:00Z",
+          "component_id": "normalize_transform",
+          "artifact_kind": null
+        },
+        "started_at": "2026-12-24 13:56:17.314268+00:00",
+        "finished_at": "2026-12-24 13:56:17.389386+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 1,
+        "duration_ms": 75,
+        "query_template_id": "get_changes/v2",
+        "response_sha256": "6e235087ead23b0ba85ceeb130951a37d255d0e035949c1058ffd6c1e9675a94"
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ref-0023",
+        "investigation_id": "ref-0024",
+        "call_id": "ref-0022",
+        "fact_kind": "get_metrics",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0019",
+        "component_id": "tracking_mart",
+        "window_start": "2026-12-24 13:53:00+00:00",
+        "window_end": "2026-12-24 13:56:00+00:00",
+        "retrieved_at": "2026-12-24 13:56:15.909982+00:00",
+        "as_of": "2026-12-24 13:56:05.134027+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.pipeline_runs",
+              "observe.source_events",
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.source_requests",
+              "observe.window_stats"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "ref-0019",
+            "start_at": "2026-12-24T13:53:00Z",
+            "cutoff_at": "2026-12-24T13:56:05.134027Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-24T13:56:00Z",
+              "start_at": "2026-12-24T13:53:00Z",
+              "bucket_size": 30,
+              "component_id": "tracking_mart",
+              "metric_names": [
+                "completeness_ratio"
+              ]
+            },
+            "record_ids": [
+              "ref-0001",
+              "ref-0007",
+              "ref-0004"
+            ],
+            "component_id": "tracking_mart",
+            "query_template_id": "get_metrics/v3"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T13:56:05.134027Z",
+          "error": null,
+          "facts": [
+            {
+              "end": "2026-12-24T13:56:00Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-24T13:55:00Z",
+              "value": 0.6666666666666666,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "ref-0030",
+              "numerator": 20.0,
+              "denominator": 30.0,
+              "pipeline_run_id": "ref-0001"
+            },
+            {
+              "end": "2026-12-24T13:55:00Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-24T13:54:00Z",
+              "value": 0.6666666666666666,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "ref-0016",
+              "numerator": 20.0,
+              "denominator": 30.0,
+              "pipeline_run_id": "ref-0007"
+            },
+            {
+              "end": "2026-12-24T13:54:00Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-24T13:53:00Z",
+              "value": 1.0,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "ref-0003",
+              "numerator": 30.0,
+              "denominator": 30.0,
+              "pipeline_run_id": "ref-0004"
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0022",
+          "coverage": {
+            "recovery": "narrow_time_and_metric_names",
+            "strategy": "affected_preceding_spread_v1",
+            "matched_facts": 3,
+            "omitted_facts": 0,
+            "affected_complete": true,
+            "preceding_complete": true
+          },
+          "row_count": 3,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.pipeline_runs",
+                "observe.source_events",
+                "observe.validation_results",
+                "observe.normalized_events",
+                "observe.source_requests",
+                "observe.window_stats"
+              ],
+              "end_at": "2026-12-24T13:56:00Z",
+              "run_id": "ref-0019",
+              "start_at": "2026-12-24T13:53:00Z",
+              "cutoff_at": "2026-12-24T13:56:05.134027Z",
+              "predicates": {
+                "limit": 4,
+                "end_at": "2026-12-24T13:56:00Z",
+                "start_at": "2026-12-24T13:53:00Z",
+                "bucket_size": 30,
+                "component_id": "tracking_mart",
+                "metric_names": [
+                  "completeness_ratio"
+                ]
+              },
+              "record_ids": [
+                "ref-0001",
+                "ref-0007",
+                "ref-0004"
+              ],
+              "component_id": "tracking_mart",
+              "query_template_id": "get_metrics/v3"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0023"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "a0098d28415fe38bb591214f8e3382510ddcccda0c3884b9017119cc9d072637",
+        "source_group": "downstream",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      },
+      {
+        "evidence_id": "ref-0009",
+        "investigation_id": "ref-0024",
+        "call_id": "ref-0020",
+        "fact_kind": "get_dependencies",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0019",
+        "component_id": "tracking_mart",
+        "window_start": "2026-12-24 13:53:00+00:00",
+        "window_end": "2026-12-24 13:56:00+00:00",
+        "retrieved_at": "2026-12-24 13:56:16.298357+00:00",
+        "as_of": "2026-12-24 13:56:05.134027+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.edges"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "ref-0019",
+            "start_at": "2026-12-24T13:53:00Z",
+            "cutoff_at": "2026-12-24T13:56:05.134027Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-24T13:56:00Z",
+              "start_at": "2026-12-24T13:53:00Z",
+              "direction": "both",
+              "max_depth": 3,
+              "component_id": "tracking_mart"
+            },
+            "record_ids": [
+              "ref-0025",
+              "ref-0002",
+              "ref-0014"
+            ],
+            "component_id": "tracking_mart",
+            "query_template_id": "get_dependencies/v2"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T13:56:05.134027Z",
+          "error": null,
+          "facts": [
+            {
+              "kind": "dependency",
+              "edges": [
+                {
+                  "edge_id": "ref-0025",
+                  "relation": "feeds",
+                  "valid_to": null,
+                  "valid_from": "2020-01-01T00:00:00Z",
+                  "upstream_id": "normalize_transform",
+                  "downstream_id": "tracking_mart"
+                },
+                {
+                  "edge_id": "ref-0002",
+                  "relation": "feeds",
+                  "valid_to": null,
+                  "valid_from": "2020-01-01T00:00:00Z",
+                  "upstream_id": "contract_validate",
+                  "downstream_id": "normalize_transform"
+                },
+                {
+                  "edge_id": "ref-0014",
+                  "relation": "feeds",
+                  "valid_to": null,
+                  "valid_from": "2020-01-01T00:00:00Z",
+                  "upstream_id": "raw_ingest",
+                  "downstream_id": "contract_validate"
+                }
+              ],
+              "nodes": [
+                "contract_validate",
+                "normalize_transform",
+                "raw_ingest",
+                "tracking_mart"
+              ],
+              "path_candidates": [
+                [
+                  "tracking_mart"
+                ],
+                [
+                  "tracking_mart",
+                  "normalize_transform"
+                ],
+                [
+                  "tracking_mart",
+                  "normalize_transform",
+                  "contract_validate"
+                ],
+                [
+                  "tracking_mart",
+                  "normalize_transform",
+                  "contract_validate",
+                  "raw_ingest"
+                ]
+              ]
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0020",
+          "coverage": null,
+          "row_count": 1,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.edges"
+              ],
+              "end_at": "2026-12-24T13:56:00Z",
+              "run_id": "ref-0019",
+              "start_at": "2026-12-24T13:53:00Z",
+              "cutoff_at": "2026-12-24T13:56:05.134027Z",
+              "predicates": {
+                "limit": 4,
+                "end_at": "2026-12-24T13:56:00Z",
+                "start_at": "2026-12-24T13:53:00Z",
+                "direction": "both",
+                "max_depth": 3,
+                "component_id": "tracking_mart"
+              },
+              "record_ids": [
+                "ref-0025",
+                "ref-0002",
+                "ref-0014"
+              ],
+              "component_id": "tracking_mart",
+              "query_template_id": "get_dependencies/v2"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0009"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "9e5ed3e7166f1438189f9317edb0f352e10ef8b1d545ffb2e5a8e7e3b44e1686",
+        "source_group": "dependency",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      },
+      {
+        "evidence_id": "ref-0029",
+        "investigation_id": "ref-0024",
+        "call_id": "ref-0031",
+        "fact_kind": "get_pipeline_runs",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0019",
+        "component_id": "normalize_transform",
+        "window_start": "2026-12-24 13:53:00+00:00",
+        "window_end": "2026-12-24 13:56:00+00:00",
+        "retrieved_at": "2026-12-24 13:56:16.486504+00:00",
+        "as_of": "2026-12-24 13:56:05.134027+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "ref-0019",
+            "start_at": "2026-12-24T13:53:00Z",
+            "cutoff_at": "2026-12-24T13:56:05.134027Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-24T13:56:00Z",
+              "status": null,
+              "start_at": "2026-12-24T13:53:00Z",
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "ref-0004",
+              "ref-0007",
+              "ref-0001"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_pipeline_runs/v2"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T13:56:05.134027Z",
+          "error": null,
+          "facts": [
+            {
+              "kind": "run",
+              "status": "succeeded",
+              "bucket_end": "2026-12-24T13:54:00Z",
+              "artifact_id": "ref-0011",
+              "duration_ms": 331,
+              "input_count": 30,
+              "bucket_start": "2026-12-24T13:53:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 30,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0004"
+            },
+            {
+              "kind": "run",
+              "status": "partial",
+              "bucket_end": "2026-12-24T13:55:00Z",
+              "artifact_id": "ref-0032",
+              "duration_ms": 218,
+              "input_count": 30,
+              "bucket_start": "2026-12-24T13:54:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 20,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0007"
+            },
+            {
+              "kind": "run",
+              "status": "partial",
+              "bucket_end": "2026-12-24T13:56:00Z",
+              "artifact_id": "ref-0032",
+              "duration_ms": 301,
+              "input_count": 30,
+              "bucket_start": "2026-12-24T13:55:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 20,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0001"
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0031",
+          "coverage": null,
+          "row_count": 3,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.pipeline_runs"
+              ],
+              "end_at": "2026-12-24T13:56:00Z",
+              "run_id": "ref-0019",
+              "start_at": "2026-12-24T13:53:00Z",
+              "cutoff_at": "2026-12-24T13:56:05.134027Z",
+              "predicates": {
+                "limit": 4,
+                "end_at": "2026-12-24T13:56:00Z",
+                "status": null,
+                "start_at": "2026-12-24T13:53:00Z",
+                "component_id": "normalize_transform"
+              },
+              "record_ids": [
+                "ref-0004",
+                "ref-0007",
+                "ref-0001"
+              ],
+              "component_id": "normalize_transform",
+              "query_template_id": "get_pipeline_runs/v2"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0029"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "da1d32c3ce5b7195b7175aaf929ae8794b70f8c0ea2c9c07179f02d6e11ba07b",
+        "source_group": "run_quality",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      },
+      {
+        "evidence_id": "ref-0013",
+        "investigation_id": "ref-0024",
+        "call_id": "ref-0021",
+        "fact_kind": "compare_counts",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0019",
+        "component_id": "normalize_transform",
+        "window_start": "2026-12-24 13:53:00+00:00",
+        "window_end": "2026-12-24 13:56:00+00:00",
+        "retrieved_at": "2026-12-24 13:56:16.725015+00:00",
+        "as_of": "2026-12-24 13:56:05.134027+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.source_events",
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.window_stats",
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "ref-0019",
+            "start_at": "2026-12-24T13:53:00Z",
+            "cutoff_at": "2026-12-24T13:56:05.134027Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-24T13:56:00Z",
+              "stage_a": "eligible",
+              "stage_b": "normalized",
+              "start_at": "2026-12-24T13:53:00Z",
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "ref-0004",
+              "ref-0007",
+              "ref-0001"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "compare_counts/v2"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T13:56:05.134027Z",
+          "error": null,
+          "facts": [
+            {
+              "kind": "count",
+              "delta": 0,
+              "backlog_count": 0,
+              "accepted_count": 30,
+              "distinct_count": 30,
+              "rejected_count": 0,
+              "upstream_count": 30,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0004",
+              "downstream_count": 30,
+              "reported_window_output": 30,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 0
+            },
+            {
+              "kind": "count",
+              "delta": -10,
+              "backlog_count": 0,
+              "accepted_count": 30,
+              "distinct_count": 20,
+              "rejected_count": 0,
+              "upstream_count": 30,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0007",
+              "downstream_count": 20,
+              "reported_window_output": 20,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 10
+            },
+            {
+              "kind": "count",
+              "delta": -10,
+              "backlog_count": 0,
+              "accepted_count": 30,
+              "distinct_count": 20,
+              "rejected_count": 0,
+              "upstream_count": 30,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0001",
+              "downstream_count": 20,
+              "reported_window_output": 20,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 10
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0021",
+          "coverage": null,
+          "row_count": 3,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.source_events",
+                "observe.validation_results",
+                "observe.normalized_events",
+                "observe.window_stats",
+                "observe.pipeline_runs"
+              ],
+              "end_at": "2026-12-24T13:56:00Z",
+              "run_id": "ref-0019",
+              "start_at": "2026-12-24T13:53:00Z",
+              "cutoff_at": "2026-12-24T13:56:05.134027Z",
+              "predicates": {
+                "limit": 4,
+                "end_at": "2026-12-24T13:56:00Z",
+                "stage_a": "eligible",
+                "stage_b": "normalized",
+                "start_at": "2026-12-24T13:53:00Z",
+                "component_id": "normalize_transform"
+              },
+              "record_ids": [
+                "ref-0004",
+                "ref-0007",
+                "ref-0001"
+              ],
+              "component_id": "normalize_transform",
+              "query_template_id": "compare_counts/v2"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0013"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "dfcec7c958321bdb0c9e87dc6b1ff4e60d21bf71880e6f9d6bbcec583ad20216",
+        "source_group": "count_reconciliation",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      },
+      {
+        "evidence_id": "ref-0005",
+        "investigation_id": "ref-0024",
+        "call_id": "ref-0018",
+        "fact_kind": "get_quality",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0019",
+        "component_id": "normalize_transform",
+        "window_start": "2026-12-24 13:55:00+00:00",
+        "window_end": "2026-12-24 13:56:00+00:00",
+        "retrieved_at": "2026-12-24 13:56:17.199872+00:00",
+        "as_of": "2026-12-24 13:56:05.134027+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.source_events",
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "ref-0019",
+            "start_at": "2026-12-24T13:55:00Z",
+            "cutoff_at": "2026-12-24T13:56:05.134027Z",
+            "predicates": {
+              "limit": 6,
+              "end_at": "2026-12-24T13:56:00Z",
+              "group_by": "rule",
+              "start_at": "2026-12-24T13:55:00Z",
+              "rule_codes": [
+                "contract",
+                "duplicate",
+                "sequence"
+              ],
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "ref-0001"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_quality/v3"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T13:56:05.134027Z",
+          "error": null,
+          "facts": [
+            {
+              "kind": "quality",
+              "group": "contract",
+              "ratio": 0.0,
+              "total": 30,
+              "rule_code": "contract",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "contract_validate",
+              "detail_codes": [],
+              "pipeline_run_id": "ref-0001"
+            },
+            {
+              "kind": "quality",
+              "group": "duplicate",
+              "ratio": 0.0,
+              "total": 30,
+              "rule_code": "duplicate",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "raw_ingest",
+              "detail_codes": [],
+              "pipeline_run_id": "ref-0001"
+            },
+            {
+              "kind": "quality",
+              "group": "sequence",
+              "ratio": 0.0,
+              "total": 10,
+              "rule_code": "sequence",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "tracking_mart",
+              "detail_codes": [],
+              "pipeline_run_id": "ref-0001"
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0018",
+          "coverage": null,
+          "row_count": 3,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.validation_results",
+                "observe.normalized_events",
+                "observe.source_events",
+                "observe.pipeline_runs"
+              ],
+              "end_at": "2026-12-24T13:56:00Z",
+              "run_id": "ref-0019",
+              "start_at": "2026-12-24T13:55:00Z",
+              "cutoff_at": "2026-12-24T13:56:05.134027Z",
+              "predicates": {
+                "limit": 6,
+                "end_at": "2026-12-24T13:56:00Z",
+                "group_by": "rule",
+                "start_at": "2026-12-24T13:55:00Z",
+                "rule_codes": [
+                  "contract",
+                  "duplicate",
+                  "sequence"
+                ],
+                "component_id": "normalize_transform"
+              },
+              "record_ids": [
+                "ref-0001"
+              ],
+              "component_id": "normalize_transform",
+              "query_template_id": "get_quality/v3"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0005"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "d312df6417b82884c22d781e594af73f38d6139e2e345c984b241b38c31da1e5",
+        "source_group": "run_quality",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      },
+      {
+        "evidence_id": "ref-0027",
+        "investigation_id": "ref-0024",
+        "call_id": "ref-0012",
+        "fact_kind": "get_changes",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0019",
+        "component_id": "normalize_transform",
+        "window_start": "2026-12-24 13:49:00+00:00",
+        "window_end": "2026-12-24 13:56:00+00:00",
+        "retrieved_at": "2026-12-24 13:56:17.391424+00:00",
+        "as_of": "2026-12-24 13:56:05.134027+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.changes",
+              "observe.artifacts"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "ref-0019",
+            "start_at": "2026-12-24T13:49:00Z",
+            "cutoff_at": "2026-12-24T13:56:05.134027Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-24T13:56:00Z",
+              "start_at": "2026-12-24T13:49:00Z",
+              "component_id": "normalize_transform",
+              "artifact_kind": null
+            },
+            "record_ids": [
+              "ref-0010"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_changes/v2"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T13:56:05.134027Z",
+          "error": null,
+          "facts": [
+            {
+              "kind": "change",
+              "sha256": "7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f",
+              "version": "v2",
+              "change_id": "ref-0010",
+              "truncated": false,
+              "artifact_id": "ref-0032",
+              "component_id": "normalize_transform",
+              "effective_at": "2026-12-24T13:54:00Z",
+              "sanitized_diff": "WHERE r.payload->>'status' <> 'delivered'",
+              "previous_sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+              "previous_manifest": "WHERE TRUE",
+              "previous_artifact_id": "ref-0011"
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0012",
+          "coverage": null,
+          "row_count": 1,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.changes",
+                "observe.artifacts"
+              ],
+              "end_at": "2026-12-24T13:56:00Z",
+              "run_id": "ref-0019",
+              "start_at": "2026-12-24T13:49:00Z",
+              "cutoff_at": "2026-12-24T13:56:05.134027Z",
+              "predicates": {
+                "limit": 4,
+                "end_at": "2026-12-24T13:56:00Z",
+                "start_at": "2026-12-24T13:49:00Z",
+                "component_id": "normalize_transform",
+                "artifact_kind": null
+              },
+              "record_ids": [
+                "ref-0010"
+              ],
+              "component_id": "normalize_transform",
+              "query_template_id": "get_changes/v2"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0027"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "6e235087ead23b0ba85ceeb130951a37d255d0e035949c1058ffd6c1e9675a94",
+        "source_group": "changes",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      }
+    ],
+    "provider": [
+      {
+        "request_id": "ref-0026",
+        "investigation_id": "ref-0024",
+        "requested_at": "2026-12-24 13:56:17.816775+00:00",
+        "model_id": "gemini-helium",
+        "operation": "generate",
+        "input_reserved": 24000,
+        "output_reserved": 4096,
+        "purpose": "investigation",
+        "provider_mode": "live",
+        "execution_class": "production",
+        "provider_id": "gemini",
+        "usage_kind": "unknown",
+        "status": "error",
+        "error_code": "service_unavailable",
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "cached_tokens": null,
+        "total_tokens": null,
+        "cost_in_usd_ticks": null,
+        "estimated_cost_usd": null,
+        "cost_source": "unknown",
+        "safe_response": {
+          "stage": "synthesis",
+          "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+          "category": "unavailable",
+          "status_code": 503,
+          "fallback_eligible": true
+        }
+      }
+    ],
+    "provider_accounting": {
+      "requested_provider": "gemini",
+      "actual_provider": "gemini",
+      "actual_model_id": "gemini-helium",
+      "fallback_enabled": false,
+      "fallback_provider": null,
+      "provider_transitions": [],
+      "provider_policy_version": "dual-provider-v1",
+      "usage_by_provider": {
+        "gemini": {
+          "provider_id": "gemini",
+          "models": [
+            "gemini-helium"
+          ],
+          "requests": 1,
+          "ok_requests": 0,
+          "error_requests": 1,
+          "measured_requests": 0,
+          "estimated_requests": 0,
+          "unknown_requests": 1,
+          "input_tokens": null,
+          "output_tokens": null,
+          "reasoning_tokens": null,
+          "cached_tokens": null,
+          "total_tokens": null,
+          "cost_in_usd_ticks": null,
+          "estimated_cost_usd": null,
+          "cost_sources": [
+            "unknown"
+          ]
+        }
+      }
+    }
+  }
+}

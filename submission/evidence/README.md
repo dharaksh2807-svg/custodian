@@ -8,6 +8,8 @@ These are read-only Level 1 diagnostic packages for human review. Level 2 remedi
 
 [Final reliability sprint, two genuine hosted responses and retained failure witnesses](reliability-final/README.md) include the corrected source-grain evidence, final 49/100 abstention, actual traces and current usage. Qualification remains PARTIAL.
 
+[Latest deadline-bound reports and traces](deadline-final/README.md) record a genuine Gemini 503, local API predicate failure, protected quota accounting and the retained serving release.
+
 ## Case index
 
 | Genuine case | JSON report | Human report | Event and tool trace |

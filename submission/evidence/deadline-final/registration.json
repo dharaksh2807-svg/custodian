@@ -1,0 +1,6 @@
+{
+  "kind": "Developer-owned retained-witness qualification, not independent external evaluation",
+  "frozen_expectation_sha256": "9ab4424ec5c7e66e327fb940a85bb9a50cfe5b50c08889f973ce02f8dccd5499",
+  "expected_answers_outside_agent_inputs": true,
+  "independent_teammate_bundle_available": false
+}

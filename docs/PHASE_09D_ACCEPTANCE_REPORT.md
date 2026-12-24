@@ -1,5 +1,11 @@
 # Phase 09D technical acceptance
 
+## Latest deadline-bound disposition, 24 December 2026
+
+**PARTIAL.** Native interface correction `b5ece2c` passed all seven CI jobs but remains genuinely unvalidated after a fresh Gemini HTTP 503. Its promotion gate retained the prior `e20ee4f` application. Gemini's application cap is corrected to its registered provider limit of 20 under standing authorization, with all three demo reserves retained. A fresh local API/dependency case used two Groq generations and 6,171 measured tokens but remained inconclusive after an incompatible predicate and a quota-blocked repair. One additional Gemini operation has unknown token usage. Public imported admission is at 6/6. No external teammate bundle was available. Quality, healthy, unfamiliar and independent qualification remain open.
+
+[Actual results, expected-versus-actual table, sanitized genuine traces and usage](../submission/evidence/deadline-final/README.md). Historical results below retain their original scope.
+
 ## Final reliability sprint, 24 December 2026
 
 **PARTIAL.** Runtime `e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214` is deployed on Railway. All seven exact-runtime CI jobs pass. This checkpoint supersedes the earlier dated status summaries below. Development and live qualification stopped after the final genuine hosted result, within the 19:50 IST deadline.
