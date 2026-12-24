@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any
 
 from custodian.agent.provider import FunctionRequest
@@ -89,7 +89,8 @@ def query(
 ) -> FunctionRequest:
     signal = context["signal"]
     affected = datetime.fromisoformat(signal["window_start"])
-    start = max(datetime.fromisoformat(context["allowed_start"]), affected - timedelta(seconds=60))
+    window = datetime.fromisoformat(signal["window_end"]) - affected
+    start = max(datetime.fromisoformat(context["allowed_start"]), affected - 2 * window)
     if wide:
         start = datetime.fromisoformat(context["allowed_start"])
     if affected_only:

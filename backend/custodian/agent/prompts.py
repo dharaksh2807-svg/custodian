@@ -83,7 +83,9 @@ SYSTEM = (
 )
 
 TOOL_DESCRIPTIONS = {
-    "get_metrics": "Observed 30-second metrics. Names must match their catalog component.",
+    "get_metrics": (
+        "Observed native source-window metrics. Names must match their catalog component."
+    ),
     "get_pipeline_runs": "Actual finalized runs and version IDs by recorded component.",
     ("compare_counts"): (
         "Reconcile raw/accepted/eligible/normalized event counts; shipments is a separate grain."

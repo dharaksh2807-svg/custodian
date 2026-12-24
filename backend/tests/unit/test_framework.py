@@ -62,6 +62,21 @@ def test_first_reads_are_bounded_symptom_and_observed_topology() -> None:
     assert not readiness(context(), []).ready
 
 
+@pytest.mark.parametrize("seconds", [30, 60, 90])
+def test_native_grain_retains_two_preceding_windows_within_allowed_scope(seconds: int) -> None:
+    ctx = context()
+    start = datetime.fromisoformat(ctx["signal"]["window_start"])
+    end = start + timedelta(seconds=seconds)
+    ctx["signal"]["window_end"] = ctx["allowed_end"] = end.isoformat()
+    request = initial_requests(ctx)[0]
+    args = ARGUMENTS[request.name].model_validate(request.arguments)
+    assert args.start_at == start - timedelta(seconds=2 * seconds)
+    assert args.end_at == end
+    ctx["allowed_start"] = (start - timedelta(seconds=seconds)).isoformat()
+    bounded = initial_requests(ctx)[0]
+    assert bounded.arguments["start_at"] == ctx["allowed_start"]
+
+
 @pytest.mark.parametrize(
     "domain",
     [

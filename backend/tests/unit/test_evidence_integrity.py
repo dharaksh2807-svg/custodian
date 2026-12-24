@@ -2,12 +2,14 @@
 
 import copy
 import hashlib
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from uuid import uuid4
+from unittest.mock import Mock
+from uuid import UUID, uuid4
 
 import pytest
 from custodian.agent.tools import canonical
-from custodian.evidence.ledger import EvidenceSnapshot, Scope, validate_capture
+from custodian.evidence.ledger import EvidenceSnapshot, Scope, load_snapshot, validate_capture
 
 
 def metric_capture() -> tuple[dict, dict, Scope]:
@@ -113,6 +115,65 @@ def test_original_serialization_and_retrieval_after_cutoff_are_valid() -> None:
     assert "coverage" not in capture["facts"]
     result = validate_capture(capture, tool, scope)
     assert result.eligible and result.complete and not result.issues
+
+
+@pytest.mark.parametrize("seconds", [60, 90])
+def test_metric_grain_must_match_host_recorded_source_window(seconds: int) -> None:
+    capture, tool, scope = metric_capture()
+    end = scope.start + timedelta(seconds=seconds)
+    scope = replace(scope, end=end, metric_window_seconds=seconds)
+    capture["window_end"] = end.isoformat()
+    tool["arguments"]["end_at"] = end.isoformat()
+    capture["facts"]["facts"][0]["end"] = end.isoformat()
+    ref = capture["facts"]["source_refs"][0]
+    ref["end_at"] = ref["predicates"]["end_at"] = end.isoformat()
+    capture["record_refs"] = copy.deepcopy(capture["facts"]["source_refs"])
+    rehash(capture, tool)
+    result = validate_capture(capture, tool, scope)
+    assert result.eligible and result.complete and not result.issues
+    assert Scope.from_dict(scope.to_dict()) == scope
+    mismatched = validate_capture(capture, tool, replace(scope, metric_window_seconds=30))
+    assert not mismatched.eligible and "fact_scope" in mismatched.issues
+
+
+def test_legacy_scope_retains_exact_default_serialization() -> None:
+    _, _, scope = metric_capture()
+    assert "metric_window_seconds" not in scope.to_dict()
+    assert Scope.from_dict(scope.to_dict()) == scope
+
+
+def test_snapshot_grain_is_bound_to_recorded_signal_window() -> None:
+    _, _, scope = metric_capture()
+    end = scope.start + timedelta(seconds=60)
+    row = {
+        "job": {
+            "cutoff_at": scope.cutoff.isoformat(),
+            "context": {
+                "allowed_start": scope.start.isoformat(),
+                "allowed_end": end.isoformat(),
+                "components": [{"component_id": c} for c in scope.components],
+            },
+        },
+        "incident": {"source_run_id": scope.source_run_id},
+        "signal": {
+            "source_run_id": scope.source_run_id,
+            "window_start": scope.start.isoformat(),
+            "window_end": end.isoformat(),
+        },
+        "evidence": [],
+        "tools": [],
+    }
+    connection = Mock()
+    connection.execute.return_value.fetchone.return_value = row
+    snapshot = load_snapshot(UUID(scope.investigation_id), connection)
+    assert snapshot.scope.metric_window_seconds == 60
+
+
+@pytest.mark.parametrize("seconds", [0, 1801, 60.0, True, "60"])
+def test_metric_grain_rejects_invalid_host_scope(seconds: object) -> None:
+    _, _, scope = metric_capture()
+    with pytest.raises(ValueError, match="metric_window_seconds"):
+        Scope.from_dict(scope.to_dict() | {"metric_window_seconds": seconds})
 
 
 @pytest.mark.parametrize(

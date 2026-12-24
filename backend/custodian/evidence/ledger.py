@@ -111,9 +111,17 @@ class Scope:
     start: datetime
     end: datetime
     components: tuple[str, ...]
+    metric_window_seconds: int = 30
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.metric_window_seconds) is not int
+            or not 1 <= self.metric_window_seconds <= 1800
+        ):
+            raise ValueError("metric_window_seconds")
 
     def to_dict(self) -> dict[str, Any]:
-        return dict(
+        result: dict[str, Any] = dict(
             investigation_id=self.investigation_id,
             source_run_id=self.source_run_id,
             cutoff=self.cutoff.isoformat(),
@@ -121,6 +129,9 @@ class Scope:
             end=self.end.isoformat(),
             components=list(self.components),
         )
+        if self.metric_window_seconds != 30:
+            result["metric_window_seconds"] = self.metric_window_seconds
+        return result
 
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> Scope:
@@ -131,6 +142,7 @@ class Scope:
             utc(value["start"]),
             utc(value["end"]),
             tuple(value["components"]),
+            value.get("metric_window_seconds", 30),
         )
 
 
@@ -168,7 +180,9 @@ def fact_issues(
         left, right = ("start", "end") if kind == "metric" else ("bucket_start", "bucket_end")
         if not start <= utc(fact[left]) < utc(fact[right]) <= end <= scope.cutoff:
             issues.add("fact_scope")
-        if kind == "metric" and utc(fact[right]) - utc(fact[left]) != timedelta(seconds=30):
+        if kind == "metric" and utc(fact[right]) - utc(fact[left]) != timedelta(
+            seconds=scope.metric_window_seconds
+        ):
             issues.add("fact_scope")
     if kind == "metric":
         if fact["name"] not in args["metric_names"] or CATALOG[fact["name"]] != (
@@ -571,5 +585,8 @@ def load_snapshot(
         utc(context["allowed_start"]),
         utc(context["allowed_end"]),
         tuple(c["component_id"] for c in context["components"]),
+        int(
+            (utc(row["signal"]["window_end"]) - utc(row["signal"]["window_start"])).total_seconds()
+        ),
     )
     return EvidenceSnapshot.from_data(dict(row, scope=scope.to_dict()))
