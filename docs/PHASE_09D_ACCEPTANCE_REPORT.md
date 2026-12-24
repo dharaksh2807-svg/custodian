@@ -1,5 +1,15 @@
 # Phase 09D technical acceptance
 
+## Post-submission judge-readiness pass, 24 December 2026
+
+Overall technical qualification remains **PARTIAL**. This pass improves documentation and access to retained genuine evidence. It publishes credential-free reading pages for the successful local native, hosted sample and hosted custom cases, with full sanitized source exports and public payload checksums. Three original host reports and thirteen captured responses pass their retained integrity checks. Original private evidence remains unchanged.
+
+The README separates retained results, fresh executions, mock fixtures and deterministic examples, foregrounds all six deliverables and distinguishes repository HEAD from production `e20ee4f`. Live checks preserve anonymous denial, owner-session access and foreign-session isolation. No application code, admission controls, credentials, quotas, reserves or deployment changes are made in this pass. Provider operations and tokens are zero.
+
+The latest submitted baseline `5824214` passed all seven mandatory CI jobs. Current publication verification is recorded by the latest main-branch workflow. Material native/API/quality/healthy/unfamiliar qualification gaps remain in the historical reports below. No teammate-authored bundle was available, so external independent evaluation remains unexecuted.
+
+[Judge reading room](../submission/evidence/judge-gallery/README.md) · [Provider readiness](JUDGE_PROVIDER_READINESS.md) · [Measured usage](LEVEL1_USAGE.md)
+
 ## Latest deadline-bound disposition, 24 December 2026
 
 **PARTIAL.** Native interface correction `b5ece2c` passed all seven CI jobs but remains genuinely unvalidated after a fresh Gemini HTTP 503. Its promotion gate retained the prior `e20ee4f` application. Gemini's application cap is corrected to its registered provider limit of 20 under standing authorization, with all three demo reserves retained. A fresh local API/dependency case used two Groq generations and 6,171 measured tokens but remained inconclusive after an incompatible predicate and a quota-blocked repair. One additional Gemini operation has unknown token usage. Public imported admission is at 6/6. No external teammate bundle was available. Quality, healthy, unfamiliar and independent qualification remain open.

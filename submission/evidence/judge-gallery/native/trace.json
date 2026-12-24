@@ -1,0 +1,4243 @@
+{
+  "projection_format": "custodian-sanitized-evidence-2",
+  "case": "native",
+  "record_kind": "Retained genuine provider-backed execution on synthetic source observations. Static reading copy.",
+  "execution_environment": "Local LogiFlow native investigation",
+  "original_execution_commit": "f2f09c3626aa8405ec946d02b7488eee4ccca7f8",
+  "legacy_identity_limitation": null,
+  "original_private_export_sha256": "3443d418585be7c360c14b16368818ffe10a5e90c0966533033bee44b4fd11fc",
+  "transformation": "UUIDs are consistently pseudonymized per case. Credentials, private account/scope/session identifiers, emails and network/local-user paths are removed. Original hashes identify original private bytes, which remain unchanged. Sanitized public bytes are checked by the parent SHA256SUMS manifest. Pseudonymized native captures are projections rather than canonical runtime imports.",
+  "viewing_provider_operations": 0,
+  "recorded_execution": {
+    "investigation": {
+      "investigation_id": "ref-0036",
+      "incident_id": "ref-0009",
+      "attempt": 1,
+      "state": "diagnosed",
+      "queued_at": "2026-12-24 10:54:39.558349+00:00",
+      "start_at": "2026-12-24 10:54:39.634552+00:00",
+      "end_at": "2026-12-24 10:54:44.125780+00:00",
+      "cutoff_at": "2026-12-24 10:54:39.558349+00:00",
+      "model_id": "openai/gpt-oss-120b",
+      "prompt_version": "investigation-v21",
+      "config_hash": "0cca5d55f820021a4598661d3bf8a3228cec20ca5b6ee58b49a65a4b6adcf772",
+      "termination_code": "evidence_verified",
+      "provider_mode": "live",
+      "request_count": 1,
+      "tool_count": 6,
+      "input_tokens": 3834,
+      "output_tokens": 1019,
+      "total_tokens": 4853,
+      "wall_ms": 4491,
+      "context": {
+        "signal": {
+          "baseline": "1",
+          "observed": "0.666666666666667",
+          "severity": "medium",
+          "signal_id": "ref-0015",
+          "window_end": "2026-12-21T18:53:00+00:00",
+          "metric_name": "completeness_ratio",
+          "component_id": "tracking_mart",
+          "window_start": "2026-12-21T18:52:30+00:00",
+          "metric_source_ids": {
+            "stat_id": "ref-0044",
+            "metric_id": "ref-0004",
+            "pipeline_run_id": "ref-0007"
+          }
+        },
+        "cutoff_at": "2026-12-24T10:54:39.558349+00:00",
+        "synthetic": true,
+        "components": [
+          {
+            "domain": "contract",
+            "component_id": "contract_validate",
+            "display_name": "contract_validate"
+          },
+          {
+            "domain": "transformation",
+            "component_id": "normalize_transform",
+            "display_name": "normalize_transform"
+          },
+          {
+            "domain": "ingestion",
+            "component_id": "raw_ingest",
+            "display_name": "raw_ingest"
+          },
+          {
+            "domain": "source",
+            "component_id": "source_api",
+            "display_name": "source_api"
+          },
+          {
+            "domain": "data_quality",
+            "component_id": "tracking_mart",
+            "display_name": "tracking_mart"
+          }
+        ],
+        "allowed_end": "2026-12-21T18:53:00+00:00",
+        "allowed_start": "2026-12-21T18:46:30+00:00",
+        "metric_catalog": {
+          "latency_ms": [
+            "source_api",
+            "ms"
+          ],
+          "output_count": [
+            "tracking_mart",
+            "events"
+          ],
+          "backlog_count": [
+            "raw_ingest",
+            "events"
+          ],
+          "duplicate_rate": [
+            "raw_ingest",
+            "ratio"
+          ],
+          "rejection_rate": [
+            "contract_validate",
+            "ratio"
+          ],
+          "freshness_lag_s": [
+            "tracking_mart",
+            "seconds"
+          ],
+          "ingestion_count": [
+            "raw_ingest",
+            "events"
+          ],
+          "source_429_rate": [
+            "source_api",
+            "ratio"
+          ],
+          "completeness_ratio": [
+            "tracking_mart",
+            "ratio"
+          ],
+          "distinct_shipments": [
+            "tracking_mart",
+            "shipments"
+          ],
+          "pipeline_error_rate": [
+            "normalize_transform",
+            "ratio"
+          ],
+          "source_attempt_count": [
+            "source_api",
+            "requests"
+          ],
+          "source_success_count": [
+            "source_api",
+            "requests"
+          ],
+          "invalid_sequence_rate": [
+            "tracking_mart",
+            "ratio"
+          ]
+        },
+        "diagnostic_policy": {
+          "version": "diagnostic-references-v6",
+          "prompt_sha256": "4933c29b84640ca070bbdf20b4b82d73420b10341593ef50d3cb13156b613c67",
+          "schema_sha256": "001ffb114ddcd31e650b23622d1e64a8adfa7685a111cc074954c33d96722ab6",
+          "contracts_sha256": "0277ac8103ae5a58fdfd73cc826e5057757e5d7bbb1e0a5be49d09163df97984",
+          "implementation_sha256": "770a8dbd73d2f207977a14b6492a3a5731d70f3f533974305d13e136b17f3c61"
+        },
+        "diagnostic_baseline": 1.0,
+        "verification_policy": {
+          "sha256": "51c38f9a65f6151953d07bc621de84cc9a24cd2c575f9a70efbf4616210d06a1",
+          "configuration": {
+            "scoring": {
+              "margin": 15,
+              "version": "confidence-h2-v1",
+              "high_band": 80,
+              "threshold": 70,
+              "medium_band": 60,
+              "mechanism_cap": 49,
+              "incomplete_cap": 69,
+              "missing_penalty": 15,
+              "temporal_weight": 20,
+              "mechanism_weight": 30,
+              "dependency_weight": 15,
+              "alternative_weight": 15,
+              "corroboration_weight": 20,
+              "contradiction_penalty": 25
+            },
+            "version": "evidence-verifier-v1",
+            "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+            "integrity": "canonical-v1",
+            "mechanisms": {
+              "other": "unsupported mechanism",
+              "mapping": "unsupported without an independently bound expected mapping",
+              "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched eligible/output loss",
+              "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+              "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+              "demand_change": "unsupported without an independently bound demand observation",
+              "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+              "dependency_failure": "failed upstream run with observed downstream impact"
+            },
+            "predicates": "typed-v2",
+            "maximum_hops": 3,
+            "maximum_calls": 12,
+            "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "confidence_kind": "uncalibrated_heuristic",
+            "partial_absence": "unverified",
+            "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+            "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+            "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+            "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+            "historical_ambiguity": "unverified",
+            "implementation_sha256": {
+              "causal": "ca44e298b7a9b997d3bec192ebed47de4998e37d713fa5d43894011efaf5c558",
+              "ledger": "782f853e175858c4315f11832b2307559e8fee149aafdda4bad4e5ce094d0e01",
+              "report": "91776a2913eebdcbfbb3b7691dadfe101959d4fde6739f69cf740294ae6ffbf2",
+              "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+              "validator": "41d8dee5897f0fe243f73f20ecc14431bc93a9f6dbca09aeab522f3568dd502c",
+              "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+            },
+            "maximum_capture_bytes": 8192,
+            "input_contracts_sha256": {
+              "tools": "55c64c3ab071e8a18d427f1b89ee10ccbd94cce24e4f7a102e23f753613ae3db",
+              "contracts": "0277ac8103ae5a58fdfd73cc826e5057757e5d7bbb1e0a5be49d09163df97984",
+              "tool_contracts": "0d6546867f9bee1d2a8df300b7019a508482475f2d69dd8990c86a85c5c2372d"
+            },
+            "maximum_snapshot_bytes": 2000000
+          }
+        },
+        "investigation_policy": {
+          "digest": "6d41f07afb2ab968038e8a7106f7af792ba20bf4eb74f9499e2e50a374dcf0ff",
+          "version": "hybrid-v4",
+          "playbooks": {
+            "access": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_logs",
+              "get_source_requests"
+            ],
+            "generic": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_quality",
+              "get_logs"
+            ],
+            "contract": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_quality",
+              "get_changes"
+            ],
+            "pipeline": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_quality",
+              "get_logs"
+            ],
+            "application": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_logs",
+              "get_changes"
+            ],
+            "gcp_service": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_logs",
+              "get_changes"
+            ],
+            "data_quality": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_quality",
+              "get_changes"
+            ],
+            "configuration": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_changes",
+              "get_logs"
+            ],
+            "dependency_api": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_source_requests",
+              "get_quality"
+            ],
+            "transformation": [
+              "get_pipeline_runs",
+              "compare_counts",
+              "get_quality",
+              "get_changes"
+            ]
+          },
+          "count_reuse": "same_investigation_exact_complete_request_sha256",
+          "domain_aliases": {
+            "source": "dependency_api",
+            "ingestion": "pipeline"
+          },
+          "readiness_policy": "observed-categories-v3",
+          "initial_call_limit": 6,
+          "targeted_call_limit": 2,
+          "contract_revision_domains": [
+            "contract",
+            "source"
+          ]
+        },
+        "diagnostic_thresholds": {
+          "z": 4.0,
+          "rate": 0.1,
+          "rearm": 2,
+          "version": "g2-v1",
+          "windows": 12,
+          "rate_delta": 0.05,
+          "rate_scale": 0.02,
+          "count_scale": 3,
+          "freshness_s": 60,
+          "persistence": 2,
+          "completeness": 0.9,
+          "count_fraction": 0.1,
+          "latency_scale_ms": 5000,
+          "freshness_scale_s": 5,
+          "minimum_denominator": 20,
+          "invalid_sequence_rate": 0.05
+        },
+        "recorded_pipeline_components": [
+          {
+            "component_id": "normalize_transform"
+          }
+        ]
+      },
+      "deadline_at": "2026-12-24 10:59:39.634552+00:00",
+      "cancel_requested": false,
+      "request_limit": 3,
+      "tool_limit": 12,
+      "timeout_seconds": 300,
+      "execution_class": "owner_development",
+      "provider_timeout_seconds": 60.0,
+      "budget_policy_version": "investigation-budget-v2",
+      "requested_provider": "groq",
+      "actual_provider": "groq",
+      "actual_model_id": "openai/gpt-oss-120b",
+      "fallback_enabled": false,
+      "fallback_provider": null,
+      "provider_transitions": [],
+      "provider_policy_version": "dual-provider-v1"
+    },
+    "draft": [
+      {
+        "investigation_id": "ref-0036",
+        "created_at": "2026-12-24 10:54:43.340658+00:00",
+        "schema_version": "draft-2",
+        "technical_status": "draft_validated",
+        "draft": {
+          "outcome": "candidate",
+          "summary": "The completeness_ratio drop in tracking_mart (signal) is likely caused by a filtering change in normalize_transform that reduced its output count from 90 to 60, decreasing downstream data available for the metric.",
+          "candidates": [
+            {
+              "claims": [
+                {
+                  "kind": "symptom",
+                  "object": {
+                    "field": "value",
+                    "value": 0.6666666666666666,
+                    "operands": [
+                      {
+                        "field": "numerator",
+                        "value": 60.0,
+                        "record_id": "ref-0004"
+                      },
+                      {
+                        "field": "denominator",
+                        "value": 90.0,
+                        "record_id": "ref-0004"
+                      }
+                    ],
+                    "record_id": "ref-0004",
+                    "comparison_value": 0.9
+                  },
+                  "subject": "tracking_mart",
+                  "relation": "supports",
+                  "predicate": "metric_lt",
+                  "statement": "Completeness ratio 0.667 is below the threshold 0.9.",
+                  "evidence_ids": [
+                    "ref-0018"
+                  ]
+                },
+                {
+                  "kind": "mechanism",
+                  "object": {
+                    "field": "sanitized_diff",
+                    "value": "WHERE r.payload->>'status' <> 'delivered'",
+                    "operands": null,
+                    "record_id": "ref-0035",
+                    "comparison_value": null
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "artifact_change_observed",
+                  "statement": "Diff shows a filter predicate added.",
+                  "evidence_ids": [
+                    "ref-0021"
+                  ]
+                },
+                {
+                  "kind": "change",
+                  "object": {
+                    "field": "effective_at",
+                    "value": "2026-12-21T18:52:00Z",
+                    "operands": null,
+                    "record_id": "ref-0035",
+                    "comparison_value": null
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "artifact_change_observed",
+                  "statement": "Change became effective at 18:52:00Z, before the metric window.",
+                  "evidence_ids": [
+                    "ref-0021"
+                  ]
+                },
+                {
+                  "kind": "impact",
+                  "object": {
+                    "field": "value",
+                    "value": 0.6666666666666666,
+                    "operands": [
+                      {
+                        "field": "numerator",
+                        "value": 60.0,
+                        "record_id": "ref-0004"
+                      },
+                      {
+                        "field": "denominator",
+                        "value": 90.0,
+                        "record_id": "ref-0004"
+                      }
+                    ],
+                    "record_id": "ref-0004",
+                    "comparison_value": 0.9
+                  },
+                  "subject": "tracking_mart",
+                  "relation": "supports",
+                  "predicate": "metric_lt",
+                  "statement": "Metric falls below expected completeness.",
+                  "evidence_ids": [
+                    "ref-0018"
+                  ]
+                },
+                {
+                  "kind": "temporal",
+                  "object": {
+                    "field": "effective_at",
+                    "value": "2026-12-21T18:52:00Z",
+                    "operands": [
+                      {
+                        "field": "effective_at",
+                        "value": "2026-12-21T18:52:00Z",
+                        "record_id": "ref-0035"
+                      },
+                      {
+                        "field": "end",
+                        "value": "2026-12-21T18:53:00Z",
+                        "record_id": "ref-0004"
+                      }
+                    ],
+                    "record_id": "ref-0035",
+                    "comparison_value": "2026-12-21T18:53:00Z"
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "precedes",
+                  "statement": "Change effective before metric end.",
+                  "evidence_ids": [
+                    "ref-0021",
+                    "ref-0018"
+                  ]
+                }
+              ],
+              "status": "candidate",
+              "statement": "A change artifact (ref15) introduced a filter predicate at 2026-12-21T18:52:00Z, after which normalize_transform output dropped from 90 to 60 (refs7 and 8), matching the drop in tracking_mart completeness_ratio (ref0).",
+              "component_id": "normalize_transform",
+              "candidate_key": "h1",
+              "missing_items": [],
+              "mechanism_code": "filtering"
+            },
+            {
+              "claims": [
+                {
+                  "kind": "symptom",
+                  "object": {
+                    "field": "value",
+                    "value": 0.6666666666666666,
+                    "operands": [
+                      {
+                        "field": "numerator",
+                        "value": 60.0,
+                        "record_id": "ref-0004"
+                      },
+                      {
+                        "field": "denominator",
+                        "value": 90.0,
+                        "record_id": "ref-0004"
+                      }
+                    ],
+                    "record_id": "ref-0004",
+                    "comparison_value": 0.9
+                  },
+                  "subject": "tracking_mart",
+                  "relation": "supports",
+                  "predicate": "metric_lt",
+                  "statement": "Metric below threshold.",
+                  "evidence_ids": [
+                    "ref-0018"
+                  ]
+                },
+                {
+                  "kind": "mechanism",
+                  "object": {
+                    "field": "violations",
+                    "value": 0.0,
+                    "operands": null,
+                    "record_id": "ref-0007",
+                    "comparison_value": null
+                  },
+                  "subject": "contract_validate",
+                  "relation": "contradicts",
+                  "predicate": "rule_violation_observed",
+                  "statement": "No contract violations recorded.",
+                  "evidence_ids": [
+                    "ref-0008"
+                  ]
+                },
+                {
+                  "kind": "alternative",
+                  "object": {
+                    "field": "rule_code",
+                    "value": "contract",
+                    "operands": null,
+                    "record_id": "ref-0007",
+                    "comparison_value": null
+                  },
+                  "subject": "contract_validate",
+                  "relation": "context",
+                  "predicate": "rule_violation_observed",
+                  "statement": "Contract rule present but no violations.",
+                  "evidence_ids": [
+                    "ref-0008"
+                  ]
+                }
+              ],
+              "status": "insufficient",
+              "statement": "Contract validation shows zero violations, but a mismatch could still exist without recorded violations.",
+              "component_id": "contract_validate",
+              "candidate_key": "h2",
+              "missing_items": [
+                "Evidence of rejected records due to contract rules."
+              ],
+              "mechanism_code": "contract_mismatch"
+            }
+          ],
+          "limitations": [
+            "No direct observation linking the filter diff (ref15) to the output count reduction.",
+            "Potential upstream issues (raw_ingest) are not ruled out due to lack of violation data.",
+            "Temporal granularity limited to bucket boundaries; exact ordering within the window is assumed."
+          ],
+          "causal_edges": [
+            {
+              "status": "inferred",
+              "relation": "depends_on",
+              "evidence_ids": [
+                "ref-0027"
+              ],
+              "to_component": "tracking_mart",
+              "from_component": "normalize_transform"
+            },
+            {
+              "status": "inferred",
+              "relation": "depends_on",
+              "evidence_ids": [
+                "ref-0027"
+              ],
+              "to_component": "normalize_transform",
+              "from_component": "contract_validate"
+            },
+            {
+              "status": "inferred",
+              "relation": "depends_on",
+              "evidence_ids": [
+                "ref-0027"
+              ],
+              "to_component": "contract_validate",
+              "from_component": "raw_ingest"
+            }
+          ],
+          "schema_version": "draft-2",
+          "missing_evidence": [
+            "Explicit log of filter predicate execution results.",
+            "Verification that the change artifact (ref15) was deployed before the metric calculation."
+          ]
+        },
+        "claim_refs": [
+          {
+            "claim": {
+              "kind": "symptom",
+              "object": {
+                "field": "value",
+                "value": 0.6666666666666666,
+                "operands": [
+                  {
+                    "field": "numerator",
+                    "value": 60.0,
+                    "record_id": "ref-0004"
+                  },
+                  {
+                    "field": "denominator",
+                    "value": 90.0,
+                    "record_id": "ref-0004"
+                  }
+                ],
+                "record_id": "ref-0004",
+                "comparison_value": 0.9
+              },
+              "subject": "tracking_mart",
+              "relation": "supports",
+              "predicate": "metric_lt",
+              "statement": "Completeness ratio 0.667 is below the threshold 0.9.",
+              "evidence_ids": [
+                "ref-0018"
+              ]
+            },
+            "claim_id": "ref-0023",
+            "candidate_key": "h1",
+            "hypothesis_id": "ref-0038",
+            "validation_state": "unverified"
+          },
+          {
+            "claim": {
+              "kind": "mechanism",
+              "object": {
+                "field": "sanitized_diff",
+                "value": "WHERE r.payload->>'status' <> 'delivered'",
+                "operands": null,
+                "record_id": "ref-0035",
+                "comparison_value": null
+              },
+              "subject": "normalize_transform",
+              "relation": "supports",
+              "predicate": "artifact_change_observed",
+              "statement": "Diff shows a filter predicate added.",
+              "evidence_ids": [
+                "ref-0021"
+              ]
+            },
+            "claim_id": "ref-0020",
+            "candidate_key": "h1",
+            "hypothesis_id": "ref-0038",
+            "validation_state": "unverified"
+          },
+          {
+            "claim": {
+              "kind": "change",
+              "object": {
+                "field": "effective_at",
+                "value": "2026-12-21T18:52:00Z",
+                "operands": null,
+                "record_id": "ref-0035",
+                "comparison_value": null
+              },
+              "subject": "normalize_transform",
+              "relation": "supports",
+              "predicate": "artifact_change_observed",
+              "statement": "Change became effective at 18:52:00Z, before the metric window.",
+              "evidence_ids": [
+                "ref-0021"
+              ]
+            },
+            "claim_id": "ref-0028",
+            "candidate_key": "h1",
+            "hypothesis_id": "ref-0038",
+            "validation_state": "unverified"
+          },
+          {
+            "claim": {
+              "kind": "impact",
+              "object": {
+                "field": "value",
+                "value": 0.6666666666666666,
+                "operands": [
+                  {
+                    "field": "numerator",
+                    "value": 60.0,
+                    "record_id": "ref-0004"
+                  },
+                  {
+                    "field": "denominator",
+                    "value": 90.0,
+                    "record_id": "ref-0004"
+                  }
+                ],
+                "record_id": "ref-0004",
+                "comparison_value": 0.9
+              },
+              "subject": "tracking_mart",
+              "relation": "supports",
+              "predicate": "metric_lt",
+              "statement": "Metric falls below expected completeness.",
+              "evidence_ids": [
+                "ref-0018"
+              ]
+            },
+            "claim_id": "ref-0005",
+            "candidate_key": "h1",
+            "hypothesis_id": "ref-0038",
+            "validation_state": "unverified"
+          },
+          {
+            "claim": {
+              "kind": "temporal",
+              "object": {
+                "field": "effective_at",
+                "value": "2026-12-21T18:52:00Z",
+                "operands": [
+                  {
+                    "field": "effective_at",
+                    "value": "2026-12-21T18:52:00Z",
+                    "record_id": "ref-0035"
+                  },
+                  {
+                    "field": "end",
+                    "value": "2026-12-21T18:53:00Z",
+                    "record_id": "ref-0004"
+                  }
+                ],
+                "record_id": "ref-0035",
+                "comparison_value": "2026-12-21T18:53:00Z"
+              },
+              "subject": "normalize_transform",
+              "relation": "supports",
+              "predicate": "precedes",
+              "statement": "Change effective before metric end.",
+              "evidence_ids": [
+                "ref-0021",
+                "ref-0018"
+              ]
+            },
+            "claim_id": "ref-0024",
+            "candidate_key": "h1",
+            "hypothesis_id": "ref-0038",
+            "validation_state": "unverified"
+          },
+          {
+            "claim": {
+              "kind": "symptom",
+              "object": {
+                "field": "value",
+                "value": 0.6666666666666666,
+                "operands": [
+                  {
+                    "field": "numerator",
+                    "value": 60.0,
+                    "record_id": "ref-0004"
+                  },
+                  {
+                    "field": "denominator",
+                    "value": 90.0,
+                    "record_id": "ref-0004"
+                  }
+                ],
+                "record_id": "ref-0004",
+                "comparison_value": 0.9
+              },
+              "subject": "tracking_mart",
+              "relation": "supports",
+              "predicate": "metric_lt",
+              "statement": "Metric below threshold.",
+              "evidence_ids": [
+                "ref-0018"
+              ]
+            },
+            "claim_id": "ref-0034",
+            "candidate_key": "h2",
+            "hypothesis_id": "ref-0022",
+            "validation_state": "unverified"
+          },
+          {
+            "claim": {
+              "kind": "mechanism",
+              "object": {
+                "field": "violations",
+                "value": 0.0,
+                "operands": null,
+                "record_id": "ref-0007",
+                "comparison_value": null
+              },
+              "subject": "contract_validate",
+              "relation": "contradicts",
+              "predicate": "rule_violation_observed",
+              "statement": "No contract violations recorded.",
+              "evidence_ids": [
+                "ref-0008"
+              ]
+            },
+            "claim_id": "ref-0006",
+            "candidate_key": "h2",
+            "hypothesis_id": "ref-0022",
+            "validation_state": "unverified"
+          },
+          {
+            "claim": {
+              "kind": "alternative",
+              "object": {
+                "field": "rule_code",
+                "value": "contract",
+                "operands": null,
+                "record_id": "ref-0007",
+                "comparison_value": null
+              },
+              "subject": "contract_validate",
+              "relation": "context",
+              "predicate": "rule_violation_observed",
+              "statement": "Contract rule present but no violations.",
+              "evidence_ids": [
+                "ref-0008"
+              ]
+            },
+            "claim_id": "ref-0032",
+            "candidate_key": "h2",
+            "hypothesis_id": "ref-0022",
+            "validation_state": "unverified"
+          }
+        ],
+        "verification_state": "unverified"
+      }
+    ],
+    "verification": [
+      {
+        "verification_id": "ref-0031",
+        "investigation_id": "ref-0036",
+        "schema_version": "verification-1",
+        "policy_version": "evidence-verifier-v1",
+        "policy_sha256": "51c38f9a65f6151953d07bc621de84cc9a24cd2c575f9a70efbf4616210d06a1",
+        "snapshot_sha256": "3afeee911484b6da476dc5eeb796ab65c5de4b4aa2a39ebe2e7e31f108f8a79f",
+        "result_sha256": "5da138ae790758a1c2a632c5cbbe7b4dd466db8f96cce6606acbf79866d5a5ca",
+        "result": {
+          "claims": [
+            {
+              "state": "verified",
+              "reason": "metric_comparison",
+              "claim_id": "ref-0023",
+              "statement": "tracking_mart metric value = 0.6666666666666666.",
+              "evidence_ids": [
+                "ref-0018"
+              ],
+              "candidate_key": "h1",
+              "observation_keys": [
+                "metric:bc1a4b33bb7aace25c735736af8d5fdb40c6cad3bd9684a989c4e7999f73d9b4"
+              ]
+            },
+            {
+              "state": "verified",
+              "reason": "exact_structured_observation",
+              "claim_id": "ref-0020",
+              "statement": "normalize_transform has a captured sanitized_diff value matching the predicate.",
+              "evidence_ids": [
+                "ref-0021"
+              ],
+              "candidate_key": "h1",
+              "observation_keys": [
+                "change:01ba65c7835ecc7f76fc19b23aac6b0b83a5582a5ab47a3742c88e75e06bde71"
+              ]
+            },
+            {
+              "state": "verified",
+              "reason": "exact_structured_observation",
+              "claim_id": "ref-0028",
+              "statement": "normalize_transform change effective_at = 2026-12-21T18:52:00Z.",
+              "evidence_ids": [
+                "ref-0021"
+              ],
+              "candidate_key": "h1",
+              "observation_keys": [
+                "change:01ba65c7835ecc7f76fc19b23aac6b0b83a5582a5ab47a3742c88e75e06bde71"
+              ]
+            },
+            {
+              "state": "verified",
+              "reason": "metric_comparison",
+              "claim_id": "ref-0005",
+              "statement": "tracking_mart metric value = 0.6666666666666666.",
+              "evidence_ids": [
+                "ref-0018"
+              ],
+              "candidate_key": "h1",
+              "observation_keys": [
+                "metric:bc1a4b33bb7aace25c735736af8d5fdb40c6cad3bd9684a989c4e7999f73d9b4"
+              ]
+            },
+            {
+              "state": "verified",
+              "reason": "strict_precedence",
+              "claim_id": "ref-0024",
+              "statement": "normalize_transform change effective_at = 2026-12-21T18:52:00Z.",
+              "evidence_ids": [
+                "ref-0021",
+                "ref-0018"
+              ],
+              "candidate_key": "h1",
+              "observation_keys": [
+                "change:01ba65c7835ecc7f76fc19b23aac6b0b83a5582a5ab47a3742c88e75e06bde71"
+              ]
+            },
+            {
+              "state": "verified",
+              "reason": "metric_comparison",
+              "claim_id": "ref-0034",
+              "statement": "tracking_mart metric value = 0.6666666666666666.",
+              "evidence_ids": [
+                "ref-0018"
+              ],
+              "candidate_key": "h2",
+              "observation_keys": [
+                "metric:bc1a4b33bb7aace25c735736af8d5fdb40c6cad3bd9684a989c4e7999f73d9b4"
+              ]
+            },
+            {
+              "state": "verified",
+              "reason": "exact_structured_observation",
+              "claim_id": "ref-0006",
+              "statement": "contract_validate quality violations = 0.",
+              "evidence_ids": [
+                "ref-0008"
+              ],
+              "candidate_key": "h2",
+              "observation_keys": [
+                "quality:1f54a45a1140403d9eeb1c8e67a7c358ec512498b9beef3d51be97bedb016e27"
+              ]
+            },
+            {
+              "state": "verified",
+              "reason": "exact_structured_observation",
+              "claim_id": "ref-0032",
+              "statement": "contract_validate quality rule_code = contract.",
+              "evidence_ids": [
+                "ref-0008"
+              ],
+              "candidate_key": "h2",
+              "observation_keys": [
+                "quality:1f54a45a1140403d9eeb1c8e67a7c358ec512498b9beef3d51be97bedb016e27"
+              ]
+            },
+            {
+              "state": "verified",
+              "reason": "mechanism_counterevidence",
+              "claim_id": "ref-0026",
+              "statement": "Complete matched mechanism control.",
+              "evidence_ids": [
+                "ref-0019"
+              ],
+              "candidate_key": "h2",
+              "observation_keys": [
+                "count:756dc3f90721143c73e5f519372a89865eaa6c4ce9acf302019d1f80a5fc165c"
+              ]
+            },
+            {
+              "state": "verified",
+              "reason": "mechanism_counterevidence",
+              "claim_id": "ref-0029",
+              "statement": "Complete matched mechanism control.",
+              "evidence_ids": [
+                "ref-0008"
+              ],
+              "candidate_key": "h2",
+              "observation_keys": [
+                "quality:1f54a45a1140403d9eeb1c8e67a7c358ec512498b9beef3d51be97bedb016e27"
+              ]
+            },
+            {
+              "state": "verified",
+              "reason": "time_valid_directed_edge",
+              "claim_id": "ref-0017",
+              "statement": "Observed directed dependency.",
+              "evidence_ids": [
+                "ref-0027"
+              ],
+              "candidate_key": "h1",
+              "observation_keys": [
+                "edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+              ]
+            }
+          ],
+          "policy": {
+            "scoring": {
+              "margin": 15,
+              "version": "confidence-h2-v1",
+              "high_band": 80,
+              "threshold": 70,
+              "medium_band": 60,
+              "mechanism_cap": 49,
+              "incomplete_cap": 69,
+              "missing_penalty": 15,
+              "temporal_weight": 20,
+              "mechanism_weight": 30,
+              "dependency_weight": 15,
+              "alternative_weight": 15,
+              "corroboration_weight": 20,
+              "contradiction_penalty": 25
+            },
+            "version": "evidence-verifier-v1",
+            "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+            "integrity": "canonical-v1",
+            "mechanisms": {
+              "other": "unsupported mechanism",
+              "mapping": "unsupported without an independently bound expected mapping",
+              "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched eligible/output loss",
+              "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+              "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+              "demand_change": "unsupported without an independently bound demand observation",
+              "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+              "dependency_failure": "failed upstream run with observed downstream impact"
+            },
+            "predicates": "typed-v2",
+            "maximum_hops": 3,
+            "maximum_calls": 12,
+            "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "confidence_kind": "uncalibrated_heuristic",
+            "partial_absence": "unverified",
+            "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+            "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+            "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+            "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+            "historical_ambiguity": "unverified",
+            "implementation_sha256": {
+              "causal": "ca44e298b7a9b997d3bec192ebed47de4998e37d713fa5d43894011efaf5c558",
+              "ledger": "782f853e175858c4315f11832b2307559e8fee149aafdda4bad4e5ce094d0e01",
+              "report": "91776a2913eebdcbfbb3b7691dadfe101959d4fde6739f69cf740294ae6ffbf2",
+              "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+              "validator": "41d8dee5897f0fe243f73f20ecc14431bc93a9f6dbca09aeab522f3568dd502c",
+              "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+            },
+            "maximum_capture_bytes": 8192,
+            "input_contracts_sha256": {
+              "tools": "55c64c3ab071e8a18d427f1b89ee10ccbd94cce24e4f7a102e23f753613ae3db",
+              "contracts": "0277ac8103ae5a58fdfd73cc826e5057757e5d7bbb1e0a5be49d09163df97984",
+              "tool_contracts": "0d6546867f9bee1d2a8df300b7019a508482475f2d69dd8990c86a85c5c2372d"
+            },
+            "maximum_snapshot_bytes": 2000000
+          },
+          "report": {
+            "usage": {
+              "time_ms": 4477,
+              "model_id": "openai/gpt-oss-120b",
+              "requests": 1,
+              "tool_calls": 6,
+              "input_tokens": 3834,
+              "output_tokens": 1019,
+              "provider_mode": "live",
+              "prompt_version": "investigation-v21"
+            },
+            "domain": "data_quality",
+            "outcome": "diagnosed",
+            "severity": "medium",
+            "signal_id": "ref-0015",
+            "confidence": {
+              "band": "high",
+              "kind": "heuristic",
+              "score": 100,
+              "breakdown": {
+                "selection": "supported_candidate",
+                "candidates": [
+                  {
+                    "key": "h1",
+                    "raw": 100,
+                    "band": "high",
+                    "caps": [],
+                    "score": 100,
+                    "missing": [],
+                    "eligible": true,
+                    "disqualified": false,
+                    "contributions": [
+                      [
+                        "M",
+                        30
+                      ],
+                      [
+                        "T",
+                        20
+                      ],
+                      [
+                        "D",
+                        15
+                      ],
+                      [
+                        "S",
+                        20
+                      ],
+                      [
+                        "A",
+                        15
+                      ],
+                      [
+                        "C",
+                        0
+                      ],
+                      [
+                        "U",
+                        0
+                      ]
+                    ],
+                    "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+                    "blocking_gates": [],
+                    "policy_version": "confidence-h2-v1"
+                  },
+                  {
+                    "key": "h2",
+                    "raw": 20,
+                    "band": "low",
+                    "caps": [
+                      {
+                        "reason": "mechanism_missing",
+                        "maximum": 49
+                      },
+                      {
+                        "reason": "incomplete_coverage",
+                        "maximum": 69
+                      },
+                      {
+                        "reason": "decisive_contradiction",
+                        "maximum": 0
+                      }
+                    ],
+                    "score": 0,
+                    "missing": [
+                      "mechanism",
+                      "time"
+                    ],
+                    "eligible": false,
+                    "disqualified": true,
+                    "contributions": [
+                      [
+                        "M",
+                        0
+                      ],
+                      [
+                        "T",
+                        0
+                      ],
+                      [
+                        "D",
+                        15
+                      ],
+                      [
+                        "S",
+                        20
+                      ],
+                      [
+                        "A",
+                        15
+                      ],
+                      [
+                        "C",
+                        0
+                      ],
+                      [
+                        "U",
+                        -30
+                      ]
+                    ],
+                    "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+                    "blocking_gates": [
+                      "below_threshold",
+                      "decisive_contradiction",
+                      "incomplete_coverage",
+                      "mechanism_missing",
+                      "time_missing"
+                    ],
+                    "policy_version": "confidence-h2-v1"
+                  }
+                ]
+              },
+              "explanation": "Host-qualified evidence-strength heuristic. Statistical calibration is unestablished."
+            },
+            "root_cause": {
+              "claim_ids": [
+                "ref-0023",
+                "ref-0020",
+                "ref-0028",
+                "ref-0005",
+                "ref-0024"
+              ],
+              "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+              "component_id": "normalize_transform",
+              "mechanism_code": "filtering"
+            },
+            "limitations": [
+              "Proposed model prose remains unverified. Causal explanation is inferred.",
+              "Captured hashes establish integrity of sanitized observations.",
+              "Unsupported mechanisms and ambiguous operands require abstention.",
+              "Incomplete negative controls require abstention.",
+              "Event-level exclusion membership is unverified without matched event samples."
+            ],
+            "alternatives": [
+              {
+                "status": "contradicted",
+                "statement": "Complete matched controls contradict contract_mismatch at contract_validate.",
+                "support_ids": [],
+                "hypothesis_id": "ref-0001",
+                "contradiction_ids": [
+                  "ref-0026",
+                  "ref-0029"
+                ]
+              }
+            ],
+            "causal_chain": [
+              {
+                "status": "inferred",
+                "relation": "observed_effect",
+                "claim_ids": [
+                  "ref-0017"
+                ],
+                "to_component": "tracking_mart",
+                "from_component": "normalize_transform"
+              }
+            ],
+            "observed_facts": [
+              {
+                "claim_id": "ref-0023",
+                "evidence_ids": [
+                  "ref-0018"
+                ]
+              },
+              {
+                "claim_id": "ref-0020",
+                "evidence_ids": [
+                  "ref-0021"
+                ]
+              },
+              {
+                "claim_id": "ref-0028",
+                "evidence_ids": [
+                  "ref-0021"
+                ]
+              },
+              {
+                "claim_id": "ref-0005",
+                "evidence_ids": [
+                  "ref-0018"
+                ]
+              },
+              {
+                "claim_id": "ref-0024",
+                "evidence_ids": [
+                  "ref-0021",
+                  "ref-0018"
+                ]
+              },
+              {
+                "claim_id": "ref-0034",
+                "evidence_ids": [
+                  "ref-0018"
+                ]
+              },
+              {
+                "claim_id": "ref-0006",
+                "evidence_ids": [
+                  "ref-0008"
+                ]
+              },
+              {
+                "claim_id": "ref-0032",
+                "evidence_ids": [
+                  "ref-0008"
+                ]
+              },
+              {
+                "claim_id": "ref-0026",
+                "evidence_ids": [
+                  "ref-0019"
+                ]
+              },
+              {
+                "claim_id": "ref-0029",
+                "evidence_ids": [
+                  "ref-0008"
+                ]
+              },
+              {
+                "claim_id": "ref-0017",
+                "evidence_ids": [
+                  "ref-0027"
+                ]
+              }
+            ],
+            "schema_version": "1",
+            "investigation_id": "ref-0036",
+            "missing_evidence": []
+          },
+          "provider": {
+            "actual_model_id": "openai/gpt-oss-120b",
+            "actual_provider": "groq",
+            "fallback_enabled": false,
+            "fallback_provider": null,
+            "requested_provider": "groq",
+            "provider_transitions": [],
+            "provider_policy_version": "dual-provider-v1"
+          },
+          "conflicts": [],
+          "cutoff_at": "2026-12-24 10:54:39.558349+00:00",
+          "integrity": {
+            "ref-0008": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            },
+            "ref-0018": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            },
+            "ref-0019": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            },
+            "ref-0021": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            },
+            "ref-0027": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            },
+            "ref-0043": {
+              "issues": [],
+              "complete": true,
+              "critical": false,
+              "eligible": true
+            }
+          },
+          "selection": "supported_candidate",
+          "candidates": [
+            {
+              "key": "h1",
+              "status": "supported",
+              "assessment": {
+                "key": "h1",
+                "symptom": true,
+                "temporal": true,
+                "mechanism": true,
+                "dependency": true,
+                "source_groups": [
+                  "changes",
+                  "dependency",
+                  "downstream",
+                  "run_quality"
+                ],
+                "contradictions": [],
+                "affected_output": true,
+                "missing_coverage": [],
+                "alternative_checked": true,
+                "decisive_contradiction": false,
+                "invalid_necessary_edge": false,
+                "negative_control_checked": true,
+                "essential_claims_verified": true,
+                "critical_integrity_failure": false
+              },
+              "proof_keys": [
+                "change:01ba65c7835ecc7f76fc19b23aac6b0b83a5582a5ab47a3742c88e75e06bde71",
+                "count:756dc3f90721143c73e5f519372a89865eaa6c4ce9acf302019d1f80a5fc165c",
+                "run:9d9fcbd91da5755416d780bef5e55471b0832081cb4117b77cf208347a1ca42c",
+                "run:d802378e2ef5a7997f15e46039acf53d7f798ed91734ed761634a08197475823"
+              ],
+              "contradiction_keys": []
+            },
+            {
+              "key": "h2",
+              "status": "contradicted",
+              "assessment": {
+                "key": "h2",
+                "symptom": true,
+                "temporal": false,
+                "mechanism": false,
+                "dependency": true,
+                "source_groups": [
+                  "dependency",
+                  "downstream",
+                  "run_quality"
+                ],
+                "contradictions": [],
+                "affected_output": true,
+                "missing_coverage": [],
+                "alternative_checked": true,
+                "decisive_contradiction": true,
+                "invalid_necessary_edge": false,
+                "negative_control_checked": true,
+                "essential_claims_verified": true,
+                "critical_integrity_failure": false
+              },
+              "proof_keys": [],
+              "contradiction_keys": [
+                "count:756dc3f90721143c73e5f519372a89865eaa6c4ce9acf302019d1f80a5fc165c",
+                "quality:1f54a45a1140403d9eeb1c8e67a7c358ec512498b9beef3d51be97bedb016e27"
+              ]
+            }
+          ],
+          "verified_at": "2026-12-24 10:54:44.112716+00:00",
+          "policy_sha256": "51c38f9a65f6151953d07bc621de84cc9a24cd2c575f9a70efbf4616210d06a1",
+          "retrospective": false,
+          "proposed_draft": {
+            "outcome": "candidate",
+            "summary": "The completeness_ratio drop in tracking_mart (signal) is likely caused by a filtering change in normalize_transform that reduced its output count from 90 to 60, decreasing downstream data available for the metric.",
+            "candidates": [
+              {
+                "claims": [
+                  {
+                    "kind": "symptom",
+                    "object": {
+                      "field": "value",
+                      "value": 0.6666666666666666,
+                      "operands": [
+                        {
+                          "field": "numerator",
+                          "value": 60.0,
+                          "record_id": "ref-0004"
+                        },
+                        {
+                          "field": "denominator",
+                          "value": 90.0,
+                          "record_id": "ref-0004"
+                        }
+                      ],
+                      "record_id": "ref-0004",
+                      "comparison_value": 0.9
+                    },
+                    "subject": "tracking_mart",
+                    "relation": "supports",
+                    "predicate": "metric_lt",
+                    "statement": "Completeness ratio 0.667 is below the threshold 0.9.",
+                    "evidence_ids": [
+                      "ref-0018"
+                    ]
+                  },
+                  {
+                    "kind": "mechanism",
+                    "object": {
+                      "field": "sanitized_diff",
+                      "value": "WHERE r.payload->>'status' <> 'delivered'",
+                      "operands": null,
+                      "record_id": "ref-0035",
+                      "comparison_value": null
+                    },
+                    "subject": "normalize_transform",
+                    "relation": "supports",
+                    "predicate": "artifact_change_observed",
+                    "statement": "Diff shows a filter predicate added.",
+                    "evidence_ids": [
+                      "ref-0021"
+                    ]
+                  },
+                  {
+                    "kind": "change",
+                    "object": {
+                      "field": "effective_at",
+                      "value": "2026-12-21T18:52:00Z",
+                      "operands": null,
+                      "record_id": "ref-0035",
+                      "comparison_value": null
+                    },
+                    "subject": "normalize_transform",
+                    "relation": "supports",
+                    "predicate": "artifact_change_observed",
+                    "statement": "Change became effective at 18:52:00Z, before the metric window.",
+                    "evidence_ids": [
+                      "ref-0021"
+                    ]
+                  },
+                  {
+                    "kind": "impact",
+                    "object": {
+                      "field": "value",
+                      "value": 0.6666666666666666,
+                      "operands": [
+                        {
+                          "field": "numerator",
+                          "value": 60.0,
+                          "record_id": "ref-0004"
+                        },
+                        {
+                          "field": "denominator",
+                          "value": 90.0,
+                          "record_id": "ref-0004"
+                        }
+                      ],
+                      "record_id": "ref-0004",
+                      "comparison_value": 0.9
+                    },
+                    "subject": "tracking_mart",
+                    "relation": "supports",
+                    "predicate": "metric_lt",
+                    "statement": "Metric falls below expected completeness.",
+                    "evidence_ids": [
+                      "ref-0018"
+                    ]
+                  },
+                  {
+                    "kind": "temporal",
+                    "object": {
+                      "field": "effective_at",
+                      "value": "2026-12-21T18:52:00Z",
+                      "operands": [
+                        {
+                          "field": "effective_at",
+                          "value": "2026-12-21T18:52:00Z",
+                          "record_id": "ref-0035"
+                        },
+                        {
+                          "field": "end",
+                          "value": "2026-12-21T18:53:00Z",
+                          "record_id": "ref-0004"
+                        }
+                      ],
+                      "record_id": "ref-0035",
+                      "comparison_value": "2026-12-21T18:53:00Z"
+                    },
+                    "subject": "normalize_transform",
+                    "relation": "supports",
+                    "predicate": "precedes",
+                    "statement": "Change effective before metric end.",
+                    "evidence_ids": [
+                      "ref-0021",
+                      "ref-0018"
+                    ]
+                  }
+                ],
+                "status": "candidate",
+                "statement": "A change artifact (ref15) introduced a filter predicate at 2026-12-21T18:52:00Z, after which normalize_transform output dropped from 90 to 60 (refs7 and 8), matching the drop in tracking_mart completeness_ratio (ref0).",
+                "component_id": "normalize_transform",
+                "candidate_key": "h1",
+                "missing_items": [],
+                "mechanism_code": "filtering"
+              },
+              {
+                "claims": [
+                  {
+                    "kind": "symptom",
+                    "object": {
+                      "field": "value",
+                      "value": 0.6666666666666666,
+                      "operands": [
+                        {
+                          "field": "numerator",
+                          "value": 60.0,
+                          "record_id": "ref-0004"
+                        },
+                        {
+                          "field": "denominator",
+                          "value": 90.0,
+                          "record_id": "ref-0004"
+                        }
+                      ],
+                      "record_id": "ref-0004",
+                      "comparison_value": 0.9
+                    },
+                    "subject": "tracking_mart",
+                    "relation": "supports",
+                    "predicate": "metric_lt",
+                    "statement": "Metric below threshold.",
+                    "evidence_ids": [
+                      "ref-0018"
+                    ]
+                  },
+                  {
+                    "kind": "mechanism",
+                    "object": {
+                      "field": "violations",
+                      "value": 0.0,
+                      "operands": null,
+                      "record_id": "ref-0007",
+                      "comparison_value": null
+                    },
+                    "subject": "contract_validate",
+                    "relation": "contradicts",
+                    "predicate": "rule_violation_observed",
+                    "statement": "No contract violations recorded.",
+                    "evidence_ids": [
+                      "ref-0008"
+                    ]
+                  },
+                  {
+                    "kind": "alternative",
+                    "object": {
+                      "field": "rule_code",
+                      "value": "contract",
+                      "operands": null,
+                      "record_id": "ref-0007",
+                      "comparison_value": null
+                    },
+                    "subject": "contract_validate",
+                    "relation": "context",
+                    "predicate": "rule_violation_observed",
+                    "statement": "Contract rule present but no violations.",
+                    "evidence_ids": [
+                      "ref-0008"
+                    ]
+                  }
+                ],
+                "status": "insufficient",
+                "statement": "Contract validation shows zero violations, but a mismatch could still exist without recorded violations.",
+                "component_id": "contract_validate",
+                "candidate_key": "h2",
+                "missing_items": [
+                  "Evidence of rejected records due to contract rules."
+                ],
+                "mechanism_code": "contract_mismatch"
+              }
+            ],
+            "limitations": [
+              "No direct observation linking the filter diff (ref15) to the output count reduction.",
+              "Potential upstream issues (raw_ingest) are not ruled out due to lack of violation data.",
+              "Temporal granularity limited to bucket boundaries; exact ordering within the window is assumed."
+            ],
+            "causal_edges": [
+              {
+                "status": "inferred",
+                "relation": "depends_on",
+                "evidence_ids": [
+                  "ref-0027"
+                ],
+                "to_component": "tracking_mart",
+                "from_component": "normalize_transform"
+              },
+              {
+                "status": "inferred",
+                "relation": "depends_on",
+                "evidence_ids": [
+                  "ref-0027"
+                ],
+                "to_component": "normalize_transform",
+                "from_component": "contract_validate"
+              },
+              {
+                "status": "inferred",
+                "relation": "depends_on",
+                "evidence_ids": [
+                  "ref-0027"
+                ],
+                "to_component": "contract_validate",
+                "from_component": "raw_ingest"
+              }
+            ],
+            "schema_version": "draft-2",
+            "missing_evidence": [
+              "Explicit log of filter predicate execution results.",
+              "Verification that the change artifact (ref15) was deployed before the metric calculation."
+            ]
+          },
+          "schema_version": "verification-1",
+          "snapshot_sha256": "3afeee911484b6da476dc5eeb796ab65c5de4b4aa2a39ebe2e7e31f108f8a79f",
+          "investigation_id": "ref-0036",
+          "original_verification_policy": {
+            "sha256": "51c38f9a65f6151953d07bc621de84cc9a24cd2c575f9a70efbf4616210d06a1",
+            "configuration": {
+              "scoring": {
+                "margin": 15,
+                "version": "confidence-h2-v1",
+                "high_band": 80,
+                "threshold": 70,
+                "medium_band": 60,
+                "mechanism_cap": 49,
+                "incomplete_cap": 69,
+                "missing_penalty": 15,
+                "temporal_weight": 20,
+                "mechanism_weight": 30,
+                "dependency_weight": 15,
+                "alternative_weight": 15,
+                "corroboration_weight": 20,
+                "contradiction_penalty": 25
+              },
+              "version": "evidence-verifier-v1",
+              "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+              "integrity": "canonical-v1",
+              "mechanisms": {
+                "other": "unsupported mechanism",
+                "mapping": "unsupported without an independently bound expected mapping",
+                "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched eligible/output loss",
+                "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+                "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+                "demand_change": "unsupported without an independently bound demand observation",
+                "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+                "dependency_failure": "failed upstream run with observed downstream impact"
+              },
+              "predicates": "typed-v2",
+              "maximum_hops": 3,
+              "maximum_calls": 12,
+              "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+              "confidence_kind": "uncalibrated_heuristic",
+              "partial_absence": "unverified",
+              "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+              "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+              "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+              "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+              "historical_ambiguity": "unverified",
+              "implementation_sha256": {
+                "causal": "ca44e298b7a9b997d3bec192ebed47de4998e37d713fa5d43894011efaf5c558",
+                "ledger": "782f853e175858c4315f11832b2307559e8fee149aafdda4bad4e5ce094d0e01",
+                "report": "91776a2913eebdcbfbb3b7691dadfe101959d4fde6739f69cf740294ae6ffbf2",
+                "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+                "validator": "41d8dee5897f0fe243f73f20ecc14431bc93a9f6dbca09aeab522f3568dd502c",
+                "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+              },
+              "maximum_capture_bytes": 8192,
+              "input_contracts_sha256": {
+                "tools": "55c64c3ab071e8a18d427f1b89ee10ccbd94cce24e4f7a102e23f753613ae3db",
+                "contracts": "0277ac8103ae5a58fdfd73cc826e5057757e5d7bbb1e0a5be49d09163df97984",
+                "tool_contracts": "0d6546867f9bee1d2a8df300b7019a508482475f2d69dd8990c86a85c5c2372d"
+              },
+              "maximum_snapshot_bytes": 2000000
+            }
+          }
+        },
+        "created_at": "2026-12-24 10:54:44.122445+00:00"
+      }
+    ],
+    "trace": [
+      {
+        "event_id": 1469,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:39.602662+00:00",
+        "event_type": "queued",
+        "safe_payload": {
+          "model_id": "openai/gpt-oss-120b",
+          "incident_id": "ref-0009",
+          "execution_class": "owner_development",
+          "fallback_enabled": false,
+          "fallback_provider": null,
+          "requested_provider": "groq",
+          "provider_policy_version": "dual-provider-v1"
+        },
+        "seq": 1
+      },
+      {
+        "event_id": 1470,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:39.639974+00:00",
+        "event_type": "started",
+        "safe_payload": {
+          "provider_mode": "live",
+          "prompt_version": "investigation-v21"
+        },
+        "seq": 2
+      },
+      {
+        "event_id": 1471,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:39.699162+00:00",
+        "event_type": "framework_selected",
+        "safe_payload": {
+          "digest": "6d41f07afb2ab968038e8a7106f7af792ba20bf4eb74f9499e2e50a374dcf0ff",
+          "version": "hybrid-v4",
+          "playbook": "data_quality"
+        },
+        "seq": 3
+      },
+      {
+        "event_id": 1472,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:39.708581+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "get_metrics",
+          "origin": "host",
+          "arguments": {
+            "limit": 4,
+            "end_at": "2026-12-21T18:53:00+00:00",
+            "start_at": "2026-12-21T18:51:30+00:00",
+            "component_id": "tracking_mart",
+            "metric_names": [
+              "completeness_ratio"
+            ]
+          },
+          "provider_call_id": null
+        },
+        "seq": 4
+      },
+      {
+        "event_id": 1473,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:39.936056+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0033",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0018"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 5
+      },
+      {
+        "event_id": 1474,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:39.945881+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "get_dependencies",
+          "origin": "host",
+          "arguments": {
+            "limit": 4,
+            "end_at": "2026-12-21T18:53:00+00:00",
+            "start_at": "2026-12-21T18:51:30+00:00",
+            "direction": "both",
+            "max_depth": 3,
+            "component_id": "tracking_mart"
+          },
+          "provider_call_id": null
+        },
+        "seq": 6
+      },
+      {
+        "event_id": 1475,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:39.967825+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0003",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0027"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 7
+      },
+      {
+        "event_id": 1476,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:39.976313+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "get_pipeline_runs",
+          "origin": "host",
+          "arguments": {
+            "limit": 4,
+            "end_at": "2026-12-21T18:53:00+00:00",
+            "start_at": "2026-12-21T18:51:30+00:00",
+            "component_id": "normalize_transform"
+          },
+          "provider_call_id": null
+        },
+        "seq": 8
+      },
+      {
+        "event_id": 1477,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:39.996789+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0040",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0043"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 9
+      },
+      {
+        "event_id": 1478,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:40.005161+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "compare_counts",
+          "origin": "host",
+          "arguments": {
+            "limit": 4,
+            "end_at": "2026-12-21T18:53:00+00:00",
+            "stage_a": "eligible",
+            "stage_b": "normalized",
+            "start_at": "2026-12-21T18:51:30+00:00",
+            "component_id": "normalize_transform"
+          },
+          "provider_call_id": null
+        },
+        "seq": 10
+      },
+      {
+        "event_id": 1479,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:40.165712+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0011",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0019"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 11
+      },
+      {
+        "event_id": 1480,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:40.173929+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "get_quality",
+          "origin": "host",
+          "arguments": {
+            "limit": 6,
+            "end_at": "2026-12-21T18:53:00+00:00",
+            "start_at": "2026-12-21T18:52:30+00:00",
+            "rule_codes": [
+              "contract",
+              "duplicate",
+              "sequence"
+            ],
+            "component_id": "normalize_transform"
+          },
+          "provider_call_id": null
+        },
+        "seq": 12
+      },
+      {
+        "event_id": 1481,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:40.866940+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0013",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0008"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 13
+      },
+      {
+        "event_id": 1482,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:40.875716+00:00",
+        "event_type": "tool_requested",
+        "safe_payload": {
+          "name": "get_changes",
+          "origin": "host",
+          "arguments": {
+            "limit": 4,
+            "end_at": "2026-12-21T18:53:00+00:00",
+            "start_at": "2026-12-21T18:46:30+00:00",
+            "component_id": "normalize_transform"
+          },
+          "provider_call_id": null
+        },
+        "seq": 14
+      },
+      {
+        "event_id": 1483,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:40.897898+00:00",
+        "event_type": "tool_result",
+        "safe_payload": {
+          "status": "ok",
+          "call_id": "ref-0016",
+          "error_code": null,
+          "evidence_ids": [
+            "ref-0021"
+          ],
+          "provider_call_id": null
+        },
+        "seq": 15
+      },
+      {
+        "event_id": 1484,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:40.902304+00:00",
+        "event_type": "framework_readiness",
+        "safe_payload": {
+          "ready": true,
+          "missing": [],
+          "playbook": "data_quality",
+          "limitations": [],
+          "host_queries": 6
+        },
+        "seq": 16
+      },
+      {
+        "event_id": 1485,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:40.936977+00:00",
+        "event_type": "framework_readiness",
+        "safe_payload": {
+          "ready": true,
+          "missing": [],
+          "playbook": "data_quality",
+          "limitations": []
+        },
+        "seq": 17
+      },
+      {
+        "event_id": 1486,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:40.941393+00:00",
+        "event_type": "stage_selected",
+        "safe_payload": {
+          "stage": "synthesis",
+          "reason": "host_coverage_ready",
+          "remaining_requests": 3,
+          "final_repair_reserve": 2
+        },
+        "seq": 18
+      },
+      {
+        "event_id": 1487,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:40.946848+00:00",
+        "event_type": "context_prepared",
+        "safe_payload": {
+          "stage": "synthesis",
+          "method": "groq_unescaped_bytes_margin_v1",
+          "model_id": "openai/gpt-oss-120b",
+          "provider_id": "groq",
+          "evidence_ids": [
+            "ref-0008",
+            "ref-0018",
+            "ref-0019",
+            "ref-0021",
+            "ref-0027",
+            "ref-0043"
+          ],
+          "estimated_tokens": 5365,
+          "history_selection": "fresh_synthesis",
+          "evidence_selection": "all_captures_lossless_tables",
+          "omitted_evidence_ids": []
+        },
+        "seq": 19
+      },
+      {
+        "event_id": 1488,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:41.161345+00:00",
+        "event_type": "provider_requested",
+        "safe_payload": {
+          "model_id": "openai/gpt-oss-120b",
+          "request_id": "ref-0037",
+          "usage_kind": "estimated",
+          "provider_id": "groq",
+          "input_estimate": 5365,
+          "input_reserved": 5365,
+          "execution_class": "owner_development",
+          "output_reserved": 2635,
+          "complete_request_counted": false
+        },
+        "seq": 20
+      },
+      {
+        "event_id": 1489,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:43.296176+00:00",
+        "event_type": "provider_result",
+        "safe_payload": {
+          "usage": {
+            "input_tokens": 3834,
+            "total_tokens": 4853,
+            "cached_tokens": null,
+            "output_tokens": 1019,
+            "thinking_tokens": 208,
+            "reasoning_tokens": 208
+          },
+          "status": "ok",
+          "model_id": "openai/gpt-oss-120b",
+          "error_code": null,
+          "request_id": "ref-0037",
+          "usage_kind": "measured",
+          "cost_source": "free_tier",
+          "provider_id": "groq",
+          "estimated_cost_usd": 0.0
+        },
+        "seq": 21
+      },
+      {
+        "event_id": 1490,
+        "investigation_id": "ref-0036",
+        "occurred_at": "2026-12-24 10:54:44.127997+00:00",
+        "event_type": "terminal",
+        "safe_payload": {
+          "state": "diagnosed",
+          "technical_status": "evidence_verified",
+          "verification_state": "evaluated"
+        },
+        "seq": 22
+      }
+    ],
+    "tools": [
+      {
+        "call_id": "ref-0033",
+        "investigation_id": "ref-0036",
+        "seq": 1,
+        "tool_name": "get_metrics",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-21T18:53:00Z",
+          "start_at": "2026-12-21T18:51:30Z",
+          "bucket_size": 30,
+          "component_id": "tracking_mart",
+          "metric_names": [
+            "completeness_ratio"
+          ]
+        },
+        "started_at": "2026-12-24 10:54:39.712721+00:00",
+        "finished_at": "2026-12-24 10:54:39.918054+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 3,
+        "duration_ms": 205,
+        "query_template_id": "get_metrics/v3",
+        "response_sha256": "53ac5976e10b5394e4f192c2d586715d9cdaffdbc124b0cec71942575b9b5a39"
+      },
+      {
+        "call_id": "ref-0003",
+        "investigation_id": "ref-0036",
+        "seq": 2,
+        "tool_name": "get_dependencies",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-21T18:53:00Z",
+          "start_at": "2026-12-21T18:51:30Z",
+          "direction": "both",
+          "max_depth": 3,
+          "component_id": "tracking_mart"
+        },
+        "started_at": "2026-12-24 10:54:39.947665+00:00",
+        "finished_at": "2026-12-24 10:54:39.959292+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 1,
+        "duration_ms": 11,
+        "query_template_id": "get_dependencies/v2",
+        "response_sha256": "470989efdd9e4c22af35f1b1b2e967e7c53154f73c9144d8f6c2e5e77d0ad444"
+      },
+      {
+        "call_id": "ref-0040",
+        "investigation_id": "ref-0036",
+        "seq": 3,
+        "tool_name": "get_pipeline_runs",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-21T18:53:00Z",
+          "status": null,
+          "start_at": "2026-12-21T18:51:30Z",
+          "component_id": "normalize_transform"
+        },
+        "started_at": "2026-12-24 10:54:39.976847+00:00",
+        "finished_at": "2026-12-24 10:54:39.989479+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 3,
+        "duration_ms": 12,
+        "query_template_id": "get_pipeline_runs/v2",
+        "response_sha256": "c34d82c8830f1086cde3f0a3e6be00a3bd2fb1abf5ae40738a64ed51f5ac1b1f"
+      },
+      {
+        "call_id": "ref-0011",
+        "investigation_id": "ref-0036",
+        "seq": 4,
+        "tool_name": "compare_counts",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-21T18:53:00Z",
+          "stage_a": "eligible",
+          "stage_b": "normalized",
+          "start_at": "2026-12-21T18:51:30Z",
+          "component_id": "normalize_transform"
+        },
+        "started_at": "2026-12-24 10:54:40.005637+00:00",
+        "finished_at": "2026-12-24 10:54:40.155470+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 3,
+        "duration_ms": 149,
+        "query_template_id": "compare_counts/v2",
+        "response_sha256": "dd7581a34504f9a83b4d269f9a2caa6c54035e1e90c7cca65a98f1f2ec71046f"
+      },
+      {
+        "call_id": "ref-0013",
+        "investigation_id": "ref-0036",
+        "seq": 5,
+        "tool_name": "get_quality",
+        "arguments": {
+          "limit": 6,
+          "end_at": "2026-12-21T18:53:00Z",
+          "group_by": "rule",
+          "start_at": "2026-12-21T18:52:30Z",
+          "rule_codes": [
+            "contract",
+            "duplicate",
+            "sequence"
+          ],
+          "component_id": "normalize_transform"
+        },
+        "started_at": "2026-12-24 10:54:40.174380+00:00",
+        "finished_at": "2026-12-24 10:54:40.755041+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 3,
+        "duration_ms": 580,
+        "query_template_id": "get_quality/v3",
+        "response_sha256": "4d2e76812707a8689afd6ae2b41d218291c38761dee8257098ddbcc6df041442"
+      },
+      {
+        "call_id": "ref-0016",
+        "investigation_id": "ref-0036",
+        "seq": 6,
+        "tool_name": "get_changes",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-21T18:53:00Z",
+          "start_at": "2026-12-21T18:46:30Z",
+          "component_id": "normalize_transform",
+          "artifact_kind": null
+        },
+        "started_at": "2026-12-24 10:54:40.876970+00:00",
+        "finished_at": "2026-12-24 10:54:40.890888+00:00",
+        "status": "ok",
+        "error_code": null,
+        "row_count": 1,
+        "duration_ms": 13,
+        "query_template_id": "get_changes/v2",
+        "response_sha256": "3ef13461ca595f337cc04f2746630422cf519c5784905636345086b47a212bfe"
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ref-0018",
+        "investigation_id": "ref-0036",
+        "call_id": "ref-0033",
+        "fact_kind": "get_metrics",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0025",
+        "component_id": "tracking_mart",
+        "window_start": "2026-12-21 18:51:30+00:00",
+        "window_end": "2026-12-21 18:53:00+00:00",
+        "retrieved_at": "2026-12-24 10:54:39.924185+00:00",
+        "as_of": "2026-12-24 10:54:39.558349+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.pipeline_runs",
+              "observe.source_events",
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.source_requests",
+              "observe.window_stats"
+            ],
+            "end_at": "2026-12-21T18:53:00Z",
+            "run_id": "ref-0025",
+            "start_at": "2026-12-21T18:51:30Z",
+            "cutoff_at": "2026-12-24T10:54:39.558349Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-21T18:53:00Z",
+              "start_at": "2026-12-21T18:51:30Z",
+              "bucket_size": 30,
+              "component_id": "tracking_mart",
+              "metric_names": [
+                "completeness_ratio"
+              ]
+            },
+            "record_ids": [
+              "ref-0007",
+              "ref-0046",
+              "ref-0042"
+            ],
+            "component_id": "tracking_mart",
+            "query_template_id": "get_metrics/v3"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T10:54:39.558349Z",
+          "error": null,
+          "facts": [
+            {
+              "end": "2026-12-21T18:53:00Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-21T18:52:30Z",
+              "value": 0.6666666666666666,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "ref-0004",
+              "numerator": 60.0,
+              "denominator": 90.0,
+              "pipeline_run_id": "ref-0007"
+            },
+            {
+              "end": "2026-12-21T18:52:30Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-21T18:52:00Z",
+              "value": 0.6666666666666666,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "ref-0010",
+              "numerator": 60.0,
+              "denominator": 90.0,
+              "pipeline_run_id": "ref-0046"
+            },
+            {
+              "end": "2026-12-21T18:52:00Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-21T18:51:30Z",
+              "value": 1.0,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "ref-0039",
+              "numerator": 90.0,
+              "denominator": 90.0,
+              "pipeline_run_id": "ref-0042"
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0033",
+          "coverage": {
+            "recovery": "narrow_time_and_metric_names",
+            "strategy": "affected_preceding_spread_v1",
+            "matched_facts": 3,
+            "omitted_facts": 0,
+            "affected_complete": true,
+            "preceding_complete": true
+          },
+          "row_count": 3,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.pipeline_runs",
+                "observe.source_events",
+                "observe.validation_results",
+                "observe.normalized_events",
+                "observe.source_requests",
+                "observe.window_stats"
+              ],
+              "end_at": "2026-12-21T18:53:00Z",
+              "run_id": "ref-0025",
+              "start_at": "2026-12-21T18:51:30Z",
+              "cutoff_at": "2026-12-24T10:54:39.558349Z",
+              "predicates": {
+                "limit": 4,
+                "end_at": "2026-12-21T18:53:00Z",
+                "start_at": "2026-12-21T18:51:30Z",
+                "bucket_size": 30,
+                "component_id": "tracking_mart",
+                "metric_names": [
+                  "completeness_ratio"
+                ]
+              },
+              "record_ids": [
+                "ref-0007",
+                "ref-0046",
+                "ref-0042"
+              ],
+              "component_id": "tracking_mart",
+              "query_template_id": "get_metrics/v3"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0018"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "53ac5976e10b5394e4f192c2d586715d9cdaffdbc124b0cec71942575b9b5a39",
+        "source_group": "downstream",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      },
+      {
+        "evidence_id": "ref-0027",
+        "investigation_id": "ref-0036",
+        "call_id": "ref-0003",
+        "fact_kind": "get_dependencies",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0025",
+        "component_id": "tracking_mart",
+        "window_start": "2026-12-21 18:51:30+00:00",
+        "window_end": "2026-12-21 18:53:00+00:00",
+        "retrieved_at": "2026-12-24 10:54:39.959593+00:00",
+        "as_of": "2026-12-24 10:54:39.558349+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.edges"
+            ],
+            "end_at": "2026-12-21T18:53:00Z",
+            "run_id": "ref-0025",
+            "start_at": "2026-12-21T18:51:30Z",
+            "cutoff_at": "2026-12-24T10:54:39.558349Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-21T18:53:00Z",
+              "start_at": "2026-12-21T18:51:30Z",
+              "direction": "both",
+              "max_depth": 3,
+              "component_id": "tracking_mart"
+            },
+            "record_ids": [
+              "ref-0030",
+              "ref-0002",
+              "ref-0014"
+            ],
+            "component_id": "tracking_mart",
+            "query_template_id": "get_dependencies/v2"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T10:54:39.558349Z",
+          "error": null,
+          "facts": [
+            {
+              "kind": "dependency",
+              "edges": [
+                {
+                  "edge_id": "ref-0030",
+                  "relation": "feeds",
+                  "valid_to": null,
+                  "valid_from": "2020-01-01T00:00:00Z",
+                  "upstream_id": "normalize_transform",
+                  "downstream_id": "tracking_mart"
+                },
+                {
+                  "edge_id": "ref-0002",
+                  "relation": "feeds",
+                  "valid_to": null,
+                  "valid_from": "2020-01-01T00:00:00Z",
+                  "upstream_id": "contract_validate",
+                  "downstream_id": "normalize_transform"
+                },
+                {
+                  "edge_id": "ref-0014",
+                  "relation": "feeds",
+                  "valid_to": null,
+                  "valid_from": "2020-01-01T00:00:00Z",
+                  "upstream_id": "raw_ingest",
+                  "downstream_id": "contract_validate"
+                }
+              ],
+              "nodes": [
+                "contract_validate",
+                "normalize_transform",
+                "raw_ingest",
+                "tracking_mart"
+              ],
+              "path_candidates": [
+                [
+                  "tracking_mart"
+                ],
+                [
+                  "tracking_mart",
+                  "normalize_transform"
+                ],
+                [
+                  "tracking_mart",
+                  "normalize_transform",
+                  "contract_validate"
+                ],
+                [
+                  "tracking_mart",
+                  "normalize_transform",
+                  "contract_validate",
+                  "raw_ingest"
+                ]
+              ]
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0003",
+          "coverage": null,
+          "row_count": 1,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.edges"
+              ],
+              "end_at": "2026-12-21T18:53:00Z",
+              "run_id": "ref-0025",
+              "start_at": "2026-12-21T18:51:30Z",
+              "cutoff_at": "2026-12-24T10:54:39.558349Z",
+              "predicates": {
+                "limit": 4,
+                "end_at": "2026-12-21T18:53:00Z",
+                "start_at": "2026-12-21T18:51:30Z",
+                "direction": "both",
+                "max_depth": 3,
+                "component_id": "tracking_mart"
+              },
+              "record_ids": [
+                "ref-0030",
+                "ref-0002",
+                "ref-0014"
+              ],
+              "component_id": "tracking_mart",
+              "query_template_id": "get_dependencies/v2"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0027"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "470989efdd9e4c22af35f1b1b2e967e7c53154f73c9144d8f6c2e5e77d0ad444",
+        "source_group": "dependency",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      },
+      {
+        "evidence_id": "ref-0043",
+        "investigation_id": "ref-0036",
+        "call_id": "ref-0040",
+        "fact_kind": "get_pipeline_runs",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0025",
+        "component_id": "normalize_transform",
+        "window_start": "2026-12-21 18:51:30+00:00",
+        "window_end": "2026-12-21 18:53:00+00:00",
+        "retrieved_at": "2026-12-24 10:54:39.989757+00:00",
+        "as_of": "2026-12-24 10:54:39.558349+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-21T18:53:00Z",
+            "run_id": "ref-0025",
+            "start_at": "2026-12-21T18:51:30Z",
+            "cutoff_at": "2026-12-24T10:54:39.558349Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-21T18:53:00Z",
+              "status": null,
+              "start_at": "2026-12-21T18:51:30Z",
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "ref-0042",
+              "ref-0046",
+              "ref-0007"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_pipeline_runs/v2"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T10:54:39.558349Z",
+          "error": null,
+          "facts": [
+            {
+              "kind": "run",
+              "status": "succeeded",
+              "bucket_end": "2026-12-21T18:52:00Z",
+              "artifact_id": "ref-0012",
+              "duration_ms": 1399,
+              "input_count": 90,
+              "bucket_start": "2026-12-21T18:51:30Z",
+              "component_id": "normalize_transform",
+              "output_count": 90,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0042"
+            },
+            {
+              "kind": "run",
+              "status": "partial",
+              "bucket_end": "2026-12-21T18:52:30Z",
+              "artifact_id": "ref-0045",
+              "duration_ms": 1636,
+              "input_count": 90,
+              "bucket_start": "2026-12-21T18:52:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 60,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0046"
+            },
+            {
+              "kind": "run",
+              "status": "partial",
+              "bucket_end": "2026-12-21T18:53:00Z",
+              "artifact_id": "ref-0045",
+              "duration_ms": 1292,
+              "input_count": 90,
+              "bucket_start": "2026-12-21T18:52:30Z",
+              "component_id": "normalize_transform",
+              "output_count": 60,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0007"
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0040",
+          "coverage": null,
+          "row_count": 3,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.pipeline_runs"
+              ],
+              "end_at": "2026-12-21T18:53:00Z",
+              "run_id": "ref-0025",
+              "start_at": "2026-12-21T18:51:30Z",
+              "cutoff_at": "2026-12-24T10:54:39.558349Z",
+              "predicates": {
+                "limit": 4,
+                "end_at": "2026-12-21T18:53:00Z",
+                "status": null,
+                "start_at": "2026-12-21T18:51:30Z",
+                "component_id": "normalize_transform"
+              },
+              "record_ids": [
+                "ref-0042",
+                "ref-0046",
+                "ref-0007"
+              ],
+              "component_id": "normalize_transform",
+              "query_template_id": "get_pipeline_runs/v2"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0043"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "c34d82c8830f1086cde3f0a3e6be00a3bd2fb1abf5ae40738a64ed51f5ac1b1f",
+        "source_group": "run_quality",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      },
+      {
+        "evidence_id": "ref-0019",
+        "investigation_id": "ref-0036",
+        "call_id": "ref-0011",
+        "fact_kind": "compare_counts",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0025",
+        "component_id": "normalize_transform",
+        "window_start": "2026-12-21 18:51:30+00:00",
+        "window_end": "2026-12-21 18:53:00+00:00",
+        "retrieved_at": "2026-12-24 10:54:40.155858+00:00",
+        "as_of": "2026-12-24 10:54:39.558349+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.source_events",
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.window_stats",
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-21T18:53:00Z",
+            "run_id": "ref-0025",
+            "start_at": "2026-12-21T18:51:30Z",
+            "cutoff_at": "2026-12-24T10:54:39.558349Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-21T18:53:00Z",
+              "stage_a": "eligible",
+              "stage_b": "normalized",
+              "start_at": "2026-12-21T18:51:30Z",
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "ref-0042",
+              "ref-0046",
+              "ref-0007"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "compare_counts/v2"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T10:54:39.558349Z",
+          "error": null,
+          "facts": [
+            {
+              "kind": "count",
+              "delta": 0,
+              "backlog_count": 0,
+              "accepted_count": 90,
+              "distinct_count": 90,
+              "rejected_count": 0,
+              "upstream_count": 90,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0042",
+              "downstream_count": 90,
+              "reported_window_output": 90,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 0
+            },
+            {
+              "kind": "count",
+              "delta": -30,
+              "backlog_count": 0,
+              "accepted_count": 90,
+              "distinct_count": 60,
+              "rejected_count": 0,
+              "upstream_count": 90,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0046",
+              "downstream_count": 60,
+              "reported_window_output": 60,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 30
+            },
+            {
+              "kind": "count",
+              "delta": -30,
+              "backlog_count": 0,
+              "accepted_count": 90,
+              "distinct_count": 60,
+              "rejected_count": 0,
+              "upstream_count": 90,
+              "duplicate_count": 0,
+              "pipeline_run_id": "ref-0007",
+              "downstream_count": 60,
+              "reported_window_output": 60,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 30
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0011",
+          "coverage": null,
+          "row_count": 3,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.source_events",
+                "observe.validation_results",
+                "observe.normalized_events",
+                "observe.window_stats",
+                "observe.pipeline_runs"
+              ],
+              "end_at": "2026-12-21T18:53:00Z",
+              "run_id": "ref-0025",
+              "start_at": "2026-12-21T18:51:30Z",
+              "cutoff_at": "2026-12-24T10:54:39.558349Z",
+              "predicates": {
+                "limit": 4,
+                "end_at": "2026-12-21T18:53:00Z",
+                "stage_a": "eligible",
+                "stage_b": "normalized",
+                "start_at": "2026-12-21T18:51:30Z",
+                "component_id": "normalize_transform"
+              },
+              "record_ids": [
+                "ref-0042",
+                "ref-0046",
+                "ref-0007"
+              ],
+              "component_id": "normalize_transform",
+              "query_template_id": "compare_counts/v2"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0019"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "dd7581a34504f9a83b4d269f9a2caa6c54035e1e90c7cca65a98f1f2ec71046f",
+        "source_group": "count_reconciliation",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      },
+      {
+        "evidence_id": "ref-0008",
+        "investigation_id": "ref-0036",
+        "call_id": "ref-0013",
+        "fact_kind": "get_quality",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0025",
+        "component_id": "normalize_transform",
+        "window_start": "2026-12-21 18:52:30+00:00",
+        "window_end": "2026-12-21 18:53:00+00:00",
+        "retrieved_at": "2026-12-24 10:54:40.755521+00:00",
+        "as_of": "2026-12-24 10:54:39.558349+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.source_events",
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-21T18:53:00Z",
+            "run_id": "ref-0025",
+            "start_at": "2026-12-21T18:52:30Z",
+            "cutoff_at": "2026-12-24T10:54:39.558349Z",
+            "predicates": {
+              "limit": 6,
+              "end_at": "2026-12-21T18:53:00Z",
+              "group_by": "rule",
+              "start_at": "2026-12-21T18:52:30Z",
+              "rule_codes": [
+                "contract",
+                "duplicate",
+                "sequence"
+              ],
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "ref-0007"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_quality/v3"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T10:54:39.558349Z",
+          "error": null,
+          "facts": [
+            {
+              "kind": "quality",
+              "group": "contract",
+              "ratio": 0.0,
+              "total": 90,
+              "rule_code": "contract",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "contract_validate",
+              "detail_codes": [],
+              "pipeline_run_id": "ref-0007"
+            },
+            {
+              "kind": "quality",
+              "group": "duplicate",
+              "ratio": 0.0,
+              "total": 90,
+              "rule_code": "duplicate",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "raw_ingest",
+              "detail_codes": [],
+              "pipeline_run_id": "ref-0007"
+            },
+            {
+              "kind": "quality",
+              "group": "sequence",
+              "ratio": 0.0,
+              "total": 30,
+              "rule_code": "sequence",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "tracking_mart",
+              "detail_codes": [],
+              "pipeline_run_id": "ref-0007"
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0013",
+          "coverage": null,
+          "row_count": 3,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.validation_results",
+                "observe.normalized_events",
+                "observe.source_events",
+                "observe.pipeline_runs"
+              ],
+              "end_at": "2026-12-21T18:53:00Z",
+              "run_id": "ref-0025",
+              "start_at": "2026-12-21T18:52:30Z",
+              "cutoff_at": "2026-12-24T10:54:39.558349Z",
+              "predicates": {
+                "limit": 6,
+                "end_at": "2026-12-21T18:53:00Z",
+                "group_by": "rule",
+                "start_at": "2026-12-21T18:52:30Z",
+                "rule_codes": [
+                  "contract",
+                  "duplicate",
+                  "sequence"
+                ],
+                "component_id": "normalize_transform"
+              },
+              "record_ids": [
+                "ref-0007"
+              ],
+              "component_id": "normalize_transform",
+              "query_template_id": "get_quality/v3"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0008"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "4d2e76812707a8689afd6ae2b41d218291c38761dee8257098ddbcc6df041442",
+        "source_group": "run_quality",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      },
+      {
+        "evidence_id": "ref-0021",
+        "investigation_id": "ref-0036",
+        "call_id": "ref-0016",
+        "fact_kind": "get_changes",
+        "source_system": "LogiFlow",
+        "source_run_id": "ref-0025",
+        "component_id": "normalize_transform",
+        "window_start": "2026-12-21 18:46:30+00:00",
+        "window_end": "2026-12-21 18:53:00+00:00",
+        "retrieved_at": "2026-12-24 10:54:40.891197+00:00",
+        "as_of": "2026-12-24 10:54:39.558349+00:00",
+        "record_refs": [
+          {
+            "views": [
+              "observe.changes",
+              "observe.artifacts"
+            ],
+            "end_at": "2026-12-21T18:53:00Z",
+            "run_id": "ref-0025",
+            "start_at": "2026-12-21T18:46:30Z",
+            "cutoff_at": "2026-12-24T10:54:39.558349Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-21T18:53:00Z",
+              "start_at": "2026-12-21T18:46:30Z",
+              "component_id": "normalize_transform",
+              "artifact_kind": null
+            },
+            "record_ids": [
+              "ref-0035"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_changes/v2"
+          }
+        ],
+        "facts": {
+          "as_of": "2026-12-24T10:54:39.558349Z",
+          "error": null,
+          "facts": [
+            {
+              "kind": "change",
+              "sha256": "7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f",
+              "version": "v2",
+              "change_id": "ref-0035",
+              "truncated": false,
+              "artifact_id": "ref-0045",
+              "component_id": "normalize_transform",
+              "effective_at": "2026-12-21T18:52:00Z",
+              "sanitized_diff": "WHERE r.payload->>'status' <> 'delivered'",
+              "previous_sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+              "previous_manifest": "WHERE TRUE",
+              "previous_artifact_id": "ref-0012"
+            }
+          ],
+          "status": "ok",
+          "call_id": "ref-0016",
+          "coverage": null,
+          "row_count": 1,
+          "truncated": false,
+          "source_refs": [
+            {
+              "views": [
+                "observe.changes",
+                "observe.artifacts"
+              ],
+              "end_at": "2026-12-21T18:53:00Z",
+              "run_id": "ref-0025",
+              "start_at": "2026-12-21T18:46:30Z",
+              "cutoff_at": "2026-12-24T10:54:39.558349Z",
+              "predicates": {
+                "limit": 4,
+                "end_at": "2026-12-21T18:53:00Z",
+                "start_at": "2026-12-21T18:46:30Z",
+                "component_id": "normalize_transform",
+                "artifact_kind": null
+              },
+              "record_ids": [
+                "ref-0035"
+              ],
+              "component_id": "normalize_transform",
+              "query_template_id": "get_changes/v2"
+            }
+          ],
+          "evidence_ids": [
+            "ref-0021"
+          ],
+          "schema_version": "1",
+          "security_flags": []
+        },
+        "result_hash": "3ef13461ca595f337cc04f2746630422cf519c5784905636345086b47a212bfe",
+        "source_group": "changes",
+        "validity": "valid",
+        "completeness": "complete",
+        "sanitized_excerpt": null,
+        "truncated": false
+      }
+    ],
+    "provider": [
+      {
+        "request_id": "ref-0037",
+        "investigation_id": "ref-0036",
+        "requested_at": "2026-12-24 10:54:41.159200+00:00",
+        "model_id": "openai/gpt-oss-120b",
+        "operation": "generate",
+        "input_reserved": 5365,
+        "output_reserved": 2635,
+        "purpose": "investigation",
+        "provider_mode": "live",
+        "execution_class": "owner_development",
+        "provider_id": "groq",
+        "usage_kind": "measured",
+        "status": "ok",
+        "error_code": null,
+        "input_tokens": 3834,
+        "output_tokens": 1019,
+        "thinking_tokens": 208,
+        "cached_tokens": null,
+        "total_tokens": 4853,
+        "cost_in_usd_ticks": null,
+        "estimated_cost_usd": "0.000000",
+        "cost_source": "free_tier",
+        "safe_response": {
+          "stage": "synthesis",
+          "finish_reason": "STOP",
+          "text_received": true,
+          "function_calls": [],
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "31.245s",
+            "x-ratelimit-limit-requests": "100",
+            "x-ratelimit-reset-requests": "7h40m48s",
+            "x-ratelimit-remaining-tokens": "3834",
+            "x-ratelimit-remaining-requests": "68"
+          }
+        }
+      }
+    ],
+    "provider_accounting": {
+      "requested_provider": "groq",
+      "actual_provider": "groq",
+      "actual_model_id": "openai/gpt-oss-120b",
+      "fallback_enabled": false,
+      "fallback_provider": null,
+      "provider_transitions": [],
+      "provider_policy_version": "dual-provider-v1",
+      "usage_by_provider": {
+        "groq": {
+          "provider_id": "groq",
+          "models": [
+            "openai/gpt-oss-120b"
+          ],
+          "requests": 1,
+          "ok_requests": 1,
+          "error_requests": 0,
+          "measured_requests": 1,
+          "estimated_requests": 0,
+          "unknown_requests": 0,
+          "input_tokens": 3834,
+          "output_tokens": 1019,
+          "reasoning_tokens": 208,
+          "cached_tokens": null,
+          "total_tokens": 4853,
+          "cost_in_usd_ticks": null,
+          "estimated_cost_usd": 0.0,
+          "cost_sources": [
+            "free_tier"
+          ]
+        }
+      }
+    },
+    "model_diagnostics": [
+      {
+        "audit_id": 347,
+        "occurred_at": "2026-12-24 10:54:43.329305+00:00",
+        "target": "ref-0037",
+        "outcome": "translated",
+        "details": {
+          "errors": [],
+          "policy": {
+            "version": "diagnostic-references-v6",
+            "prompt_sha256": "4933c29b84640ca070bbdf20b4b82d73420b10341593ef50d3cb13156b613c67",
+            "schema_sha256": "001ffb114ddcd31e650b23622d1e64a8adfa7685a111cc074954c33d96722ab6",
+            "contracts_sha256": "0277ac8103ae5a58fdfd73cc826e5057757e5d7bbb1e0a5be49d09163df97984",
+            "implementation_sha256": "770a8dbd73d2f207977a14b6492a3a5731d70f3f533974305d13e136b17f3c61"
+          },
+          "catalog": [
+            {
+              "ref": 0,
+              "fact": {
+                "end": "2026-12-21T18:53:00Z",
+                "kind": "metric",
+                "name": "completeness_ratio",
+                "unit": "ratio",
+                "start": "2026-12-21T18:52:30Z",
+                "value": 0.6666666666666666,
+                "missing": null,
+                "complete": true,
+                "component": "tracking_mart",
+                "metric_id": "ref-0004",
+                "numerator": 60.0,
+                "denominator": 90.0,
+                "pipeline_run_id": "ref-0007"
+              },
+              "owner": "tracking_mart",
+              "capture": "ref-0033",
+              "complete": true,
+              "evidence_id": "ref-0018"
+            },
+            {
+              "ref": 1,
+              "fact": {
+                "end": "2026-12-21T18:52:30Z",
+                "kind": "metric",
+                "name": "completeness_ratio",
+                "unit": "ratio",
+                "start": "2026-12-21T18:52:00Z",
+                "value": 0.6666666666666666,
+                "missing": null,
+                "complete": true,
+                "component": "tracking_mart",
+                "metric_id": "ref-0010",
+                "numerator": 60.0,
+                "denominator": 90.0,
+                "pipeline_run_id": "ref-0046"
+              },
+              "owner": "tracking_mart",
+              "capture": "ref-0033",
+              "complete": true,
+              "evidence_id": "ref-0018"
+            },
+            {
+              "ref": 2,
+              "fact": {
+                "end": "2026-12-21T18:52:00Z",
+                "kind": "metric",
+                "name": "completeness_ratio",
+                "unit": "ratio",
+                "start": "2026-12-21T18:51:30Z",
+                "value": 1.0,
+                "missing": null,
+                "complete": true,
+                "component": "tracking_mart",
+                "metric_id": "ref-0039",
+                "numerator": 90.0,
+                "denominator": 90.0,
+                "pipeline_run_id": "ref-0042"
+              },
+              "owner": "tracking_mart",
+              "capture": "ref-0033",
+              "complete": true,
+              "evidence_id": "ref-0018"
+            },
+            {
+              "ref": 3,
+              "fact": {
+                "kind": "edge",
+                "edge_id": "ref-0030",
+                "relation": "feeds",
+                "valid_to": null,
+                "valid_from": "2020-01-01T00:00:00Z",
+                "upstream_id": "normalize_transform",
+                "downstream_id": "tracking_mart"
+              },
+              "owner": null,
+              "capture": "ref-0003",
+              "complete": true,
+              "evidence_id": "ref-0027"
+            },
+            {
+              "ref": 4,
+              "fact": {
+                "kind": "edge",
+                "edge_id": "ref-0002",
+                "relation": "feeds",
+                "valid_to": null,
+                "valid_from": "2020-01-01T00:00:00Z",
+                "upstream_id": "contract_validate",
+                "downstream_id": "normalize_transform"
+              },
+              "owner": null,
+              "capture": "ref-0003",
+              "complete": true,
+              "evidence_id": "ref-0027"
+            },
+            {
+              "ref": 5,
+              "fact": {
+                "kind": "edge",
+                "edge_id": "ref-0014",
+                "relation": "feeds",
+                "valid_to": null,
+                "valid_from": "2020-01-01T00:00:00Z",
+                "upstream_id": "raw_ingest",
+                "downstream_id": "contract_validate"
+              },
+              "owner": null,
+              "capture": "ref-0003",
+              "complete": true,
+              "evidence_id": "ref-0027"
+            },
+            {
+              "ref": 6,
+              "fact": {
+                "kind": "run",
+                "status": "succeeded",
+                "bucket_end": "2026-12-21T18:52:00Z",
+                "artifact_id": "ref-0012",
+                "duration_ms": 1399,
+                "input_count": 90,
+                "bucket_start": "2026-12-21T18:51:30Z",
+                "component_id": "normalize_transform",
+                "output_count": 90,
+                "backlog_count": 0,
+                "rejected_count": 0,
+                "duplicate_count": 0,
+                "pipeline_run_id": "ref-0042"
+              },
+              "owner": "normalize_transform",
+              "capture": "ref-0040",
+              "complete": true,
+              "evidence_id": "ref-0043"
+            },
+            {
+              "ref": 7,
+              "fact": {
+                "kind": "run",
+                "status": "partial",
+                "bucket_end": "2026-12-21T18:52:30Z",
+                "artifact_id": "ref-0045",
+                "duration_ms": 1636,
+                "input_count": 90,
+                "bucket_start": "2026-12-21T18:52:00Z",
+                "component_id": "normalize_transform",
+                "output_count": 60,
+                "backlog_count": 0,
+                "rejected_count": 0,
+                "duplicate_count": 0,
+                "pipeline_run_id": "ref-0046"
+              },
+              "owner": "normalize_transform",
+              "capture": "ref-0040",
+              "complete": true,
+              "evidence_id": "ref-0043"
+            },
+            {
+              "ref": 8,
+              "fact": {
+                "kind": "run",
+                "status": "partial",
+                "bucket_end": "2026-12-21T18:53:00Z",
+                "artifact_id": "ref-0045",
+                "duration_ms": 1292,
+                "input_count": 90,
+                "bucket_start": "2026-12-21T18:52:30Z",
+                "component_id": "normalize_transform",
+                "output_count": 60,
+                "backlog_count": 0,
+                "rejected_count": 0,
+                "duplicate_count": 0,
+                "pipeline_run_id": "ref-0007"
+              },
+              "owner": "normalize_transform",
+              "capture": "ref-0040",
+              "complete": true,
+              "evidence_id": "ref-0043"
+            },
+            {
+              "ref": 9,
+              "fact": {
+                "kind": "count",
+                "delta": 0,
+                "backlog_count": 0,
+                "accepted_count": 90,
+                "distinct_count": 90,
+                "rejected_count": 0,
+                "upstream_count": 90,
+                "duplicate_count": 0,
+                "pipeline_run_id": "ref-0042",
+                "downstream_count": 90,
+                "reported_window_output": 90,
+                "expected_reconciliation": true,
+                "filtered_or_unemitted_count": 0
+              },
+              "owner": "normalize_transform",
+              "capture": "ref-0011",
+              "complete": true,
+              "evidence_id": "ref-0019"
+            },
+            {
+              "ref": 10,
+              "fact": {
+                "kind": "count",
+                "delta": -30,
+                "backlog_count": 0,
+                "accepted_count": 90,
+                "distinct_count": 60,
+                "rejected_count": 0,
+                "upstream_count": 90,
+                "duplicate_count": 0,
+                "pipeline_run_id": "ref-0046",
+                "downstream_count": 60,
+                "reported_window_output": 60,
+                "expected_reconciliation": true,
+                "filtered_or_unemitted_count": 30
+              },
+              "owner": "normalize_transform",
+              "capture": "ref-0011",
+              "complete": true,
+              "evidence_id": "ref-0019"
+            },
+            {
+              "ref": 11,
+              "fact": {
+                "kind": "count",
+                "delta": -30,
+                "backlog_count": 0,
+                "accepted_count": 90,
+                "distinct_count": 60,
+                "rejected_count": 0,
+                "upstream_count": 90,
+                "duplicate_count": 0,
+                "pipeline_run_id": "ref-0007",
+                "downstream_count": 60,
+                "reported_window_output": 60,
+                "expected_reconciliation": true,
+                "filtered_or_unemitted_count": 30
+              },
+              "owner": "normalize_transform",
+              "capture": "ref-0011",
+              "complete": true,
+              "evidence_id": "ref-0019"
+            },
+            {
+              "ref": 12,
+              "fact": {
+                "kind": "quality",
+                "group": "contract",
+                "ratio": 0.0,
+                "total": 90,
+                "rule_code": "contract",
+                "sample_ids": [],
+                "violations": 0,
+                "component_id": "contract_validate",
+                "detail_codes": [],
+                "pipeline_run_id": "ref-0007"
+              },
+              "owner": "contract_validate",
+              "capture": "ref-0013",
+              "complete": true,
+              "evidence_id": "ref-0008"
+            },
+            {
+              "ref": 13,
+              "fact": {
+                "kind": "quality",
+                "group": "duplicate",
+                "ratio": 0.0,
+                "total": 90,
+                "rule_code": "duplicate",
+                "sample_ids": [],
+                "violations": 0,
+                "component_id": "raw_ingest",
+                "detail_codes": [],
+                "pipeline_run_id": "ref-0007"
+              },
+              "owner": "raw_ingest",
+              "capture": "ref-0013",
+              "complete": true,
+              "evidence_id": "ref-0008"
+            },
+            {
+              "ref": 14,
+              "fact": {
+                "kind": "quality",
+                "group": "sequence",
+                "ratio": 0.0,
+                "total": 30,
+                "rule_code": "sequence",
+                "sample_ids": [],
+                "violations": 0,
+                "component_id": "tracking_mart",
+                "detail_codes": [],
+                "pipeline_run_id": "ref-0007"
+              },
+              "owner": "tracking_mart",
+              "capture": "ref-0013",
+              "complete": true,
+              "evidence_id": "ref-0008"
+            },
+            {
+              "ref": 15,
+              "fact": {
+                "kind": "change",
+                "sha256": "7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f",
+                "version": "v2",
+                "change_id": "ref-0035",
+                "truncated": false,
+                "artifact_id": "ref-0045",
+                "component_id": "normalize_transform",
+                "effective_at": "2026-12-21T18:52:00Z",
+                "sanitized_diff": "WHERE r.payload->>'status' <> 'delivered'",
+                "previous_sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+                "previous_manifest": "WHERE TRUE",
+                "previous_artifact_id": "ref-0012"
+              },
+              "owner": "normalize_transform",
+              "capture": "ref-0016",
+              "complete": true,
+              "evidence_id": "ref-0021"
+            }
+          ],
+          "model_text": "{\n  \"outcome\": \"candidate\",\n  \"summary\": \"The completeness_ratio drop in tracking_mart (signal) is likely caused by a filtering change in normalize_transform that reduced its output count from 90 to 60, decreasing downstream data available for the metric.\",\n  \"depends_on_edges\": [3, 4, 5],\n  \"limitations\": [\n    \"No direct observation linking the filter diff (ref15) to the output count reduction.\",\n    \"Potential upstream issues (raw_ingest) are not ruled out due to lack of violation data.\",\n    \"Temporal granularity limited to bucket boundaries; exact ordering within the window is assumed.\"\n  ],\n  \"missing_evidence\": [\n    \"Explicit log of filter predicate execution results.\",\n    \"Verification that the change artifact (ref15) was deployed before the metric calculation.\"\n  ],\n  \"hypotheses\": {\n    \"leading\": {\n      \"origin\": 15,\n      \"mechanism\": \"filtering\",\n      \"status\": \"candidate\",\n      \"reason\": \"A change artifact (ref15) introduced a filter predicate at 2026-12-21T18:52:00Z, after which normalize_transform output dropped from 90 to 60 (refs7 and 8), matching the drop in tracking_mart completeness_ratio (ref0).\",\n      \"missing\": [],\n      \"claims\": {\n        \"symptom\": [\n          {\n            \"fact\": 0,\n            \"observation\": \"value below_threshold\",\n            \"relation\": \"supports\",\n            \"reason\": \"Completeness ratio 0.667 is below the threshold 0.9.\"\n          }\n        ],\n        \"mechanism\": [\n          {\n            \"fact\": 15,\n            \"observation\": \"sanitized_diff observed\",\n            \"relation\": \"supports\",\n            \"reason\": \"Diff shows a filter predicate added.\"\n          }\n        ],\n        \"change\": [\n          {\n            \"fact\": 15,\n            \"observation\": \"effective_at observed\",\n            \"relation\": \"supports\",\n            \"reason\": \"Change became effective at 18:52:00Z, before the metric window.\"\n          }\n        ],\n        \"impact\": [\n          {\n            \"fact\": 0,\n            \"observation\": \"value below_threshold\",\n            \"relation\": \"supports\",\n            \"reason\": \"Metric falls below expected completeness.\"\n          }\n        ],\n        \"alternative\": [],\n        \"temporal\": [\n          {\n            \"cause\": { \"fact\": 15, \"time\": \"effective_at\" },\n            \"effect\": { \"fact\": 0, \"time\": \"end\" },\n            \"relation\": \"supports\",\n            \"reason\": \"Change effective before metric end.\"\n          }\n        ]\n      }\n    },\n    \"rival\": {\n      \"origin\": 12,\n      \"mechanism\": \"contract_mismatch\",\n      \"status\": \"insufficient\",\n      \"reason\": \"Contract validation shows zero violations, but a mismatch could still exist without recorded violations.\",\n      \"missing\": [\"Evidence of rejected records due to contract rules.\"],\n      \"claims\": {\n        \"symptom\": [\n          {\n            \"fact\": 0,\n            \"observation\": \"value below_threshold\",\n            \"relation\": \"supports\",\n            \"reason\": \"Metric below threshold.\"\n          }\n        ],\n        \"mechanism\": [\n          {\n            \"fact\": 12,\n            \"observation\": \"violations observed\",\n            \"relation\": \"contradicts\",\n            \"reason\": \"No contract violations recorded.\"\n          }\n        ],\n        \"change\": [],\n        \"impact\": [],\n        \"alternative\": [\n          {\n            \"fact\": 12,\n            \"observation\": \"rule_code observed\",\n            \"relation\": \"context\",\n            \"reason\": \"Contract rule present but no violations.\"\n          }\n        ],\n        \"temporal\": []\n      }\n    }\n  }\n}",
+          "request_id": "ref-0037",
+          "model_output": {
+            "outcome": "candidate",
+            "summary": "The completeness_ratio drop in tracking_mart (signal) is likely caused by a filtering change in normalize_transform that reduced its output count from 90 to 60, decreasing downstream data available for the metric.",
+            "hypotheses": {
+              "rival": {
+                "claims": {
+                  "change": [],
+                  "impact": [],
+                  "symptom": [
+                    {
+                      "fact": 0,
+                      "reason": "Metric below threshold.",
+                      "relation": "supports",
+                      "observation": "value below_threshold"
+                    }
+                  ],
+                  "temporal": [],
+                  "mechanism": [
+                    {
+                      "fact": 12,
+                      "reason": "No contract violations recorded.",
+                      "relation": "contradicts",
+                      "observation": "violations observed"
+                    }
+                  ],
+                  "alternative": [
+                    {
+                      "fact": 12,
+                      "reason": "Contract rule present but no violations.",
+                      "relation": "context",
+                      "observation": "rule_code observed"
+                    }
+                  ]
+                },
+                "origin": 12,
+                "reason": "Contract validation shows zero violations, but a mismatch could still exist without recorded violations.",
+                "status": "insufficient",
+                "missing": [
+                  "Evidence of rejected records due to contract rules."
+                ],
+                "mechanism": "contract_mismatch"
+              },
+              "leading": {
+                "claims": {
+                  "change": [
+                    {
+                      "fact": 15,
+                      "reason": "Change became effective at 18:52:00Z, before the metric window.",
+                      "relation": "supports",
+                      "observation": "effective_at observed"
+                    }
+                  ],
+                  "impact": [
+                    {
+                      "fact": 0,
+                      "reason": "Metric falls below expected completeness.",
+                      "relation": "supports",
+                      "observation": "value below_threshold"
+                    }
+                  ],
+                  "symptom": [
+                    {
+                      "fact": 0,
+                      "reason": "Completeness ratio 0.667 is below the threshold 0.9.",
+                      "relation": "supports",
+                      "observation": "value below_threshold"
+                    }
+                  ],
+                  "temporal": [
+                    {
+                      "cause": {
+                        "fact": 15,
+                        "time": "effective_at"
+                      },
+                      "effect": {
+                        "fact": 0,
+                        "time": "end"
+                      },
+                      "reason": "Change effective before metric end.",
+                      "relation": "supports"
+                    }
+                  ],
+                  "mechanism": [
+                    {
+                      "fact": 15,
+                      "reason": "Diff shows a filter predicate added.",
+                      "relation": "supports",
+                      "observation": "sanitized_diff observed"
+                    }
+                  ],
+                  "alternative": []
+                },
+                "origin": 15,
+                "reason": "A change artifact (ref15) introduced a filter predicate at 2026-12-21T18:52:00Z, after which normalize_transform output dropped from 90 to 60 (refs7 and 8), matching the drop in tracking_mart completeness_ratio (ref0).",
+                "status": "candidate",
+                "missing": [],
+                "mechanism": "filtering"
+              }
+            },
+            "limitations": [
+              "No direct observation linking the filter diff (ref15) to the output count reduction.",
+              "Potential upstream issues (raw_ingest) are not ruled out due to lack of violation data.",
+              "Temporal granularity limited to bucket boundaries; exact ordering within the window is assumed."
+            ],
+            "depends_on_edges": [
+              3,
+              4,
+              5
+            ],
+            "missing_evidence": [
+              "Explicit log of filter predicate execution results.",
+              "Verification that the change artifact (ref15) was deployed before the metric calculation."
+            ]
+          },
+          "sanitization": "recursive_secret_and_pii_mask_v1",
+          "investigation_id": "ref-0036",
+          "translated_draft": {
+            "outcome": "candidate",
+            "summary": "The completeness_ratio drop in tracking_mart (signal) is likely caused by a filtering change in normalize_transform that reduced its output count from 90 to 60, decreasing downstream data available for the metric.",
+            "candidates": [
+              {
+                "claims": [
+                  {
+                    "kind": "symptom",
+                    "object": {
+                      "field": "value",
+                      "value": 0.6666666666666666,
+                      "operands": [
+                        {
+                          "field": "numerator",
+                          "value": 60.0,
+                          "record_id": "ref-0004"
+                        },
+                        {
+                          "field": "denominator",
+                          "value": 90.0,
+                          "record_id": "ref-0004"
+                        }
+                      ],
+                      "record_id": "ref-0004",
+                      "comparison_value": 0.9
+                    },
+                    "subject": "tracking_mart",
+                    "relation": "supports",
+                    "predicate": "metric_lt",
+                    "statement": "Completeness ratio 0.667 is below the threshold 0.9.",
+                    "evidence_ids": [
+                      "ref-0018"
+                    ]
+                  },
+                  {
+                    "kind": "mechanism",
+                    "object": {
+                      "field": "sanitized_diff",
+                      "value": "WHERE r.payload->>'status' <> 'delivered'",
+                      "operands": null,
+                      "record_id": "ref-0035",
+                      "comparison_value": null
+                    },
+                    "subject": "normalize_transform",
+                    "relation": "supports",
+                    "predicate": "artifact_change_observed",
+                    "statement": "Diff shows a filter predicate added.",
+                    "evidence_ids": [
+                      "ref-0021"
+                    ]
+                  },
+                  {
+                    "kind": "change",
+                    "object": {
+                      "field": "effective_at",
+                      "value": "2026-12-21T18:52:00Z",
+                      "operands": null,
+                      "record_id": "ref-0035",
+                      "comparison_value": null
+                    },
+                    "subject": "normalize_transform",
+                    "relation": "supports",
+                    "predicate": "artifact_change_observed",
+                    "statement": "Change became effective at 18:52:00Z, before the metric window.",
+                    "evidence_ids": [
+                      "ref-0021"
+                    ]
+                  },
+                  {
+                    "kind": "impact",
+                    "object": {
+                      "field": "value",
+                      "value": 0.6666666666666666,
+                      "operands": [
+                        {
+                          "field": "numerator",
+                          "value": 60.0,
+                          "record_id": "ref-0004"
+                        },
+                        {
+                          "field": "denominator",
+                          "value": 90.0,
+                          "record_id": "ref-0004"
+                        }
+                      ],
+                      "record_id": "ref-0004",
+                      "comparison_value": 0.9
+                    },
+                    "subject": "tracking_mart",
+                    "relation": "supports",
+                    "predicate": "metric_lt",
+                    "statement": "Metric falls below expected completeness.",
+                    "evidence_ids": [
+                      "ref-0018"
+                    ]
+                  },
+                  {
+                    "kind": "temporal",
+                    "object": {
+                      "field": "effective_at",
+                      "value": "2026-12-21T18:52:00Z",
+                      "operands": [
+                        {
+                          "field": "effective_at",
+                          "value": "2026-12-21T18:52:00Z",
+                          "record_id": "ref-0035"
+                        },
+                        {
+                          "field": "end",
+                          "value": "2026-12-21T18:53:00Z",
+                          "record_id": "ref-0004"
+                        }
+                      ],
+                      "record_id": "ref-0035",
+                      "comparison_value": "2026-12-21T18:53:00Z"
+                    },
+                    "subject": "normalize_transform",
+                    "relation": "supports",
+                    "predicate": "precedes",
+                    "statement": "Change effective before metric end.",
+                    "evidence_ids": [
+                      "ref-0021",
+                      "ref-0018"
+                    ]
+                  }
+                ],
+                "status": "candidate",
+                "statement": "A change artifact (ref15) introduced a filter predicate at 2026-12-21T18:52:00Z, after which normalize_transform output dropped from 90 to 60 (refs7 and 8), matching the drop in tracking_mart completeness_ratio (ref0).",
+                "component_id": "normalize_transform",
+                "candidate_key": "h1",
+                "missing_items": [],
+                "mechanism_code": "filtering"
+              },
+              {
+                "claims": [
+                  {
+                    "kind": "symptom",
+                    "object": {
+                      "field": "value",
+                      "value": 0.6666666666666666,
+                      "operands": [
+                        {
+                          "field": "numerator",
+                          "value": 60.0,
+                          "record_id": "ref-0004"
+                        },
+                        {
+                          "field": "denominator",
+                          "value": 90.0,
+                          "record_id": "ref-0004"
+                        }
+                      ],
+                      "record_id": "ref-0004",
+                      "comparison_value": 0.9
+                    },
+                    "subject": "tracking_mart",
+                    "relation": "supports",
+                    "predicate": "metric_lt",
+                    "statement": "Metric below threshold.",
+                    "evidence_ids": [
+                      "ref-0018"
+                    ]
+                  },
+                  {
+                    "kind": "mechanism",
+                    "object": {
+                      "field": "violations",
+                      "value": 0.0,
+                      "operands": null,
+                      "record_id": "ref-0007",
+                      "comparison_value": null
+                    },
+                    "subject": "contract_validate",
+                    "relation": "contradicts",
+                    "predicate": "rule_violation_observed",
+                    "statement": "No contract violations recorded.",
+                    "evidence_ids": [
+                      "ref-0008"
+                    ]
+                  },
+                  {
+                    "kind": "alternative",
+                    "object": {
+                      "field": "rule_code",
+                      "value": "contract",
+                      "operands": null,
+                      "record_id": "ref-0007",
+                      "comparison_value": null
+                    },
+                    "subject": "contract_validate",
+                    "relation": "context",
+                    "predicate": "rule_violation_observed",
+                    "statement": "Contract rule present but no violations.",
+                    "evidence_ids": [
+                      "ref-0008"
+                    ]
+                  }
+                ],
+                "status": "insufficient",
+                "statement": "Contract validation shows zero violations, but a mismatch could still exist without recorded violations.",
+                "component_id": "contract_validate",
+                "candidate_key": "h2",
+                "missing_items": [
+                  "Evidence of rejected records due to contract rules."
+                ],
+                "mechanism_code": "contract_mismatch"
+              }
+            ],
+            "limitations": [
+              "No direct observation linking the filter diff (ref15) to the output count reduction.",
+              "Potential upstream issues (raw_ingest) are not ruled out due to lack of violation data.",
+              "Temporal granularity limited to bucket boundaries; exact ordering within the window is assumed."
+            ],
+            "causal_edges": [
+              {
+                "status": "inferred",
+                "relation": "depends_on",
+                "evidence_ids": [
+                  "ref-0027"
+                ],
+                "to_component": "tracking_mart",
+                "from_component": "normalize_transform"
+              },
+              {
+                "status": "inferred",
+                "relation": "depends_on",
+                "evidence_ids": [
+                  "ref-0027"
+                ],
+                "to_component": "normalize_transform",
+                "from_component": "contract_validate"
+              },
+              {
+                "status": "inferred",
+                "relation": "depends_on",
+                "evidence_ids": [
+                  "ref-0027"
+                ],
+                "to_component": "contract_validate",
+                "from_component": "raw_ingest"
+              }
+            ],
+            "schema_version": "draft-2",
+            "missing_evidence": [
+              "Explicit log of filter predicate execution results.",
+              "Verification that the change artifact (ref15) was deployed before the metric calculation."
+            ]
+          },
+          "provenance_sha256": "dbc56a4d6a454566d6747b9ff291d801796130a3dcade21df62b87b236c34235",
+          "observation_bindings": {
+            "o0": {
+              "fact": 0,
+              "test": "above_baseline",
+              "field": "value"
+            },
+            "o1": {
+              "fact": 0,
+              "test": "below_baseline",
+              "field": "value"
+            },
+            "o2": {
+              "fact": 0,
+              "test": "above_threshold",
+              "field": "value"
+            },
+            "o3": {
+              "fact": 0,
+              "test": "below_threshold",
+              "field": "value"
+            },
+            "o4": {
+              "fact": 0,
+              "test": "time",
+              "field": "end"
+            },
+            "o5": {
+              "fact": 0,
+              "test": "time",
+              "field": "start"
+            },
+            "o6": {
+              "fact": 1,
+              "test": "above_threshold",
+              "field": "value"
+            },
+            "o7": {
+              "fact": 1,
+              "test": "below_threshold",
+              "field": "value"
+            },
+            "o8": {
+              "fact": 1,
+              "test": "time",
+              "field": "end"
+            },
+            "o9": {
+              "fact": 1,
+              "test": "time",
+              "field": "start"
+            },
+            "o10": {
+              "fact": 2,
+              "test": "above_threshold",
+              "field": "value"
+            },
+            "o11": {
+              "fact": 2,
+              "test": "below_threshold",
+              "field": "value"
+            },
+            "o12": {
+              "fact": 2,
+              "test": "time",
+              "field": "end"
+            },
+            "o13": {
+              "fact": 2,
+              "test": "time",
+              "field": "start"
+            },
+            "o14": {
+              "fact": 6,
+              "test": "observed",
+              "field": "backlog_count"
+            },
+            "o15": {
+              "fact": 6,
+              "test": "observed",
+              "field": "duplicate_count"
+            },
+            "o16": {
+              "fact": 6,
+              "test": "observed",
+              "field": "input_count"
+            },
+            "o17": {
+              "fact": 6,
+              "test": "observed",
+              "field": "output_count"
+            },
+            "o18": {
+              "fact": 6,
+              "test": "observed",
+              "field": "rejected_count"
+            },
+            "o19": {
+              "fact": 6,
+              "test": "observed",
+              "field": "status"
+            },
+            "o20": {
+              "fact": 6,
+              "test": "time",
+              "field": "bucket_end"
+            },
+            "o21": {
+              "fact": 6,
+              "test": "time",
+              "field": "bucket_start"
+            },
+            "o22": {
+              "fact": 7,
+              "test": "observed",
+              "field": "backlog_count"
+            },
+            "o23": {
+              "fact": 7,
+              "test": "observed",
+              "field": "duplicate_count"
+            },
+            "o24": {
+              "fact": 7,
+              "test": "observed",
+              "field": "input_count"
+            },
+            "o25": {
+              "fact": 7,
+              "test": "observed",
+              "field": "output_count"
+            },
+            "o26": {
+              "fact": 7,
+              "test": "observed",
+              "field": "rejected_count"
+            },
+            "o27": {
+              "fact": 7,
+              "test": "observed",
+              "field": "status"
+            },
+            "o28": {
+              "fact": 7,
+              "test": "time",
+              "field": "bucket_end"
+            },
+            "o29": {
+              "fact": 7,
+              "test": "time",
+              "field": "bucket_start"
+            },
+            "o30": {
+              "fact": 8,
+              "test": "observed",
+              "field": "backlog_count"
+            },
+            "o31": {
+              "fact": 8,
+              "test": "observed",
+              "field": "duplicate_count"
+            },
+            "o32": {
+              "fact": 8,
+              "test": "observed",
+              "field": "input_count"
+            },
+            "o33": {
+              "fact": 8,
+              "test": "observed",
+              "field": "output_count"
+            },
+            "o34": {
+              "fact": 8,
+              "test": "observed",
+              "field": "rejected_count"
+            },
+            "o35": {
+              "fact": 8,
+              "test": "observed",
+              "field": "status"
+            },
+            "o36": {
+              "fact": 8,
+              "test": "time",
+              "field": "bucket_end"
+            },
+            "o37": {
+              "fact": 8,
+              "test": "time",
+              "field": "bucket_start"
+            },
+            "o38": {
+              "fact": 9,
+              "test": "observed",
+              "field": "accepted_count"
+            },
+            "o39": {
+              "fact": 9,
+              "test": "observed",
+              "field": "backlog_count"
+            },
+            "o40": {
+              "fact": 9,
+              "test": "observed",
+              "field": "distinct_count"
+            },
+            "o41": {
+              "fact": 9,
+              "test": "observed",
+              "field": "downstream_count"
+            },
+            "o42": {
+              "fact": 9,
+              "test": "observed",
+              "field": "duplicate_count"
+            },
+            "o43": {
+              "fact": 9,
+              "test": "observed",
+              "field": "filtered_or_unemitted_count"
+            },
+            "o44": {
+              "fact": 9,
+              "test": "observed",
+              "field": "rejected_count"
+            },
+            "o45": {
+              "fact": 9,
+              "test": "observed",
+              "field": "reported_window_output"
+            },
+            "o46": {
+              "fact": 9,
+              "test": "observed",
+              "field": "upstream_count"
+            },
+            "o47": {
+              "fact": 9,
+              "test": "ratio",
+              "field": "ratio"
+            },
+            "o48": {
+              "fact": 9,
+              "test": "delta",
+              "field": "delta"
+            },
+            "o49": {
+              "fact": 10,
+              "test": "observed",
+              "field": "accepted_count"
+            },
+            "o50": {
+              "fact": 10,
+              "test": "observed",
+              "field": "backlog_count"
+            },
+            "o51": {
+              "fact": 10,
+              "test": "observed",
+              "field": "distinct_count"
+            },
+            "o52": {
+              "fact": 10,
+              "test": "observed",
+              "field": "downstream_count"
+            },
+            "o53": {
+              "fact": 10,
+              "test": "observed",
+              "field": "duplicate_count"
+            },
+            "o54": {
+              "fact": 10,
+              "test": "observed",
+              "field": "filtered_or_unemitted_count"
+            },
+            "o55": {
+              "fact": 10,
+              "test": "observed",
+              "field": "rejected_count"
+            },
+            "o56": {
+              "fact": 10,
+              "test": "observed",
+              "field": "reported_window_output"
+            },
+            "o57": {
+              "fact": 10,
+              "test": "observed",
+              "field": "upstream_count"
+            },
+            "o58": {
+              "fact": 10,
+              "test": "ratio",
+              "field": "ratio"
+            },
+            "o59": {
+              "fact": 10,
+              "test": "delta",
+              "field": "delta"
+            },
+            "o60": {
+              "fact": 11,
+              "test": "observed",
+              "field": "accepted_count"
+            },
+            "o61": {
+              "fact": 11,
+              "test": "observed",
+              "field": "backlog_count"
+            },
+            "o62": {
+              "fact": 11,
+              "test": "observed",
+              "field": "distinct_count"
+            },
+            "o63": {
+              "fact": 11,
+              "test": "observed",
+              "field": "downstream_count"
+            },
+            "o64": {
+              "fact": 11,
+              "test": "observed",
+              "field": "duplicate_count"
+            },
+            "o65": {
+              "fact": 11,
+              "test": "observed",
+              "field": "filtered_or_unemitted_count"
+            },
+            "o66": {
+              "fact": 11,
+              "test": "observed",
+              "field": "rejected_count"
+            },
+            "o67": {
+              "fact": 11,
+              "test": "observed",
+              "field": "reported_window_output"
+            },
+            "o68": {
+              "fact": 11,
+              "test": "observed",
+              "field": "upstream_count"
+            },
+            "o69": {
+              "fact": 11,
+              "test": "ratio",
+              "field": "ratio"
+            },
+            "o70": {
+              "fact": 11,
+              "test": "delta",
+              "field": "delta"
+            },
+            "o71": {
+              "fact": 12,
+              "test": "observed",
+              "field": "rule_code"
+            },
+            "o72": {
+              "fact": 12,
+              "test": "observed",
+              "field": "total"
+            },
+            "o73": {
+              "fact": 12,
+              "test": "observed",
+              "field": "violations"
+            },
+            "o74": {
+              "fact": 13,
+              "test": "observed",
+              "field": "rule_code"
+            },
+            "o75": {
+              "fact": 13,
+              "test": "observed",
+              "field": "total"
+            },
+            "o76": {
+              "fact": 13,
+              "test": "observed",
+              "field": "violations"
+            },
+            "o77": {
+              "fact": 14,
+              "test": "observed",
+              "field": "rule_code"
+            },
+            "o78": {
+              "fact": 14,
+              "test": "observed",
+              "field": "total"
+            },
+            "o79": {
+              "fact": 14,
+              "test": "observed",
+              "field": "violations"
+            },
+            "o80": {
+              "fact": 15,
+              "test": "observed",
+              "field": "artifact_id"
+            },
+            "o81": {
+              "fact": 15,
+              "test": "observed",
+              "field": "effective_at"
+            },
+            "o82": {
+              "fact": 15,
+              "test": "observed",
+              "field": "previous_artifact_id"
+            },
+            "o83": {
+              "fact": 15,
+              "test": "observed",
+              "field": "sanitized_diff"
+            },
+            "o84": {
+              "fact": 15,
+              "test": "observed",
+              "field": "sha256"
+            },
+            "o85": {
+              "fact": 15,
+              "test": "observed",
+              "field": "version"
+            },
+            "o86": {
+              "fact": 15,
+              "test": "time",
+              "field": "effective_at"
+            }
+          },
+          "original_text_sha256": "f4736bcb4561035c603a68db741f40c3cb908aeb783269301b86af1023cfada7",
+          "model_text_is_verbatim": true,
+          "translated_draft_sha256": "b3ace262801d6aa4118fb69bcfa2972dde9ab0a97c8f851d614d3fa02bf03e38"
+        }
+      }
+    ]
+  }
+}

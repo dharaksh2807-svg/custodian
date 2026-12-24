@@ -1,0 +1,38 @@
+{
+  "canonical_json": "UTF-8 json.dumps(value, sort_keys=True, separators=(comma, colon), ensure_ascii=True)",
+  "public_report_sha256": "ca905c761f08360ae5aaa1552dd44d73d69ebdc66e019d7c09f98cee79070469",
+  "public_recorded_execution_sha256": "db529981e7a3047e25689b4a990005850828dbc3120b96c4d68fc73dcaa9c2a3",
+  "captured_responses": [
+    {
+      "public_json_pointer": "/recorded_execution/evidence/0/facts",
+      "original_response_sha256": "53ac5976e10b5394e4f192c2d586715d9cdaffdbc124b0cec71942575b9b5a39",
+      "public_response_sha256": "3761f9dfbc55e61c244db4e31b6b346871fad228ad15658ed75089327da9215f"
+    },
+    {
+      "public_json_pointer": "/recorded_execution/evidence/1/facts",
+      "original_response_sha256": "470989efdd9e4c22af35f1b1b2e967e7c53154f73c9144d8f6c2e5e77d0ad444",
+      "public_response_sha256": "0e67a01b15d3e7e6e5aaa65db28e53267d2fb8059983a9d20768b6da8fbf9103"
+    },
+    {
+      "public_json_pointer": "/recorded_execution/evidence/2/facts",
+      "original_response_sha256": "c34d82c8830f1086cde3f0a3e6be00a3bd2fb1abf5ae40738a64ed51f5ac1b1f",
+      "public_response_sha256": "bc437f2d9794ecd072e63b46e418ed9693f5f8c190d27a81301d1e60b885b712"
+    },
+    {
+      "public_json_pointer": "/recorded_execution/evidence/3/facts",
+      "original_response_sha256": "dd7581a34504f9a83b4d269f9a2caa6c54035e1e90c7cca65a98f1f2ec71046f",
+      "public_response_sha256": "7c2bc9e4298b2ae4ff41ac533e0c4c40add642075c46cb74a6ffef1fedc4c092"
+    },
+    {
+      "public_json_pointer": "/recorded_execution/evidence/4/facts",
+      "original_response_sha256": "4d2e76812707a8689afd6ae2b41d218291c38761dee8257098ddbcc6df041442",
+      "public_response_sha256": "0c4d7fa72fe60bbfcf3098a3227752151cc73660653ded4173bf49a20bff58b2"
+    },
+    {
+      "public_json_pointer": "/recorded_execution/evidence/5/facts",
+      "original_response_sha256": "3ef13461ca595f337cc04f2746630422cf519c5784905636345086b47a212bfe",
+      "public_response_sha256": "d102fcbcb3a4dfbaf78abb7fe867b9b9e4d16c9c3611a96ba4323a4ced952f50"
+    }
+  ],
+  "source_provenance": "Original hashes identify private bytes. Public hashes identify the projected bytes. These checks do not authenticate independently supplied external observations."
+}

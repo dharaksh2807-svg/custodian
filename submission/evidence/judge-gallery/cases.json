@@ -1,0 +1,54 @@
+{
+  "record_kind": "Retained genuine executions, static sanitized reading copies",
+  "new_provider_operations_for_publication": 0,
+  "cases": [
+    {
+      "case": "native",
+      "title": "Local native filtering",
+      "environment": "Local LogiFlow native investigation",
+      "executed_at_utc": "2026-12-24 10:54:39.634552+00:00",
+      "outcome": "diagnosed",
+      "heuristic_score": 100,
+      "provider": "Groq",
+      "recorded_model": "openai/gpt-oss-120b",
+      "operations": 1,
+      "tools": 6,
+      "reported_total_tokens": 4853,
+      "job_elapsed_seconds": 4.491,
+      "source_sha256": "3443d418585be7c360c14b16368818ffe10a5e90c0966533033bee44b4fd11fc",
+      "viewing_provider_operations": 0
+    },
+    {
+      "case": "hosted-sample",
+      "title": "Hosted sample quorum",
+      "environment": "Railway hosted imported snapshot investigation",
+      "executed_at_utc": "2026-12-23 19:06:43.574642+00:00",
+      "outcome": "diagnosed",
+      "heuristic_score": 100,
+      "provider": "Gemini",
+      "recorded_model": "gemini-helium",
+      "operations": 2,
+      "tools": 4,
+      "reported_total_tokens": 6348,
+      "job_elapsed_seconds": 30.924,
+      "source_sha256": "6ef0f9f519f00532726cd64a558c53fc374997024dbdbc09a2d06021e0bbdcab",
+      "viewing_provider_operations": 0
+    },
+    {
+      "case": "hosted-custom",
+      "title": "Hosted custom access denial",
+      "environment": "Railway hosted imported snapshot investigation",
+      "executed_at_utc": "2026-12-23 20:26:20.125645+00:00",
+      "outcome": "diagnosed",
+      "heuristic_score": 100,
+      "provider": "Groq",
+      "recorded_model": "openai/gpt-oss-120b",
+      "operations": 2,
+      "tools": 3,
+      "reported_total_tokens": 5517,
+      "job_elapsed_seconds": 61.814,
+      "source_sha256": "8be328ee7c0f9b89b1fe60c96927e6fdf13cc6ea6870e331019193a875fad456",
+      "viewing_provider_operations": 0
+    }
+  ]
+}

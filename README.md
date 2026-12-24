@@ -1,216 +1,105 @@
 # CUSTODIAN
 
-Evidence-verified, read-only incident intelligence for a live synthetic data platform.
+Custodian turns a reported pipeline symptom into an evidence-grounded diagnosis. It observes the synthetic LogiFlow platform or a supplied incident snapshot, gathers bounded read-only evidence, asks an AI provider to assess causes, and independently verifies the result before selecting a root component.
 
-Custodian observes LogiFlow, groups abnormal signals, collects bounded evidence,
-requests a provider-backed diagnosis and independently verifies its claims, causal
-mechanism and confidence. The enterprise dashboard exposes immutable assessments,
-citations, alternatives, uncertainty and measured usage. Human review ends Level 1.
+## Judge quick start
 
-## Hackathon Submission
+1. **[Open the retained genuine investigation reading room](submission/evidence/judge-gallery/README.md).** No credentials, uploads or provider requests are needed. Each case includes its actual evidence, causal assessment, hypotheses, complete sanitized trace and usage. This path remains available during provider outages and exhausted live-import quotas.
+2. **[Open the live dashboard](https://custodian-production-aa92298d.up.railway.app).** Inspect the running synthetic platform and preserved native incident history. Fresh execution has separate admission and availability limits.
+3. **[Reproduce locally](#reproduce-locally)** with the pinned repository setup and explicitly labeled zero-provider examples.
 
-## Latest deadline-bound disposition, 24 December 2026
+### Three strongest retained genuine results
 
-**PARTIAL.** Native interface correction `b5ece2c` passed all seven CI jobs but remains genuinely unvalidated after a fresh Gemini HTTP 503. Its promotion gate retained the prior `e20ee4f` application. Gemini's application cap is corrected to its registered provider limit of 20 under standing authorization, with all three demo reserves retained. A fresh local API/dependency case used two Groq generations and 6,171 measured tokens but remained inconclusive after an incompatible predicate and a quota-blocked repair. One additional Gemini operation has unknown token usage. Public imported admission is at 6/6. No external teammate bundle was available. Quality, healthy, unfamiliar and independent qualification remain open.
+These are completed historical executions against synthetic evidence. Opening a report performs no rerun.
 
-[Actual results, expected-versus-actual table, sanitized genuine traces and usage](submission/evidence/deadline-final/README.md). Historical results below retain their original scope.
+| Genuine result | Environment | Verified finding | Historical operations / tokens |
+| --- | --- | --- | --- |
+| [Native filtering](submission/evidence/judge-gallery/native/README.md) | Local native LogiFlow | `normalize_transform` / filtering, 90 eligible events to 60 outputs | 1 Groq generation / 4,853 |
+| [Hosted sample quorum](submission/evidence/judge-gallery/hosted-sample/README.md) | Railway, supplied snapshot | `warehouse/loader` / required quorum 3, actual 1 | 2 Gemini generations / 6,348 |
+| [Hosted custom access denial](submission/evidence/judge-gallery/hosted-custom/README.md) | Railway, supplied snapshot | `collector/node-b` / required read access true, actual false | 2 Groq generations / 5,517 |
 
+Each selected host assessment scored **100/100 on an uncalibrated evidence-strength heuristic**. Diagnostic accuracy and statistical calibration require independent evaluation. These selected successes establish their recorded case scope. [All historical results and failures](submission/evidence/README.md) remain available.
 
+**Overall qualification remains PARTIAL.** Hosted native structured generation remains unqualified after a genuine Gemini 503. The fresh API/dependency case remained inconclusive after an incompatible predicate and a quota-blocked repair. Genuine quality, healthy-dismissal, unfamiliar-mechanism and external independent evaluation gates remain open. [Current acceptance and actual failed results](submission/evidence/deadline-final/README.md)
+
+## Principal differentiators
+
+- **Independent host verification.** Typed source operands, matched populations, chronology, dependency paths, a compatible baseline, unaffected controls and rival checks qualify a selected diagnosis. Missing support retains abstention.
+- **Source attribution.** The evidence contract separates the reporting component, selected source producer, failure mechanism and observed downstream effect.
+- **Inspectable provenance.** Recorded tools, observations, public model hypotheses, translations, verification, alternatives and usage remain linked through immutable records and hashes.
+- **Read-only boundaries.** Fixed SELECT tools, separate source and metadata roles, bounded requests, authorization and protected reserves constrain execution. Level 1 ends at human review.
+
+## Hackathon submission
 
 | Required deliverable | Judge-accessible artifact |
 | --- | --- |
-| Code | [Source repository](https://github.com/dharaksh2807-svg/custodian) |
+| Code | [Public repository](https://github.com/dharaksh2807-svg/custodian) |
 | README | [This README](README.md) |
-| Design document | [Four-page design PDF](output/pdf/LEVEL1_DESIGN.pdf) · [source](docs/LEVEL1_DESIGN.md) |
-| Approval packages | [Level 1 diagnostic packages](submission/evidence/README.md) |
-| Reasoning traces | [Reasoning and tool-trace index](submission/evidence/README.md#case-index) |
-| Usage declaration | [Measured usage](docs/LEVEL1_USAGE.md) |
+| Design document | [Four-page design PDF](output/pdf/LEVEL1_DESIGN.pdf) · [design source](docs/LEVEL1_DESIGN.md) |
+| Approval packages | [Level 1 diagnostic reading room](submission/evidence/judge-gallery/README.md) · [complete evidence archive](submission/evidence/README.md) |
+| Reasoning traces | [Three genuine case traces](submission/evidence/judge-gallery/README.md#what-to-inspect) · [historical trace index](submission/evidence/README.md#case-index) |
+| Usage declaration | [Measured usage and unknown-token disclosures](docs/LEVEL1_USAGE.md) |
 
-[Live dashboard](https://custodian-production-aa92298d.up.railway.app) · [Submission guide](docs/LEVEL1_SUBMISSION.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
+These packages support read-only Level 1 diagnosis and human review. Level 2 remediation approval and execution are outside this release. [Submission guide](docs/LEVEL1_SUBMISSION.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 
-The packages support human review of read-only Level 1 diagnoses. Level 2 remediation
-approval functionality and execution are not implemented in this release. The portal's
-use of “approval packages” should be confirmed against that distinction.
+## Repository, deployment and CI
 
-| Evidence | Factual result and scope |
+| Item | Version and verification |
 | --- | --- |
-| Genuine investigations | Retained T01/T02 and hosted sample/custom have selected host diagnoses; a local native run diagnosed filtering at 100/100 heuristic confidence. The latest genuine hosted native result remains inconclusive at 49/100 after all six captures passed integrity checks. [Case reports](submission/evidence/README.md#case-index) retain failures and uncertainty. |
-| Deterministic qualification | 18/18 synthetic diagnosable cases in a narrow bound-precondition evaluation; this is not broad class acceptance. [Evaluation](docs/LEVEL1_EVALUATION.md) |
-| Heuristic confidence | Some selected diagnoses scored 100/100 on an uncalibrated host evidence-strength heuristic; this is not diagnostic accuracy. |
-| Independent evaluation | Three developer-run agent-blinded holdouts yielded 2/3 frozen-key agreement. One diagnosis expectation proved invalid on source audit. The two audited valid cases passed, including the insufficient-evidence control. External independent testing, broader acceptance and dependable public-provider availability remain open. [Current qualification](docs/PHASE_09D_ACCEPTANCE_REPORT.md) |
+| Repository HEAD | [Current `main` commit](https://github.com/dharaksh2807-svg/custodian/commits/main). It includes native reference-contract candidate `b5ece2c` and later documentation/evidence changes. |
+| Healthy production application | [`e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214`](https://github.com/dharaksh2807-svg/custodian/tree/e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214). [Live revision](https://custodian-production-aa92298d.up.railway.app/api/v1/health) · [readiness](https://custodian-production-aa92298d.up.railway.app/api/v1/ready) |
+| Last verified submission baseline | [`5824214`](https://github.com/dharaksh2807-svg/custodian/commit/582421480a1be89f4c2d04473fdbe817ecace615), [all seven mandatory CI jobs passed](https://github.com/dharaksh2807-svg/custodian/actions/runs/51602716896) |
+| Current branch CI | [Latest `main` CI runs](https://github.com/dharaksh2807-svg/custodian/actions/workflows/ci.yml?query=branch%3Amain) |
 
-## Qualification status
+The native candidate passed offline CI but its genuine hosted attempt received a provider 503, so its promotion gate retained the prior application. The reading room labels the original environment and execution time of every retained case. Repository HEAD and production are separate versions.
 
-Native LogiFlow incidents and imported snapshot incidents share bounded provider-backed
-investigation, evidence integrity, independent host verification and immutable reporting.
-Retained genuine T01 and T02 have selected 100/100 host assessments. Their original
-records and earlier abstentions remain preserved. Phase 09D also has genuine verified
-local imported, hosted default-sample and authorized hosted-custom diagnoses. A fresh local native investigation now has an evidence-verified diagnosis. The latest hosted native
-production result remains inconclusive at 49/100. Its model proposal omitted required metric operands and used a count predicate on a text status. Earlier 0/100 and interrupted records remain preserved. Several class/control gates and
-judge-facing provider availability remain open. The current acceptance report lists
-actual case IDs, models, failures, coverage, usage and every remaining gate.
+The verified baseline passes 522 backend/security tests, 261 PostgreSQL tests, 19 frontend tests and two browser checks. Two data-dependent browser checks explicitly skip without retained records. Eight accepted imported-result replays preserve identical translated drafts, roots and scores. [Acceptance details and history](docs/PHASE_09D_ACCEPTANCE_REPORT.md)
 
-Confidence is an uncalibrated host heuristic. Development examples and deterministic
-replays establish their measured scope. Three agent-blinded synthetic holdouts are measured in the submission package. External independent diagnostic accuracy remains
-unevaluated. Level 1 ends with evidence-grounded diagnosis and human review.
-[Current qualification](docs/PHASE_09D_ACCEPTANCE_REPORT.md)
+## Reproduce locally
 
-```mermaid
-flowchart LR
-  A[Abnormal signal] --> B[Admission and one bounded worker]
-  B --> C[Playbooks and model-selected read-only tools]
-  C --> D[Masked evidence and immutable provenance]
-  D --> E[Provider hypotheses and diagnosis]
-  E --> F[Independent causal verifier and confidence]
-  F --> G[JSON, readable report, trace and human review]
-  F -->|missing evidence| C
-```
-
-## Judge workspace
-
-Open the deployed dashboard and select **Import Incident**. **Try Sample Incident** is selected by default. The server supplies the incident evidence
-and its authorized provider. Judges need no upload, import token or provider credentials.
-A successful start creates a new investigation with visible progress, tool calls,
-source citations, alternatives, host confidence and JSON/text/trace downloads.
-[Production dashboard](https://custodian-production-aa92298d.up.railway.app)
-
-Select **Use Custom Incident Data** to expose file upload, JSON paste and the dedicated
-import-token field. Supply `bundle.json` with its declared evidence files, or a complete
-`custodian-import-1` envelope. The server checks authorization, source hashes and bounds.
-Keep provider credentials on the server. An operator can provision local import-only
-authority with `python3 scripts/authorize_import.py`. This capability grants no owner
-or provider-profile authority. [Incident format](docs/PORTABLE_EVIDENCE.md)
-
-Session cookies protect imported history for 24 hours. Export results while that session
-remains available. New execution, retained history, deterministic snapshots, inconclusive
-results and provider failures have distinct states. Current public admission is bounded
-to six imports per rolling 24 hours, two jobs/session and four sessions/client. Provider
-availability, actual quotas, protected reserves and storage can close admission earlier.
-The application reports that closure explicitly. [Demo and fallback](docs/LEVEL1_SUBMISSION.md)
-
-## Start locally
-
-Install Docker with Compose and Python 3. Run from the repository root.
+Install Docker with Compose and Python 3, clone this repository, then run from its root.
 
 ```sh
 python3 scripts/setup_local.py
 ```
 
-Open [the local dashboard](http://127.0.0.1:8000). Fresh setup generates private
-mode-0600 credentials and starts PostgreSQL 18, the simulator and the API with compiled
-React UI. A repeated startup preserves `.env`, database volumes, credentials and
-migration history. Automatic investigations are disabled for this startup. Mock mode
-requires no provider key. Observe at least three complete windows before evaluation.
-Existing installations keep their configured port and provider mode.
+Open [the local dashboard](http://127.0.0.1:8000). Fresh setup generates private mode-0600 credentials and starts PostgreSQL 18, the simulator and FastAPI with the compiled React UI. The initial mock mode needs no provider key. Existing installations retain their configuration and data. Observe at least three complete source windows before evaluation. [Setup and role details](docs/ENVIRONMENT_SETUP.md)
 
-Docker data remains local. Stop containers with `docker compose stop`. Setup never
-removes volumes or evidence. Additive existing-installation upgrades use
-`python -m logiflow.migrate --preserve-credentials` through the offline migration
-service. [Environment and roles](docs/ENVIRONMENT_SETUP.md)
-
-## Portable evidence and a zero-provider demonstration
-
-The owner-defined bundle schema supports bounded repository/configuration snapshots,
-logs, history and structured telemetry. Its local adapter can verify an instrumented
-precondition failure with a compatible baseline, bound downstream failure, controls
-and independent rival checks. Unsupported or ambiguous mechanisms abstain.
+### Explicitly deterministic, zero-provider example
 
 ```sh
 docker compose run --rm --no-deps \
   -v "$PWD/examples/portable/precondition:/snapshot:ro" \
   --entrypoint python api -m custodian.portable \
-  --root /snapshot --manifest bundle.json --investigate --persist
+  --root /snapshot --manifest bundle.json --investigate
 ```
 
-This public example is synthetic and uses zero provider requests. Its declared snapshots
-are ingested by the local CLI with metadata credentials. Refresh the dashboard
-to review the appended snapshot assessment. Its JSON contains the observations,
-provenance, claim operands, trace and host confidence. Cloud exports are supplied
-telemetry. Direct GCP integration remains unqualified. [Portable format and extension guide](docs/PORTABLE_EVIDENCE.md)
+This command verifies the supplied synthetic snapshot deterministically. The retained reading-room cases above contain actual provider-backed executions. New model runs can vary. [Portable evidence contract and extension guide](docs/PORTABLE_EVIDENCE.md)
 
-Two additional public examples cover a warehouse quorum precondition and an unfamiliar
-cache incident that requires abstention. Their documented format includes original
-hashes, typed execution/check bindings and explicit synthetic provenance.
+### Development checks
+
+Development uses Python 3.12 and Node.js 22. Install the locked dependencies as described in the setup guide, then run the existing checks.
 
 ```sh
-backend/.venv/bin/python -m custodian.portable \
-  --root examples/portable/warehouse-quorum --manifest bundle.json --investigate
-backend/.venv/bin/python -m custodian.portable \
-  --root examples/portable/unfamiliar-cache --manifest bundle.json --investigate
-```
-
-These commands analyze supplied snapshots locally. JSON schemas and exact bounds are
-in the format guide. The judge workspace provides genuine provider-backed investigation of imported bundles.
-The separate portable CLI above remains a zero-provider deterministic workflow.
-[Supported portable format](docs/PORTABLE_EVIDENCE.md)
-
-## Development and offline qualification
-
-Use Python 3.12, Node.js 22 and Docker. Dependencies are pinned in the backend and npm
-lockfiles. These commands consume zero external provider requests.
-
-```sh
-uv venv --python python3.12 backend/.venv
-uv pip install --python backend/.venv/bin/python -r backend/requirements.lock
-uv pip install --python backend/.venv/bin/python --no-deps -e backend
-npm --prefix frontend ci --no-audit --no-fund
 make check
 scripts/test_postgres.sh
-npm --prefix e2e ci --no-audit --no-fund
-npx --prefix e2e playwright install chromium
 make test-e2e
-backend/.venv/bin/python scripts/evaluate_level1.py --output .local/evaluation.json
 ```
 
-The PostgreSQL suite uses its fixed disposable tmpfs project. Its reset fixtures remain
-outside the deployed image. Browser checks support `E2E_BASE_URL`, `E2E_JOB_ID` and
-`E2E_PORTABLE_CASE_ID` for actual retained data. Data-dependent browser cases explicitly
-skip when those records are absent. [Independent evaluation guide](docs/LEVEL1_EVALUATION.md)
+The PostgreSQL tests use a disposable isolated project. Source evidence, database roles and application volumes remain separate. [Independent teammate instructions](docs/INDEPENDENT_TEAMMATE_EVALUATION.md) · [Evaluation scope and limitations](docs/LEVEL1_EVALUATION.md)
 
-## Runtime boundaries
+## Fresh investigations and access boundaries
 
-- Source access uses fixed parameterized SELECT queries on curated views. Simulator,
-  reader, metadata and offline bootstrap credentials remain separated.
-- Investigations retain 300-second deadlines, 60-second clipped provider timeouts,
-  eight external operations, twelve tools, 24,000 input tokens, existing gathering
-  output and 4,096 synthesis/thinking limits. Quota, cancellation, queue and three-demo
-  protections remain enforced.
-- Canonical hashes bind sanitized observations. Every selected material claim requires
-  typed operands and causal qualification. Confidence is a host-calculated heuristic.
-- Snapshot paths refuse traversal, symlinks, hardlinks, special files and outbound URLs.
-  Imported provider dispatch uses masked, bounded snapshots. Recognizable secrets and
-  structured sensitive fields are masked. Injection flags remain heuristic.
-- The original continuation remains paused. New live requests require safe admission,
-  current authorized quota and sufficient remaining checkpoint allowance.
+In the live dashboard, **Import Incident → Try Sample Incident** uses server-held provider credentials and needs no upload or access token. Fresh starts are subject to actual provider capacity, the three-operation admission floor and six imported jobs per rolling 24 hours. The last measured public import balance was 6/6. [Timestamped provider readiness and reset policies](docs/JUDGE_PROVIDER_READINESS.md)
 
-## Submission materials
+**Use Custom Incident Data** retains upload, JSON paste, validation and the dedicated import-only authorization token. A custom-import token grants no provider-profile or owner authority. Live imported history is session-scoped for 24 hours. Public reading-room copies are separately sanitized and grant no session access.
 
-Use the four-page design, demonstration sequence, usage declaration, coverage matrix
-and owner checklist. Sanitized genuine report and trace projections are available in the public evidence index.
-Original private evidence remains unchanged. External submission remains an owner action. [Submission guide](docs/LEVEL1_SUBMISSION.md),
-[design source](docs/LEVEL1_DESIGN.md), [third-party notices](docs/THIRD_PARTY_NOTICES.md)
+Retained genuine executions, fresh executions, mock investigations, deterministic demonstrations, provider failures and diagnostic abstentions have distinct meanings. The reading room remains the credential-free evaluation path when fresh admission is closed.
 
-The source repository is public. Original project source remains under the owner's existing rights. Third-party
-components retain their declared licenses. The owner must choose any redistribution
-license and confirm organizer compatibility before sharing.
+## Technical scope and detailed records
 
-## Owner qualification and independent evaluation preparation
+The investigator uses bounded read-only tools against curated source views. Separate roles own source simulation, source reads, metadata and offline migrations. Existing deadlines, evidence integrity, confidence thresholds, session isolation, authorization, quotas and three protected demonstration reserves remain enforced. Arbitrary SQL, code execution and remediation are outside the investigator's tool set.
 
-The enrolled local OS owner can run bounded development inputs and export complete
-private result packages. Use an incident root containing only the supported input and
-its declared evidence. Keep expected answers outside that root.
+[Master technical blueprint](docs/PHASE_00_MASTER_TECHNICAL_BLUEPRINT.md) · [Design](docs/LEVEL1_DESIGN.md) · [Detailed acceptance and remediation history](docs/PHASE_09D_ACCEPTANCE_REPORT.md) · [Consolidated completion](docs/LEVEL1_COMPLETION_REPORT.md) · [Owner development controls](docs/OWNER_DEVELOPMENT.md)
 
-```sh
-docker compose --profile owner run --rm --no-deps \
-  -v "$PWD/.local/development-input:/app/input:ro" \
-  -v "$PWD/.local/qualification-results:/app/results" \
-  --entrypoint python owner-cli -m custodian.qualification \
-  --root /app/input --output /app/results/case-01 --provider groq \
-  --qualification development --max-requests 4 --live
-```
-
-The final development checkpoint allows twenty additional jobs. A separate fourteen-case
-independent allowance is prepared for the subsequent authorized evaluation stage.
-Neither exemption is selectable through public API payloads. Global provider quotas,
-source integrity, storage, deadlines, request limits and three demos continue to apply.
-Three prepared evaluation slots have now been used for developer-run agent-blinded holdouts. [Independent handover](docs/LEVEL1_EVALUATION.md)
+Original source remains under the owner's existing rights. Dependencies retain their declared licenses. Owner licensing and organizer interpretation decisions remain recorded in the [submission guide](docs/LEVEL1_SUBMISSION.md). The submitted presentation and video are maintained separately.

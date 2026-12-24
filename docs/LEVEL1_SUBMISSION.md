@@ -1,5 +1,11 @@
 # Level 1 submission preparation and owner checklist
 
+## Post-submission judge access
+
+The owner reports Level 1 is submitted and the repository URL remains unchanged. Judges can inspect the [three strongest retained genuine investigations](../submission/evidence/judge-gallery/README.md) anonymously, with full sanitized evidence, causal assessments, public hypotheses, traces and measured usage. Viewing these copies consumes zero provider requests and works independently of live import admission and provider service status. Live session-owned originals retain their existing access controls.
+
+The [README](../README.md) now provides the judge quick start, six required deliverables, version distinction, setup and current CI links. [Provider readiness](JUDGE_PROVIDER_READINESS.md) records capacity limitations and reset policies. Submitted presentation and video assets are maintained separately. The earlier preparation checklist below remains a historical record.
+
 ## Latest deadline-bound disposition, 24 December 2026
 
 **PARTIAL.** Native interface correction `b5ece2c` passed all seven CI jobs but remains genuinely unvalidated after a fresh Gemini HTTP 503. Its promotion gate retained the prior `e20ee4f` application. Gemini's application cap is corrected to its registered provider limit of 20 under standing authorization, with all three demo reserves retained. A fresh local API/dependency case used two Groq generations and 6,171 measured tokens but remained inconclusive after an incompatible predicate and a quota-blocked repair. One additional Gemini operation has unknown token usage. Public imported admission is at 6/6. No external teammate bundle was available. Quality, healthy, unfamiliar and independent qualification remain open.

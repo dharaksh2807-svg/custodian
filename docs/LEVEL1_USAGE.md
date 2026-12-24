@@ -1,5 +1,13 @@
 # Level 1 measured usage declaration
 
+## Judge-readiness publication, 24 December 2026
+
+This publication pass uses **zero new provider operations and zero new provider tokens**. Viewing the credential-free reading room is static document access. It creates no investigation, upload or admission. The three retained genuine cases historically used five operations and 16,718 provider-reported tokens in total. These historical measurements are separate from this pass. Their original evidence, usage and uncertainty remain preserved.
+
+The public deterministic precondition and unfamiliar-cache commands were rerun locally. Both used zero provider requests, with two and four snapshot-tool calls respectively. The first diagnosed its instrumented precondition and the insufficient-evidence example abstained. These checks are deterministic demonstrations. No fresh genuine qualification or external independent evaluation was performed during this pass. All three protected request reserves remain untouched.
+
+[Retained genuine reading room](../submission/evidence/judge-gallery/README.md) · [Timestamped provider readiness and reset policies](JUDGE_PROVIDER_READINESS.md)
+
 ## Latest deadline-bound disposition, 24 December 2026
 
 **PARTIAL.** Native interface correction `b5ece2c` passed all seven CI jobs but remains genuinely unvalidated after a fresh Gemini HTTP 503. Its promotion gate retained the prior `e20ee4f` application. Gemini's application cap is corrected to its registered provider limit of 20 under standing authorization, with all three demo reserves retained. A fresh local API/dependency case used two Groq generations and 6,171 measured tokens but remained inconclusive after an incompatible predicate and a quota-blocked repair. One additional Gemini operation has unknown token usage. Public imported admission is at 6/6. No external teammate bundle was available. Quality, healthy, unfamiliar and independent qualification remain open.

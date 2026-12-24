@@ -1,0 +1,28 @@
+{
+  "canonical_json": "UTF-8 json.dumps(value, sort_keys=True, separators=(comma, colon), ensure_ascii=True)",
+  "public_report_sha256": "9948fdc5656a07620552e0cbd706f95158a8af1098ed1230a1ab4b4120729214",
+  "public_recorded_execution_sha256": "fa8b4fa1ff33fd9b3a3ba07970f0aea1ca7830a4f68bf4866a01ae78c6ac045e",
+  "captured_responses": [
+    {
+      "public_json_pointer": "/recorded_execution/tools/0/response",
+      "original_response_sha256": "629b8086d7b1a14462a5f01d2f191b6db9578dbad394a58596bae5f953cb7a40",
+      "public_response_sha256": "629b8086d7b1a14462a5f01d2f191b6db9578dbad394a58596bae5f953cb7a40"
+    },
+    {
+      "public_json_pointer": "/recorded_execution/tools/1/response",
+      "original_response_sha256": "8e543c948632ac1a5b777375bbf12d8c1e55dccdf2790a8effbc3f48845e080d",
+      "public_response_sha256": "8e543c948632ac1a5b777375bbf12d8c1e55dccdf2790a8effbc3f48845e080d"
+    },
+    {
+      "public_json_pointer": "/recorded_execution/tools/2/response",
+      "original_response_sha256": "431ca5241edce5508b8d91de03d24e902fa4124adb1ad0638728a90262728402",
+      "public_response_sha256": "431ca5241edce5508b8d91de03d24e902fa4124adb1ad0638728a90262728402"
+    },
+    {
+      "public_json_pointer": "/recorded_execution/tools/3/response",
+      "original_response_sha256": "ae4b32001d50df7c9ace2abc0b342cb68582f56c2fcf9ca76086ffd68aebc09e",
+      "public_response_sha256": "ae4b32001d50df7c9ace2abc0b342cb68582f56c2fcf9ca76086ffd68aebc09e"
+    }
+  ],
+  "source_provenance": "Original hashes identify private bytes. Public hashes identify the projected bytes. These checks do not authenticate independently supplied external observations."
+}
