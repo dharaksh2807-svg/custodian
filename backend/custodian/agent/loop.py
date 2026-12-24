@@ -1075,15 +1075,18 @@ class InvestigationLoop:
                         try:
                             proposal = DiagnosticProposal.model_validate_json(turn.text)
                             translated = translate(proposal, catalog, job["context"])
-                        except ValidationError:
+                        except ValidationError as error:
                             raise DraftRejected(
                                 [
                                     issue(
                                         "diagnostic_contract",
-                                        "invalid_proposal",
-                                        [],
-                                        "Return the proposal schema using fact_catalog integers.",
+                                        item["type"],
+                                        list(item["loc"]),
+                                        "Correct this field using its declared type and bounds. "
+                                        "State limitations honestly and use retrieved catalog "
+                                        "references for supported claims.",
                                     )
+                                    for item in error.errors(include_input=False, include_url=False)
                                 ]
                             ) from None
                         raw_draft = translated.model_dump_json()

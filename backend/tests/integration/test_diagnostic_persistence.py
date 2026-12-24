@@ -120,7 +120,7 @@ def reference_proposal(packet: dict[str, Any]) -> dict[str, Any]:
 class ReferenceModel(Scripted):
     diagnostic_contract = True
 
-    def __init__(self, repair: bool):
+    def __init__(self, repair: bool | str):
         super().__init__()
         self.repair = repair
 
@@ -129,7 +129,12 @@ class ReferenceModel(Scripted):
         self.turns += 1
         packet = json.loads(contents[0]["user"])
         proposal = reference_proposal(packet)
-        if self.repair and self.turns == 1:
+        if self.repair == "limitations" and self.turns == 1:
+            proposal["limitations"] = []
+        elif self.repair == "limitations":
+            assert packet["repair_errors"][0]["path"] == ["limitations"]
+            assert packet["repair_errors"][0]["code"] == "too_short"
+        elif self.repair and self.turns == 1:
             proposal["hypotheses"]["leading"]["claims"]["symptom"][0]["observation"] = (
                 "unknown_observation"
             )
@@ -137,7 +142,7 @@ class ReferenceModel(Scripted):
         return ProviderTurn(content={"model": "DETERMINISTIC"}, text=json.dumps(proposal))
 
 
-@pytest.mark.parametrize("repair", [False, True, "validation"])
+@pytest.mark.parametrize("repair", [False, True, "validation", "limitations"])
 async def test_reference_contract_persistence_and_independent_verification(
     prepared: Any, sim: Any, monkeypatch: pytest.MonkeyPatch, repair: bool | str
 ) -> None:
@@ -171,7 +176,9 @@ async def test_reference_contract_persistence_and_independent_verification(
             "SELECT incident_id FROM app.incidents ORDER BY opened_at DESC LIMIT 1"
         ).fetchone()["incident_id"]
     job = meta.enqueue(incident, uuid4())
-    await run_once(settings, job, ReferenceModel(repair is True))
+    await run_once(
+        settings, job, ReferenceModel("limitations" if repair == "limitations" else repair is True)
+    )
     result = meta.export(job)
     assert result["investigation"]["state"] == "diagnosed", result["trace"][-3:]
     verification = result["verification"][-1]["result"]
@@ -192,7 +199,7 @@ async def test_reference_contract_persistence_and_independent_verification(
         assert "sentinel-private" not in json.dumps(records)
         if repair == "validation":
             assert records[0]["details"]["translated_draft"] == details["translated_draft"]
-        else:
+        elif repair is True:
             assert not records[0]["details"]["model_text_is_verbatim"]
     with meta.connect() as conn, pytest.raises(psycopg.errors.InsufficientPrivilege):
         conn.execute(
