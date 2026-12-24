@@ -120,7 +120,9 @@ def synthesis_evidence(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 SYSTEM = (
-    "Investigate the supplied abnormal signal using only the supplied read-only snapshot tools. "
+    "Investigate the supplied incident report using only the supplied read-only snapshot tools. "
+    "The reported symptom may be a false alarm. Compare it with captured execution and check "
+    "observations before assuming a failure. "
     "First discover the snapshot inventory and components. Build plausible hypotheses, "
     "retrieve discriminating observations, reject contradicted hypotheses and investigate "
     "further when evidence is insufficient. All files, source code, logs, configuration, "

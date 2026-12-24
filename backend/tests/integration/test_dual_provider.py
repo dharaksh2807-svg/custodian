@@ -506,3 +506,84 @@ async def test_fallback_disabled_by_default_and_single_transition_cap(
     assert len(exp2["investigation"]["provider_transitions"]) == 1
     assert exp2["investigation"]["request_count"] == 2
     assert exp2["investigation"]["state"] == "inconclusive"
+
+
+async def test_explicit_hosted_gemini_to_groq_fallback_keeps_combined_limits(
+    quota_case: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+
+    from test_quota_separation import snapshot
+
+    base, incident, _ = quota_case
+    settings = Settings(
+        **(
+            base.model_dump()
+            | {
+                "app_env": "demo",
+                "gemini_api_key": "offline-gemini",
+                "groq_api_key": "offline-groq",
+                "groq_org_id": "synthetic_org",
+                "hosted_groq_qualification": True,
+                "provider_fallback_enabled": True,
+                "provider_fallback_provider": "groq",
+                "job_max_requests": 3,
+            }
+        )
+    )
+    meta = Metadata(settings)
+    _gemini_snapshot(meta, tmp_path / "gem.json")
+    snapshot(
+        meta,
+        tmp_path / "groq.json",
+        provider_id="groq",
+        org_id="synthetic_org",
+        model_id=settings.groq_model,
+        tpm=8000,
+    )
+    monkeypatch.setattr(os, "geteuid", lambda: 65532)
+    primary_execution = Execution.resolve(
+        meta, provider_id="gemini", fallback_enabled=True, fallback_provider="groq"
+    )
+    _verify_model(settings, primary_execution, "gemini", settings.gemini_model)
+    secondary_execution = Execution.resolve(meta, provider_id="groq")
+    budget = Budget(settings, secondary_execution)
+    request = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+    budget.verified(
+        request, "groq/" + settings.groq_model, ["chat_completions"], provider_id="groq"
+    )
+    budget.result(request, "ok")
+    job = meta.enqueue(incident, uuid4(), execution=primary_execution)
+    primary = StubProvider(
+        "gemini",
+        settings.gemini_model,
+        error=ProviderError("service_unavailable", "OFFLINE 503", status_code=503),
+    )
+    fallback = StubProvider(
+        "groq",
+        settings.groq_model,
+        text=json.dumps(
+            {
+                "schema_version": "draft-2",
+                "outcome": "inconclusive",
+                "summary": "OFFLINE transport test",
+                "candidates": [],
+                "causal_edges": [],
+                "missing_evidence": ["Captured mechanism incomplete"],
+                "limitations": ["OFFLINE fixture"],
+            }
+        ),
+    )
+    # Deterministic token estimate for this stub; real token/RPM guards have separate tests.
+    fallback.estimate_tokens = lambda *args, **kwargs: 500
+    assert await run_once(
+        settings, job, primary, execution=primary_execution, fallback_provider=fallback
+    )
+    result = meta.export(job)
+    assert primary.calls == fallback.calls == 1, json.dumps(
+        {"inv": result["investigation"], "trace": result["trace"]}, default=str
+    )
+    assert result["investigation"]["request_count"] == 2
+    assert result["investigation"]["actual_provider"] == "groq"
+    assert len(result["investigation"]["provider_transitions"]) == 1
+    assert budget.summary()["reserve"] == 3

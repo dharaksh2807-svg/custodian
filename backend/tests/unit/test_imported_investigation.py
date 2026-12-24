@@ -1175,3 +1175,45 @@ def test_binding_catalog_work_is_bounded_for_ambiguous_inputs(
     monkeypatch.setattr(imported_diagnostic, "qualify", refuse)
     assert imported_diagnostic.binding_catalog([{"response": {"records": expanded}}]) == []
     assert attempts == 128 * 5
+
+
+def test_unfamiliar_string_binding_has_equal_option_and_rejects_numeric_ordering():
+    from custodian.agent.imported_diagnostic import binding_catalog
+    from custodian.agent.imported_facts import Comparison, qualify
+
+    adapter, proposal, _ = proposal_case()
+    for item in adapter.bundle["observations"]:
+        try:
+            data = json.loads(item["content"])
+        except ValueError:
+            continue
+        if not isinstance(data, dict):
+            continue
+        if data.get("schema_version") == "portable-telemetry-1":
+            for check in data["checks"]:
+                if check["id"] in ("c1", "c2"):
+                    check["expected"] = "generation-new"
+                    check["observed"] = "generation-old" if check["failed"] else "generation-new"
+        elif data.get("schema_version") == "portable-facts-1":
+            for fact in data["facts"]:
+                if fact["check_id"] in ("c1", "c2"):
+                    fact["attribute"] = "generation_tag"
+                    fact["value"] = (
+                        "generation-old"
+                        if fact["role"] == "actual" and fact["check_id"] == "c2"
+                        else "generation-new"
+                    )
+        else:
+            continue
+        item["content"] = json.dumps(data)
+        item["sanitized_sha256"] = hashlib.sha256(item["content"].encode()).hexdigest()
+    source = SnapshotSource(adapter.bundle)
+    calls = retrieve_all(source)
+    options = binding_catalog(calls)
+    selected = next(o for o in options if o["check"] == proposal.cause)
+    assert selected["predicates"] == ["equal"]
+    comparison = Comparison(
+        **{k: selected[k] for k in ("check", "required", "actual")}, predicate="at_least"
+    )
+    with pytest.raises(ValueError, match="incompatible_mechanism_operands"):
+        qualify(comparison, source.records, set(source.records), expect_failure=True)
