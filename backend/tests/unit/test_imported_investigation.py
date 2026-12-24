@@ -1150,3 +1150,28 @@ def test_compiler_binds_root_to_selected_source_not_model_label(selected_snapsho
     assert internal.root_component == adapter.records[proposal.cause.actual]["data"]["component"]
     assert proposal.root_component == "untrusted/reporting-label"
     assert verify(adapter.bundle, calls, internal)["outcome"] == "diagnosed"
+
+
+def test_binding_catalog_work_is_bounded_for_ambiguous_inputs(
+    selected_snapshot_proposal, monkeypatch
+):
+    from custodian.agent import imported_diagnostic
+
+    _, calls, proposal = selected_snapshot_proposal
+    records = imported_diagnostic.selected_records(calls)
+    check = records[proposal.cause.check]
+    required = records[proposal.cause.required]
+    actual = records[proposal.cause.actual]
+    expanded = [check, required] + [
+        actual | {"ref": f"generated.json#/facts/{i}"} for i in range(200)
+    ]
+    attempts = 0
+
+    def refuse(*args, **kwargs):
+        nonlocal attempts
+        attempts += 1
+        raise ValueError("OFFLINE ambiguous operand fixture")
+
+    monkeypatch.setattr(imported_diagnostic, "qualify", refuse)
+    assert imported_diagnostic.binding_catalog([{"response": {"records": expanded}}]) == []
+    assert attempts == 128 * 5

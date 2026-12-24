@@ -69,10 +69,11 @@ def selected_records(calls: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
 
 
 def binding_catalog(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Offer all captured check bindings that pass operand/scope validation, without ranking."""
+    """Offer bounded captured operand options without ranking or causal promotion."""
     records = selected_records(calls)
     facts = [(ref, row["data"]) for ref, row in records.items() if row["kind"] == "fact"]
-    options = []
+    options: list[dict[str, Any]] = []
+    checked_pairs = 0
     for ref, row in records.items():
         if row["kind"] != "check":
             continue
@@ -81,6 +82,9 @@ def binding_catalog(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
         actual = [r for r, f in facts if f["role"] == "actual" and f["check_id"] == check.id]
         for need in required:
             for observed in actual:
+                checked_pairs += 1
+                if checked_pairs > 128:
+                    return options
                 predicates = []
                 for predicate in ("equal", "subset", "at_least", "at_most", "type_is"):
                     comparison = Comparison(
@@ -225,7 +229,7 @@ def model_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
         "actual fact owner and verifies its dependency path to the reporting check owner."
     )
     schema["$defs"]["Comparison"]["description"] = (
-        "Captured valid operand options (choose explicitly, never invent refs): "
+        "Bounded, non-exhaustive captured operand options (select refs explicitly): "
         + json.dumps(binding_catalog(calls), separators=(",", ":"))
     )
     schema["properties"]["model_contract"] = {"type": "string", "enum": [VERSION]}
