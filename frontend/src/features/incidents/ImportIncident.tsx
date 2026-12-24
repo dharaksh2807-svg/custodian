@@ -263,18 +263,39 @@ export function ImportIncident() {
         </p>
       </header>
       <Panel className="p-5 space-y-4">
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={custom}
-            disabled={busy}
-            onChange={(e) => {
-              setCustom(e.target.checked);
-              setError("");
-            }}
-          />
-          Use custom incident data
-        </label>
+        <fieldset disabled={busy}>
+          <legend className="mb-2 text-sm font-semibold">Choose an incident source</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              { value: false, label: "Try Sample Incident", detail: "No upload or access token needed" },
+              { value: true, label: "Use Custom Incident Data", detail: "Upload or paste your own evidence" },
+            ].map((option) => (
+              <label
+                key={option.label}
+                className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 text-sm ${
+                  custom === option.value
+                    ? "border-[#0F6A6E] bg-[#ECF6F6]"
+                    : "border-[#DDE3EA] bg-white"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="incident-source"
+                  checked={custom === option.value}
+                  onChange={() => {
+                    setCustom(option.value);
+                    setError("");
+                  }}
+                  className="mt-1 accent-[#0F6A6E]"
+                />
+                <span>
+                  <span className="block font-semibold">{option.label}</span>
+                  <span className="mt-1 block text-xs text-[#576675]">{option.detail}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         {!custom ? (
           <div className="space-y-3">
             <p className="text-sm">

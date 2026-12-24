@@ -62,14 +62,13 @@ flowchart LR
 
 ## Judge workspace
 
-Open the deployed dashboard and select **Import Incident**. Leave **Use custom incident
-data** unchecked to select a neutral sample. The server supplies the incident evidence
+Open the deployed dashboard and select **Import Incident**. **Try Sample Incident** is selected by default. The server supplies the incident evidence
 and its authorized provider. Judges need no upload, import token or provider credentials.
 A successful start creates a new investigation with visible progress, tool calls,
 source citations, alternatives, host confidence and JSON/text/trace downloads.
 [Production dashboard](https://custodian-production-aa92298d.up.railway.app)
 
-Check **Use custom incident data** to expose file upload, JSON paste and the dedicated
+Select **Use Custom Incident Data** to expose file upload, JSON paste and the dedicated
 import-token field. Supply `bundle.json` with its declared evidence files, or a complete
 `custodian-import-1` envelope. The server checks authorization, source hashes and bounds.
 Keep provider credentials on the server. An operator can provision local import-only

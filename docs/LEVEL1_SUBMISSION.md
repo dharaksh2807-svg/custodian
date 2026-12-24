@@ -29,12 +29,12 @@ the authenticated portal. The public page shows the registration deadline separa
 ## Demonstration and protected fallback
 
 1. Open the Railway URL. Show fresh reconciled source windows and read-only boundaries.
-2. Select Import Incident. Show Use custom incident data unchecked. Explain that a sample
+2. Select Import Incident. Show Try Sample Incident selected by default. Explain that a sample
    starts a new server-provider investigation without uploads, tokens or judge credentials.
    Inspect current capacity first. Do not repeatedly start jobs as a connectivity test.
 3. Show progress, captured tools, diagnosis, host confidence, alternatives and evidence.
    Export JSON, readable report and trace while the same session remains available.
-4. Check Use custom incident data. Select the declared manifest and evidence files or
+4. Select Use Custom Incident Data. Select the declared manifest and evidence files or
    paste an import envelope. Enter the import-only token privately. Validate before
    starting. Public samples never grant custom or operator authority.
 5. Distinguish a fresh result from immutable retained history. Show the genuine production

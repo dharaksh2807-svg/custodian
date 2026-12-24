@@ -50,7 +50,7 @@ it("defaults to genuine sample admission without upload or credentials", async (
   );
   vi.stubGlobal("fetch", fetcher);
   render(<ImportIncident />);
-  expect(screen.getByLabelText("Use custom incident data")).not.toBeChecked();
+  expect(screen.getByRole("radio", { name: /Use Custom Incident Data/ })).not.toBeChecked();
   expect(
     screen.queryByLabelText("Import access token"),
   ).not.toBeInTheDocument();
@@ -77,9 +77,10 @@ it("reveals custom evidence and import-only token fields only when selected", as
   );
   render(<ImportIncident />);
   await waitFor(() =>
-    expect(screen.getByLabelText("Use custom incident data")).not.toBeChecked(),
+    expect(screen.getByRole("radio", { name: /Use Custom Incident Data/ })).not.toBeChecked(),
   );
-  fireEvent.click(screen.getByLabelText("Use custom incident data"));
+  fireEvent.click(screen.getByRole("radio", { name: /Use Custom Incident Data/ }));
+  expect(screen.getByRole("radio", { name: /Try Sample Incident/ })).toBeVisible();
   expect(screen.getByLabelText("Import access token")).toHaveAttribute(
     "type",
     "password",
