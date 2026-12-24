@@ -53,7 +53,7 @@ These packages support read-only Level 1 diagnosis and human review. Level 2 rem
 
 The native candidate passed offline CI but its genuine hosted attempt received a provider 503, so its promotion gate retained the prior application. The reading room labels the original environment and execution time of every retained case. Repository HEAD and production are separate versions.
 
-The verified baseline passes 522 backend/security tests, 261 PostgreSQL tests, 19 frontend tests and two browser checks. Two data-dependent browser checks explicitly skip without retained records. Eight accepted imported-result replays preserve identical translated drafts, roots and scores. [Acceptance details and history](docs/PHASE_09D_ACCEPTANCE_REPORT.md)
+The verified baseline passes 522 backend/security tests, 261 PostgreSQL tests, 19 frontend tests and two browser checks. Two data-dependent browser checks explicitly skip without retained records. Eight accepted imported-result replays preserve identical translated drafts, roots and scores. [Acceptance details and history](docs/PHASE_09D_ACCEPTANCE_REPORT.md) · [Judge-access verification](docs/JUDGE_READINESS_VERIFICATION.md)
 
 ## Reproduce locally
 
@@ -78,9 +78,15 @@ This command verifies the supplied synthetic snapshot deterministically. The ret
 
 ### Development checks
 
-Development uses Python 3.12 and Node.js 22. Install the locked dependencies as described in the setup guide, then run the existing checks.
+Development uses Python 3.12, Node.js 22, uv and Docker. Install the locked dependencies, then run the existing checks. The earlier setup command supplies the local API used by browser tests.
 
 ```sh
+uv venv --python python3.12 backend/.venv
+uv pip install --python backend/.venv/bin/python -r backend/requirements.lock
+uv pip install --python backend/.venv/bin/python --no-deps -e backend
+npm --prefix frontend ci --no-audit --no-fund
+npm --prefix e2e ci --no-audit --no-fund
+npx --prefix e2e playwright install chromium
 make check
 scripts/test_postgres.sh
 make test-e2e
