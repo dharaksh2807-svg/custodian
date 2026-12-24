@@ -1069,3 +1069,39 @@ def test_repair_context_preserves_wrong_selections_and_only_captured_support(
     assert all(captured[ref] == row for ref, row in context["selected_records"].items())
     assert "private-repair-fixture" not in json.dumps(context)
     assert "confidence" not in context["previous_proposal"]
+
+
+@pytest.mark.parametrize("outcome", ["candidate", "inconclusive"])
+def test_neutral_healthy_comparisons_remain_context(selected_snapshot_proposal, outcome):
+    from custodian.agent.imported_diagnostic import translate
+    from custodian.agent.imported_facts import Comparison
+    from custodian.agent.imported_verifier import verify
+
+    adapter, calls, proposal = selected_snapshot_proposal
+    records = list(adapter.records.values())
+    healthy = next(
+        row
+        for row in records
+        if row["kind"] == "check"
+        and row["data"]["failed"] == 0
+        and row["ref"] != proposal.alternatives[0].comparison.check
+    )
+    proposal.healthy_comparisons = [
+        Comparison.model_validate(item) for item in comparisons_for(records, [healthy])
+    ]
+    if outcome == "inconclusive":
+        proposal.outcome = outcome
+        proposal.cause, proposal.root_component, proposal.mechanism = None, None, None
+        proposal.alternatives.clear()
+        proposal.missing_evidence = ["The model has not established a cause"]
+    internal = translate(proposal, calls)
+    selected = [claim for claim in internal.claims if claim.record == healthy["ref"]]
+    assert len(selected) == 1 and selected[0].relation == "context"
+    if outcome == "candidate":
+        with pytest.raises(ValueError, match="mechanism_comparison_required"):
+            verify(adapter.bundle, calls, internal)
+        return
+    result = verify(adapter.bundle, calls, internal)
+    assert result["outcome"] == "inconclusive"
+    assert result["confidence"]["score"] == 0
+    assert result["root_cause"] is None

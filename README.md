@@ -9,19 +9,53 @@ citations, alternatives, uncertainty and measured usage. Human review ends Level
 
 ## Qualification status
 
-Retained genuine T01 has a selected 100/100 host assessment from Gemini, with its
-original abstention preserved. Retained genuine T02 has a 100/100 host-verified Groq
-source-contract diagnosis. Earlier inconclusive attempts remain available in history.
-Phase 09 security corrections passed all seven exact-commit CI jobs at
-`e30550f3612ee311918024c4b9b51de88b4a405a`.
+Native LogiFlow incidents and imported snapshot incidents share bounded provider-backed
+investigation, evidence integrity, independent host verification and immutable reporting.
+Retained genuine T01 and T02 have selected 100/100 host assessments. Their original
+records and earlier abstentions remain preserved. Phase 09D also has genuine verified
+local imported, hosted default-sample and authorized hosted-custom diagnoses. Final native
+production qualification remained inconclusive 0/100. Several class/control gates and
+judge-facing provider availability remain open. The current acceptance report lists
+actual case IDs, models, failures, coverage, usage and every remaining gate.
 
-Phase 09B assessed external AI investigation and recorded a bounded-release NO-GO.
-The native AI pipeline requires native typed facts and causal predicates. The portable
-workflow supports deterministic snapshot investigation and honest abstention.
-Nine inventory labels do not establish broad class accuracy. Independent human/blind
-reviews, second-machine installation and organizer confirmations remain open.
-Formal acceptance is PARTIAL. [Technical release handover](docs/PHASE_09B_RELEASE_HANDOVER.md)
-[Phase 09 corrections](docs/PHASE_09_TARGETED_REMEDIATION.md)
+Confidence is an uncalibrated host heuristic. Development examples and deterministic
+replays establish their measured scope. Independent blind diagnostic accuracy remains
+unevaluated. Level 1 ends with evidence-grounded diagnosis and human review.
+[Current qualification](docs/PHASE_09D_ACCEPTANCE_REPORT.md)
+
+```mermaid
+flowchart LR
+  A[Abnormal signal] --> B[Admission and one bounded worker]
+  B --> C[Playbooks and model-selected read-only tools]
+  C --> D[Masked evidence and immutable provenance]
+  D --> E[Provider hypotheses and diagnosis]
+  E --> F[Independent causal verifier and confidence]
+  F --> G[JSON, readable report, trace and human review]
+  F -->|missing evidence| C
+```
+
+## Judge workspace
+
+Open the deployed dashboard and select **Import Incident**. Leave **Use custom incident
+data** unchecked to select a neutral sample. The server supplies the incident evidence
+and its authorized provider. Judges need no upload, import token or provider credentials.
+A successful start creates a new investigation with visible progress, tool calls,
+source citations, alternatives, host confidence and JSON/text/trace downloads.
+[Production dashboard](https://custodian-production-aa92298d.up.railway.app)
+
+Check **Use custom incident data** to expose file upload, JSON paste and the dedicated
+import-token field. Supply `bundle.json` with its declared evidence files, or a complete
+`custodian-import-1` envelope. The server checks authorization, source hashes and bounds.
+Keep provider credentials on the server. An operator can provision local import-only
+authority with `python3 scripts/authorize_import.py`. This capability grants no owner
+or provider-profile authority. [Incident format](docs/PORTABLE_EVIDENCE.md)
+
+Session cookies protect imported history for 24 hours. Export results while that session
+remains available. New execution, retained history, deterministic snapshots, inconclusive
+results and provider failures have distinct states. Current public admission is bounded
+to six imports per rolling 24 hours, two jobs/session and four sessions/client. Provider
+availability, actual quotas, protected reserves and storage can close admission earlier.
+The application reports that closure explicitly. [Demo and fallback](docs/LEVEL1_SUBMISSION.md)
 
 ## Start locally
 
@@ -75,8 +109,8 @@ backend/.venv/bin/python -m custodian.portable \
 ```
 
 These commands analyze supplied snapshots locally. JSON schemas and exact bounds are
-in the format guide. Provider-backed execution of imported bundles remains unqualified. Phase 09C adds
-authorized deterministic dashboard upload and paste ingestion.
+in the format guide. The judge workspace provides genuine provider-backed investigation of imported bundles.
+The separate portable CLI above remains a zero-provider deterministic workflow.
 [Supported portable format](docs/PORTABLE_EVIDENCE.md)
 
 ## Development and offline qualification
@@ -113,7 +147,7 @@ skip when those records are absent. [Independent evaluation guide](docs/LEVEL1_E
 - Canonical hashes bind sanitized observations. Every selected material claim requires
   typed operands and causal qualification. Confidence is a host-calculated heuristic.
 - Snapshot paths refuse traversal, symlinks, hardlinks, special files and outbound URLs.
-  Imported snapshots have no provider-dispatch adapter. Recognizable secrets and
+  Imported provider dispatch uses masked, bounded snapshots. Recognizable secrets and
   structured sensitive fields are masked. Injection flags remain heuristic.
 - The original continuation remains paused. New live requests require safe admission,
   current authorized quota and sufficient remaining checkpoint allowance.
@@ -130,13 +164,23 @@ The source repository is public. Original project source remains under the owner
 components retain their declared licenses. The owner must choose any redistribution
 license and confirm organizer compatibility before sharing.
 
-## Import Incident dashboard
+## Owner qualification and independent evaluation preparation
 
-The sixth workspace supports deterministic external incident import independently of
-external AI integration. Provision its dedicated import capability with
-`python3 scripts/authorize_import.py`, recreate the API, and read the private
-`.local/import-capability.txt` locally. Enter that import-only value in the dashboard.
-Upload/paste a complete import JSON envelope, or select `bundle.json` with its evidence
-files. Load sample incident provides a complete working example. Validate & Investigate
-uses the existing portable verifier and appends an immutable masked result to history.
-[Supported formats, limits and authorization](docs/PORTABLE_EVIDENCE.md)
+The enrolled local OS owner can run bounded development inputs and export complete
+private result packages. Use an incident root containing only the supported input and
+its declared evidence. Keep expected answers outside that root.
+
+```sh
+docker compose --profile owner run --rm --no-deps \
+  -v "$PWD/.local/development-input:/app/input:ro" \
+  -v "$PWD/.local/qualification-results:/app/results" \
+  --entrypoint python owner-cli -m custodian.qualification \
+  --root /app/input --output /app/results/case-01 --provider groq \
+  --qualification development --max-requests 4 --live
+```
+
+The final development checkpoint allows twenty additional jobs. A separate fourteen-case
+independent allowance is prepared for the subsequent authorized evaluation stage.
+Neither exemption is selectable through public API payloads. Global provider quotas,
+source integrity, storage, deadlines, request limits and three demos continue to apply.
+No independent blind evaluation has run. [Independent handover](docs/LEVEL1_EVALUATION.md)

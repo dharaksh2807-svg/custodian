@@ -1,104 +1,113 @@
-# Level 1 technical submission preparation
+# Level 1 submission preparation and owner checklist
 
-23 December 2026. Technical preparation is complete for the bounded release described
-in the Phase 09B handover. Formal acceptance remains PARTIAL.
+24 December 2026 IST. Level 1 preparation is available for owner review. Technical
+qualification remains PARTIAL wherever the current acceptance report lists open gates.
+No portal submission or independent blind evaluation has occurred.
 
-## Artifacts
+## Deliverables and working links
 
-| Artifact | Repository or local path |
+| Deliverable | Location |
 | --- | --- |
-| Source and one-command setup | `README.md` in `dharaksh2807-svg/custodian`, branch `main` |
-| Four-page design | `docs/LEVEL1_DESIGN.md` and `output/pdf/LEVEL1_DESIGN.pdf` |
-| Current decision and limitations | `docs/PHASE_09B_RELEASE_HANDOVER.md` |
-| Supported format and exact schemas | `docs/PORTABLE_EVIDENCE.md` and `docs/schemas/` |
-| Public synthetic examples | `examples/portable/precondition`, `warehouse-quorum`, `unfamiliar-cache` |
-| Measured usage | `docs/LEVEL1_USAGE.md` and `.local/submission-phase09b/usage-declaration.json` |
-| Retained accepted evidence | `.local/submission-phase09b/t01` and `t02`, each with export, report, readable report and trace |
-| Synthetic example reports | `.local/submission-phase09b/portable/` |
-| Independent evaluation instructions | `docs/LEVEL1_EVALUATION.md` and `docs/PHASE_08_INDEPENDENT_EVALUATION_HANDOVER.md` |
-| Attribution | `docs/THIRD_PARTY_NOTICES.md` and the preserved `.local/submission/third-party-licenses/` |
+| Public source and one-command setup | [Repository](https://github.com/dharaksh2807-svg/custodian), `README.md` |
+| Working judge dashboard | [Railway application](https://custodian-production-aa92298d.up.railway.app) |
+| Design within four pages | `docs/LEVEL1_DESIGN.md`, `output/pdf/LEVEL1_DESIGN.pdf` |
+| Technical verdict, live case IDs and limitations | `docs/PHASE_09D_ACCEPTANCE_REPORT.md`, `docs/LEVEL1_COMPLETION_REPORT.md` |
+| Incident format and playbook extension | `docs/PORTABLE_EVIDENCE.md`, `docs/schemas/`, README |
+| Genuine and deterministic evidence packages | Private `.local/submission-final/` with SHA-256 manifest |
+| Measured usage and reproduction | `docs/LEVEL1_USAGE.md`, private machine-readable usage export |
+| Independent interface and grading | `docs/LEVEL1_EVALUATION.md`, `docs/schemas/independent-evaluation-1.schema.json` |
+| Attribution | `docs/THIRD_PARTY_NOTICES.md`, private dependency-license inventory |
 
-The new local package has a SHA-256 artifact manifest and release identity. The previous
-`.local/submission` package retains its historical content. Local packages contain
-operational scope identifiers and require owner review before sharing. Existing source
-visibility is PUBLIC. License selection, access changes and external submission remain
-owner decisions. [Current technical handover](PHASE_09B_RELEASE_HANDOVER.md)
+The public organizer page explicitly requests GitHub and presentation links for Level 1.
+Its general deliverables include design, traces, usage and a demo. The owner-supplied
+full statement is preserved verbatim with unauthenticated provenance. Level 2 remediation
+and approval-package implementation remain excluded from this Level 1 release. The owner
+must confirm portal-specific submission fields and the working 24 December deadline in
+the authenticated portal. The public page shows the registration deadline separately.
+[Public organizer listing](https://api.unstop.com/hackathons/shaastra-fedex-hackathon-2027-iit-madras-1866058)
 
-## Demonstration sequence
+## Demonstration and protected fallback
 
-1. Run `python3 scripts/setup_local.py`. Open the local dashboard and show source health,
-   three actual complete windows, role separation and the read-only investigation boundary.
-2. Open retained T01 using `http://127.0.0.1:8000/?investigation=8e91a12e-0989-4966-a939-47800d20dad2`.
-   Explain the separate 100/100 selected host assessment and original terminal abstention.
-3. Open retained T02 using `http://127.0.0.1:8000/?investigation=1b519247-2f11-491f-ad73-dcca26f87d08`.
-   Show the host-selected source-contract cause, eight tools and one genuine Groq
-   synthesis generation. Explain captured historical time and synthetic source provenance.
-4. Expand claims, causal ordering, negative controls, rivals, confidence contributions
-   and evidence. Export JSON, readable report and trace. Earlier 503 and rejected attempts
-   stay visible as separate history.
-5. Run the warehouse example locally.
+1. Open the Railway URL. Show fresh reconciled source windows and read-only boundaries.
+2. Select Import Incident. Show Use custom incident data unchecked. Explain that a sample
+   starts a new server-provider investigation without uploads, tokens or judge credentials.
+   Inspect current capacity first. Do not repeatedly start jobs as a connectivity test.
+3. Show progress, captured tools, diagnosis, host confidence, alternatives and evidence.
+   Export JSON, readable report and trace while the same session remains available.
+4. Check Use custom incident data. Select the declared manifest and evidence files or
+   paste an import envelope. Enter the import-only token privately. Validate before
+   starting. Public samples never grant custom or operator authority.
+5. Distinguish a fresh result from immutable retained history. Show the genuine production
+   sample `76982e26-b91e-4b3d-8c92-5734848a2cc6` from its retained evidence package.
+   The original browser session owns its hosted report. A different session receives 404.
+6. If the provider is unavailable or admission is closed, show the actual failure and
+   retained genuine exports with their original timestamps. Describe them as recorded
+   executions. The separate portable CLI can demonstrate deterministic verification with
+   zero provider calls. Label that mode explicitly.
+7. End at diagnosis and human review. Explain missing evidence, unsupported mechanisms,
+   heuristic confidence and unmeasured independent accuracy.
 
-   ```sh
-   backend/.venv/bin/python -m custodian.portable \
-     --root examples/portable/warehouse-quorum --manifest bundle.json --investigate
-   ```
+All three protected demo requests remain reserved. Ordinary public admission cannot spend
+them. Demo authority requires the enrolled owner. A public daily ceiling of six imports
+and two jobs/session bounds access, while actual provider quotas, storage and a minimum
+three-operation admission balance can close starts earlier. Preserve capacity for judges.
 
-   Its synthetic deterministic assessment identifies a bound quorum precondition failure.
-   Logs, configuration, repository and history files remain untrusted contextual snapshots.
-6. Change `--root` to `examples/portable/unfamiliar-cache`. Show generic inventory selection,
-   missing executor/control evidence and an inconclusive result. Both examples use zero
-   provider requests. Existing `--persist` can append a masked portable result to metadata
-   for the dashboard's Portable snapshots tab. Use the README's read-only container mount
-   command when the backend environment is not installed on the host.
-7. State the release limit clearly. Provider-backed investigation supports native LogiFlow
-   evidence. Imported portable snapshots use deterministic verification. External AI
-   integration received a Phase 09B feasibility NO-GO. Broad nine-class and hidden-bundle
-   accuracy remain unqualified.
-8. End with the pending human/organizer decisions and technical evidence inventory.
+## Presentation alignment
 
-A retained export is an offline replay with its original timestamp. It never counts as
-a fresh provider execution. The demonstration above requests zero live provider calls.
-The original continuation remains PAUSED and three protected demo requests remain reserved.
+No editable deck or final presentation URL is available in the workspace. Existing
+screenshots remain preserved. OCR review confirms screenshots 09, 10 and 11 depict the
+historical deterministic portable workspace. Retain them with a historical/offline label,
+or replace them in the owner's deck with the final judge sample/custom workflow.
 
-## Models, configuration and services
+Use the current design architecture. State that both native and imported paths support
+genuine provider-backed execution with host verification. Cite actual case IDs, models,
+latency and usage from the acceptance report. Retained T01's original 65-point abstention
+and selected retrospective assessment remain separate. Host confidence 100/100 is an
+uncalibrated heuristic. Do not present it as diagnostic accuracy or a benchmark result.
+The public sample's genuine Gemini run used two operations, four tools, 6,348 tokens
+and 30.924 seconds. The genuine local imported permission run used six operations,
+seven tools, 16,459 tokens and 183.055 seconds. Report failures and current open gates.
 
-Retained T01 uses Gemini `gemini-helium`, prompt `investigation-v13`, with six tools and
-three accounted operations including a failed attempt. Retained T02 uses Groq
-`openai/gpt-oss-120b`, prompt `investigation-v21` and diagnostic references v5. Its genuine
-record uses eight tools and one generation. Per-job configuration, prompt, policy,
-cutoff and evidence hashes are exported with each investigation. Historical records
-retain their captured contracts. Provider outputs are not bit-for-bit reproducible.
+Do not claim broad cloud integration, arbitrary SQL/code diagnosis, blind accuracy,
+competitor superiority, applied fixes or complete acceptance. Preserve the nine-class
+matrix's distinction between deterministic replay and genuine model execution. Add the
+working deployment URL, final commit, independent-evaluation-pending statement and a
+clear read-only Level 1 boundary. The owner must publish and grant judge access to the
+actual presentation link before portal submission.
 
-The backend has Gemini, Groq and xAI adapters. Genuine xAI generation remains unqualified
-and paid authorization remains disabled. Groq's revised completion-token ceiling has
-offline qualification. The portable engine uses zero provider operations. Runtime
-services are local PostgreSQL/Compose, LogiFlow, FastAPI and the compiled React SPA.
-GitHub supplies source and CI. Dependencies come from their public registries.
-[Measured usage declaration](LEVEL1_USAGE.md)
+## Owner actions before submission
 
-## Outstanding decisions
+- Confirm the authenticated portal deadline, registered team, exact required fields and
+  Level 1 interpretation. No portal account or registration changes were performed.
+- Review the final commit, exact-commit CI, Railway health, rollback and open acceptance
+  gates. Keep the previous working release available.
+- Arrange the subsequent independent blind evaluation and clean-install/usability review.
+  Its prepared fourteen-case allowance does not provide external quota or hidden answers.
+- Review evidence packages for operational identifiers and privacy before sharing. Export
+  session-scoped results while ownership cookies remain available.
+- Review original-source licensing/IP rights and third-party notices. No arbitrary new
+  license was selected on the owner's behalf.
+- Apply the factual presentation changes, publish the presentation and verify its judge
+  permissions from a separate viewer. The editable deck is unavailable here.
+- Verify repository accessibility, design PDF, evidence/trace package, usage declaration,
+  demo URL and presentation link. Submit only after explicit owner submission authorization.
 
-- Member 2 must perform independent usability/security and clean-install evaluation.
-- Member 3 must perform independent causal and blind-case grading. A genuinely separate
-  machine must complete the required installation check.
-- The owner must obtain organizer confirmation of the incident format, Level 1 package
-  scope, evaluation timeline, team/IP conditions and repository/judge access requirements.
-- The owner must decide whether the current format-limited implementation is suitable
-  for submission, especially if judges require provider-backed external-bundle execution.
-- The owner must review reports, operational identifiers, dependency licensing, final
-  commit and all seven exact-commit CI jobs before making the external submission.
+Independent evaluation and actual submission remain subsequent owner-coordinated actions.
+Any additional unresolved technical or provider gates remain listed in the acceptance report.
 
-Formal acceptance remains PARTIAL. The external provider-backed bundle path remains a
-technical capability gap. Its release treatment depends on organizer expectations and
-the owner's submission decision. Level 2 remains outside this release.
+## Final bounded qualification disposition
 
-## Phase 09C demonstration addition
+Final native 1315296e is inconclusive 0/100. Sample 76982e26 and custom ec2fcb87 retain
+selected host-verified 100/100 diagnoses. Genuine developer witnesses pass for seven
+classes, while API/quality attribution, unfamiliar binding and healthy dismissal remain
+unqualified. The healthy contextual-claim translator defect is corrected offline. Independent
+blind accuracy remains unmeasured. Gemini's current-day availability probe timed out.
+Hosted Groq has one operation left, below the three-operation admission floor, with its
+public opt-in false. Preserve all three demos and avoid another unchanged investigation.
 
-Open the Import Incident workspace. Provision the dedicated capability using the current
-portable guide. Load the warehouse sample, validate its five evidence files, and run
-Validate & Investigate. Show the deterministic mode, selected bound configuration
-precondition, 100/100 host evidence strength, claim operands and trace. Download JSON,
-readable and trace results. Load unfamiliar cache and show honest abstention. Repeat by
-browsing `bundle.json` plus evidence files, or pasting the complete downloaded envelope.
-Imported history preserves both outcomes. This dashboard path is independent of external
-AI integration. All these steps issue zero provider requests.
+Before submission, resolve the mandatory diagnostic/provider gates, then obtain independent
+blind and clean-install/usability reviews under fresh capacity. Review the frozen commit
+and evidence manifest, update/publish the editable presentation, verify licensing/IP and
+portal requirements, and obtain explicit owner submission authorization. The source,
+four-page design, reports, traces, usage, grading interface and demo/fallback guide are
+prepared. The formal PASS tag remains withheld.

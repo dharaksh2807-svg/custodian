@@ -63,3 +63,43 @@ failures, restart, concurrent queues and terminal persistence. New portable test
 traversal, URLs, symlinks, digest mismatch, future data, operand binding and immutable
 metadata/API export. Browser tests use actual backend data and explicitly skip absent
 retained-record fixtures. Audit results and exact counts are in the completion report.
+
+## Final independent allowance and genuine execution interface
+
+24 December 2026 IST. This section supersedes earlier checkpoint admission statements.
+The enrolled local owner has a separate fourteen-investigation allowance identified by
+`level1-independent-evaluation-1`. Failed jobs count and idempotent repeats do not allocate
+a second job. It grants no public admission, credentials, quota increase or demo access.
+No independent case, hidden answer key or blind investigation has been generated or run.
+
+Independent evaluators prepare nine official-class diagnosable cases, one unfamiliar
+class, two insufficient-evidence controls and two healthy controls. Only incident inputs
+enter the mounted snapshot directory. Expected components, mechanisms and grading remain
+on the evaluator's separate machine. The developer must not inspect those answers.
+Use supported typed evidence, preserve competing hypotheses and vary names and dependencies.
+A preferred 26-case evaluation needs a further explicit allowance beyond these fourteen.
+
+```sh
+docker compose --profile owner run --rm --no-deps \
+  -v "$PWD/.local/evaluator-input:/app/input:ro" \
+  -v "$PWD/.local/evaluator-exports:/app/results" \
+  --entrypoint python owner-cli -m custodian.qualification \
+  --root /app/input --output /app/results/case-01 --provider groq \
+  --qualification independent --live
+```
+
+The command requires the enrolled OS owner and current actual authorized quota. It uses
+the ordinary worker, tools, model, host verifier and accounting. Public API payloads cannot
+select this allowance. Store output in a new directory for every job. `report.json`,
+`report.txt`, `trace.json`, `provenance.json`, `usage.json` and `manifest.json` preserve
+immutable identities and checked digests. Exports use private file permissions. Retain
+stdout's job identity if an external process interruption occurs. Never restart a case
+without checking its original job and accounting first.
+
+Use `docs/schemas/independent-evaluation-1.schema.json` for independent grading. Record
+source/input/candidate hashes, provider/model, actual quota, all failed calls and unknown
+usage. Confirm mechanism, producer versus validator, affected output, timeline, scope,
+negative controls, plausible rivals and every material citation. Report native and
+imported provenance separately. Measure precision, recall, abstention and false alarms
+with exact denominators. A 100/100 host score is evidence strength under its policy.
+Independent accuracy remains unmeasured until this subsequent evaluation completes.

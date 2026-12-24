@@ -113,10 +113,9 @@ def repair_context(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> d
 def translate(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> SnapshotDiagnosis:
     """Construct mechanical claims only from explicitly selected captured facts."""
     records = selected_records(calls)
+    rivals = [alternative.comparison for alternative in proposal.alternatives]
     comparisons = (
-        ([proposal.cause] if proposal.cause else [])
-        + [alternative.comparison for alternative in proposal.alternatives]
-        + proposal.healthy_comparisons
+        ([proposal.cause] if proposal.cause else []) + rivals + proposal.healthy_comparisons
     )
     claims = []
     for comparison in comparisons:
@@ -132,11 +131,11 @@ def translate(proposal: SnapshotProposal, calls: list[dict[str, Any]]) -> Snapsh
                 raise ValueError("incompatible_selected_reference")
             if role != "check" and row["data"]["role"] != role:
                 raise ValueError("incompatible_selected_fact_role")
-        relation = (
-            "supports"
-            if comparison == proposal.cause or proposal.outcome == "dismissed"
-            else "contradicts"
-        )
+        relation = "context"
+        if comparison == proposal.cause or proposal.outcome == "dismissed":
+            relation = "supports"
+        elif comparison in rivals:
+            relation = "contradicts"
         claims.append(dict(record=comparison.check, field="observed", relation=relation))
     for observation in proposal.observations:
         row = records.get(observation.record)

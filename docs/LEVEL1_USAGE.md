@@ -1,8 +1,98 @@
 # Level 1 measured usage declaration
 
-23 December 2026. Values below are read from retained metadata, with scope separated
+24 December 2026. Values below are read from retained metadata, with scope separated
 between this release-preparation session and historical investigations. Account and
 project identifiers are omitted from this shareable declaration.
+
+## Final measured consolidated task, 24 December 2026 IST
+
+The task consumed 45 new external operations. Local reservations advanced from 158 to
+193. Hosted accounting contains eighteen rows, including one copied genuine metadata
+receipt with its original request identity. That receipt is counted once. New measured
+tokens total 131,872. Unknown failed-request usage remains unknown and conservatively
+reserved. Protected-demo spends are zero and all three reserves remain.
+
+The resumed ten-case local batch used 25 operations, 27 tools and 87,102 tokens.
+Fresh Groq availability verification used one operation and 94 tokens. Today's Gemini
+probe used one operation and returned ReadTimeout without measured token usage. The
+final native production job used two Groq operations, six tools, 6,549 input tokens,
+1,109 output tokens, 7,658 total tokens and 64.099 seconds. It remained inconclusive
+0/100. The earlier custom and sample acceptance measurements remain preserved below.
+
+Combined current-day Groq accounting is 37/100 requests, leaving sixty outside three
+protected reserves. Nine operations were observed only through official rate headers
+and remain unattributed. Their unknown tokens reserve 72,000 conservatively. Measured
+current-day tokens total 94,854, leaving 33,146 conservative headroom under the unchanged
+200,000-token cap. No provider-reported remaining-TPD value is claimed. Local execution
+used a reduced 128,000 ceiling and the hosted job a reduced 40,804 ceiling.
+
+Six of the approved seven lifetime hosted operations are used. One remains below the
+three-operation job admission floor. The final native job had an immutable three-operation
+limit. Production is restored to its configured Gemini profile with hosted Groq opt-in false.
+Gemini's actual timeout leaves genuine public-provider availability unverified. Local
+Groq dispatch is stopped. Future execution needs fresh combined quota reconciliation.
+
+Thirteen of twenty additional owner jobs are used. All fourteen independent slots remain
+unexecuted. These counters are separate from the preserved earlier exhausted ten-job
+checkpoint and grant no provider or storage exemption. The paragraphs below preserve
+dated historical measurements. Current results supersede their earlier balances.
+
+## Genuine authorized hosted custom result
+
+Job ec2fcb87-d09d-45df-8ee0-0eb66850d375 used Groq openai/gpt-oss-120b,
+two generation operations, three tools, 4,895 input tokens, 622 output tokens and
+5,517 total tokens in 61.804 seconds. Host verification selected the access-denial
+cause at 100/100, independently compared with the actual captured source. The earlier
+Gemini custom 503 remains preserved. Two of the separately authorized six hosted
+operations are consumed. The copied model metadata receipt remains a single original
+external operation across the two ledgers. Local Groq is paused during hosted execution.
+
+## Final completion checkpoint, 24 December 2026 IST
+
+This section supersedes the earlier Phase 09B zero-call and remaining-capacity readings.
+The final checkpoint starts at local request reservation 158 and the Phase 09D reference
+release. Earlier Phase 09D work consumed 64 external operations, with the copied model
+metadata receipt counted once across local/production ledgers. Native/sample/custom
+results and failed attempts are separately identified in the acceptance report.
+
+At the paused-local checkpoint the complete local ledger contains 167 live reservations
+and zero protected-demo spends. Nine new local operations were one genuine Groq model
+metadata verification and eight generations across three API-condition development jobs.
+All three jobs abstained. Measured job totals were 10,289, 11,004 and 1,182 tokens.
+The third failed generation has unknown usage. Conservative quota accounting retains
+its reservations. The Groq organization balance is 63 accounted daily operations and
+34 outside three protected reserves. The 200,000 daily token cap remains unchanged.
+Local Groq execution pauses during the separately authorized six-operation hosted test.
+The transferred model-metadata receipt retains its original request identity and is
+not a newly executed external operation. Never sum that receipt twice across databases.
+
+The fresh Gemini custom attempt used two operations and 1,222 measured tokens, with
+unknown synthesis usage after a genuine 503. The accounted minimal availability check
+also returned 503. A provider error closes machine availability admission. Neither error
+establishes remaining remote quota. The current numerical application maximum remains
+separate from actual available provider capacity and the protected reserves.
+
+The existing successful local imported permission diagnosis used Groq openai/gpt-oss-120b,
+imported-investigation-v2 and snapshot-selections-1, six operations, seven tools, 16,459
+tokens and 183.055 seconds. The retained production default sample used Gemini
+gemini-helium, two operations, four tools, 6,348 tokens and 30.924 seconds. Both received
+host-verified 100/100. This is uncalibrated evidence strength under confidence-h2-v1.
+Independent diagnostic accuracy remains unmeasured.
+
+Actual historical aggregates, including unknown-token request counts, are exported to
+`.local/submission-final/usage-local-ledger.json`. Hosted totals and final acceptance
+records remain in the current acceptance report. Reported model IDs are provider-returned
+identifiers. Immutable model-version revisions are not supplied by these APIs. No hidden
+version or seed is invented. Native simulator seed is 20261219. Exported configuration,
+prompt/policy hashes, cutoff and source hashes support reproducibility. Provider sampling
+and hosted model updates can vary results.
+
+External services are authorized Gemini/Groq, GitHub source/CI and the existing Railway
+application/PostgreSQL services. No paid provisioning, billing activation or credential
+rotation occurred. Counts, lookups, retries, repair and failed reservations count against
+operation limits. Total-token fields may include thinking tokens. Unknown usage remains
+unknown. xAI has no genuine qualification in this release. Deterministic portable reports
+and regression transports consume zero provider operations.
 
 ## Phase 09B preparation
 

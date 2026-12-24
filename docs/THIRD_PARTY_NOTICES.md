@@ -1,6 +1,6 @@
 # Third-party attribution and licensing inventory
 
-Generated from the exact installed backend lock and frontend/e2e lock metadata on 22 December 2026. License declarations belong to the dependency publishers. This inventory does not replace their full terms. Copies of installed backend license/notice files are prepared under the ignored private submission package. Retain all applicable notices when distributing dependencies. Original Custodian source remains private under owner control.
+Generated from the exact installed backend lock and frontend/e2e lock metadata on 22 December 2026. License declarations belong to the dependency publishers. This inventory does not replace their full terms. Copies of installed backend license/notice files are prepared under the ignored private submission package. Retain all applicable notices when distributing dependencies. Original Custodian source is publicly readable. Redistribution remains subject to the owner's existing rights and any explicit license grant.
 
 ## Backend
 

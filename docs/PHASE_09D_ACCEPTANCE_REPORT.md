@@ -2,7 +2,322 @@
 
 ## Disposition
 
-**PARTIAL — live qualification resumed. Mandatory genuine and production gates remain open.**
+**PARTIAL. Final bounded genuine qualification is complete. Mandatory diagnostic and provider-availability gates remain open.**
+
+## Final consolidated technical handover, 24 December 2026 IST
+
+**PARTIAL.** Genuine imported, sample and custom production diagnoses are accepted.
+The final native production job and several development controls remain unaccepted.
+The implementation candidate and submission materials are preserved for review.
+Independent blind evaluation and owner submission remain subsequent stages.
+
+### Release and implementation
+
+Main-only reviewed runtime `61a4cf8e4d1e020b141c5ea482edb778b2048eb8` passed all seven
+jobs in CI `51549348614`, including 502 backend/security tests, 257 isolated PostgreSQL
+tests, 19 frontend tests and two browser passes. Two optional retained-record browser
+checks were explicitly skipped. The final evidence commit additionally corrects neutral
+healthy-comparison translation. Its two regressions failed before the correction and
+all 69 focused imported-path tests, Ruff and strict mypy pass afterward. Eight retained
+accepted genuine selections replay with byte-identical internal drafts, identical roots
+and confidence, using zero provider operations. Comprehensive qualification of the final
+commit is recorded by its exact GitHub workflow and the execution handover.
+
+Approved changes include the separate twenty-job owner development checkpoint,
+unexecuted fourteen-case evaluation checkpoint, six-public-import ceiling, bounded
+production availability verification, hosted default-profile Groq authorization and its
+seven-operation lifetime ceiling. Source fixes wait for finalized detector windows,
+compare logical source freshness consistently, and verify actual variable-duration
+window coverage. Native repair retains exact safe validation paths. Imported repair
+retains selected captured support and rejected proposals. The final neutral-comparison
+fix assigns context to observations that are neither causal support nor selected rivals.
+The independent verifier, causal gates and confidence policy are preserved.
+
+The earlier standalone 09D specification is unavailable. The consolidated owner-approved
+09D specification is authoritative for this phase, alongside the blueprint, owner-supplied
+organizer statement, public listing and 09B/09C handovers. Its unavailable predecessor is
+a reconciliation limitation. The earlier independent review used zero live requests and
+does not establish genuine diagnostic accuracy or comparative ranking.
+
+### Genuine production and development results
+
+| Workflow | Investigation | Host outcome | Operations / tools / tokens / seconds |
+| --- | --- | --- | --- |
+| Retained local imported permission case | `c7f793b9-b259-4459-ac2a-c97d917126f6` | Diagnosed, 100/100 | 6 / 7 / 16,459 / 183.055 |
+| Default production sample, Gemini | `76982e26-b91e-4b3d-8c92-5734848a2cc6` | Diagnosed, 100/100 | 2 / 4 / 6,348 / 30.924 |
+| Authorized production custom, Groq | `ec2fcb87-d09d-45df-8ee0-0eb66850d375` | Diagnosed, 100/100 | 2 / 3 / 5,517 / 61.804 |
+| Final native production, Groq | `1315296e-bd0c-4704-9a25-13e406d65815` | Inconclusive, 0/100 | 2 / 6 / 7,658 / 64.099 |
+
+Groq used `openai/gpt-oss-120b`. Gemini reported `gemini-helium`. Imported output uses
+snapshot-selections-1 and imported-investigation-v2. Native execution uses
+investigation-v21 and the diagnostic reference interface, with persisted draft-2.
+Provider-returned model IDs have no independently supplied immutable model revision.
+
+Independent source queries confirm the final native window had 30 actual accepted
+inputs, 20 outputs, ten filtered records, zero rejections and zero duplicates. Its actual
+artifact was normalize_transform v2 with `WHERE r.payload->>'status' <> 'delivered'`.
+The genuine first proposal named that filtering cause but had an empty required
+limitations list. Repair received the precise too_short error at limitations and returned
+inconclusive. The unchanged verifier persisted no eligible candidate, zero confidence
+and no selected root. A correct initial proposed cause does not satisfy native acceptance.
+Original output, repair, catalog, translated abstention, immutable result, JSON/readable
+report and trace remain retained. Their result digest and API projection agree.
+
+The accepted imported diagnoses independently match actual required/observed values,
+producer identity, cause-before-execution ordering, rejected output, downstream blocking,
+same-run passing rivals and independent healthy controls. Five material claims verify
+in each accepted report. Their host contributions are mechanism 30, temporal 20,
+dependency 15, corroboration 20 and alternatives 15, without caps or penalties. Model
+output supplies no confidence. Known examples and development witnesses establish no
+independent or class-wide accuracy.
+
+| Official class or control | Genuine witness | Actual result |
+| --- | --- | --- |
+| Pipeline failures | `16ce5575-4e9b-4afc-bd73-8c24f0eaf364` | Selected 100, independently source-correct |
+| Schema/data contracts | `bdea1c53-9436-4291-86e7-eb95d7fafe26` and retained T02 | Selected 100, source-correct |
+| SQL/transformations | `2a941b91-68d3-4fa6-b0de-5983b98bf071` and retained T01 | Selected 100, source-correct. Final native gate failed |
+| GCP service degradation/configuration | `524a7078-3a44-47f9-84f8-0df5cfe19848` | Selected 100 on supplied synthetic GCP-style telemetry |
+| Authentication/permissions/connectivity | Accepted local and production custom cases above | Selected 100, source-correct |
+| Infrastructure/configuration | Accepted default sample above | Selected 100, source-correct |
+| API/rate limits/dependencies | `013a986c-274d-4556-bd10-86a414c124c7` | Inconclusive 0, producer misattributed to validator after repair |
+| Data quality/source conditions | `a788b34b-2676-4293-bf9e-9854c479daef` | Inconclusive 0, wrong producer and incompatible repair predicate |
+| Framework/application defects | `7b7fcf90-ca61-4405-bd01-6359858ff3b0` | Selected 100 after repair, source-correct |
+| Unfamiliar-domain fallback | `c05d8912-77ae-493f-ae28-529d2adc39cd` | Inconclusive 0, model could not qualify comparison binding |
+| Insufficient source operands | `638023fd-db7c-4c88-959a-d73255797cde` | Correct abstention, 0, missing fact references named |
+| Healthy complete control | `efcd3fa7-0b38-4636-8bba-b2c8b40900c3` | Inconclusive 0; expected dismissal unqualified |
+
+The ten resumed developer-authored cases used 25 genuine operations, 27 tools and
+87,102 tokens. These narrow typed-precondition examples use neutral manifests and
+unfamiliar names. Their assessment expectations stayed outside runtime mounts. They
+exercise no hidden evaluation answers. Direct GCP APIs, arbitrary SQL/code semantics and
+uninstrumented causal mechanisms remain unsupported. The healthy-control translator
+failure is corrected offline. Replaying its genuine proposal now preserves six contextual
+observations and a 0-point abstention, without inventing a dismissal or changing history.
+
+### Failures and operational recovery
+
+All failed attempts remain retained. Earlier API-condition development jobs
+18fae0a7, 939ae9b2 and f8d7589f used three, three and two operations respectively.
+They failed predicate/producer binding or a genuine schema-rejection experiment.
+The type-restricted predicate experiment was removed. The older gathering HTTP 400
+lacks sufficient detail for an exact diagnosis. Gemini custom 9f2bbf5b and a minimal
+recovery probe returned 503. The current-day probe 469caf87 instead returned ReadTimeout.
+Further Gemini retries stopped. Earlier native 1e732c15 used zero provider requests
+because of window-coverage/readiness failure. Native 57a97664 used two operations and
+remained inconclusive after invalid initial output and repair abstention.
+
+Operator preflights exposed an absent service environment variable and an overlong quota
+reference. Both transactions stopped before any new provider operation. They were
+corrected using the existing metadata DSN and bounded reference. A subsequent helper
+wait expired before synthetic logical windows closed. Its bounded source control restored
+itself, and the final job used the fresh detector incident already produced. Investigation
+deadlines remained 300 seconds. No additional fault was introduced for that job. Rolling
+simulator overlap was rejected by its existing single-writer guard and recovered.
+
+The unexecuted data-quality specimen was corrected before dispatch. Nine invalid source
+rows deny admission to all 43 batch records, so the failed-check population is 43. Its
+actual producer and affected validator are distinct. Manifest hashes were refreshed before
+capture. The verifier was preserved. This developer fixture change is separate from
+historical evidence and final hidden evaluation.
+
+### Security, capacity and preservation
+
+Production reader queries at 09:25:45 UTC reconcile three closed consecutive windows
+starting 09:22, 09:23 and 09:24. Each has 30 actual inputs and outputs, zero rejects,
+duplicates or filtering, completeness 1 and error rate 0. Physical heartbeat age was
+47.714 seconds. Source rows were 46,170, leaving 1,953,830. Source storage was
+84,793,023 bytes, leaving 3,848,098,113 bytes below the 4 GB source ceiling after its
+64 MiB reserve. Retention span was 25.6417 hours against 168. Metadata used
+24,721,087 bytes and imported tables 286,720 bytes against their 32 MiB guard.
+The separate Railway volume is 500 MB. Its 09:29 UTC measurement is 0.24379392 GB,
+leaving about 256 MB physical headroom. Final deployment identity is retained in the
+release artifacts. The logical 4 GB ceiling does not provision
+physical capacity. Public admission has three starts remaining from its six/rolling-day
+ceiling at this checkpoint. Two/session, pending storage reservations and all provider
+limits can close admission sooner. The independent allowance bypasses neither storage
+nor provider capacity.
+
+The production source reader has observe access, no private data-schema access and no
+source write grants. Public sample mode needs neither upload nor import credentials.
+Custom validation enforces its server-side token. Same-origin rejection, administrative
+protection, foreign-session 404, masked JSON/text/trace consistency and browser controls
+passed actual production checks. The final neutral-claim correction affects no authority
+or masking path. All 38 retained native export hashes and both accepted snapshot hashes
+match. Original Phase 05 files, applied migrations, credentials, evidence, accounting,
+phase tags, gap proposal and presentation artifacts are preserved. Continuation remains
+PAUSED at its original identity, 13:45 IST time and target thread. Protected-demo spends
+remain zero in both ledgers, with all three reserves retained.
+
+### Usage and remaining limits
+
+This consolidated completion task used 45 new external operations across local and hosted
+execution, counting the copied genuine model-metadata receipt once. Local accounting
+advanced from 158 to 193 reservations. Hosted accounting has eighteen rows, including
+that same original receipt. Known measured new-task tokens total 131,872. Failed
+requests with unknown usage retain their reservations and unknown usage fields.
+The resumed day has 26 local operations, one timed-out Gemini probe and two hosted
+Groq generations. Nine other current-day Groq operations are visible only through the
+provider's official remaining-request header and remain unattributed.
+
+Fresh exact-profile Groq verification and subsequent reconciled spend establish 37 used
+of 100 daily requests, leaving 60 outside three protected reserves. Current-day measured
+Groq tokens are 94,854. Unknown outside usage is conservatively reserved at 9 x 8,000,
+leaving 33,146 under the established 200,000-token day ceiling. This is conservative
+headroom, not a claimed provider-reported remaining-token balance. Local execution used
+a reduced 128,000-token ceiling. The hosted job used a 40,804-token ceiling and immutable
+three-operation job limit. The lifetime host authorization has used six of seven operations.
+Its remaining one cannot admit another job under the unchanged three-operation floor.
+Local Groq dispatch is stopped. Public production remains on its original authorized
+Gemini profile, with hosted Groq opt-in false. Gemini availability is unverified after the
+actual timeout. Public readiness is distinct from live-provider availability.
+
+Thirteen of the twenty additional owner development jobs are used. Seven remain
+unexecuted. The prior exhausted ten-job checkpoint remains separate. All fourteen
+independent-evaluation slots remain unexecuted. Allowances do not guarantee enough
+actual provider capacity for a complete subsequent evaluation.
+
+### Submission and independent handover
+
+README, the four-page design/PDF, format/extension instructions, evaluation schema,
+owner-only export command, measured usage, demo/fallback and owner checklist are
+updated. The private package `.local/submission-final/` contains actual reports, traces,
+provenance, failed attempts, license inventory and a digest manifest. Editable presentation
+access and its published URL remain owner tasks. Exact factual changes are supplied in
+the submission guide. Historical screenshots must retain their historical/deterministic
+labels. No competitor superiority or hidden accuracy is claimed.
+
+Mandatory open gates are accepted fresh native production RCA, reliable API/data-quality
+and generic-fallback diagnosis, healthy dismissal, restored judge-facing genuine provider
+availability, subsequent independent evaluation and required independent clean-install /
+usability reviews. The source comparison confirms the actual native cause, but the host
+correctly has no selected diagnosis. The final reviewed commit is pushed, exact-commit
+CI checked and the existing Railway application redeployed during handover. Release
+identity is verified against its health endpoint and retained in the execution artifacts.
+No phase-09d-pass tag is warranted while these mandatory gates remain open. Historical
+phase tags and the working rollback release remain preserved.
+
+The owner still confirms portal fields/deadline, published deck, licensing/IP and final
+submission authorization. The public listing specifies GitHub and presentation links.
+The working 24 December 23:59 IST deadline needs authenticated portal confirmation.
+Independent hidden-case authorship, blind evaluation, portal submission and Level 2 are
+unexecuted.
+
+## Earlier consolidated checkpoint, 24 December 2026 IST
+
+This section supersedes the previous exhausted-allowance and production admission
+blockers. The owner authorizes twenty additional development jobs, a separate fourteen
+independent-evaluation jobs prepared but unexecuted, and an application maximum of
+thirty subject to actual provider capacity. Public imported admission was separately
+approved at six per rolling 24 hours, retaining two/session, actual quotas, isolation,
+three demos and storage safeguards. Historical checkpoint counts are unchanged.
+
+`2577cb6` and `a4838b8` passed all seven exact-commit jobs. The additional hosted
+Groq correction `e509a2c1de8d1d3addc596ed3f118be5b38aabf9` also passed seven.
+A separate detector-finalization correction is undergoing exact-commit qualification.
+The selected Gemini production application ceiling is seventeen, based on its registered
+twenty-operation project ceiling minus the three accounted paused local operations.
+The field now validates a maximum of thirty, while provider caps and reserves remain
+independent. The default remains twelve. Hosted Groq additionally has a six-operation
+lifetime ceiling under the quota lock and explicit default-profile opt-in.
+
+### Genuine custom production acceptance
+
+Groq `openai/gpt-oss-120b` job `ec2fcb87-d09d-45df-8ee0-0eb66850d375` is diagnosed
+at host-verified 100/100. It used two operations, three tools, 5,517 tokens and 61.804
+seconds. The unchanged host verifier selected the captured access denial, with expected
+true and actual false before the failed execution. Five material claims, impact, dependency,
+passing rival, negative control and original/translated/result hashes passed independent
+source comparison. Cross-session access to the retained sample returned 404. The default
+sample's prior genuine selected 100/100 result remains reused without another execution.
+
+The fresh Gemini custom job `9f2bbf5b-0285-4148-8819-80c9c47f3a3c` remains
+inconclusive 0/100 after a genuine synthesis 503. It used two operations and 1,222 known
+tokens, with unknown failed-synthesis usage. The bounded minimal availability probe also
+returned 503 and revoked availability admission. These are actual external failures.
+No repeated Gemini request followed. The owner then expressly authorized hosted Groq.
+
+### Development failures and justified corrections
+
+The new development checkpoint contains three API-condition investigations. Job
+`18fae0a7-f674-4149-8435-67dd175e0d79` returned inconclusive after three operations
+and 10,289 tokens. Job `939ae9b2-04a1-44ae-8bf4-b910ea3a9fef` remained inconclusive
+after three operations and 11,004 tokens. Both selected incompatible predicate/producer
+bindings. Retained-source replay reproduced the host rejection. Repair previously received
+only a generic error. It now receives the rejected proposal and its already captured
+selected records, preserving untrusted-data masking and unchanged verifier authority.
+
+A type-based predicate-schema experiment passed offline fixtures but genuine job
+`f8d7589f-134f-4740-b3fd-0b94e3725185` received synthesis HTTP 400. Its sanitized
+provider rejection identified `/cause/predicate` as inconsistent with the expected
+schema. Two operations and 1,182 tokens were measured before the failed generation.
+The predicate restriction experiment was removed. Its failed tests, output and accounting
+remain retained. No scenario-specific answer or weakened threshold was introduced.
+The earlier gathering HTTP 400 has insufficient retained detail to establish its exact
+cause and remains a separate unresolved historical observation.
+
+Two source qualification episodes produced no provider request because no fresh detector
+signal was available. Their bounded faults restored themselves and normal simulator entry
+was restored. The second exposed a reproducible detector cursor bug. The missing-window
+loop advanced through incomplete windows, later excluding them from source reads. The
+correction waits for completed windows and recovers cursors inside an actual captured
+window while preserving prior detector decisions. Both regressions failed before the
+correction and pass after, with gap and fault-detection compatibility checks.
+
+### Genuine and deterministic coverage disposition
+
+| Official class or control | Actual genuine evidence | Remaining qualification |
+| --- | --- | --- |
+| Data pipeline failures | Native detector and historical pipeline observations | Distinct imported pipeline development run pending |
+| Schema/data-contract changes | Preserved accepted T02 source-contract diagnosis, 100/100 | Broad unseen mechanisms unmeasured |
+| SQL/transformation errors | Preserved accepted T01 transformation diagnosis, 100/100 | Fresh corrected native production acceptance pending |
+| GCP service degradation/configuration | Deterministic supplied-telemetry qualification | Genuine class-specific run pending; direct GCP integration unsupported |
+| Authentication/permissions/connectivity | Genuine local and hosted custom access-denial diagnoses, 100/100 | Other access mechanisms unmeasured |
+| Infrastructure/configuration changes | Genuine hosted default-sample quorum diagnosis, 100/100 | Broader configuration mechanisms unmeasured |
+| API/rate limits/dependencies | Three genuine API-condition jobs abstained with retained failures | No accepted diagnosis for this development condition |
+| Data quality/source conditions | Deterministic instrumented quality qualification | Genuine class-specific run pending |
+| Framework/application defects | Deterministic instrumented application qualification | Genuine class-specific run pending |
+| Generic fallback | Genuine permission case used generic inventory with unfamiliar names | Distinct unfamiliar mechanism run pending |
+| Insufficient evidence and healthy controls | Existing deterministic and detector regressions retained | New provider-backed control qualification pending |
+
+These are development and historical witnesses, without a class-wide accuracy claim.
+No final hidden cases or independent expected answers were authored or inspected.
+
+The production cursor correction passed four PostgreSQL regressions after two failing
+reproductions and all seven CI jobs at `54d8a4e`. It produced a fresh persistent incident
+for the 20:40–20:41 UTC completeness window. Native admission then rejected the signal
+before provider dispatch because its source-age comparison included processed future
+logical windows. A separate failing regression demonstrated that defect. Admission now
+compares against the latest finalized logical end while retaining the 90-second physical
+processing-freshness and 60-second observation guards. Both positive and stale-source
+regressions pass. Its exact-commit qualification is pending.
+
+### Judge access, evidence packages and preparation
+
+Actual browser checks confirm Use custom incident data is unchecked by default, the
+sample screen has no token field, and custom upload exposes a password-masked import
+capability. They started zero provider requests. Unauthorized custom and cross-origin
+requests return 403. Protected historical portable reports require operator authority.
+Successful and failed live records are retained with JSON, readable reports, traces,
+model/translation provenance, usage and SHA-256 manifests in `.local/submission-final`.
+Exports use private permissions. Operational identifiers require owner review before sharing.
+
+The owner-only `custodian.qualification` command provides explicit development or
+independent admission and checked private exports. Fourteen independent cases remain
+unexecuted. No final hidden cases or answer key were generated or inspected. Development
+specimens and deterministic expected comparisons remain outside mounted incident roots.
+
+README, format guide, evaluation instructions, usage declaration, submission/demo/fallback
+checklist and the four-page design/PDF are updated. PDF page count, extraction and visual
+layout were checked. The editable presentation and final presentation URL are unavailable.
+Existing screenshots 09–11 depict the historical deterministic workflow. Exact factual
+updates and presentation facts are recorded in `LEVEL1_SUBMISSION.md`. Original screenshots
+remain untouched. No new redistribution license was invented.
+
+The public organizer listing explicitly requests repository and presentation links for
+Level 1 and lists the general design, trace, demo and usage deliverables. Its registration
+deadline is separate from the owner's 24 December submission working deadline, which
+requires authenticated portal confirmation. This task performs no portal submission.
+[Public listing](https://api.unstop.com/hackathons/shaastra-fedex-hackathon-2027-iit-madras-1866058)
 
 ## Closing production disposition, 23 December 2026
 

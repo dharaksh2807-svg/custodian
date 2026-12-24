@@ -2,8 +2,9 @@
 
 `custodian-bundle-1` is an owner-defined local interchange format. Organizer
 interoperability remains unconfirmed. The inspector performs read-only ingestion and
-security projection. Phase 09B retains this deterministic path after a NO-GO for external
-AI integration within the bounded release budget. A connected deterministic investigation and immutable report path are described below.
+security projection. The deterministic CLI remains available alongside the Phase 09D
+genuine provider-backed judge workflow described later in this guide. Their execution
+modes, provenance and accounting remain distinct.
 
 Run from an installed backend environment.
 
@@ -269,3 +270,15 @@ slot, while idempotent replay preserves the original admission. The public two-p
 and three-per-day counters exclude this owner checkpoint. Provider limits, protected
 reserves, the queue, deadlines and storage admission still apply. Fresh provider quota is
 mandatory. This allowance grants no independent blind-evaluation authority.
+
+## Final admission allowances
+
+24 December 2026 IST. Public admission permits six imports per rolling 24 hours,
+two jobs per session and four sessions per client. Actual provider admission, one-worker
+concurrency, deadlines and the 32 MiB retained-import allocation guard may close starts
+earlier. Each pending job reserves 8 MiB. Historical rows are retained on backpressure.
+The enrolled owner's twenty additional development jobs and separate fourteen-case
+independent allowance are available through `python -m custodian.qualification` only.
+They grant no credential, provider quota, storage or demonstration-reserve exemption.
+See `docs/LEVEL1_EVALUATION.md` for private checked exports and evaluation instructions.
+No independent blind evaluation has run.

@@ -1,5 +1,41 @@
 # Consolidated Level 1 completion and qualification
 
+## Final Level 1 consolidated completion
+
+24 December 2026 IST. The latest Phase 09D report supersedes earlier feasibility NO-GO
+and stale capacity statements below. Native and imported provider-backed investigation,
+independent causal verification, session-scoped JSON/readable/trace reporting and private
+qualification exports are implemented. Retained T01/T02, genuine local imported and
+hosted default-sample diagnoses remain preserved. Genuine authorized custom production
+job ec2fcb87-d09d-45df-8ee0-0eb66850d375 is independently source-correct and host-selected
+at 100/100. Earlier failures and uncertainty remain immutable.
+
+Technical status remains PARTIAL. Final native 1315296e remained inconclusive 0/100
+after two genuine operations, six tools, 7,658 tokens and 64.099 seconds. The ten-case
+resumed development batch added five selected source-correct diagnoses, three diagnostic
+abstentions, one correct insufficient-evidence abstention and one unqualified healthy
+dismissal. API/quality producer attribution, unfamiliar binding, native contract compliance
+and judge-facing Gemini availability remain open. The healthy-context translator defect
+is fixed with 69 focused tests and eight unchanged accepted-draft replays. Non-evaluation source, document and evidence-package preparation is complete. The design PDF is four pages, README/setup and format instructions are updated,
+usage is measured with unknown fields preserved, private evidence packages have hashes,
+and the submission guide supplies demo/fallback and factual presentation changes.
+
+The owner approved twenty additional development jobs, a separate unexecuted fourteen-case
+independent allowance and at most thirty production application operations subject to
+actual provider capacity and three demos. Public admission is six per rolling 24 hours,
+two/session. Hosted Groq has a distinct seven-operation lifetime ceiling, with six used. These counts grant no
+provider quota bypass. Evaluation interfaces are prepared. Independent blind execution,
+clean-install/usability reviews and owner portal actions remain subsequent work.
+
+Editable presentation access and its published judge URL remain owner tasks. The owner
+must review licensing/IP, confirm authenticated portal fields/deadline, publish the deck,
+review the final release and explicitly authorize actual submission. Direct cloud
+integration and arbitrary uninstrumented causal semantics remain unsupported. No Level 2
+or hidden-evaluation development occurred.
+[Current technical acceptance](PHASE_09D_ACCEPTANCE_REPORT.md)
+[Final submission materials](LEVEL1_SUBMISSION.md)
+
+
 Current release note, 23 December 2026. The Phase 09B handover records the accepted
 100/100 T01 and T02 reports, current provider usage and the external-AI feasibility
 NO-GO. The dated checkpoint below remains historical evidence.
