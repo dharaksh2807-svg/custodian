@@ -19,6 +19,7 @@ from pydantic import ValidationError
 from custodian.agent.budget import Budget, BudgetStop
 from custodian.agent.contracts import (
     RULES,
+    DiagnosticHypotheses,
     DiagnosticProposal,
     Draft,
     DraftRejected,
@@ -448,6 +449,7 @@ class InvestigationLoop:
         hypotheses = ""
         retry_used = repair_used = False
         repair_errors: list[dict[str, Any]] = []
+        previous_hypotheses: DiagnosticHypotheses | None = None
         requested_ids: set[str] = set()
         gathering_restarted = False
         policy = job["context"].get("investigation_policy")
@@ -572,6 +574,7 @@ class InvestigationLoop:
                             captures,
                             hypotheses,
                             repair_errors,
+                            previous_hypotheses,
                         )
                     )
                 if (
@@ -1106,6 +1109,13 @@ class InvestigationLoop:
                             error.issues,
                             bindings=catalog.observations(job["context"]),
                         )
+                    if reference_contract:
+                        try:
+                            previous_hypotheses = DiagnosticHypotheses.model_validate(
+                                json.loads(redact_text(turn.text)).get("hypotheses")
+                            )
+                        except (ValidationError, ValueError, AttributeError):
+                            previous_hypotheses = None
                     repair_errors = error.issues
                     self.meta.trace(
                         identity,

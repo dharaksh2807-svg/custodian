@@ -425,6 +425,7 @@ class Budget:
                     raise BudgetStop("provider_capacity_unverified")
                 if (
                     self.execution.classification == "production"
+                    and not verification_preflight
                     and not capacity["production_policy_confirmed"]
                 ):
                     raise BudgetStop("provider_policy_unconfirmed")

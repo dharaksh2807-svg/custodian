@@ -377,8 +377,9 @@ def test_reference_contract_uses_compact_schema_without_internal_verifier_fields
     )
     contract = body["response_format"]["json_schema"]
     assert contract["name"] == "custodian_diagnostic" and contract["strict"]
+    assert contract["schema"]["properties"]["limitations"]["minItems"] == 1
     serialized = json.dumps(contract["schema"])
-    for field in ("candidate_key", "record_id", "operands", "pattern", "format", "minItems"):
+    for field in ("candidate_key", "record_id", "operands", "pattern", "format"):
         assert field not in serialized
     assert "cause" in serialized and "effect" in serialized and "origin" in serialized
 

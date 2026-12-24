@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from custodian.agent.contracts import (
     Claim,
+    DiagnosticHypotheses,
     DiagnosticProposal,
     Draft,
     DraftRejected,
@@ -22,7 +23,7 @@ from custodian.agent.tool_contracts import ToolResponse
 from custodian.agent.tools import canonical
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v5"
+VERSION = "diagnostic-references-v6"
 THRESHOLD_FIELDS = {
     "completeness_ratio": "completeness",
     "rejection_rate": "rate",
@@ -113,8 +114,6 @@ def model_schema(
                 "maxLength",
                 "minimum",
                 "maximum",
-                "minItems",
-                "maxItems",
             }
         }
         if "properties" in result:
@@ -173,12 +172,21 @@ def packet(
     captures: list[ToolResponse],
     hypotheses: str,
     repair_errors: list[dict[str, Any]],
+    previous_hypotheses: DiagnosticHypotheses | None = None,
 ) -> str:
     from custodian.logging_utils import redact_text
 
     catalog = FactCatalog(captures)
     from custodian.evidence.causal import MECHANISMS
 
+    prior_selections = previous_hypotheses.model_dump(mode="json") if previous_hypotheses else None
+    if prior_selections:
+        for hypothesis in prior_selections.values():
+            hypothesis.pop("reason")
+            hypothesis.pop("missing")
+            for selections in hypothesis["claims"].values():
+                for selection in selections:
+                    selection.pop("reason")
     signal = context.get("signal", {})
     signal_id = signal.get("metric_source_ids", {}).get("metric_id")
     return canonical(
@@ -203,6 +211,7 @@ def packet(
             "coverage": context.get("host_collection", {}),
             "hypotheses": redact_text(hypotheses),
             "repair_errors": repair_errors,
+            "previous_model_hypotheses_untrusted": prior_selections,
             "output_contract": {"schema": model_schema(catalog, context)},
         }
     )

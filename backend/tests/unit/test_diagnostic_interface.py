@@ -219,6 +219,8 @@ def test_provider_choices_exclude_invalid_operator_fact_pairs_and_non_edges():
 
     _, catalog, context, _ = interface_case()
     schema = model_schema(catalog, context)
+    assert schema["properties"]["limitations"]["minItems"] == 1
+    assert schema["properties"]["limitations"]["maxItems"] == 8
     choices = catalog.observations(context)
     assert set(schema["$defs"]["DiagnosticSelection"]["properties"]["observation"]["enum"]) == set(
         value["field"] + " " + value["test"]
