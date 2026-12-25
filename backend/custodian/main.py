@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from custodian.api.approvals import router as approvals_router
 from custodian.api.dashboard import router as dashboard_router
 from custodian.api.errors import register_exception_handlers
 from custodian.api.history import router as history_router
@@ -124,6 +125,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(portable_router)
     app.include_router(history_router)
     app.include_router(remediation_router)
+    app.include_router(approvals_router)
 
     # Serve compiled frontend SPA when present (single-process production/local container).
     dist_dir = Path(__file__).resolve().parents[2] / "frontend" / "dist"

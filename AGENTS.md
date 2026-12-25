@@ -160,3 +160,16 @@ captured evidence. Preserve original recommendations, historical records, the PA
 continuation, all three demonstration reserves, one editor and read-only source
 systems. External provider calls, production deployment, paid services, hidden
 independent evaluation and Phase 03 implementation remain outside this authorization.
+
+## Level 2 Phase 03 explicit owner authorization
+
+25 December 2026 IST. The owner authorizes deterministic immutable approval packages,
+authenticated append-only human decision records, necessary Custodian metadata
+migrations, local qualification and validated commit/push directly to main. This
+additive disposition supersedes earlier Phase 03 prohibitions for this scope.
+Preserve original recommendations, assessments, historical records, credential and
+session boundaries, one editor, source-system read-only access, all three demo
+reserves and the PAUSED continuation. Packages and decisions remain not_applied.
+External AI calls, production deployment, remediation execution, frontend work and
+Phase 04 implementation remain outside this authorization. Qualification decisions
+must identify authenticated test principals and simulated decisions explicitly.

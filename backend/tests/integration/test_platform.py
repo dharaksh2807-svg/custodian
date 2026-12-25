@@ -81,9 +81,9 @@ def test_fresh_schema_and_repeat_migration() -> None:
         assert indexes and indexes[0] >= 40
     with psycopg.connect(dsn(database="custodian")) as conn:
         assert conn.execute("SELECT count(*) FROM pg_tables WHERE schemaname='app'").fetchone() == (
-            28,
+            30,
         )
-        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (16,)
+        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (17,)
 
 
 def test_checksum_and_inconsistent_history(tmp_path: Path) -> None:

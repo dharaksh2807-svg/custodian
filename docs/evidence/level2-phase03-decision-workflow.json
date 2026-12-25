@@ -1,0 +1,72 @@
+{
+  "schema_version": "phase03-qualification-evidence-1",
+  "source_material": "retained_genuine_native_recommendation_and_assessment",
+  "decision_qualification": "authenticated_test",
+  "package_id": "3d35bc62-ac12-432e-b410-ab2f785dc04b",
+  "package_sha256": "b1ffff4a76aceaff9cf53a1240c7c73342b627145e72a4b71c8c6e0e074ac88d",
+  "export_sha256": "afbb569a7462f1c67707cdb7b619a1182aa29e9f64ebf364c9b12405eb3e3087",
+  "markdown_sha256": "9c546433afba0a87065f60635f1d6019de8564732ac3fe1e94fdc41738999c49",
+  "create_get_and_exports_http_status": 200,
+  "package_idempotent": true,
+  "decision_retries_idempotent": true,
+  "original_recommendation_preserved": true,
+  "original_assessment_preserved": true,
+  "original_job_and_verification_preserved": true,
+  "external_provider_operations": 0,
+  "provider_requests_before_after": {
+    "total": 209,
+    "demos": 0
+  },
+  "effective_review_status": "test_decision_only",
+  "decisions": [
+    {
+      "decision_id": "b108a947-ff3d-47f3-8ff1-fbb45c612d04",
+      "sequence": 1,
+      "decision": "approve",
+      "actor": {
+        "kind": "shared_operator",
+        "subject": "operator",
+        "authentication": "operator_token",
+        "qualification": "authenticated_test",
+        "individually_authenticated_engineer": false
+      },
+      "decided_at": "2026-12-25T13:13:08.860503Z",
+      "previous_decision_id": null,
+      "endorsement": "conditional",
+      "status": "not_applied"
+    },
+    {
+      "decision_id": "d4412d23-6894-476e-a8d1-f0c50db7024d",
+      "sequence": 2,
+      "decision": "reject",
+      "actor": {
+        "kind": "shared_operator",
+        "subject": "operator",
+        "authentication": "operator_token",
+        "qualification": "authenticated_test",
+        "individually_authenticated_engineer": false
+      },
+      "decided_at": "2026-12-25T13:13:08.924890Z",
+      "previous_decision_id": "b108a947-ff3d-47f3-8ff1-fbb45c612d04",
+      "endorsement": "not_endorsed",
+      "status": "not_applied"
+    },
+    {
+      "decision_id": "0eedc983-87da-48ad-aa2f-f212530c9943",
+      "sequence": 3,
+      "decision": "request_investigation",
+      "actor": {
+        "kind": "shared_operator",
+        "subject": "operator",
+        "authentication": "operator_token",
+        "qualification": "authenticated_test",
+        "individually_authenticated_engineer": false
+      },
+      "decided_at": "2026-12-25T13:13:08.985085Z",
+      "previous_decision_id": "d4412d23-6894-476e-a8d1-f0c50db7024d",
+      "endorsement": "not_endorsed",
+      "status": "not_applied"
+    }
+  ],
+  "follow_up_question_count": 10
+}

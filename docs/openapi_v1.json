@@ -1332,6 +1332,224 @@
           "title": "AlternativeHypothesis",
           "type": "object"
         },
+        "ApprovalExport": {
+          "additionalProperties": false,
+          "properties": {
+            "decisions": {
+              "items": {
+                "$ref": "#/components/schemas/HumanDecision"
+              },
+              "title": "Decisions",
+              "type": "array"
+            },
+            "package": {
+              "$ref": "#/components/schemas/ApprovalPackage"
+            },
+            "package_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Package Sha256",
+              "type": "string"
+            },
+            "review": {
+              "$ref": "#/components/schemas/ReviewState"
+            },
+            "schema_version": {
+              "const": "approval-export-1",
+              "default": "approval-export-1",
+              "title": "Schema Version",
+              "type": "string"
+            }
+          },
+          "required": [
+            "package_sha256",
+            "package",
+            "review",
+            "decisions"
+          ],
+          "title": "ApprovalExport",
+          "type": "object"
+        },
+        "ApprovalPackage": {
+          "additionalProperties": false,
+          "properties": {
+            "alternatives": {
+              "items": {
+                "$ref": "#/components/schemas/AlternativeAssessment"
+              },
+              "title": "Alternatives",
+              "type": "array"
+            },
+            "conditions": {
+              "items": {
+                "$ref": "#/components/schemas/ReviewCondition"
+              },
+              "title": "Conditions",
+              "type": "array"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "decision_summary": {
+              "title": "Decision Summary",
+              "type": "string"
+            },
+            "engineering_readiness": {
+              "enum": [
+                "supported_for_human_review",
+                "conditional",
+                "further_investigation",
+                "unsupported_or_unsafe",
+                "no_remediation_required"
+              ],
+              "title": "Engineering Readiness",
+              "type": "string"
+            },
+            "evidence": {
+              "items": {
+                "$ref": "#/components/schemas/EvidenceItem"
+              },
+              "title": "Evidence",
+              "type": "array"
+            },
+            "follow_up_questions": {
+              "items": {
+                "$ref": "#/components/schemas/FollowUpQuestion"
+              },
+              "title": "Follow Up Questions",
+              "type": "array"
+            },
+            "impact": {
+              "$ref": "#/components/schemas/ImpactAssessment"
+            },
+            "incident": {
+              "$ref": "#/components/schemas/IncidentContext"
+            },
+            "intervention": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/InterventionForReview"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "package_id": {
+              "format": "uuid",
+              "title": "Package Id",
+              "type": "string"
+            },
+            "prerequisites": {
+              "items": {
+                "$ref": "#/components/schemas/Finding"
+              },
+              "title": "Prerequisites",
+              "type": "array"
+            },
+            "provider_attribution": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Provider Attribution",
+              "type": "array"
+            },
+            "rca": {
+              "$ref": "#/components/schemas/RCASummary"
+            },
+            "reasoning_summary": {
+              "items": {
+                "$ref": "#/components/schemas/Finding"
+              },
+              "title": "Reasoning Summary",
+              "type": "array"
+            },
+            "revision": {
+              "minimum": 1.0,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "risks": {
+              "items": {
+                "$ref": "#/components/schemas/RiskFinding"
+              },
+              "title": "Risks",
+              "type": "array"
+            },
+            "rollback": {
+              "$ref": "#/components/schemas/RollbackAssessment"
+            },
+            "schema_version": {
+              "const": "approval-package-1",
+              "default": "approval-package-1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "source": {
+              "$ref": "#/components/schemas/PackageSource"
+            },
+            "status": {
+              "const": "not_applied",
+              "default": "not_applied",
+              "title": "Status",
+              "type": "string"
+            },
+            "supersedes_package_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supersedes Package Id"
+            },
+            "validation_plan": {
+              "items": {
+                "$ref": "#/components/schemas/ValidationStep"
+              },
+              "title": "Validation Plan",
+              "type": "array"
+            }
+          },
+          "required": [
+            "package_id",
+            "revision",
+            "supersedes_package_id",
+            "created_at",
+            "source",
+            "incident",
+            "rca",
+            "engineering_readiness",
+            "decision_summary",
+            "reasoning_summary",
+            "intervention",
+            "impact",
+            "risks",
+            "prerequisites",
+            "validation_plan",
+            "rollback",
+            "alternatives",
+            "conditions",
+            "follow_up_questions",
+            "evidence",
+            "provider_attribution",
+            "limitations"
+          ],
+          "title": "ApprovalPackage",
+          "type": "object"
+        },
         "Assessment": {
           "additionalProperties": false,
           "properties": {
@@ -1634,6 +1852,40 @@
           "title": "ConfidenceSummary",
           "type": "object"
         },
+        "CreatePackage": {
+          "additionalProperties": false,
+          "properties": {
+            "assessment_id": {
+              "format": "uuid",
+              "title": "Assessment Id",
+              "type": "string"
+            },
+            "expected_previous_package_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Previous Package Id"
+            },
+            "recommendation_id": {
+              "format": "uuid",
+              "title": "Recommendation Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "recommendation_id",
+            "assessment_id",
+            "expected_previous_package_id"
+          ],
+          "title": "CreatePackage",
+          "type": "object"
+        },
         "DiagnosisOutcome": {
           "enum": [
             "diagnosed",
@@ -1831,6 +2083,105 @@
           "title": "Finding",
           "type": "object"
         },
+        "FollowUpHandoff": {
+          "additionalProperties": false,
+          "properties": {
+            "assessment_id": {
+              "format": "uuid",
+              "title": "Assessment Id",
+              "type": "string"
+            },
+            "dispatch": {
+              "const": "manual_handoff_only",
+              "default": "manual_handoff_only",
+              "title": "Dispatch",
+              "type": "string"
+            },
+            "investigation_id": {
+              "format": "uuid",
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "package_id": {
+              "format": "uuid",
+              "title": "Package Id",
+              "type": "string"
+            },
+            "provider_operations": {
+              "const": 0,
+              "default": 0,
+              "title": "Provider Operations",
+              "type": "integer"
+            },
+            "questions": {
+              "items": {
+                "$ref": "#/components/schemas/FollowUpQuestion"
+              },
+              "title": "Questions",
+              "type": "array"
+            },
+            "rationale": {
+              "title": "Rationale",
+              "type": "string"
+            },
+            "recommendation_id": {
+              "format": "uuid",
+              "title": "Recommendation Id",
+              "type": "string"
+            },
+            "requested_by": {
+              "$ref": "#/components/schemas/ReviewActor"
+            },
+            "verification_id": {
+              "title": "Verification Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "package_id",
+            "recommendation_id",
+            "assessment_id",
+            "investigation_id",
+            "verification_id",
+            "questions",
+            "requested_by",
+            "rationale"
+          ],
+          "title": "FollowUpHandoff",
+          "type": "object"
+        },
+        "FollowUpQuestion": {
+          "additionalProperties": false,
+          "properties": {
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "question": {
+              "title": "Question",
+              "type": "string"
+            },
+            "question_id": {
+              "title": "Question Id",
+              "type": "string"
+            },
+            "required_evidence": {
+              "title": "Required Evidence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "question_id",
+            "question",
+            "required_evidence",
+            "evidence_refs"
+          ],
+          "title": "FollowUpQuestion",
+          "type": "object"
+        },
         "GenerateRecommendation": {
           "additionalProperties": false,
           "properties": {
@@ -1906,6 +2257,174 @@
             "version"
           ],
           "title": "HealthResponse",
+          "type": "object"
+        },
+        "HumanDecision": {
+          "additionalProperties": false,
+          "properties": {
+            "acknowledged_condition_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Acknowledged Condition Ids",
+              "type": "array"
+            },
+            "acknowledged_conditions": {
+              "items": {
+                "$ref": "#/components/schemas/ReviewCondition"
+              },
+              "title": "Acknowledged Conditions",
+              "type": "array"
+            },
+            "actor": {
+              "$ref": "#/components/schemas/ReviewActor"
+            },
+            "decided_at": {
+              "format": "date-time",
+              "title": "Decided At",
+              "type": "string"
+            },
+            "decision": {
+              "enum": [
+                "approve",
+                "reject",
+                "request_investigation"
+              ],
+              "title": "Decision",
+              "type": "string"
+            },
+            "decision_id": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            },
+            "endorsement": {
+              "enum": [
+                "conditional",
+                "for_human_review",
+                "not_endorsed"
+              ],
+              "title": "Endorsement",
+              "type": "string"
+            },
+            "engineering_readiness": {
+              "enum": [
+                "supported_for_human_review",
+                "conditional",
+                "further_investigation",
+                "unsupported_or_unsafe",
+                "no_remediation_required"
+              ],
+              "title": "Engineering Readiness",
+              "type": "string"
+            },
+            "follow_up": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FollowUpHandoff"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "idempotency_key": {
+              "format": "uuid",
+              "title": "Idempotency Key",
+              "type": "string"
+            },
+            "package_id": {
+              "format": "uuid",
+              "title": "Package Id",
+              "type": "string"
+            },
+            "package_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Package Sha256",
+              "type": "string"
+            },
+            "previous_decision_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Previous Decision Id"
+            },
+            "previous_decision_sha256": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Previous Decision Sha256"
+            },
+            "rationale": {
+              "title": "Rationale",
+              "type": "string"
+            },
+            "reconsideration_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reconsideration Reason"
+            },
+            "schema_version": {
+              "const": "approval-decision-1",
+              "default": "approval-decision-1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "sequence": {
+              "minimum": 1.0,
+              "title": "Sequence",
+              "type": "integer"
+            },
+            "status": {
+              "const": "not_applied",
+              "default": "not_applied",
+              "title": "Status",
+              "type": "string"
+            },
+            "submitted_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Submitted Sha256",
+              "type": "string"
+            }
+          },
+          "required": [
+            "decision_id",
+            "package_id",
+            "package_sha256",
+            "sequence",
+            "previous_decision_id",
+            "previous_decision_sha256",
+            "idempotency_key",
+            "submitted_sha256",
+            "actor",
+            "decided_at",
+            "decision",
+            "rationale",
+            "reconsideration_reason",
+            "acknowledged_condition_ids",
+            "acknowledged_conditions",
+            "engineering_readiness",
+            "endorsement",
+            "follow_up"
+          ],
+          "title": "HumanDecision",
           "type": "object"
         },
         "HypothesisStatus": {
@@ -2001,6 +2520,102 @@
             "findings"
           ],
           "title": "ImpactAssessment",
+          "type": "object"
+        },
+        "IncidentContext": {
+          "additionalProperties": false,
+          "properties": {
+            "components": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Components",
+              "type": "array"
+            },
+            "incident_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Incident Id"
+            },
+            "original_investigation_state": {
+              "title": "Original Investigation State",
+              "type": "string"
+            },
+            "selected_outcome": {
+              "enum": [
+                "diagnosed",
+                "dismissed",
+                "inconclusive"
+              ],
+              "title": "Selected Outcome",
+              "type": "string"
+            },
+            "signal": {
+              "additionalProperties": true,
+              "title": "Signal",
+              "type": "object"
+            },
+            "signal_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Signal Id"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          "required": [
+            "incident_id",
+            "signal_id",
+            "title",
+            "signal",
+            "components",
+            "original_investigation_state",
+            "selected_outcome"
+          ],
+          "title": "IncidentContext",
+          "type": "object"
+        },
+        "InterventionForReview": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "const": "model_proposed",
+              "default": "model_proposed",
+              "title": "Authority",
+              "type": "string"
+            },
+            "proposal": {
+              "$ref": "#/components/schemas/RecommendationDraft"
+            },
+            "targets": {
+              "items": {
+                "$ref": "#/components/schemas/Target"
+              },
+              "title": "Targets",
+              "type": "array"
+            }
+          },
+          "required": [
+            "proposal",
+            "targets"
+          ],
+          "title": "InterventionForReview",
           "type": "object"
         },
         "MetricDeviation": {
@@ -2182,6 +2797,160 @@
             "evidence_ids"
           ],
           "title": "ObservedFactRef",
+          "type": "object"
+        },
+        "PackageSource": {
+          "additionalProperties": false,
+          "properties": {
+            "assessment_id": {
+              "format": "uuid",
+              "title": "Assessment Id",
+              "type": "string"
+            },
+            "assessment_policy_version": {
+              "title": "Assessment Policy Version",
+              "type": "string"
+            },
+            "assessment_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Assessment Sha256",
+              "type": "string"
+            },
+            "attribution_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Attribution Sha256",
+              "type": "string"
+            },
+            "capture_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Capture Sha256",
+              "type": "string"
+            },
+            "context_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Context Sha256",
+              "type": "string"
+            },
+            "investigation_id": {
+              "format": "uuid",
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "origin": {
+              "enum": [
+                "native",
+                "imported"
+              ],
+              "title": "Origin",
+              "type": "string"
+            },
+            "policy_version": {
+              "title": "Policy Version",
+              "type": "string"
+            },
+            "recommendation_id": {
+              "format": "uuid",
+              "title": "Recommendation Id",
+              "type": "string"
+            },
+            "recommendation_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Recommendation Sha256",
+              "type": "string"
+            },
+            "source_policy": {
+              "additionalProperties": true,
+              "title": "Source Policy",
+              "type": "object"
+            },
+            "source_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Source Sha256",
+              "type": "string"
+            },
+            "source_version": {
+              "title": "Source Version",
+              "type": "string"
+            },
+            "verification_id": {
+              "title": "Verification Id",
+              "type": "string"
+            },
+            "verification_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Verification Sha256",
+              "type": "string"
+            }
+          },
+          "required": [
+            "origin",
+            "investigation_id",
+            "verification_id",
+            "verification_sha256",
+            "source_sha256",
+            "source_version",
+            "context_sha256",
+            "source_policy",
+            "policy_version",
+            "recommendation_id",
+            "recommendation_sha256",
+            "assessment_id",
+            "assessment_sha256",
+            "assessment_policy_version",
+            "capture_sha256",
+            "attribution_sha256"
+          ],
+          "title": "PackageSource",
+          "type": "object"
+        },
+        "PackageVersion": {
+          "additionalProperties": false,
+          "properties": {
+            "assessment_id": {
+              "format": "uuid",
+              "title": "Assessment Id",
+              "type": "string"
+            },
+            "package_id": {
+              "format": "uuid",
+              "title": "Package Id",
+              "type": "string"
+            },
+            "package_sha256": {
+              "title": "Package Sha256",
+              "type": "string"
+            },
+            "recommendation_id": {
+              "format": "uuid",
+              "title": "Recommendation Id",
+              "type": "string"
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "supersedes_package_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supersedes Package Id"
+            }
+          },
+          "required": [
+            "package_id",
+            "package_sha256",
+            "revision",
+            "assessment_id",
+            "recommendation_id",
+            "supersedes_package_id"
+          ],
+          "title": "PackageVersion",
           "type": "object"
         },
         "Page_SignalSummary_": {
@@ -2458,6 +3227,80 @@
           ],
           "title": "ProviderMode",
           "type": "string"
+        },
+        "RCASummary": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "const": "selected_host_verification",
+              "default": "selected_host_verification",
+              "title": "Authority",
+              "type": "string"
+            },
+            "causal_chain": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Causal Chain",
+              "type": "array"
+            },
+            "competing_hypotheses": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Competing Hypotheses",
+              "type": "array"
+            },
+            "competing_hypotheses_authority": {
+              "const": "historical_or_model_proposed",
+              "default": "historical_or_model_proposed",
+              "title": "Competing Hypotheses Authority",
+              "type": "string"
+            },
+            "confidence": {
+              "additionalProperties": true,
+              "title": "Confidence",
+              "type": "object"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "root_cause": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Root Cause"
+            }
+          },
+          "required": [
+            "root_cause",
+            "confidence",
+            "causal_chain",
+            "competing_hypotheses",
+            "evidence_refs",
+            "limitations"
+          ],
+          "title": "RCASummary",
+          "type": "object"
         },
         "Reachability": {
           "additionalProperties": false,
@@ -2882,6 +3725,174 @@
           "title": "RecommendationDraft",
           "type": "object"
         },
+        "ReviewActor": {
+          "additionalProperties": false,
+          "properties": {
+            "authentication": {
+              "enum": [
+                "operator_token",
+                "judge_session_cookie"
+              ],
+              "title": "Authentication",
+              "type": "string"
+            },
+            "individually_authenticated_engineer": {
+              "const": false,
+              "default": false,
+              "title": "Individually Authenticated Engineer",
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "shared_operator",
+                "judge_session"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "qualification": {
+              "enum": [
+                "runtime",
+                "authenticated_test"
+              ],
+              "title": "Qualification",
+              "type": "string"
+            },
+            "subject": {
+              "title": "Subject",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "subject",
+            "authentication",
+            "qualification"
+          ],
+          "title": "ReviewActor",
+          "type": "object"
+        },
+        "ReviewCondition": {
+          "additionalProperties": false,
+          "properties": {
+            "acknowledgment_meaning": {
+              "const": "understood_not_resolved",
+              "default": "understood_not_resolved",
+              "title": "Acknowledgment Meaning",
+              "type": "string"
+            },
+            "condition_id": {
+              "title": "Condition Id",
+              "type": "string"
+            },
+            "description": {
+              "title": "Description",
+              "type": "string"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            }
+          },
+          "required": [
+            "condition_id",
+            "description",
+            "evidence_refs"
+          ],
+          "title": "ReviewCondition",
+          "type": "object"
+        },
+        "ReviewState": {
+          "additionalProperties": false,
+          "properties": {
+            "current_package_id": {
+              "format": "uuid",
+              "title": "Current Package Id",
+              "type": "string"
+            },
+            "effective_review_status": {
+              "enum": [
+                "pending",
+                "endorsed_conditional",
+                "endorsed_for_review",
+                "rejected",
+                "further_investigation_requested",
+                "superseded",
+                "stale",
+                "test_decision_only"
+              ],
+              "title": "Effective Review Status",
+              "type": "string"
+            },
+            "engineering_readiness": {
+              "enum": [
+                "supported_for_human_review",
+                "conditional",
+                "further_investigation",
+                "unsupported_or_unsafe",
+                "no_remediation_required"
+              ],
+              "title": "Engineering Readiness",
+              "type": "string"
+            },
+            "is_current": {
+              "title": "Is Current",
+              "type": "boolean"
+            },
+            "latest_decision": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/HumanDecision"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "package_id": {
+              "format": "uuid",
+              "title": "Package Id",
+              "type": "string"
+            },
+            "package_sha256": {
+              "title": "Package Sha256",
+              "type": "string"
+            },
+            "revision": {
+              "title": "Revision",
+              "type": "integer"
+            },
+            "stale_reasons": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Stale Reasons",
+              "type": "array"
+            },
+            "status": {
+              "const": "not_applied",
+              "default": "not_applied",
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "package_id",
+            "package_sha256",
+            "current_package_id",
+            "revision",
+            "is_current",
+            "stale_reasons",
+            "engineering_readiness",
+            "latest_decision",
+            "effective_review_status"
+          ],
+          "title": "ReviewState",
+          "type": "object"
+        },
         "RiskFinding": {
           "additionalProperties": false,
           "properties": {
@@ -3223,6 +4234,93 @@
             "reason_code"
           ],
           "title": "SignalSummary",
+          "type": "object"
+        },
+        "SubmitDecision": {
+          "additionalProperties": false,
+          "properties": {
+            "acknowledged_condition_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 1024,
+              "title": "Acknowledged Condition Ids",
+              "type": "array"
+            },
+            "additional_questions": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 16,
+              "title": "Additional Questions",
+              "type": "array"
+            },
+            "decision": {
+              "enum": [
+                "approve",
+                "reject",
+                "request_investigation"
+              ],
+              "title": "Decision",
+              "type": "string"
+            },
+            "idempotency_key": {
+              "format": "uuid",
+              "title": "Idempotency Key",
+              "type": "string"
+            },
+            "package_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Package Sha256",
+              "type": "string"
+            },
+            "previous_decision_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Previous Decision Id"
+            },
+            "question_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 512,
+              "title": "Question Ids",
+              "type": "array"
+            },
+            "rationale": {
+              "maxLength": 4000,
+              "minLength": 1,
+              "title": "Rationale",
+              "type": "string"
+            },
+            "reconsideration_reason": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reconsideration Reason"
+            }
+          },
+          "required": [
+            "idempotency_key",
+            "package_sha256",
+            "decision",
+            "rationale",
+            "previous_decision_id"
+          ],
+          "title": "SubmitDecision",
           "type": "object"
         },
         "Target": {
@@ -3900,6 +4998,434 @@
           ]
         }
       },
+      "/api/v1/investigations/{investigation_id}/approval-packages": {
+        "get": {
+          "operationId": "versions_api_v1_investigations__investigation_id__approval_packages_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "$ref": "#/components/schemas/PackageVersion"
+                    },
+                    "title": "Response Versions Api V1 Investigations  Investigation Id  Approval Packages Get",
+                    "type": "array"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Versions",
+          "tags": [
+            "engineering review"
+          ]
+        },
+        "post": {
+          "operationId": "create_package_api_v1_investigations__investigation_id__approval_packages_post",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePackage"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ApprovalPackage"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Create Package",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/approval-packages/{package_id}": {
+        "get": {
+          "operationId": "get_package_api_v1_investigations__investigation_id__approval_packages__package_id__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ApprovalPackage"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Get Package",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/approval-packages/{package_id}/decisions": {
+        "get": {
+          "operationId": "history_api_v1_investigations__investigation_id__approval_packages__package_id__decisions_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "$ref": "#/components/schemas/HumanDecision"
+                    },
+                    "title": "Response History Api V1 Investigations  Investigation Id  Approval Packages  Package Id  Decisions Get",
+                    "type": "array"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "History",
+          "tags": [
+            "engineering review"
+          ]
+        },
+        "post": {
+          "operationId": "decide_api_v1_investigations__investigation_id__approval_packages__package_id__decisions_post",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitDecision"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HumanDecision"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Decide",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/approval-packages/{package_id}/export.json": {
+        "get": {
+          "operationId": "json_export_api_v1_investigations__investigation_id__approval_packages__package_id__export_json_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ApprovalExport"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Json Export",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/approval-packages/{package_id}/export.md": {
+        "get": {
+          "operationId": "markdown_export_api_v1_investigations__investigation_id__approval_packages__package_id__export_md_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Markdown Export",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/approval-packages/{package_id}/review": {
+        "get": {
+          "operationId": "review_api_v1_investigations__investigation_id__approval_packages__package_id__review_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ReviewState"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Review",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
       "/api/v1/investigations/{investigation_id}/export": {
         "get": {
           "operationId": "export_investigation_api_v1_investigations__investigation_id__export_get",
@@ -4429,6 +5955,434 @@
           "summary": "History",
           "tags": [
             "judge workspace"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{investigation_id}/approval-packages": {
+        "get": {
+          "operationId": "versions_api_v1_judge_investigations__investigation_id__approval_packages_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "$ref": "#/components/schemas/PackageVersion"
+                    },
+                    "title": "Response Versions Api V1 Judge Investigations  Investigation Id  Approval Packages Get",
+                    "type": "array"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Versions",
+          "tags": [
+            "engineering review"
+          ]
+        },
+        "post": {
+          "operationId": "create_package_api_v1_judge_investigations__investigation_id__approval_packages_post",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePackage"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ApprovalPackage"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Create Package",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{investigation_id}/approval-packages/{package_id}": {
+        "get": {
+          "operationId": "get_package_api_v1_judge_investigations__investigation_id__approval_packages__package_id__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ApprovalPackage"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Get Package",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{investigation_id}/approval-packages/{package_id}/decisions": {
+        "get": {
+          "operationId": "history_api_v1_judge_investigations__investigation_id__approval_packages__package_id__decisions_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "$ref": "#/components/schemas/HumanDecision"
+                    },
+                    "title": "Response History Api V1 Judge Investigations  Investigation Id  Approval Packages  Package Id  Decisions Get",
+                    "type": "array"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "History",
+          "tags": [
+            "engineering review"
+          ]
+        },
+        "post": {
+          "operationId": "decide_api_v1_judge_investigations__investigation_id__approval_packages__package_id__decisions_post",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitDecision"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HumanDecision"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Decide",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{investigation_id}/approval-packages/{package_id}/export.json": {
+        "get": {
+          "operationId": "json_export_api_v1_judge_investigations__investigation_id__approval_packages__package_id__export_json_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ApprovalExport"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Json Export",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{investigation_id}/approval-packages/{package_id}/export.md": {
+        "get": {
+          "operationId": "markdown_export_api_v1_judge_investigations__investigation_id__approval_packages__package_id__export_md_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Markdown Export",
+          "tags": [
+            "engineering review"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{investigation_id}/approval-packages/{package_id}/review": {
+        "get": {
+          "operationId": "review_api_v1_judge_investigations__investigation_id__approval_packages__package_id__review_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "package_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Package Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ReviewState"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Review",
+          "tags": [
+            "engineering review"
           ]
         }
       },

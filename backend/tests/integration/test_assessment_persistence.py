@@ -106,7 +106,7 @@ async def test_assessment_normal_api_scope_immutability_and_no_dispatch(
 
     with psycopg.connect(dsn(database="custodian")) as conn:
         conn.execute(
-            "UPDATE app.investigation_sessions SET "
+            "UPDATE app.investigation_sessions SET created_at=clock_timestamp()-interval '1 hour', "
             "expires_at=clock_timestamp()-interval '1 second' "
             "WHERE session_id=%s",
             (identifier,),
