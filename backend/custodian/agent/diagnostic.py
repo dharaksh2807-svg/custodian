@@ -186,6 +186,9 @@ def packet(
         for hypothesis in prior_selections.values():
             hypothesis.pop("reason")
             hypothesis.pop("missing")
+            hypothesis["claims"] = {
+                kind: selections for kind, selections in hypothesis["claims"].items() if selections
+            }
             for selections in hypothesis["claims"].values():
                 for selection in selections:
                     selection.pop("reason")

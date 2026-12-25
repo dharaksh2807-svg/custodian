@@ -173,6 +173,35 @@ def test_gemini_uses_reference_contract_for_metric_operands_and_typed_status():
     ]
 
 
+def test_repair_packet_omits_empty_groups_and_preserves_every_selection():
+    from custodian.agent.diagnostic import packet
+
+    proposal, catalog, context, _ = interface_case()
+    previous = proposal.hypotheses.model_dump(mode="json")
+    captures = list(catalog.captures.values())
+    errors = [{"code": "unknown_observation_reference"}]
+    initial = json.loads(packet(context, captures, "", []))
+    repair = json.loads(packet(context, captures, "", errors, proposal.hypotheses))
+
+    for name, hypothesis in previous.items():
+        selected = repair["previous_model_hypotheses_untrusted"][name]
+        expected = {
+            kind: [
+                {key: value for key, value in claim.items() if key != "reason"} for claim in claims
+            ]
+            for kind, claims in hypothesis["claims"].items()
+            if claims
+        }
+        assert selected["claims"] == expected
+        assert selected["origin"] == hypothesis["origin"]
+        assert selected["mechanism"] == hypothesis["mechanism"]
+        assert selected["status"] == hypothesis["status"]
+    assert repair["repair_errors"] == errors
+    assert repair["fact_catalog"] == initial["fact_catalog"]
+    assert repair["output_contract"] == initial["output_contract"]
+    assert proposal.hypotheses.model_dump(mode="json") == previous
+
+
 @pytest.mark.parametrize("defect", ["reference", "field", "path", "rival", "missing_time"])
 def test_translation_never_fills_missing_or_unsupported_support(defect):
     proposal, catalog, context, _ = interface_case()

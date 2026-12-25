@@ -85,7 +85,7 @@ The sequence miss follows the existing `denominator >= 20` materiality gate. At 
 | Native Gemini called a dictionary after context projection overwrote the local `packet` function name | Import and call the reference-packet builder as `diagnostic_packet` | Two normal-entry regressions reproduced `TypeError` and pass after correction. Genuine Gemini synthesis and the later correct filtering diagnosis confirm dispatch |
 | Grouped diagnostic output allowed more claims than the compiled eight-claim candidate contract | Apply the existing eight-claim total across all six groups, expose the total in the model contract and prompt, and advance the diagnostic contract to `diagnostic-references-v8` | Eight total selections pass and nine fail in the regression. Existing compiled claim limits and semantic verification remain intact. Genuine final filtering output compiled and verified |
 
-These corrections use generic contracts and source references. No incident-ID, component-name or expected-answer lookup was added. No further runtime correction was made after the sealed grader ran.
+These corrections use generic contracts and source references. No incident-ID, component-name or expected-answer lookup was added. One subsequent CI correction has offline verification only, as recorded below. The frozen genuine outputs and their original source hashes remain unchanged.
 
 ## Remediation and approval workflow
 
@@ -151,11 +151,12 @@ The retained remediation source is shared across phases. Phase 05A's 892-token o
 
 ## Verification and release
 
-- **601 backend unit/security tests** pass. Ruff and mypy over 80 source files pass. Automated model transports are deterministic or scripted.
+- **602 backend unit/security tests** pass. Ruff and mypy over 80 source files pass. Automated model transports are deterministic or scripted.
 - Focused real PostgreSQL runs passed **21 remediation/safety**, **18 native/reference** and **four imported recovery/headroom** cases. The final recovery fixture also passes in isolation. These sets use scripted transports and receive zero genuine-provider qualification credit.
 - Frontend typecheck, **22 Vitest tests** and production build pass. The existing Vite chunk-size warning remains.
 - OpenAPI drift, secret scan, Compose validation and whitespace checks pass.
 - Mandatory exact-commit CI, including the complete PostgreSQL partitions and Playwright, is recorded with the final release SHA and run URL in the handover.
+- Initial CI run `51823347578` at `007c527131280aa53e80a7acb87aee57cd872798` passed six jobs and failed one native diagnostic-repair PostgreSQL case. Isolated reproduction found conservative repair estimates of 23,999–24,001 against the unchanged 24,000 limit. Variable observed run durations changed serialized length, while the prior-selection context repeated empty claim groups. The correction omits those empty groups and retains every selected binding, error, captured fact and output-schema constraint. A new unit regression failed before the correction and passes afterward. All five diagnostic-persistence PostgreSQL cases pass, with the reproduced repair estimate reduced from 24,001 to 23,906. This post-freeze runtime correction has no genuine-provider requalification. The original grades and genuine native follow-up remain attributed to the frozen implementation released at `007c527`.
 - Genuine provider execution used the owner CLI with explicit `--live`. The refreshed local API retains `provider_mode=mock` and `investigation_enabled=false`. Live-provider browser workflow qualification remains open. All 74 running Custodian source files match the released source.
 - Actual source-role inspection returned `custodian_reader`, transaction read-only enabled, curated SELECT allowed, curated mutation denied and private-schema usage denied. Capture storage was within its existing 32 MiB ceiling.
 - Source history, accepted results, tags, original Phase 05 files, owner artifacts and session boundaries were preserved. The continuation remains PAUSED. No deployment, remediation execution, paid provisioning, extra coding agent or Phase 06 work ran.
@@ -182,6 +183,7 @@ backend/custodian/remediation/engine.py
 backend/custodian/remediation/service.py
 backend/tests/integration/test_hybrid.py
 backend/tests/integration/test_imported_investigation.py
+backend/tests/unit/test_diagnostic_interface.py
 backend/tests/unit/test_imported_investigation.py
 backend/tests/unit/test_phase05b_reliability.py
 backend/tests/unit/test_remediation.py
