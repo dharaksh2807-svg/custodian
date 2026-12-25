@@ -188,3 +188,17 @@ all three demonstration reserves and the PAUSED continuation. All decisions rema
 `not_applied` and approval never triggers remediation execution. External AI calls,
 paid services, production deployment, remediation execution and Phase 05
 implementation remain outside this authorization.
+
+## Level 2 Phase 05A explicit owner authorization
+
+25 December 2026 IST. The owner explicitly authorizes Phase 05 development,
+essential fixes, local testing, independent blinded evaluation, genuine free-tier
+AI calls within verified capacity while preserving all three demonstration reserves,
+and validated commit/push directly to main. This additive disposition supersedes
+previous Phase 05 prohibitions for this scope. Phase 05A focuses on actual live
+evaluation, automated blinded evaluation and handover readiness; major software
+corrections belong to Phase 05B and re-evaluation to Phase 05C. Preserve historical
+records, tags, credential and session boundaries, one editor, source-system read-only
+access, metadata-only writes, all three demonstration reserves, fresh held-out
+inventory for Phase 05C and the PAUSED continuation. Paid services, production
+deployment, remediation execution and Phase 06 remain outside this authorization.
