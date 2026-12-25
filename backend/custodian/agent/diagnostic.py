@@ -21,9 +21,10 @@ from custodian.agent.contracts import (
 )
 from custodian.agent.tool_contracts import ToolResponse
 from custodian.agent.tools import canonical
+from custodian.evidence.ledger import observation_key
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v6"
+VERSION = "diagnostic-references-v7"
 THRESHOLD_FIELDS = {
     "completeness_ratio": "completeness",
     "rejection_rate": "rate",
@@ -34,6 +35,7 @@ THRESHOLD_FIELDS = {
 }
 IDENTIFIER = re.compile(r"^(?:[0-9a-f]{64}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$", re.I)
 EXACT_FIELDS = {
+    "metric": {"value": "metric_value_observed"},
     "run": {"status": "error_code_observed"},
     "log": {"event_code": "error_code_observed", "level": "error_code_observed"},
     "quality": dict.fromkeys(("rule_code", "violations"), "rule_violation_observed"),
@@ -253,6 +255,9 @@ class FactCatalog:
                             ),
                             "complete": capture.status == "ok" and not capture.truncated,
                             "fact": value,
+                            "observation_key": observation_key(
+                                value, capture.source_refs[0].model_dump(mode="json")
+                            ),
                         }
                     )
         if len(self.data) > 4096:
@@ -380,16 +385,26 @@ class FactCatalog:
             if r["capture"] == row["capture"]
             and self.record_id(r) == self.record_id(row)
             and field in r["fact"]
+            and r["observation_key"] == row["observation_key"]
         ]
         if len(matches) != 1:
             raise reject("ambiguous_operand")
-        return {"record_id": self.record_id(row), "field": field, "value": fact[field]}
+        return {
+            "record_id": self.record_id(row),
+            "observation_key": row["observation_key"],
+            "field": field,
+            "value": fact[field],
+        }
 
     def claim(self, selected: FactSelection, context: dict[str, Any]) -> dict[str, Any]:
         row = self.resolve(selected.fact)
         fact, field = row["fact"], selected.field
         kind = fact["kind"]
-        obj: dict[str, Any] = {"record_id": self.record_id(row), "field": field}
+        obj: dict[str, Any] = {
+            "record_id": self.record_id(row),
+            "field": field,
+            "observation_key": row["observation_key"],
+        }
         refs = [row["evidence_id"]]
         predicate: str | None
         if selected.test == "precedes":

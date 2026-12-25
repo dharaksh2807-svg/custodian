@@ -10,6 +10,8 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 from custodian.portable_workflow import Check
 
+Predicate = Literal["equal", "subset", "at_least", "at_most", "type_is"]
+
 
 class Fact(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
@@ -20,6 +22,13 @@ class Fact(BaseModel):
     check_id: str = Field(min_length=1, max_length=64)
     attribute: str = Field(min_length=1, max_length=100)
     role: Literal["required", "actual"]
+    predicate: Predicate | None = Field(
+        default=None,
+        description="Optional captured comparison contract. required subset of actual, "
+        "actual >= required for at_least, actual <= required for at_most. "
+        "type_is accepts boolean, integer, string or array. Legacy absent values "
+        "require independently compatible operands and executor check binding.",
+    )
     value: bool | int | str | list[str] = Field()
     effective_at: AwareDatetime
 
@@ -42,7 +51,7 @@ class Comparison(BaseModel):
     check: str = Field(min_length=1, max_length=320)
     required: str = Field(min_length=1, max_length=320)
     actual: str = Field(min_length=1, max_length=320)
-    predicate: Literal["equal", "subset", "at_least", "at_most", "type_is"]
+    predicate: Predicate
 
 
 def evaluate(required: Any, actual: Any, predicate: str) -> bool:
@@ -95,6 +104,10 @@ def qualify(
         or actual_row["snapshot_kind"] not in {"telemetry", "logs", "repository", "configuration"}
     ):
         raise ValueError("mechanism_operand_scope")
+    if (required.predicate is not None and required.predicate != comparison.predicate) or (
+        actual.predicate is not None and actual.predicate != comparison.predicate
+    ):
+        raise ValueError("mechanism_predicate_contract")
     for selected in (required, actual):
         peers = [
             Fact.model_validate_json(json.dumps(r["data"]))
@@ -117,6 +130,7 @@ def qualify(
             f.component != selected.component
             or type(f.value) is not type(selected.value)
             or f.value != selected.value
+            or f.predicate != selected.predicate
             for f in current
         ):
             raise ValueError("ambiguous_mechanism_operand")

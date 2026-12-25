@@ -206,6 +206,8 @@ class LogFact(Contract):
 
 class RequestFact(Contract):
     kind: Literal["requests"] = "requests"
+    record_id: UUID | None = None
+    first_429_at: datetime | None = None
     total: int
     statuses: dict[str, int]
     rate_429: float | None

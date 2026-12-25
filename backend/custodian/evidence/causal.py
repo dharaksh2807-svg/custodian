@@ -353,7 +353,7 @@ def assess_candidate(
     output = False
     projection_conflicts = set()
     for observation in affected:
-        if observation.key not in metric_keys:
+        if observation.fact["kind"] != "metric" or observation.key not in verified:
             continue
         metric = observation.fact
         for count in counts:
@@ -382,8 +382,37 @@ def assess_candidate(
                 and (
                     numbers["downstream_count"] < numbers["upstream_count"]
                     or numbers["rejected_count"] > 0
+                    or (
+                        candidate.mechanism_code == "duplication"
+                        and numbers["duplicate_count"] > 0
+                        and numbers["reported_window_output"] > numbers["distinct_count"]
+                    )
                 )
             )
+        if observation.key in metric_keys and candidate.mechanism_code == "throttling" and proof:
+            for request in affected:
+                if request.fact["kind"] != "requests" or request.key not in proof:
+                    continue
+                requests = request.fact
+                matched = (
+                    (
+                        metric["name"] == "source_attempt_count"
+                        and metric["value"] == requests["total"]
+                    )
+                    or (
+                        metric["name"] == "source_429_rate"
+                        and metric["numerator"] == requests["statuses"].get("429", 0)
+                        and metric["denominator"] == requests["total"]
+                    )
+                    or (
+                        metric["name"] == "source_success_count"
+                        and metric["value"]
+                        == sum(
+                            n for code, n in requests["statuses"].items() if code.startswith("2")
+                        )
+                    )
+                )
+                output = output or (matched and requests["statuses"].get("429", 0) > 0)
     path = directed_path(
         observations, candidate.component_id, signal["component_id"], signal["window_start"]
     )
@@ -409,7 +438,7 @@ def assess_candidate(
         temporal = temporal or bool(
             left
             and right
-            and operands[0].field in ("effective_at", "end", "bucket_end")
+            and operands[0].field in ("effective_at", "end", "bucket_end", "first_429_at")
             and operands[1].field in ("start", "bucket_start", "end", "bucket_end")
         )
     contradictions = frozenset(projection_conflicts) | frozenset(

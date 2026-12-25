@@ -21,6 +21,7 @@ IDENTITIES = {
     "edge": "edge_id",
     "sample": "record_id",
     "contract": "record_id",
+    "requests": "record_id",
 }
 COUNT_FIELDS = frozenset(
     (
@@ -52,6 +53,7 @@ TIME_FIELDS = frozenset(
         "event_at",
         "ingested_at",
         "occurred_at",
+        "first_429_at",
     )
 )
 
@@ -175,7 +177,11 @@ def operand_check(
         if operand.field != field or not numeric(operand.value):
             return "invalid", "operand_type_or_field"
         matches = [
-            o for o in observations if identity(o) == str(operand.record_id) and field in o.fact
+            o
+            for o in observations
+            if identity(o) == str(operand.record_id)
+            and field in o.fact
+            and (operand.observation_key is None or o.key == operand.observation_key)
         ]
         if len(matches) != 1:
             return "unverified", "operand_identity_ambiguous"
@@ -201,6 +207,7 @@ def verify_claim(claim: Claim, snapshot: EvidenceSnapshot) -> ClaimVerification:
         o
         for o in observations
         if identity(o) == str(claim.object.record_id)
+        and (claim.object.observation_key is None or o.key == claim.object.observation_key)
         and (
             claim.object.field in o.fact
             or (o.fact["kind"] == "metric" and claim.object.field == o.fact["name"])
@@ -255,6 +262,16 @@ def evaluate(
     field, value, compare = claim.object.field, claim.object.value, claim.object.comparison_value
     predicate = claim.predicate
     kind = fact["kind"]
+    if predicate == "metric_value_observed" and kind == "metric":
+        if field != "value" or not numeric(value) or compare is not None:
+            return "invalid", "metric_type_or_field"
+        if not observation.complete or not fact["complete"] or not numeric(fact["value"]):
+            return "unverified", "metric_coverage"
+        return (
+            ("verified", "metric_value")
+            if value == fact["value"]
+            else ("contradicted", "metric_value_mismatch")
+        )
     if predicate in ("metric_lt", "metric_gt") and kind == "metric":
         if field not in ("value", fact["name"]) or not numeric(value) or not numeric(compare):
             return "invalid", "metric_type_or_field"
@@ -321,6 +338,7 @@ def evaluate(
                 o
                 for o in observations
                 if identity(o) == str(operand.record_id)
+                and (operand.observation_key is None or o.key == operand.observation_key)
                 and operand.field in TIME_FIELDS
                 and operand.field in o.fact
             ]

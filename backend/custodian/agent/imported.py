@@ -97,7 +97,9 @@ class SnapshotSource:
             content = item["content"]
             if query.offset > len(content):
                 raise ValueError("snapshot_query_scope")
-            end = min(query.offset + 1024, len(content))
+            end = min(query.offset + 4096, len(content))
+            while len(canonical(content[query.offset : end]).encode()) > MAX_BYTES - 2048:
+                end = query.offset + (end - query.offset) // 2
             data = [
                 {
                     key: value

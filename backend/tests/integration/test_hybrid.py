@@ -37,7 +37,7 @@ async def test_host_collects_mechanism_before_first_generation(hybrid: Any) -> N
     settings, incident = hybrid
     meta = Metadata(settings)
     job = meta.enqueue(incident, uuid4())
-    assert meta.status(job)["context"]["investigation_policy"]["version"] == "hybrid-v4"
+    assert meta.status(job)["context"]["investigation_policy"]["version"] == "hybrid-v5"
     provider = Scripted()
     await run_once(settings, job, provider)
     result = meta.export(job)

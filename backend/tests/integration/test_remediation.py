@@ -59,7 +59,7 @@ class Advice(Scripted):
         )
 
 
-async def imported(settings: Any) -> tuple[Any, Any]:
+async def imported(settings: Any, provider: Any = None) -> tuple[Any, Any]:
     meta, session = Metadata(settings), uuid4()
     with meta.connect() as conn:
         conn.execute(
@@ -76,7 +76,7 @@ async def imported(settings: Any) -> tuple[Any, Any]:
     root = root.parent if root.name == "backend" else root
     bundle = inspect_bundle(root / "examples/portable/sample-01", "bundle.json")
     job = ImportedStore(settings).enqueue(session, bundle, uuid4(), kind="custom")
-    await run_once(settings, job, ImportedScript())
+    await run_once(settings, job, provider or ImportedScript())
     return job, session
 
 

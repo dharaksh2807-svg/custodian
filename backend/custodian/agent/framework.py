@@ -41,11 +41,11 @@ CONTRACT_REVISION_DOMAINS = ("contract", "source")
 
 def policy_snapshot() -> dict[str, Any]:
     policy = {
-        "version": "hybrid-v4",
+        "version": "hybrid-v5",
         "count_reuse": "same_investigation_exact_complete_request_sha256",
         "initial_call_limit": 6,
         "targeted_call_limit": 2,
-        "readiness_policy": "observed-categories-v3",
+        "readiness_policy": "observed-categories-v4",
         "playbooks": {key: list(value) for key, value in PLAYBOOKS.items()},
         "domain_aliases": DOMAINS.copy(),
         "contract_revision_domains": list(CONTRACT_REVISION_DOMAINS),
@@ -109,8 +109,13 @@ def query(
 
 def initial_requests(context: dict[str, Any]) -> list[FunctionRequest]:
     signal = context["signal"]
+    names = [signal["metric_name"]]
+    catalog = context.get("metric_catalog", {})
+    for name in ("source_429_rate", "duplicate_rate"):
+        if catalog.get(name, [None])[0] == signal["component_id"] and name not in names:
+            names.append(name)
     return [
-        query(context, "get_metrics", signal["component_id"], metric_names=[signal["metric_name"]]),
+        query(context, "get_metrics", signal["component_id"], metric_names=names, limit=8),
         query(context, "get_dependencies", signal["component_id"], direction="both", max_depth=3),
     ]
 
@@ -236,6 +241,43 @@ def readiness(context: dict[str, Any], captures: list[ToolResponse]) -> Readines
         "revisions": bool(revision_targets) and revision_targets <= revision_queries,
         "mechanism": bool(mechanism),
     }
+    observed["affected_output"] = any(
+        isinstance(f, MetricFact)
+        and f.complete
+        and f.value is not None
+        and f.start == start
+        and f.end == end
+        and f.name in {"output_count", "completeness_ratio", "rejection_rate"}
+        for f in facts
+    )
+    if playbook(context, captures) == "dependency_api":
+        observed["requests"] = any(
+            isinstance(f, RequestFact)
+            and f.total > 0
+            and (
+                not f.statuses.get("429")
+                or (f.record_id is not None and f.first_429_at is not None)
+            )
+            for r in usable
+            if r.status == "ok"
+            and not r.truncated
+            and any(
+                ref.start_at == start
+                and ref.end_at == end
+                and ref.predicates.get("status_class") is None
+                for ref in r.source_refs
+            )
+            for f in r.facts
+        )
+        observed["request_rate"] = any(
+            isinstance(f, MetricFact)
+            and f.name == "source_429_rate"
+            and f.complete
+            and f.value is not None
+            and f.start == start
+            and f.end == end
+            for f in facts
+        )
     if playbook(context, captures) == "contract":
         observed["typed_contract"] = any(
             isinstance(f, ContractFact)
@@ -279,6 +321,14 @@ def next_requests(
         candidates.extend(initial_requests(context)[:1])
     if "topology" in missing:
         candidates.extend(initial_requests(context)[1:])
+    catalog = context.get("metric_catalog", {})
+    for category, metric in (
+        ("affected_output", "output_count"),
+        ("request_rate", "source_429_rate"),
+    ):
+        owner = catalog.get(metric, [None])[0]
+        if category in missing and owner in {c["component_id"] for c in context["components"]}:
+            candidates.append(query(context, "get_metrics", owner, metric_names=[metric]))
     core: dict[str, list[FunctionRequest]] = {}
     for owner in owners:
         for tool, needed, extra in (
@@ -309,8 +359,10 @@ def next_requests(
         core["get_changes"] = [
             query(context, "get_changes", c, wide=True) for c in revision_targets
         ]
-    if "mechanism" in missing:
-        core["get_source_requests"] = [query(context, "get_source_requests", c) for c in sources]
+    if "mechanism" in missing or "requests" in missing:
+        core["get_source_requests"] = [
+            query(context, "get_source_requests", c, affected_only=True) for c in sources
+        ]
     if "typed_contract" in missing:
         core["get_contracts"] = [
             query(context, "get_contracts", c, wide=True, limit=3) for c in sources

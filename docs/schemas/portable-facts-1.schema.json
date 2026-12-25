@@ -51,6 +51,26 @@
           "title": "Id",
           "type": "string"
         },
+        "predicate": {
+          "anyOf": [
+            {
+              "enum": [
+                "equal",
+                "subset",
+                "at_least",
+                "at_most",
+                "type_is"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional captured comparison contract. required subset of actual, actual >= required for at_least, actual <= required for at_most. type_is accepts boolean, integer, string or array. Legacy absent values require independently compatible operands and executor check binding.",
+          "title": "Predicate"
+        },
         "role": {
           "enum": [
             "required",

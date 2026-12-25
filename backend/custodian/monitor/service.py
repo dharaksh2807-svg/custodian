@@ -21,6 +21,34 @@ from custodian.monitor.detector import CONFIG, VERSION, decide
 
 logger = logging.getLogger(__name__)
 
+# Measurement families, independent of incident IDs and simulator fault labels.
+PRIMARY_METRICS = {
+    "source_attempt_count": "requests",
+    "source_success_count": "requests",
+    "source_429_rate": "requests",
+    "latency_ms": "requests",
+    "ingestion_count": "intake",
+    "duplicate_rate": "intake",
+    "rejection_rate": "contract",
+    "invalid_sequence_rate": "sequence",
+}
+
+
+def correlates(
+    cluster: dict[str, Any], component: str, metric: str, edges: list[dict[str, Any]]
+) -> bool:
+    seed = PRIMARY_METRICS.get(cluster["metric"], cluster["metric"])
+    family = PRIMARY_METRICS.get(metric, metric)
+    if component == cluster["component"] and seed == family:
+        return True
+    # A distinct primary measurement opens its own incident even when connected.
+    if metric in PRIMARY_METRICS:
+        return False
+    reachable = {cluster["component"]}
+    for _ in range(5):
+        reachable |= {edge["downstream_id"] for edge in edges if edge["upstream_id"] in reachable}
+    return component in reachable
+
 
 def safe_json(value: Any) -> Any:
     return json.loads(json.dumps(value, default=str))
@@ -116,6 +144,19 @@ def poll(settings: Settings) -> dict[str, Any]:
                         row["raw_count"],
                         row["reported_window_output"] == row["emitted"],
                     )
+                    clusters = [
+                        cluster
+                        for cluster in state.get("clusters", [])
+                        if datetime.fromisoformat(cluster["end"]) == row["bucket_start"]
+                        and any(
+                            d.classification == "real_incident"
+                            and d.component == cluster["component"]
+                            and d.metric == cluster["metric"]
+                            for d in decisions
+                        )
+                    ]
+                    for cluster in clusters:
+                        cluster["end"] = row["bucket_end"].isoformat()
                     meta.execute(
                         """INSERT INTO app.detector_windows VALUES
                         (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
@@ -185,29 +226,21 @@ def poll(settings: Settings) -> dict[str, Any]:
                         )
                         signals += 1
                         if d.classification == "real_incident":
-                            cluster = state.get("cluster")
-                            prior_end = datetime.fromisoformat(cluster["end"]) if cluster else None
-                            # Components correlate only across actual valid dependency paths.
-                            connected = False
-                            if cluster:
-                                edges = source.execute(
-                                    """SELECT upstream_id,downstream_id
+                            edges = source.execute(
+                                """SELECT upstream_id,downstream_id
                                     FROM observe.edges WHERE valid_from<=%s AND
                                     (valid_to IS NULL OR valid_to>=%s) LIMIT 200""",
-                                    (row["bucket_start"], row["bucket_end"]),
-                                ).fetchall()
-                                reachable = {cluster["component"]}
-                                for _ in range(5):
-                                    for edge in edges:
-                                        endpoints = {edge["upstream_id"], edge["downstream_id"]}
-                                        if reachable & endpoints:
-                                            reachable.update(endpoints)
-                                connected = d.component in reachable
-                            if (
-                                not connected
-                                or not prior_end
-                                or row["bucket_start"] - prior_end > timedelta(seconds=60)
-                            ):
+                                (row["bucket_start"], row["bucket_end"]),
+                            ).fetchall()
+                            cluster = next(
+                                (
+                                    c
+                                    for c in reversed(clusters)
+                                    if correlates(c, d.component, d.metric, edges)
+                                ),
+                                None,
+                            )
+                            if cluster is None:
                                 incident = uuid4()
                                 meta.execute(
                                     """INSERT INTO app.incidents VALUES
@@ -221,19 +254,21 @@ def poll(settings: Settings) -> dict[str, Any]:
                                         f"{d.component} {d.metric} degradation",
                                     ),
                                 )
-                                cluster = {"id": str(incident), "component": d.component}
+                                cluster = {
+                                    "id": str(incident),
+                                    "component": d.component,
+                                    "metric": d.metric,
+                                }
+                                clusters.append(cluster)
                             assert cluster is not None
                             cluster["end"] = row["bucket_end"].isoformat()
-                            state["cluster"] = cluster
                             meta.execute(
                                 "UPDATE app.signals SET correlated_incident_id=%s "
                                 "WHERE signal_id=%s",
                                 (UUID(cluster["id"]), signal),
                             )
-                    if state.get("cluster") and any(
-                        d.classification == "real_incident" for d in decisions
-                    ):
-                        state["cluster"]["end"] = row["bucket_end"].isoformat()
+                    state["clusters"] = clusters[-32:]
+                    state.pop("cluster", None)
                     start = row["bucket_end"]
                     count += 1
                 # Progress over an entirely missing chunk when later finalized evidence exists.

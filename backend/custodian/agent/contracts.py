@@ -31,6 +31,7 @@ class ObservationOperand(Contract):
     model_config = ConfigDict(allow_inf_nan=False)
 
     record_id: UUID
+    observation_key: str | None = Field(default=None, max_length=100)
     field: Annotated[str, Field(min_length=1, max_length=80)]
     value: str | float | bool | None
 
@@ -42,6 +43,7 @@ class ClaimObject(Contract):
     value: str | float | bool | None
     comparison_value: str | float | bool | None = None
     record_id: UUID | None = None
+    observation_key: str | None = Field(default=None, max_length=100)
     operands: list[ObservationOperand] | None = Field(default=None, min_length=2, max_length=2)
 
 
@@ -51,6 +53,7 @@ class Claim(Contract):
     predicate: Literal[
         "metric_gt",
         "metric_lt",
+        "metric_value_observed",
         "count_equal",
         "count_delta",
         "count_ratio",
@@ -170,6 +173,7 @@ class DiagnosticTimeReference(Contract):
         "event_at",
         "ingested_at",
         "occurred_at",
+        "first_429_at",
     ]
 
 

@@ -218,6 +218,17 @@ def fact_issues(
             or fact["rate_429"] != rate
         ):
             issues.add("fact_arithmetic")
+        first = fact.get("first_429_at")
+        record = fact.get("record_id")
+        if (first is None) != (record is None):
+            issues.add("fact_scope")
+        if first is not None and (
+            fact["statuses"].get("429", 0) <= 0
+            or not start <= utc(first) < end
+            or utc(first) > scope.cutoff
+            or record not in ref["record_ids"]
+        ):
+            issues.add("fact_scope")
     counts = [v for k, v in fact.items() if k.endswith("_count") or k in ("total", "violations")]
     if any(type(v) is not int or v < 0 for v in counts):
         issues.add("fact_arithmetic")

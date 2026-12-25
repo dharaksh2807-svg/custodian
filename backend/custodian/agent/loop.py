@@ -47,7 +47,13 @@ from custodian.agent.provider import (
 )
 from custodian.agent.providers import LiveProviderId
 from custodian.agent.tool_contracts import ToolResponse
-from custodian.agent.tools import ToolGateway, canonical, compact_schema
+from custodian.agent.tools import (
+    ToolGateway,
+    canonical,
+    catalog_tables,
+    compact_schema,
+    record_tables,
+)
 from custodian.config import Settings
 from custodian.db.metadata import Metadata
 from custodian.logging_utils import redact_text
@@ -214,6 +220,46 @@ def synthesis_packet(
             "output_contract": {"schema": schema, "rules": RULES},
         }
     )
+
+
+def compact_packet(value: dict[str, Any]) -> str:
+    """Intern repeated observations while retaining literal schema choices."""
+    packet = dict(value)
+    if isinstance(packet.get("repair_context"), dict) and "retrieved_evidence" in packet:
+        repair = dict(packet["repair_context"])
+        # Every selected record remains in the complete supplied catalog.
+        repair.pop("selected_records", None)
+        if "captured_binding_options" in packet:
+            repair.pop("captured_binding_options", None)
+        packet["repair_context"] = repair
+    if isinstance(packet.get("source"), dict) and isinstance(
+        packet["source"].get("evidence"), list
+    ):
+        source = dict(packet["source"])
+        source["evidence"] = record_tables(
+            [dict(model_ref=item["ref"], **item["value"]) for item in source["evidence"]]
+        )
+        packet["source"] = source
+    if isinstance(packet.get("fact_catalog"), list):
+        packet["fact_catalog"] = catalog_tables(packet["fact_catalog"])
+    if isinstance(packet.get("retrieved_evidence"), list):
+        packet["retrieved_evidence"] = [
+            dict(block, records=catalog_tables(block["records"]))
+            if isinstance(block.get("records"), list)
+            else block
+            for block in packet["retrieved_evidence"]
+        ]
+    contract = packet.pop("output_contract", None)
+    encoded, strings = compact_context(packet)
+    encoded["string_values"] = strings
+    encoded["encoding"] = (
+        "Expand @ aliases using string_values before selecting output values. @@ escapes @. "
+        "Tables expand to dict(zip(columns,row)) plus constants. Join facts/index by ref. "
+        "Recommendation evidence model_ref is the exact reference to cite."
+    )
+    if contract is not None:
+        encoded["output_contract"] = contract
+    return canonical(encoded)
 
 
 def synthesis_reason(
@@ -687,6 +733,20 @@ class InvestigationLoop:
                         if reference_contract
                         else final_system
                     )
+                    if (
+                        active_provider_id == "gemini"
+                        and active_provider.mode == "live"
+                        and reference_contract
+                    ):
+                        # Rebuild from the packet, never mutate opaque SDK signatures.
+                        text = packet(
+                            collection_context(job["context"], captures),
+                            captures,
+                            hypotheses,
+                            repair_errors,
+                            previous_hypotheses,
+                        )
+                        request_contents = [active_provider.user(compact_packet(json.loads(text)))]
                 output_tokens = (
                     self.settings.synthesis_max_output_tokens
                     if final
@@ -873,6 +933,7 @@ class InvestigationLoop:
                             "category": error.category,
                             "fallback_eligible": error.fallback_eligible,
                             "message": error.message,
+                            "rate_limit_headers": error.rate_limit_headers,
                         },
                         usage_kind="unknown",
                     )
@@ -958,6 +1019,27 @@ class InvestigationLoop:
                             ctx = packet.pop("incident_context")
                             contents = [active_provider.user(canonical(ctx | packet))]
                             gathering_restarted = True
+                        continue
+                    if (
+                        error.code in {"provider_output_invalid", "provider_output_truncated"}
+                        and not repair_used
+                    ):
+                        repair_used = True
+                        repair_errors = [{"code": error.code, "message": error.message}]
+                        if not final:
+                            # Failed tool generations have no accepted protocol message.
+                            contents.append(
+                                active_provider.user(
+                                    canonical(
+                                        {
+                                            "host_validation": repair_errors,
+                                            "instruction": (
+                                                "Use exact declared tool names and argument enums."
+                                            ),
+                                        }
+                                    )
+                                )
+                            )
                         continue
                     if error.retryable and not retry_used and self.settings.provider_max_retries:
                         retry_used = True

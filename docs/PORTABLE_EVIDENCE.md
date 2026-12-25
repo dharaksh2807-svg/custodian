@@ -252,6 +252,62 @@ own passing source comparisons. Negative controls must lie outside the causal sc
 Unsupported mechanisms and missing instrumentation remain inconclusive. A complete
 healthy captured scope can be dismissed without claiming a causal diagnosis.
 
+### Comparison and time contracts
+
+Source facts may declare an optional `predicate` on the captured required contract.
+The actual operand may repeat it. A declared predicate must match the selected
+comparison, including any equally recent competing contract. Historical facts that
+omit it retain typed operand and executor-check validation. The model's comparison
+selects an operator, never an expression to execute.
+
+| Predicate | Required contract | Passing relation |
+| --- | --- | --- |
+| `equal` | Same scalar or array type as actual | Exact typed equality, including array order |
+| `subset` | Array of strings | Every required element occurs in the actual array |
+| `at_least` | Integer | Actual is greater than or equal to required |
+| `at_most` | Integer | Actual is less than or equal to required |
+| `type_is` | `boolean`, `integer`, `string` or `array` | Actual has that exact supported type |
+
+Booleans and integers are distinct types. For `equal`, the executor check may record
+the exact required and actual scalars. A summarized comparison instead records
+`expected=true` and `observed` equal to the evaluated relation. Healthy set, bound
+and type checks use `expected=true`, `observed=true` and `failed=0`, with separate
+required and actual source operands. An alert label does not override healthy evidence.
+
+Both operands bind the validator's `check_id`, `execution_id` and `attribute`.
+`component` identifies each fact's owner. `applies_to`, when present, identifies the
+validator component. Required facts may be owned by that validator. Actual facts
+retain the producer owner even when it differs. `execution_id` still names the
+validator's execution. Separately instrumented upstream executions have their own
+identities and dependencies. A producer attribution requires a time-valid directed
+dependency path through the affected execution.
+
+Operand `effective_at` may equal the check's `effective_at`. The failed check must
+strictly precede the affected execution's start. A baseline must finish by that
+start. Dependencies start inclusively and must remain valid through the complete
+execution interval. Snapshots and observations must occur by the cutoff.
+
+A negative control must cover the entire failed execution interval. Partial overlap
+is insufficient. Its duration may be at most twice the failed interval, bounding
+aggregation dilution. It must report positive input preserved as output, zero
+rejections, succeeded state, no blocked execution and passing bound checks when
+checks are listed. It lies outside the affected dependency scope. Such a control
+supports observed contemporaneous availability, with no equal-throughput attribution.
+Missing, contradictory, downstream and excessively broad controls remain insufficient.
+
+The structural manifest schema accepts 32 files for inspection. Both deterministic
+and provider-backed investigation admission use the ten-file runtime bound, 64 KiB
+per file, 1 MiB total and twelve counted tools. HTTP evidence suffixes are `.json`,
+`.txt`, `.log` and `.md`. A valid manifest can exceed investigation admission bounds.
+
+Sensitive JSON keys are case-insensitive, with camelCase normalized. Complete names
+or names ending after a separator in password, passwd, secret, token, api_key,
+authorization, dsn, cookie/cookies, ssn, phone, email, full_name, street_address or
+private_key are masked. A fact whose `attribute` names a sensitive key also has its
+`value` masked. Recognizable provider keys, bearer credentials, DSN passwords and
+email addresses are masked in text. Masked operands cannot establish mechanisms.
+Free-text personal data beyond these recognized patterns requires review.
+
 Add a failure-class inventory through `custodian.portable.PLAYBOOKS` with relevant
 collection requirements and focused positive, missing, contradictory and unfamiliar
 cases. The generic fallback serves unknown classes. The core worker requires no rewrite.

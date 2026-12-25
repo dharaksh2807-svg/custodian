@@ -397,6 +397,8 @@ def finish_imported(
         "confidence": {"score": 0, "kind": "uncalibrated_heuristic"},
         "missing_evidence": [code],
         "claims": [],
+        "retrieved_records": [],
+        "limitations": ["Investigation stopped before a complete host-verified diagnosis."],
     }
     if (
         proposal is not None
@@ -431,6 +433,8 @@ def finish_imported(
             "confidence": {"score": 0, "kind": "uncalibrated_heuristic"},
             "missing_evidence": [code],
             "claims": [],
+            "retrieved_records": [],
+            "limitations": ["Investigation was cancelled before completion."],
         }
     result.update(
         schema_version="imported-report-1",

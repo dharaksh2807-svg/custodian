@@ -607,7 +607,7 @@ def test_tpm_budget_and_unverified_model(prepared: Any) -> None:
         Budget(settings).reserve(None, 100)
 
 
-def test_claim_expired_source_is_rejected_before_provider(prepared: Any) -> None:
+def test_retained_source_survives_wall_clock_freshness_expiry(prepared: Any) -> None:
     settings, incident = prepared
     with psycopg.connect(dsn(), autocommit=True) as source:
         # Explicit source-readiness fixture, not a diagnosis mechanism.
@@ -615,8 +615,10 @@ def test_claim_expired_source_is_rejected_before_provider(prepared: Any) -> None
             "UPDATE data.pipeline_runs SET started_at=started_at-interval '5 minutes',"
             "finished_at=finished_at-interval '5 minutes'"
         )
-    with pytest.raises(InvestigationError, match="expired_source_observation"):
-        Metadata(settings).enqueue(incident, uuid4())
+    meta = Metadata(settings)
+    job = meta.enqueue(incident, uuid4())
+    assert meta.status(job)["state"] == "queued"
+    meta.finish(job, "interrupted", "cancelled")
 
 
 def test_competing_detector_poll_returns_busy_without_mutation(prepared: Any) -> None:

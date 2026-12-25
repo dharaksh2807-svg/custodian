@@ -59,6 +59,7 @@ class ProviderError(Exception):
         self.retry_after = retry_after
         self.provider_id = provider_id
         self.diagnostic_output = diagnostic_output
+        self.rate_limit_headers: dict[str, str] = {}
 
 
 class SmokeMetricRequest(BaseModel):

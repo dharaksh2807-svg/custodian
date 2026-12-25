@@ -25,6 +25,10 @@ REQUESTS = """WITH scoped AS (
   (SELECT status_code,count(*) n FROM scoped GROUP BY status_code) s) AS statuses,
  count(*) FILTER(WHERE status_code=429)::float/nullif(count(*),0) AS rate_429,
  count(*) FILTER(WHERE retry_no>0) AS retries,avg(latency_ms)::float AS latency_ms,
+ (SELECT request_id FROM scoped WHERE status_code=429 ORDER BY occurred_at,request_id LIMIT 1)
+ AS record_id,
+ (SELECT occurred_at FROM scoped WHERE status_code=429 ORDER BY occurred_at,request_id LIMIT 1)
+ AS first_429_at,
  ARRAY(SELECT request_id FROM scoped ORDER BY occurred_at,request_id LIMIT %s)
  AS sample_request_ids FROM scoped"""
 CHANGES = """SELECT c.change_id,c.effective_at,c.component_id,c.previous_artifact_id,

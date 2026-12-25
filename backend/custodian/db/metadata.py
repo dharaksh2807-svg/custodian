@@ -138,16 +138,27 @@ class Metadata:
                     (
                         "SELECT min(bucket_start) AS first,"
                         "max(bucket_end) FILTER(WHERE bucket_end<=%s) AS last,\n"
-                        "                    max(finished_at) AS latest FROM "
+                        "max(finished_at) AS latest, "
+                        "bool_or(pipeline_run_id=%s AND bucket_start=%s AND bucket_end=%s) "
+                        "AS signal_present FROM "
                         "observe.pipeline_runs WHERE run_id=%s AND finished_at<=%s"
                     ),
-                    (now, signal["source_run_id"], now),
+                    (
+                        now,
+                        signal["metric_source_ids"]["pipeline_run_id"],
+                        signal["window_start"],
+                        signal["window_end"],
+                        signal["source_run_id"],
+                        now,
+                    ),
                 ).fetchone()
                 if not bounds or not bounds["latest"] or not bounds["last"]:
                     raise InvestigationError("source_unavailable")
-                if now - bounds["latest"] > timedelta(seconds=90) or bounds["last"] - signal[
-                    "window_end"
-                ] > timedelta(seconds=60):
+                if (
+                    bounds["first"] > signal["window_start"]
+                    or bounds["last"] < signal["window_end"]
+                    or not bounds["signal_present"]
+                ):
                     raise InvestigationError("expired_source_observation")
                 components = source.execute(
                     "SELECT component_id,domain,display_name FROM "
@@ -516,7 +527,10 @@ class Metadata:
                 state = (
                     "diagnosed" if verification.report.outcome == "diagnosed" else "inconclusive"
                 )
-                code = "evidence_verified" if state == "diagnosed" else "verification_inconclusive"
+                if state == "diagnosed":
+                    code = "evidence_verified"
+                elif code == "draft_complete":
+                    code = "verification_inconclusive"
             except VerificationExpired:
                 state, code = "inconclusive", "verification_deadline_or_cancelled"
             except Exception:

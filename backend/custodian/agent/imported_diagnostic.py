@@ -33,7 +33,7 @@ class RivalSelection(BaseModel):
 
 class SnapshotProposal(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
-    model_contract: Literal["snapshot-selections-1"]
+    model_contract: Literal["snapshot-selections-1"] = "snapshot-selections-1"
     outcome: Literal["candidate", "inconclusive", "dismissed"]
     summary: str = Field(min_length=1, max_length=600)
     cause: Comparison | None = None
@@ -229,10 +229,11 @@ def model_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
         "actual fact owner and verifies its dependency path to the reporting check owner."
     )
     schema["$defs"]["Comparison"]["description"] = (
-        "Bounded, non-exhaustive captured operand options (select refs explicitly): "
-        + json.dumps(binding_catalog(calls), separators=(",", ":"))
+        "Select exact operand refs and a compatible predicate from captured_binding_options."
     )
-    schema["properties"]["model_contract"] = {"type": "string", "enum": [VERSION]}
+    # Host-owned version. Historical proposals may still supply the same constant.
+    schema["properties"].pop("model_contract")
+    schema["required"] = [key for key in schema["required"] if key != "model_contract"]
     schema["properties"]["mechanism"] = SnapshotDiagnosis.model_json_schema()["properties"][
         "mechanism"
     ]

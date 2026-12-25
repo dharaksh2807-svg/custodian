@@ -16,12 +16,13 @@ from custodian.agent.budget import BudgetStop
 from custodian.agent.imported import SnapshotQuery, SnapshotSource
 from custodian.agent.imported_diagnostic import (
     SnapshotProposal,
+    binding_catalog,
     model_schema,
     repair_context,
     translate,
 )
 from custodian.agent.imported_verifier import policy, verify
-from custodian.agent.loop import context_estimate
+from custodian.agent.loop import compact_packet, context_estimate
 from custodian.agent.provider import ProviderError
 from custodian.agent.tools import canonical
 from custodian.db.imported import ImportedStore
@@ -58,6 +59,12 @@ def snapshot_tools() -> list[dict[str, Any]]:
             if name in (*fields, "hypothesis", "hypothesis_state")
         }
         parameters["required"] = ["hypothesis", "hypothesis_state"]
+        if operation == "get_records":
+            parameters["properties"]["kind"] = {
+                "type": "string",
+                "enum": ["check", "execution", "dependency", "policy", "fact"],
+                "description": "Omit for all kinds. Use a record kind, not a snapshot file kind.",
+            }
         if operation == "read_snapshot":
             parameters["required"].append("path")
         tools.append(
@@ -149,6 +156,9 @@ FINAL = (
     "retrieved required and actual fact refs for the same affected component "
     "(applies_to or component), execution, check and "
     "attribute. Choose equal, subset, at_least, at_most or type_is as justified by the facts. "
+    "Use captured_binding_options for compatible predicates and exact operands. "
+    "A boolean check may summarize a set, bound or type relation. Do not compare "
+    "its boolean with a source array or integer using equal. "
     "Required facts come from configuration or repository snapshots. A failed check alone "
     "does not identify its producer. Select root_component from the actual mechanism "
     "fact's component owner. When applies_to identifies a different validator, verify "
@@ -269,6 +279,7 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                     "retrieved_evidence": synthesis_evidence(calls),
                     "public_hypotheses": public_summary,
                     "repair_errors": errors,
+                    "captured_binding_options": binding_catalog(calls),
                 }
                 if repair and previous_proposal is not None:
                     packet["repair_context"] = repair_context(previous_proposal, calls)
@@ -276,7 +287,15 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                 # Groq carries the identical selection schema in response_format.
                 if provider_id == "gemini":
                     packet["output_contract"] = {"schema": provider.response_schema}
-                wire = [provider.user(canonical(packet))]
+                wire = [
+                    provider.user(
+                        compact_packet(packet)
+                        if provider_id == "gemini"
+                        and provider.mode == "live"
+                        and getattr(provider, "diagnostic_contract", False)
+                        else canonical(packet)
+                    )
+                ]
             else:
                 wire = contents
             system = FINAL if final else SYSTEM
@@ -288,6 +307,24 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
             estimate = context_estimate(
                 wire, system, with_tools=not final, output_tokens=ceiling, provider=provider
             )
+            if (
+                provider_id == "groq"
+                and not final
+                and estimate + ceiling > loop.settings.groq_tpm_cap
+            ):
+                # Intrinsic packet size, independent of temporary rolling pressure.
+                # The next turn completes the counted roster before fresh synthesis.
+                final = True
+                loop.meta.trace(
+                    identity,
+                    "synthesis_readiness",
+                    {
+                        "origin": "host",
+                        "reason": "gathering_packet_capacity",
+                        "source_authority": "read_only_snapshot",
+                    },
+                )
+                continue
             counter = getattr(provider, "count_tokens", None) if provider.mode == "live" else None
             counted = False
             if estimate > loop.settings.max_context_tokens:
@@ -365,19 +402,24 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                         "stage": "synthesis" if final else "gathering",
                         "status_code": error.status_code,
                         "message": error.message,
+                        "rate_limit_headers": error.rate_limit_headers,
                     },
                 )
                 if (
-                    error.retryable
-                    and not retried
-                    and (
-                        capacity is None
-                        or job.get("execution_class") == "production"
-                        or capacity.get("capacity_snapshot_current", False)
-                    )
+                    error.code in {"provider_output_invalid", "provider_output_truncated"}
+                    and not repair
                 ):
+                    repair = True
+                    errors = [{"code": error.code, "message": error.message}]
+                    # Complete the counted typed roster before a fresh synthesis.
+                    final = True
+                    continue
+                if error.retryable and not retried and loop.settings.provider_max_retries:
                     retried = True
-                    await loop.guarded(asyncio.sleep(error.retry_after or 1), identity, deadline)
+                    delay = max(1, error.retry_after or 1)
+                    if delay > 3 or delay >= deadline - time.monotonic():
+                        raise BudgetStop("provider_retry_after_exceeds_budget") from error
+                    await loop.guarded(asyncio.sleep(delay), identity, deadline)
                     continue
                 raise BudgetStop(error.code) from None
             except BaseException:

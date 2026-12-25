@@ -202,3 +202,15 @@ records, tags, credential and session boundaries, one editor, source-system read
 access, metadata-only writes, all three demonstration reserves, fresh held-out
 inventory for Phase 05C and the PAUSED continuation. Paid services, production
 deployment, remediation execution and Phase 06 remain outside this authorization.
+
+## Level 2 Phase 05B explicit owner authorization
+
+25 December 2026 IST. The owner authorizes targeted reliability corrections to the
+Phase 05A defects, essential prerequisite fixes, local regression/integration/security
+verification and validated commit/push directly to main after the exact staged set
+and measured results are presented. Preserve one editor, historical evidence and tags,
+source read-only access, metadata-only writes, authenticated review, `not_applied`,
+all three demonstration reserves and the PAUSED continuation. Prefer offline checks
+and reserve genuine provider capacity for Phase 05C. The six reserved holdouts and
+sealed answer key remain unopened. Phase 05C qualification, paid services, production
+deployment, remediation execution, additional coding agents and Phase 06 are excluded.

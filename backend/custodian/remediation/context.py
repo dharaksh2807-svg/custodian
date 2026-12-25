@@ -193,7 +193,7 @@ def load_imported_context(
                 collected.add(record["ref"])
             elif record.get("complete_file"):
                 complete_files.add(record["path"])
-    if not set(result["retrieved_records"]) <= collected:
+    if not set(result.get("retrieved_records", [])) <= collected:
         raise InvestigationError("verification_capture_binding")
     refs = {claim["record"] for claim in result["claims"]}
     for comparison in result.get("model_proposal", {}).get("comparisons", []):
@@ -258,6 +258,8 @@ def load_imported_context(
         evidence=evidence,
         targets=targets,
         impact=mask(result.get("impact", {})),
-        limitations=result["limitations"]
+        limitations=result.get("limitations", [])
+        + result.get("missing_evidence", [])
+        + ([result["termination_code"]] if result.get("termination_code") else [])
         + ["Snapshot paths identify captured inputs, not live repository paths."],
     )

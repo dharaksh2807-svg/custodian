@@ -301,11 +301,26 @@ def assess_bundle(
                 if run
                 and r.component != run.component
                 and r.component not in potential
-                and r.start == run.start
-                and r.end == run.end
+                # Full coverage avoids extrapolating partial overlap. Bound aggregation
+                # dilution to one additional affected-window duration. Positive completed
+                # work supports availability, not an assertion of equal throughput.
+                and r.start <= run.start
+                and r.end >= run.end
+                and r.end - r.start <= 2 * (run.end - run.start)
+                and r.blocked_by is None
                 and r.state == "succeeded"
                 and r.input == r.output > 0
                 and r.rejected == 0
+                and all(
+                    identity in checks
+                    and checks[identity].component == r.component
+                    and checks[identity].execution_id == r.id
+                    and checks[identity].effective_at <= r.start
+                    and checks[identity].inspected == r.input
+                    and checks[identity].failed == 0
+                    and not failure(checks[identity])
+                    for identity in r.check_ids
+                )
             ]
             # Rivals are separately observed passing checks in the same affected
             # execution and population. A prose assertion never rejects a rival.

@@ -221,7 +221,13 @@ def profile_status(
             else "rate_limited"
             if quota["rpm"] >= quota["rpm_cap"]
             else "token_limited"
-            if quota["tpm"] + settings.max_context_tokens > quota["tpm_cap"]
+            if quota["tpm"]
+            + (
+                min(settings.synthesis_max_output_tokens, 3072) + 1024
+                if provider_id == "groq"
+                else settings.max_context_tokens
+            )
+            > quota["tpm_cap"]
             else "model_verification_required"
             if not model_verified
             else "eligible"

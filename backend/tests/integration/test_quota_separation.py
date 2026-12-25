@@ -745,7 +745,7 @@ def test_groq_tpm_includes_completion_and_unknown_reservations(
         assert budget.summary()["tpm"] == 8000
 
 
-def test_groq_large_diagnostic_clips_reserved_output_without_deadlock(
+def test_groq_large_diagnostic_rejects_unusable_output_without_dispatch(
     quota_case: Any, tmp_path: Path
 ) -> None:
     settings, _, meta = quota_case
@@ -762,20 +762,22 @@ def test_groq_large_diagnostic_clips_reserved_output_without_deadlock(
     lookup = budget.reserve(None, 0, operation="model_lookup")
     budget.verified(lookup, f"groq/{settings.groq_model}", ["chat_completions"], provider_id="groq")
     budget.result(lookup, "ok")
-    request = budget.reserve(None, 6316, synthesis=True)
+    with pytest.raises(BudgetStop, match="output_budget_insufficient"):
+        budget.reserve(None, 6316, synthesis=True)
+    request = budget.reserve(None, 4500, synthesis=True)
     with meta.connect() as conn:
         row = conn.execute(
             "SELECT input_reserved,output_reserved FROM app.provider_requests WHERE request_id=%s",
             (request,),
         ).fetchone()
-    assert row == {"input_reserved": 6316, "output_reserved": 1684}
+    assert row == {"input_reserved": 4500, "output_reserved": 3500}
     assert budget.summary()["tpm"] == 8000
-    with pytest.raises(BudgetStop, match="tpm_budget") as stopped:
+    with pytest.raises(BudgetStop, match="output_budget_insufficient") as stopped:
         budget.reserve(None, 8000, synthesis=True)
     assert stopped.value.retry_after_sec is None
 
 
-async def test_groq_loop_sends_the_durable_clipped_output_limit(
+async def test_groq_loop_rejects_unusable_output_before_provider(
     quota_case: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from custodian.monitor.coordinator import run_once
@@ -804,10 +806,10 @@ async def test_groq_loop_sends_the_durable_clipped_output_limit(
     monkeypatch.setattr("custodian.agent.loop.context_estimate", lambda *args, **kwargs: 6316)
     job = meta.enqueue(incident, uuid4(), execution=execution)
     await run_once(settings, job, provider, execution=execution)
-    assert len(provider.requests) == 1
-    assert provider.requests[0]["output_tokens"] == 1684
+    assert len(provider.requests) == 0
     exported = meta.export(job)
-    assert exported["provider"][0]["output_reserved"] == 1684
+    assert exported["provider"] == []
+    assert exported["investigation"]["termination_code"] == "output_budget_insufficient"
     assert exported["investigation"]["state"] == "inconclusive"
     assert budget.summary()["reserve"] == 3
 
@@ -905,6 +907,38 @@ def test_production_dispatch_uses_confirmed_policy_without_manual_availability_l
     admitted = production.reserve(None, 128, counted=True)
     production.result(admitted, "ok", usage={"total_tokens": 40})
     assert production.summary()["reserve"] == 3
+
+
+def test_availability_lease_permits_one_trailing_transient_recovery(
+    quota_case: Any, tmp_path: Path
+):
+    settings, _, meta = quota_case
+    snapshot(meta, tmp_path / "quota.json")
+    with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:
+        admin.execute(
+            "UPDATE app.provider_quota_policies SET observed_at=clock_timestamp()-interval '2 days'"
+        )
+    owner = Execution.resolve(meta, "owner_development")
+    budget = Budget(settings, owner)
+    lookup = budget.reserve(
+        None, 0, operation="model_lookup", purpose="preflight", owner_verification=True
+    )
+    budget.verified(lookup, "models/gemini-helium", ["generateContent"])
+    budget.result(lookup, "ok")
+    proof = budget.reserve(None, 128, purpose="preflight", owner_verification=True)
+    budget.result(
+        proof, "ok", usage={"total_tokens": 40}, payload={"owner_capacity_verification": True}
+    )
+    request = budget.reserve(None, 128, counted=True)
+    budget.result(request, "error", error="service_unavailable")
+    capacity = budget.summary()
+    assert capacity["available"] == 1 and capacity["reserve"] == 3
+    assert not capacity["capacity_snapshot_current"] and not capacity["remote_remaining_known"]
+    recovered = budget.reserve(None, 128, counted=True)
+    budget.result(recovered, "ok", usage={"total_tokens": 40})
+    assert budget.summary()["available"] == 0
+    with pytest.raises(BudgetStop, match="provider_capacity_unverified"):
+        budget.reserve(None, 128, counted=True)
 
 
 @pytest.mark.parametrize("daily_cap,verification_limit", [(12, 3), (17, 4)])

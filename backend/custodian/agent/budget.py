@@ -135,8 +135,8 @@ class Budget:
         )
         # A genuine minimal response proves availability, not remote remaining quota.
         # Its bounded lease is scoped to the exact profile/project/model, expires in
-        # 60 idle minutes, and closes on any subsequent provider error. It never refreshes
-        # the quota attestation or increases the existing provider/application caps.
+        # 60 idle minutes. One trailing transient permits a single recovery operation.
+        # Errors close new admission, without refreshing quota attestation or caps.
         proof = conn.execute(
             """SELECT q.requested_at FROM app.provider_requests q
             JOIN app.provider_results r USING(request_id)
@@ -159,6 +159,12 @@ class Budget:
             after = conn.execute(
                 """SELECT count(*) AS spent,
                 count(*) FILTER (WHERE r.status IS DISTINCT FROM 'ok') AS errors,
+                count(*) FILTER (WHERE r.status='error' AND r.error_code IN
+                    ('service_unavailable','provider_timeout','provider_connection_error'))
+                    AS transient_errors,
+                max(q.requested_at) FILTER (WHERE r.status='error')=max(q.requested_at)
+                    AND max(q.requested_at)>clock_timestamp()-interval '60 seconds'
+                    AS trailing_error,
                 coalesce(max(q.requested_at) FILTER (WHERE r.status='ok' AND q.model_id=%s),
                          %s)>clock_timestamp()-interval '60 minutes' AS recent_activity
                 FROM app.provider_requests q LEFT JOIN app.provider_results r USING(request_id)
@@ -176,6 +182,16 @@ class Budget:
             ).fetchone()
             if after and after["errors"] == 0 and after["recent_activity"]:
                 lease_remaining = max(0, self.settings.job_max_requests - after["spent"])
+            elif (
+                after
+                and after["recent_activity"]
+                and after["errors"] == 1
+                and after["transient_errors"] == 1
+                and after["trailing_error"]
+            ):
+                # One trailing transient may consume one recovery operation. The
+                # three-request start floor excludes every new investigation.
+                lease_remaining = min(1, max(0, self.settings.job_max_requests - after["spent"]))
         measured = policy["observed_daily_used"] + usage["since_snapshot"] if fresh else 0
         provider_used = max(usage["quota_spent"], measured)
         provider_cap = policy["rpd"] if policy else caps["daily_cap"]
@@ -464,10 +480,12 @@ class Budget:
                         "rpm_budget", retry_after_sec=capacity["rolling_retry_after_sec"]
                     )
                 if target_provider == "groq" and operation == "generate":
-                    # Fit a complete request in one TPM window without changing the packet.
-                    output_reserved = min(output_reserved, capacity["tpm_cap"] - reserved_input)
-                    if output_reserved <= 0:
-                        raise BudgetStop("tpm_budget")
+                    # Reserve a usable response, including hidden reasoning. Waiting
+                    # cannot repair a packet that leaves less than this explicit floor.
+                    floor = min(generation_output, 3072 if synthesis else 2000)
+                    output_reserved = min(generation_output, capacity["tpm_cap"] - reserved_input)
+                    if output_reserved < floor:
+                        raise BudgetStop("output_budget_insufficient")
                 tpm_reserved = reserved_input + (
                     output_reserved if target_provider == "groq" else 0
                 )
@@ -516,7 +534,8 @@ class Budget:
             if recommendation_attempt:
                 conn.execute(
                     "UPDATE app.recommendation_attempts SET request_count=request_count+1 "
-                    "WHERE attempt_id=%s", (recommendation_attempt,),
+                    "WHERE attempt_id=%s",
+                    (recommendation_attempt,),
                 )
             if job:
                 conn.execute(
@@ -535,6 +554,8 @@ class Budget:
                         "input_estimate": input_estimate,
                         "input_reserved": reserved_input,
                         "output_reserved": output_reserved,
+                        "output_requested": generation_output,
+                        "output_minimum": min(generation_output, 3072 if synthesis else 2000),
                         "complete_request_counted": counted,
                         "usage_kind": req_usage_kind,
                         "execution_class": self.execution.classification,

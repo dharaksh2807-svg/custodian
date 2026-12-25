@@ -125,20 +125,41 @@ def _flatten_messages(contents: list[Any], system: str) -> list[dict[str, Any]]:
 
 
 def _error_from_response(response: httpx.Response, secret: str) -> ProviderError:
+    error = _classify_response_error(response, secret)
+    error.rate_limit_headers = _extract_rate_limit_headers(response.headers)
+    return error
+
+
+def _classify_response_error(response: httpx.Response, secret: str) -> ProviderError:
     status = response.status_code
     retry_after = _parse_retry_after(response.headers)
     detail = f"Groq HTTP {status}"
+    generated_code = None
     try:
         body = response.json()
         if isinstance(body, dict):
             err = body.get("error")
             if isinstance(err, dict) and err.get("message"):
                 detail = str(err["message"])
+                generated_code = err.get("code")
             elif isinstance(err, str):
                 detail = err
     except (ValueError, TypeError):
         pass
     safe_detail = _mask_secret(detail, secret)
+    if status == 400 and (
+        generated_code in {"tool_use_failed", "json_validate_failed"}
+        or "max completion tokens" in detail.lower()
+    ):
+        return ProviderError(
+            "provider_output_truncated"
+            if "max completion tokens" in detail.lower()
+            else "provider_output_invalid",
+            safe_detail,
+            retryable=False,
+            status_code=status,
+            provider_id="groq",
+        )
     if status == 429:
         return ProviderError(
             "rate_limited",
@@ -398,6 +419,20 @@ def _strip_duplicate_contract_schema(messages: list[dict[str, Any]]) -> list[dic
     return out
 
 
+def _compact_final_message(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Compact the text packet, preserving all evidence and host validation contracts."""
+    from custodian.agent.loop import compact_packet
+
+    message = messages[-1]
+    try:
+        packet = json.loads(message["content"])
+    except (KeyError, TypeError, ValueError):
+        return messages
+    if not isinstance(packet, dict):
+        return messages
+    return [*messages[:-1], dict(message, content=compact_packet(packet))]
+
+
 def build_groq_request_body(
     *,
     model_id: str,
@@ -419,6 +454,8 @@ def build_groq_request_body(
         except (ValueError, KeyError, TypeError):
             supplied_schema = None
         messages = _strip_duplicate_contract_schema(messages)
+    if final:
+        messages = _compact_final_message(messages)
     body: dict[str, Any] = {
         "model": model_id,
         "messages": messages,

@@ -54,6 +54,29 @@ def canonical(value: Any) -> str:
     return json.dumps(value, default=str, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
+def record_tables(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Lossless tables with constants shared only by records having identical keys."""
+    groups: dict[tuple[str, ...], list[dict[str, Any]]] = {}
+    for record in records:
+        groups.setdefault(tuple(sorted(record)), []).append(record)
+    tables = []
+    for columns, rows in groups.items():
+        constants = {
+            key: rows[0][key]
+            for key in columns
+            if all(canonical(row[key]) == canonical(rows[0][key]) for row in rows)
+        }
+        variable = [key for key in columns if key not in constants]
+        tables.append(
+            {
+                "constants": constants,
+                "columns": variable,
+                "rows": [[row[key] for key in variable] for row in rows],
+            }
+        )
+    return tables
+
+
 def sanitize(value: Any) -> Any:
     if isinstance(value, str):
         return redact_text(value)[:240]
@@ -62,6 +85,14 @@ def sanitize(value: Any) -> Any:
     if isinstance(value, list):
         return [sanitize(v) for v in value]
     return value
+
+
+def catalog_tables(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Separate catalog metadata and typed data, retaining the exact ref join."""
+    return {
+        "index": record_tables([{k: v for k, v in row.items() if k != "data"} for row in records]),
+        "facts": record_tables([dict(ref=row["ref"], **row["data"]) for row in records]),
+    }
 
 
 def compact_schema(value: Any) -> Any:
@@ -256,7 +287,7 @@ class ToolGateway:
                             refs = []
                             for fact in response.facts:
                                 for key, value in fact.model_dump().items():
-                                    if key in (
+                                    if value is not None and key in (
                                         "pipeline_run_id",
                                         "log_id",
                                         "change_id",
@@ -552,8 +583,7 @@ class ToolGateway:
                 and rows[-1]["bucket_end"] == args.end_at
                 and all(row["bucket_start"] < row["bucket_end"] for row in rows)
                 and all(
-                    left["bucket_end"] == right["bucket_start"]
-                    for left, right in pairwise(rows)
+                    left["bucket_end"] == right["bucket_start"] for left, right in pairwise(rows)
                 )
             )
             if isinstance(args, MetricsArgs):
