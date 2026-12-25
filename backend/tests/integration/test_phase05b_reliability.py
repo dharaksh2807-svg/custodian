@@ -18,12 +18,45 @@ from test_approval_workflow import request_for
 from test_imported_investigation import ImportedScript
 from test_phase04 import Scripted
 from test_phase04 import prepared as prepared
+from test_phase05 import verified as verified
 from test_platform import migrated as migrated
 from test_platform import sim as sim
 from test_platform import ticks
 from test_remediation import Advice, imported
 
 pytestmark = pytest.mark.integration
+
+
+@pytest.mark.parametrize(
+    "failure,expected_code",
+    [
+        (None, "verification_inconclusive"),
+        ("permanent", "provider_error"),
+        ("json", "invalid_draft"),
+    ],
+)
+@pytest.mark.parametrize("verification_expired", [False, True])
+async def test_native_terminal_status_distinguishes_abstention_from_technical_stops(
+    verified, monkeypatch, failure, expected_code, verification_expired
+):
+    from custodian.evidence.report import VerificationExpired
+    from custodian.monitor.coordinator import run_once
+
+    if verification_expired:
+        # Explicitly simulated verifier expiry, separate from the scripted provider.
+        def expired(*_args, **_kwargs):
+            raise VerificationExpired()
+
+        monkeypatch.setattr("custodian.evidence.report.verify_draft", expired)
+        if failure is None:
+            expected_code = "verification_deadline_or_cancelled"
+    settings, incident = verified
+    meta = Metadata(settings)
+    job = meta.enqueue(incident, uuid4())
+    await run_once(settings, job, Scripted(failure=failure))
+    status = meta.status(job)
+    assert status["state"] == "inconclusive"
+    assert status["termination_code"] == expected_code
 
 
 class FailedImported(ImportedScript):

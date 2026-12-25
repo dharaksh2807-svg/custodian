@@ -11,7 +11,7 @@ provider reliability and fresh independent qualification belong to Phase 05C.
 | Groq 400 responses conflated generated tool/schema failures with invalid requests. Nullable `kind` guidance invited file-kind values. A redundant model-contract constant could invalidate otherwise useful responses. | Plain optional record-kind enum, explicit omission guidance, host-owned contract version with historical parsing. Distinct `provider_output_invalid` and `provider_output_truncated` codes receive one bounded corrective attempt. Imported recovery completes the counted factual roster before fresh synthesis. | Mock HTTP regressions, counted recovery through PostgreSQL, historical contract parsing. |
 | TPM fitting silently reduced synthesis output to 892 tokens. Duplicate facts, schemas and repair context consumed capacity. | Explicit Groq synthesis floor of 3,072 tokens and gathering floor of 2,000, bounded by the configured ceiling. Intrinsically unusable packets stop before dispatch. Shared table/string encoding retains typed observations, provenance and literal output-schema choices. Recommendation prompts omit repeated host projections already represented by captured facts. Repair packets retain the rejected selection while sharing the complete catalog. | Output admission regressions, type-preserving projection round trip, retained genuine recommendation packet measurement. |
 | Snapshot retrieval used 1,024-character pages and could spend the available operations gathering an oversized conversation. | Up to 4,096 characters within the existing byte ceiling, accounting for UTF-8 and JSON escaping. Intrinsic Groq gathering-packet overflow completes the counted roster and selects fresh synthesis. Rolling RPM/TPM pressure retains bounded waiting. | Paging and provenance tests, imported scheduling and quota tests. |
-| Gemini synthesis exceeded local construction bounds. Terminal verification replaced technical stop reasons. | Compact the reference-contract packet before complete-request estimation/counting and generation. Preserve underlying provider, context and invalid-draft stop codes. | Context/count-reuse tests, terminal-state tests, retained contract packet serialization measurement. |
+| Gemini synthesis exceeded local construction bounds. Terminal verification replaced technical stop reasons. | Compact the reference-contract packet before complete-request estimation/counting and generation. Map structurally valid drafts to `verification_inconclusive` when the host abstains. Preserve underlying provider, context and invalid-draft stop codes, including when verification expires. | Context/count-reuse tests, six terminal-state/expiry regressions, retained contract packet serialization measurement. |
 | A transient Gemini error closed availability before its permitted retry. Imported recovery also required the wrong freshness flag. | One trailing transient error permits one recovery operation under the existing lease, quota, deadline and job limits. Its single remaining operation stays below the three-operation start floor. Imported retry uses the actual reservation gate and bounded retry delay. | Isolated stale-lease recovery test, production-headroom and reserve tests. |
 | Native collection could declare readiness without the required rate or output evidence. Throttling lacked a captured temporal operand. | Collect same-owner discriminating metrics, matched unfiltered requests and affected-output observations. Capture the first actual 429 request identity and timestamp. Bind exact metric values with `metric_value_observed`, separate from arithmetic and comparisons. Bind claims and operands to canonical observation keys. Source failures and excess duplicate output require independent matched captures. | Native throttling diagnosis regression, contract-origin workflow, typed claim/causal/security tests. |
 | Imported predicate selection could compare boolean executor results directly with source sets or integers. The source format left operator semantics implicit. | Supply qualified captured binding options during synthesis. Add an optional captured `predicate` contract to source facts and reject incompatible selections. Preserve legacy typed operand checking. Publish inclusion direction, exact type vocabulary, ownership/execution binding, timestamp boundaries, healthy encoding, file limits and masking rules. | Predicate-contract regression and existing equality/set/bound/type, healthy, uncertainty and source-origin tests. |
@@ -34,11 +34,20 @@ Groq schema handling follows its current required-field and object-boundary cont
   existing chunk-size warning.
 - Local Playwright passed three tests. Three persisted/genuine-data checks were
   skipped by their existing environment gates. Interactive review/isolation ran.
-- All **284 PostgreSQL tests passed** in fresh isolated projects matching CI's
+- The initial correction passed **284 PostgreSQL tests** in fresh isolated projects matching CI's
   partitions, with 124 platform, 117 investigation and 43 quota tests. An earlier
   combined run overlapped teardown and was superseded by these clean runs.
 - Nine focused PostgreSQL correction tests also passed. The release SHA and
   exact-commit CI completion are recorded in the final handover.
+
+Final review of initial commit `355e092ecf13b8d1b8637b10728f94f87200bf08` found a
+terminal-code mismatch. The loop emits `draft_validated`, while persistence checked
+the state label `draft_complete`. A six-case regression reproduced ordinary host
+abstention mislabeling and loss of technical stop reasons during explicitly simulated
+verifier expiry. All six pass after the targeted correction. Unit/security, lint and
+types were rerun successfully. The complete platform partition also passed all 130
+tests with the correction. The final source adds these six tests to the original
+284 PostgreSQL cases, for 290 total cases in final CI.
 
 The retained Phase 05A `N-F2` export was used only for offline packet sizing. Its
 serialized Gemini estimate is approximately 16.6k, inside the 20k construction
@@ -85,7 +94,7 @@ coding agent or Phase 06 work ran. Historical tags/results, the original Phase 0
 artifacts and PAUSED continuation remain preserved. The three pre-existing untracked
 owner artifacts remain excluded from this release.
 
-## Exact staged file set
+## Initial correction staged file set
 
 ```text
 AGENTS.md
@@ -124,4 +133,12 @@ backend/tests/unit/test_phase05b_reliability.py
 docs/LEVEL2_PHASE05B_ACCEPTANCE_REPORT.md
 docs/PORTABLE_EVIDENCE.md
 docs/schemas/portable-facts-1.schema.json
+```
+
+## Terminal-status follow-up staged file set
+
+```text
+backend/custodian/db/metadata.py
+backend/tests/integration/test_phase05b_reliability.py
+docs/LEVEL2_PHASE05B_ACCEPTANCE_REPORT.md
 ```

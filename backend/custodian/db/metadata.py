@@ -529,10 +529,12 @@ class Metadata:
                 )
                 if state == "diagnosed":
                     code = "evidence_verified"
-                elif code == "draft_complete":
+                elif code in {"draft_validated", "draft_complete"}:
                     code = "verification_inconclusive"
             except VerificationExpired:
-                state, code = "inconclusive", "verification_deadline_or_cancelled"
+                state = "inconclusive"
+                if code in {"draft_validated", "draft_complete"}:
+                    code = "verification_deadline_or_cancelled"
             except Exception:
                 state, code = "failed", "verification_failed"
         with self.connect() as conn:
