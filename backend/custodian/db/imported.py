@@ -45,7 +45,7 @@ def capture_storage_bytes(conn: Any) -> int:
     row = conn.execute(
         "SELECT sum(pg_total_relation_size(t::regclass)) AS bytes FROM unnest(ARRAY["
         "'app.imported_investigations','app.imported_tool_calls','app.imported_results',"
-        "'app.recommendation_attempts','app.recommendations']) t"
+        "'app.recommendation_attempts','app.recommendations','app.remediation_assessments']) t"
     ).fetchone()
     assert row is not None
     return int(row["bytes"])

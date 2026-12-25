@@ -1229,6 +1229,67 @@
   "openapi": {
     "components": {
       "schemas": {
+        "AlternativeAssessment": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "enum": [
+                "model_proposed",
+                "conditional_advice"
+              ],
+              "title": "Authority",
+              "type": "string"
+            },
+            "disposition": {
+              "enum": [
+                "requires_verification",
+                "conditional_option"
+              ],
+              "title": "Disposition",
+              "type": "string"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "potential_benefit": {
+              "title": "Potential Benefit",
+              "type": "string"
+            },
+            "prerequisites": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Prerequisites",
+              "type": "array"
+            },
+            "proposal": {
+              "title": "Proposal",
+              "type": "string"
+            },
+            "tradeoffs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Tradeoffs",
+              "type": "array"
+            }
+          },
+          "required": [
+            "proposal",
+            "authority",
+            "disposition",
+            "potential_benefit",
+            "tradeoffs",
+            "prerequisites",
+            "evidence_refs"
+          ],
+          "title": "AlternativeAssessment",
+          "type": "object"
+        },
         "AlternativeHypothesis": {
           "additionalProperties": false,
           "properties": {
@@ -1269,6 +1330,199 @@
             "contradiction_ids"
           ],
           "title": "AlternativeHypothesis",
+          "type": "object"
+        },
+        "Assessment": {
+          "additionalProperties": false,
+          "properties": {
+            "alternatives": {
+              "items": {
+                "$ref": "#/components/schemas/AlternativeAssessment"
+              },
+              "title": "Alternatives",
+              "type": "array"
+            },
+            "assessment_id": {
+              "format": "uuid",
+              "title": "Assessment Id",
+              "type": "string"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "disposition": {
+              "enum": [
+                "supported_for_human_review",
+                "conditional",
+                "further_investigation",
+                "unsupported_or_unsafe",
+                "no_remediation_required"
+              ],
+              "title": "Disposition",
+              "type": "string"
+            },
+            "disposition_reason": {
+              "title": "Disposition Reason",
+              "type": "string"
+            },
+            "evidence": {
+              "items": {
+                "$ref": "#/components/schemas/EvidenceItem"
+              },
+              "title": "Evidence",
+              "type": "array"
+            },
+            "findings": {
+              "items": {
+                "$ref": "#/components/schemas/Finding"
+              },
+              "title": "Findings",
+              "type": "array"
+            },
+            "impact": {
+              "$ref": "#/components/schemas/ImpactAssessment"
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "preconditions_and_unknowns": {
+              "items": {
+                "$ref": "#/components/schemas/Finding"
+              },
+              "title": "Preconditions And Unknowns",
+              "type": "array"
+            },
+            "provenance": {
+              "$ref": "#/components/schemas/AssessmentProvenance"
+            },
+            "recommendation_id": {
+              "format": "uuid",
+              "title": "Recommendation Id",
+              "type": "string"
+            },
+            "recommendation_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Recommendation Sha256",
+              "type": "string"
+            },
+            "risks": {
+              "items": {
+                "$ref": "#/components/schemas/RiskFinding"
+              },
+              "title": "Risks",
+              "type": "array"
+            },
+            "rollback": {
+              "$ref": "#/components/schemas/RollbackAssessment"
+            },
+            "schema_version": {
+              "const": "remediation-assessment-1",
+              "default": "remediation-assessment-1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "status": {
+              "const": "not_applied",
+              "default": "not_applied",
+              "title": "Status",
+              "type": "string"
+            },
+            "validation_plan": {
+              "items": {
+                "$ref": "#/components/schemas/ValidationStep"
+              },
+              "title": "Validation Plan",
+              "type": "array"
+            }
+          },
+          "required": [
+            "assessment_id",
+            "recommendation_id",
+            "recommendation_sha256",
+            "created_at",
+            "provenance",
+            "evidence",
+            "impact",
+            "findings",
+            "risks",
+            "preconditions_and_unknowns",
+            "validation_plan",
+            "rollback",
+            "alternatives",
+            "disposition",
+            "disposition_reason",
+            "limitations"
+          ],
+          "title": "Assessment",
+          "type": "object"
+        },
+        "AssessmentProvenance": {
+          "additionalProperties": false,
+          "properties": {
+            "context_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Context Sha256",
+              "type": "string"
+            },
+            "investigation_id": {
+              "format": "uuid",
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "origin": {
+              "enum": [
+                "native",
+                "imported"
+              ],
+              "title": "Origin",
+              "type": "string"
+            },
+            "policy_version": {
+              "title": "Policy Version",
+              "type": "string"
+            },
+            "source_policy": {
+              "additionalProperties": true,
+              "title": "Source Policy",
+              "type": "object"
+            },
+            "source_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Source Sha256",
+              "type": "string"
+            },
+            "source_version": {
+              "title": "Source Version",
+              "type": "string"
+            },
+            "verification_id": {
+              "title": "Verification Id",
+              "type": "string"
+            },
+            "verification_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Verification Sha256",
+              "type": "string"
+            }
+          },
+          "required": [
+            "origin",
+            "investigation_id",
+            "verification_id",
+            "verification_sha256",
+            "source_sha256",
+            "source_version",
+            "context_sha256",
+            "source_policy",
+            "policy_version"
+          ],
+          "title": "AssessmentProvenance",
           "type": "object"
         },
         "CausalChainStep": {
@@ -1537,6 +1791,46 @@
           "title": "FailureDomain",
           "type": "string"
         },
+        "Finding": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "enum": [
+                "observed",
+                "host_calculation",
+                "evidence_supported",
+                "model_proposed",
+                "unverified_assumption",
+                "missing_evidence",
+                "conditional_advice"
+              ],
+              "title": "Authority",
+              "type": "string"
+            },
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "description": {
+              "title": "Description",
+              "type": "string"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            }
+          },
+          "required": [
+            "code",
+            "authority",
+            "description"
+          ],
+          "title": "Finding",
+          "type": "object"
+        },
         "GenerateRecommendation": {
           "additionalProperties": false,
           "properties": {
@@ -1624,6 +1918,247 @@
           "title": "HypothesisStatus",
           "type": "string"
         },
+        "ImpactAssessment": {
+          "additionalProperties": false,
+          "properties": {
+            "aggregation": {
+              "const": "per_population_only_no_sum",
+              "default": "per_population_only_no_sum",
+              "title": "Aggregation",
+              "type": "string"
+            },
+            "business_impact": {
+              "title": "Business Impact",
+              "type": "null"
+            },
+            "conditional_predictions": {
+              "items": {
+                "$ref": "#/components/schemas/Prediction"
+              },
+              "title": "Conditional Predictions",
+              "type": "array"
+            },
+            "findings": {
+              "items": {
+                "$ref": "#/components/schemas/Finding"
+              },
+              "title": "Findings",
+              "type": "array"
+            },
+            "infrastructure_cost": {
+              "title": "Infrastructure Cost",
+              "type": "null"
+            },
+            "metric_deviations": {
+              "items": {
+                "$ref": "#/components/schemas/MetricDeviation"
+              },
+              "title": "Metric Deviations",
+              "type": "array"
+            },
+            "metrics": {
+              "items": {
+                "$ref": "#/components/schemas/MetricObservation"
+              },
+              "title": "Metrics",
+              "type": "array"
+            },
+            "operational_context": {
+              "additionalProperties": true,
+              "title": "Operational Context",
+              "type": "object"
+            },
+            "populations": {
+              "items": {
+                "$ref": "#/components/schemas/Population"
+              },
+              "title": "Populations",
+              "type": "array"
+            },
+            "potential_change_reach": {
+              "items": {
+                "$ref": "#/components/schemas/Reachability"
+              },
+              "title": "Potential Change Reach",
+              "type": "array"
+            },
+            "recovery_duration": {
+              "title": "Recovery Duration",
+              "type": "null"
+            },
+            "sla_breach": {
+              "title": "Sla Breach",
+              "type": "null"
+            }
+          },
+          "required": [
+            "operational_context",
+            "populations",
+            "metrics",
+            "metric_deviations",
+            "potential_change_reach",
+            "conditional_predictions",
+            "findings"
+          ],
+          "title": "ImpactAssessment",
+          "type": "object"
+        },
+        "MetricDeviation": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "const": "host_calculation",
+              "default": "host_calculation",
+              "title": "Authority",
+              "type": "string"
+            },
+            "baseline": {
+              "title": "Baseline",
+              "type": "number"
+            },
+            "baseline_population": {
+              "title": "Baseline Population",
+              "type": "string"
+            },
+            "component": {
+              "title": "Component",
+              "type": "string"
+            },
+            "current": {
+              "title": "Current",
+              "type": "number"
+            },
+            "current_population": {
+              "title": "Current Population",
+              "type": "string"
+            },
+            "delta": {
+              "title": "Delta",
+              "type": "number"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "percentage_points": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Percentage Points"
+            }
+          },
+          "required": [
+            "component",
+            "name",
+            "baseline_population",
+            "current_population",
+            "baseline",
+            "current",
+            "delta",
+            "percentage_points",
+            "evidence_refs"
+          ],
+          "title": "MetricDeviation",
+          "type": "object"
+        },
+        "MetricObservation": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "const": "observed",
+              "default": "observed",
+              "title": "Authority",
+              "type": "string"
+            },
+            "component": {
+              "title": "Component",
+              "type": "string"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "population_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Population Id"
+            },
+            "unit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit"
+            },
+            "value": {
+              "title": "Value",
+              "type": "number"
+            },
+            "window_end": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window End"
+            },
+            "window_start": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window Start"
+            }
+          },
+          "required": [
+            "component",
+            "name",
+            "population_id",
+            "window_start",
+            "window_end",
+            "value",
+            "unit",
+            "evidence_refs"
+          ],
+          "title": "MetricObservation",
+          "type": "object"
+        },
         "ObservedFactRef": {
           "additionalProperties": false,
           "properties": {
@@ -1683,6 +2218,209 @@
           "title": "Page[SignalSummary]",
           "type": "object"
         },
+        "Population": {
+          "additionalProperties": false,
+          "properties": {
+            "calculation_authority": {
+              "const": "host_calculation",
+              "default": "host_calculation",
+              "title": "Calculation Authority",
+              "type": "string"
+            },
+            "classification": {
+              "enum": [
+                "shortfall",
+                "balanced",
+                "excess"
+              ],
+              "title": "Classification",
+              "type": "string"
+            },
+            "component": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Component"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "excess": {
+              "minimum": 0.0,
+              "title": "Excess",
+              "type": "integer"
+            },
+            "filtered_or_unemitted": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filtered Or Unemitted"
+            },
+            "input_basis": {
+              "enum": [
+                "accepted",
+                "input"
+              ],
+              "title": "Input Basis",
+              "type": "string"
+            },
+            "input_count": {
+              "minimum": 0.0,
+              "title": "Input Count",
+              "type": "integer"
+            },
+            "operand_authority": {
+              "const": "observed",
+              "default": "observed",
+              "title": "Operand Authority",
+              "type": "string"
+            },
+            "output_basis": {
+              "enum": [
+                "distinct_emitted",
+                "output"
+              ],
+              "title": "Output Basis",
+              "type": "string"
+            },
+            "output_count": {
+              "minimum": 0.0,
+              "title": "Output Count",
+              "type": "integer"
+            },
+            "output_input_ratio": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Output Input Ratio"
+            },
+            "population_id": {
+              "title": "Population Id",
+              "type": "string"
+            },
+            "shortfall": {
+              "minimum": 0.0,
+              "title": "Shortfall",
+              "type": "integer"
+            },
+            "window_end": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window End"
+            },
+            "window_start": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window Start"
+            }
+          },
+          "required": [
+            "population_id",
+            "component",
+            "window_start",
+            "window_end",
+            "input_basis",
+            "input_count",
+            "output_count",
+            "output_basis",
+            "shortfall",
+            "excess",
+            "output_input_ratio",
+            "classification",
+            "evidence_refs"
+          ],
+          "title": "Population",
+          "type": "object"
+        },
+        "Prediction": {
+          "additionalProperties": false,
+          "properties": {
+            "assumptions": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Assumptions",
+              "type": "array"
+            },
+            "authority": {
+              "const": "conditional_advice",
+              "default": "conditional_advice",
+              "title": "Authority",
+              "type": "string"
+            },
+            "basis": {
+              "enum": [
+                "captured_filtered_or_unemitted",
+                "input_output_gap"
+              ],
+              "title": "Basis",
+              "type": "string"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "population_id": {
+              "title": "Population Id",
+              "type": "string"
+            },
+            "quantity": {
+              "const": "additional_outputs_if_eligible_gap_closed",
+              "title": "Quantity",
+              "type": "string"
+            },
+            "value": {
+              "minimum": 0.0,
+              "title": "Value",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "population_id",
+            "quantity",
+            "basis",
+            "value",
+            "assumptions",
+            "evidence_refs"
+          ],
+          "title": "Prediction",
+          "type": "object"
+        },
         "ProposedPatch": {
           "additionalProperties": false,
           "properties": {
@@ -1720,6 +2458,58 @@
           ],
           "title": "ProviderMode",
           "type": "string"
+        },
+        "Reachability": {
+          "additionalProperties": false,
+          "properties": {
+            "at": {
+              "title": "At",
+              "type": "string"
+            },
+            "authority": {
+              "const": "host_calculation",
+              "default": "host_calculation",
+              "title": "Authority",
+              "type": "string"
+            },
+            "downstream": {
+              "title": "Downstream",
+              "type": "string"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "meaning": {
+              "const": "potential_change_reach_only",
+              "default": "potential_change_reach_only",
+              "title": "Meaning",
+              "type": "string"
+            },
+            "path": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Path",
+              "type": "array"
+            },
+            "target": {
+              "title": "Target",
+              "type": "string"
+            }
+          },
+          "required": [
+            "target",
+            "downstream",
+            "at",
+            "path",
+            "evidence_refs"
+          ],
+          "title": "Reachability",
+          "type": "object"
         },
         "ReadinessChecks": {
           "additionalProperties": false,
@@ -2092,6 +2882,222 @@
           "title": "RecommendationDraft",
           "type": "object"
         },
+        "RiskFinding": {
+          "additionalProperties": false,
+          "properties": {
+            "authority": {
+              "enum": [
+                "evidence_supported",
+                "conditional_advice"
+              ],
+              "title": "Authority",
+              "type": "string"
+            },
+            "component": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Component"
+            },
+            "consequence": {
+              "title": "Consequence",
+              "type": "string"
+            },
+            "description": {
+              "title": "Description",
+              "type": "string"
+            },
+            "dimension": {
+              "enum": [
+                "data_loss",
+                "unintended_inclusion",
+                "duplicates",
+                "contract",
+                "ordering",
+                "compatibility",
+                "security",
+                "resources",
+                "disruption",
+                "replay",
+                "irreversibility"
+              ],
+              "title": "Dimension",
+              "type": "string"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "likelihood": {
+              "const": "unknown",
+              "default": "unknown",
+              "title": "Likelihood",
+              "type": "string"
+            },
+            "prerequisite": {
+              "title": "Prerequisite",
+              "type": "string"
+            },
+            "severity": {
+              "const": "unknown",
+              "default": "unknown",
+              "title": "Severity",
+              "type": "string"
+            },
+            "uncertainty": {
+              "title": "Uncertainty",
+              "type": "string"
+            },
+            "verification_status": {
+              "const": "requires_verification",
+              "default": "requires_verification",
+              "title": "Verification Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "dimension",
+            "description",
+            "consequence",
+            "component",
+            "authority",
+            "evidence_refs",
+            "uncertainty",
+            "prerequisite"
+          ],
+          "title": "RiskFinding",
+          "type": "object"
+        },
+        "RollbackArtifact": {
+          "additionalProperties": false,
+          "properties": {
+            "component": {
+              "title": "Component",
+              "type": "string"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "identity": {
+              "title": "Identity",
+              "type": "string"
+            },
+            "sha256": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sha256"
+            },
+            "status": {
+              "enum": [
+                "captured_identified",
+                "referenced_recoverability_unverified"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "component",
+            "identity",
+            "sha256",
+            "evidence_refs",
+            "status"
+          ],
+          "title": "RollbackArtifact",
+          "type": "object"
+        },
+        "RollbackAssessment": {
+          "additionalProperties": false,
+          "properties": {
+            "artifacts": {
+              "items": {
+                "$ref": "#/components/schemas/RollbackArtifact"
+              },
+              "title": "Artifacts",
+              "type": "array"
+            },
+            "disposition": {
+              "enum": [
+                "captured_identified",
+                "referenced_recoverability_unverified",
+                "conceptual_requires_information",
+                "unavailable_or_potentially_irreversible",
+                "not_applicable"
+              ],
+              "title": "Disposition",
+              "type": "string"
+            },
+            "model_proposed_procedure": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Model Proposed Procedure",
+              "type": "array"
+            },
+            "post_rollback_verification": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Post Rollback Verification",
+              "type": "array"
+            },
+            "prerequisites": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Prerequisites",
+              "type": "array"
+            },
+            "procedure": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Procedure",
+              "type": "array"
+            },
+            "residual_risks": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Residual Risks",
+              "type": "array"
+            },
+            "trigger": {
+              "title": "Trigger",
+              "type": "string"
+            }
+          },
+          "required": [
+            "disposition",
+            "artifacts",
+            "prerequisites",
+            "procedure",
+            "trigger",
+            "post_rollback_verification",
+            "residual_risks",
+            "model_proposed_procedure"
+          ],
+          "title": "RollbackAssessment",
+          "type": "object"
+        },
         "RootCauseClaim": {
           "additionalProperties": false,
           "properties": {
@@ -2384,6 +3390,110 @@
             "type"
           ],
           "title": "ValidationError",
+          "type": "object"
+        },
+        "ValidationStep": {
+          "additionalProperties": false,
+          "properties": {
+            "acceptance_condition": {
+              "title": "Acceptance Condition",
+              "type": "string"
+            },
+            "baseline": {
+              "title": "Baseline"
+            },
+            "component": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Component"
+            },
+            "current": {
+              "title": "Current"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "executability": {
+              "enum": [
+                "retained_evidence_review",
+                "requires_new_observation",
+                "requires_information"
+              ],
+              "title": "Executability",
+              "type": "string"
+            },
+            "failure_condition": {
+              "title": "Failure Condition",
+              "type": "string"
+            },
+            "observable": {
+              "title": "Observable",
+              "type": "string"
+            },
+            "phase": {
+              "enum": [
+                "pre_change",
+                "post_change",
+                "regression"
+              ],
+              "title": "Phase",
+              "type": "string"
+            },
+            "population": {
+              "title": "Population",
+              "type": "string"
+            },
+            "prerequisites": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Prerequisites",
+              "type": "array"
+            },
+            "result": {
+              "const": "not_executed",
+              "default": "not_executed",
+              "title": "Result",
+              "type": "string"
+            },
+            "step_id": {
+              "title": "Step Id",
+              "type": "string"
+            },
+            "threshold_basis": {
+              "enum": [
+                "captured_requirement",
+                "observed_comparison",
+                "engineering_suggestion"
+              ],
+              "title": "Threshold Basis",
+              "type": "string"
+            }
+          },
+          "required": [
+            "step_id",
+            "phase",
+            "observable",
+            "component",
+            "population",
+            "acceptance_condition",
+            "threshold_basis",
+            "evidence_refs",
+            "failure_condition",
+            "executability",
+            "prerequisites"
+          ],
+          "title": "ValidationStep",
           "type": "object"
         },
         "VerificationDetail": {
@@ -2986,6 +4096,122 @@
           ]
         }
       },
+      "/api/v1/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments": {
+        "post": {
+          "operationId": "native_assess_api_v1_investigations__investigation_id__recommendations__recommendation_id__assessments_post",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "recommendation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Recommendation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Assessment"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Native Assess",
+          "tags": [
+            "remediation advice"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments/{assessment_id}": {
+        "get": {
+          "operationId": "native_assessment_get_api_v1_investigations__investigation_id__recommendations__recommendation_id__assessments__assessment_id__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "recommendation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Recommendation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "assessment_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Assessment Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Assessment"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Native Assessment Get",
+          "tags": [
+            "remediation advice"
+          ]
+        }
+      },
       "/api/v1/investigations/{investigation_id}/report": {
         "get": {
           "operationId": "get_investigation_report_api_v1_investigations__investigation_id__report_get",
@@ -3307,6 +4533,122 @@
             }
           },
           "summary": "Imported Get",
+          "tags": [
+            "remediation advice"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments": {
+        "post": {
+          "operationId": "imported_assess_api_v1_judge_investigations__investigation_id__recommendations__recommendation_id__assessments_post",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "recommendation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Recommendation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Assessment"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Imported Assess",
+          "tags": [
+            "remediation advice"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments/{assessment_id}": {
+        "get": {
+          "operationId": "imported_assessment_get_api_v1_judge_investigations__investigation_id__recommendations__recommendation_id__assessments__assessment_id__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "recommendation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Recommendation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "assessment_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Assessment Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Assessment"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Imported Assessment Get",
           "tags": [
             "remediation advice"
           ]

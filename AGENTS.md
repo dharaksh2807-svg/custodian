@@ -146,3 +146,17 @@ read-only investigated systems, inert proposals, metadata-only persistence,
 credential isolation and the PAUSED continuation remain mandatory. Production
 deployment, paid credits/billing, independent held-out evaluation and Phase 02 are
 outside this authorization. Preserve historical records and technical outcomes.
+
+## Level 2 Phase 02 explicit owner authorization
+
+25 December 2026 IST. The owner authorizes Level 2 Phase 02 (project Phase 13)
+evidence-grounded risk, impact, validation, rollback, alternatives and readiness
+assessment, necessary Custodian metadata migrations, local functional/integration/
+security qualification and targeted prerequisite corrections. Commit and push the
+validated implementation directly to main after presenting the exact staged set and
+measured verification. This additive disposition supersedes earlier phase-specific
+prohibitions for this scope. Use retained genuine recommendations and authorized
+captured evidence. Preserve original recommendations, historical records, the PAUSED
+continuation, all three demonstration reserves, one editor and read-only source
+systems. External provider calls, production deployment, paid services, hidden
+independent evaluation and Phase 03 implementation remain outside this authorization.

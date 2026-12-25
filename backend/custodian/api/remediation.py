@@ -10,8 +10,10 @@ from pydantic import BaseModel, ConfigDict
 from custodian.api.judge import same_origin, session
 from custodian.api.portable import owner_reports
 from custodian.config import Settings, get_settings
+from custodian.db.assessments import AssessmentStore
 from custodian.db.metadata import InvestigationError, Metadata
 from custodian.db.remediation import RecommendationStore
+from custodian.remediation.assessment_contracts import Assessment
 from custodian.remediation.context import load_imported_context, load_native_context
 from custodian.remediation.contracts import Recommendation
 from custodian.remediation.service import generate
@@ -114,4 +116,90 @@ def imported_get(
             recommendation_id, investigation_id, str(identifier)
         )
     except (InvestigationError, psycopg.Error) as error:
+        raise failure(error) from None
+
+
+@router.post(
+    "/api/v1/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments",
+    response_model=Assessment,
+)
+def native_assess(
+    investigation_id: UUID,
+    recommendation_id: UUID,
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+) -> Assessment:
+    same_origin(request)
+    owner_reports(request, settings)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return AssessmentStore(settings).generate(recommendation_id, investigation_id, "operator")
+    except (ValueError, psycopg.Error) as error:
+        raise failure(error) from None
+
+
+@router.get(
+    "/api/v1/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments/{assessment_id}",
+    response_model=Assessment,
+)
+def native_assessment_get(
+    investigation_id: UUID,
+    recommendation_id: UUID,
+    assessment_id: UUID,
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+) -> Assessment:
+    same_origin(request)
+    owner_reports(request, settings)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return AssessmentStore(settings).get(
+            assessment_id, recommendation_id, investigation_id, "operator"
+        )
+    except (ValueError, psycopg.Error) as error:
+        raise failure(error) from None
+
+
+@router.post(
+    "/api/v1/judge/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments",
+    response_model=Assessment,
+)
+def imported_assess(
+    investigation_id: UUID,
+    recommendation_id: UUID,
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+) -> Assessment:
+    identifier = session(request, settings)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return AssessmentStore(settings).generate(
+            recommendation_id, investigation_id, str(identifier)
+        )
+    except (ValueError, psycopg.Error) as error:
+        raise failure(error) from None
+
+
+@router.get(
+    "/api/v1/judge/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments/{assessment_id}",
+    response_model=Assessment,
+)
+def imported_assessment_get(
+    investigation_id: UUID,
+    recommendation_id: UUID,
+    assessment_id: UUID,
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+) -> Assessment:
+    identifier = session(request, settings)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return AssessmentStore(settings).get(
+            assessment_id, recommendation_id, investigation_id, str(identifier)
+        )
+    except (ValueError, psycopg.Error) as error:
         raise failure(error) from None
