@@ -4,6 +4,8 @@ import {
   fetchInvestigationExport,
   fetchInvestigationImpact,
 } from "../../api/client";
+import { listPackageVersions, listRecommendations } from "../../api/remediation";
+import { RemediationWorkflowPanel } from "../../components/remediation/RemediationWorkflowPanel";
 import type {
   EvidenceRecord,
   ImpactContext,
@@ -35,6 +37,7 @@ import {
 
 type DetailTab =
   | "summary"
+  | "remediation"
   | "causal"
   | "evidence"
   | "hypotheses"
@@ -214,21 +217,40 @@ function classifyTrace(e: TraceRecord): {
   };
 }
 
-export function IncidentDetail({ jobId }: { jobId: string }) {
+export function IncidentDetail({
+  jobId,
+  initialTab = "summary",
+  providerMode = null,
+  operatorAuthConfigured = null,
+}: {
+  jobId: string;
+  initialTab?: DetailTab;
+  providerMode?: string | null;
+  operatorAuthConfigured?: boolean | null;
+}) {
   const [data, setData] = useState<InvestigationExport | null>(null);
   const [impact, setImpact] = useState<ImpactContext | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<DetailTab>("summary");
+  const [tab, setTab] = useState<DetailTab>(initialTab);
   const [traceFilter, setTraceFilter] = useState<TraceFilter>("all");
   const [highlightEvidence, setHighlightEvidence] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [l2Summary, setL2Summary] = useState<{
+    recs: number;
+    packages: number;
+    latestRev: number | null;
+  } | null>(null);
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab, jobId]);
 
   useEffect(() => {
     const controller = new AbortController();
     setData(null);
     setImpact(null);
     setError(null);
-    setTab("summary");
+    setL2Summary(null);
     setTraceFilter("all");
     setHighlightEvidence(null);
     let inFlight = false;
@@ -249,6 +271,21 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
             if (!controller.signal.aborted) setImpact(context);
           } catch {
             if (!controller.signal.aborted) setImpact(null);
+          }
+          try {
+            const [recs, pkgs] = await Promise.all([
+              listRecommendations("native", jobId, { signal: controller.signal }),
+              listPackageVersions("native", jobId, { signal: controller.signal }),
+            ]);
+            if (!controller.signal.aborted) {
+              setL2Summary({
+                recs: recs.length,
+                packages: pkgs.length,
+                latestRev: pkgs.length > 0 ? pkgs[pkgs.length - 1]!.revision : null,
+              });
+            }
+          } catch {
+            if (!controller.signal.aborted) setL2Summary(null);
           }
         }
       } catch {
@@ -391,8 +428,17 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
   const confidenceScore = report?.confidence.score ?? 0;
   const parsedConfidence = parseConfidenceBreakdown(report?.confidence.breakdown);
 
-  const tabs: { id: DetailTab; label: string; count?: number }[] = [
+  const tabs: { id: DetailTab; label: string; count?: number | string }[] = [
     { id: "summary", label: "Summary" },
+    {
+      id: "remediation",
+      label: "Remediation",
+      count: l2Summary?.latestRev
+        ? `Rev ${l2Summary.latestRev}`
+        : l2Summary?.recs
+          ? `${l2Summary.recs} rec`
+          : undefined,
+    },
     { id: "causal", label: "Causal chain", count: report?.causal_chain.length ?? 0 },
     { id: "evidence", label: "Evidence", count: data.evidence.length },
     {
@@ -656,11 +702,11 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
         </dl>
       </div>
 
-      {/* 7 Clean Investigation Tabs */}
+      {/* 8 Clean Investigation Tabs */}
       <div
         role="tablist"
         aria-label="Investigation sections"
-        className="flex gap-2 overflow-x-auto border-y border-[#E0E6EC] bg-[#F8FAFB] px-4 sm:px-6"
+        className="flex gap-1 overflow-x-auto border-y border-[#E0E6EC] bg-[#F8FAFB] px-3 sm:px-5"
       >
         {tabs.map((item, idx) => {
           const active = tab === item.id;
@@ -674,7 +720,7 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
               onKeyDown={(e) => onTabKeyDown(e, idx)}
               onClick={() => setTab(item.id)}
               className={cn(
-                "-mb-px inline-flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-[13.5px] font-medium whitespace-nowrap transition-colors",
+                "-mb-px inline-flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-2 text-[13px] font-medium whitespace-nowrap transition-colors",
                 active
                   ? "border-[#0F6A6E] text-[#0F6A6E]"
                   : "border-transparent text-[#5A6A79] hover:text-[#141E26]",
@@ -701,6 +747,31 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
         {/* 1. SUMMARY */}
         {tab === "summary" && (
           <div className="space-y-9">
+            {/* Compact Level 2 Workflow Entry Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#B4D6D8] bg-[#F2F8F8] px-4 py-3.5">
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-[13.5px] font-semibold text-[#141E26]">
+                  Remediation, assessment &amp; approval package
+                </p>
+                <p className="text-[12.5px] text-[#3F4E5E]">
+                  {l2Summary && l2Summary.packages > 0
+                    ? `Approval package Rev ${l2Summary.latestRev ?? l2Summary.packages} available · ${l2Summary.recs} recommendation${l2Summary.recs === 1 ? "" : "s"} · Status not_applied.`
+                    : l2Summary && l2Summary.recs > 0
+                      ? `${l2Summary.recs} recommendation${l2Summary.recs === 1 ? "" : "s"} recorded · ready for deterministic assessment & packaging.`
+                      : "Inspect or initiate remediation recommendation, engineering risk assessment, and human review (not_applied)."}
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() => setTab("remediation")}
+              >
+                {l2Summary && l2Summary.packages > 0
+                  ? "Open approval package →"
+                  : "Open remediation workflow →"}
+              </Button>
+            </div>
+
             {!report ? (
               <Notice tone="neutral" role="note" title="No host verification record.">
                 This investigation does not have a persisted host verification.
@@ -1007,7 +1078,20 @@ export function IncidentDetail({ jobId }: { jobId: string }) {
           </div>
         )}
 
-        {/* 2. CAUSAL CHAIN */}
+        {/* 2. REMEDIATION & APPROVAL (LEVEL 2) */}
+        {tab === "remediation" && (
+          <RemediationWorkflowPanel
+            scope="native"
+            investigationId={jobId}
+            investigationOutcome={report?.outcome ?? null}
+            investigationState={data.investigation.state}
+            verificationId={verified?.verification_id ?? null}
+            providerMode={providerMode}
+            operatorAuthConfigured={operatorAuthConfigured}
+          />
+        )}
+
+        {/* 3. CAUSAL CHAIN */}
         {tab === "causal" && (
           <div className="space-y-8">
             {!report || report.causal_chain.length === 0 ? (

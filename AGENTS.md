@@ -173,3 +173,18 @@ reserves and the PAUSED continuation. Packages and decisions remain not_applied.
 External AI calls, production deployment, remediation execution, frontend work and
 Phase 04 implementation remain outside this authorization. Qualification decisions
 must identify authenticated test principals and simulated decisions explicitly.
+
+## Level 2 Phase 04 explicit owner authorization
+
+25 December 2026 IST. The owner explicitly authorizes Level 2 Phase 04 dashboard
+integration, necessary supporting backend fixes, local testing and validated
+commit/push directly to main. This additive disposition supersedes previous
+Phase 04 prohibitions for this scope. Official Level 2 qualification is already
+confirmed. Reuse the existing React/Vite frontend, backend contracts and
+authorization mechanisms. Preserve original recommendations, assessments,
+approval packages, decision history, immutable history, credential and session
+boundaries, one editor, source-system read-only access, metadata-only writes,
+all three demonstration reserves and the PAUSED continuation. All decisions remain
+`not_applied` and approval never triggers remediation execution. External AI calls,
+paid services, production deployment, remediation execution and Phase 05
+implementation remain outside this authorization.

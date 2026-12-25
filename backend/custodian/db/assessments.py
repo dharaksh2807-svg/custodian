@@ -169,3 +169,17 @@ class AssessmentStore:
             if not row:
                 raise InvestigationError("assessment_unavailable")
             return self.checked(row, recommendation, context)
+
+    def list_for_recommendation(
+        self, recommendation_id: UUID, investigation_id: UUID, principal: str
+    ) -> list[Assessment]:
+        with self.meta.connect() as conn:
+            recommendation, context = self.source(
+                conn, recommendation_id, investigation_id, principal
+            )
+            rows = conn.execute(
+                "SELECT * FROM app.remediation_assessments WHERE recommendation_id=%s "
+                "ORDER BY created_at DESC, assessment_id DESC",
+                (recommendation_id,),
+            ).fetchall()
+            return [self.checked(row, recommendation, context) for row in rows]

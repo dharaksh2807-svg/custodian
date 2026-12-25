@@ -168,6 +168,37 @@ class RecommendationStore:
             self.authorize(conn, attempt["origin"], principal, source)
             return self.checked(attempt, row)
 
+    def list_for_investigation(self, source: UUID, principal: str) -> list[Recommendation]:
+        with self.meta.connect() as conn:
+            if principal == "operator":
+                exists = conn.execute(
+                    "SELECT 1 FROM app.investigations j "
+                    "LEFT JOIN app.imported_investigations p USING(investigation_id) "
+                    "WHERE j.investigation_id=%s AND p.investigation_id IS NULL",
+                    (source,),
+                ).fetchone()
+                if not exists:
+                    raise InvestigationError("recommendation_unavailable")
+            else:
+                self.authorize(conn, "imported", principal, source)
+            rows = conn.execute(
+                "SELECT r.* FROM app.recommendations r "
+                "JOIN app.recommendation_attempts a USING(attempt_id) "
+                "WHERE a.investigation_id=%s AND a.principal=%s "
+                "ORDER BY r.created_at DESC, r.recommendation_id DESC",
+                (source, principal),
+            ).fetchall()
+            results: list[Recommendation] = []
+            for row in rows:
+                attempt = conn.execute(
+                    "SELECT * FROM app.recommendation_attempts WHERE attempt_id=%s",
+                    (row["attempt_id"],),
+                ).fetchone()
+                assert attempt is not None
+                self.authorize(conn, attempt["origin"], principal, source)
+                results.append(self.checked(attempt, row))
+            return results
+
     def record_candidate(
         self,
         attempt_id: UUID,

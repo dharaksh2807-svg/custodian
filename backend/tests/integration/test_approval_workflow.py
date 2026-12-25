@@ -88,12 +88,26 @@ async def test_imported_normal_api_decisions_exports_isolation_and_non_execution
         response = client.post(root, json=payload)
         assert response.status_code == 200, response.text
         assert response.json() == package.model_dump(mode="json")
+        recs = client.get(f"/api/v1/judge/investigations/{job}/recommendations")
+        assert recs.status_code == 200
+        assert [r["recommendation_id"] for r in recs.json()] == [str(rec.recommendation_id)]
+        assessments = client.get(
+            f"/api/v1/judge/investigations/{job}/recommendations/{rec.recommendation_id}/assessments"
+        )
+        assert assessments.status_code == 200
+        assert [a["assessment_id"] for a in assessments.json()] == [str(assessment.assessment_id)]
+        assert (
+            client.get(f"/api/v1/judge/investigations/{uuid4()}/recommendations").status_code == 404
+        )
+        assert client.get(f"/api/v1/investigations/{job}/recommendations").status_code == 404
         sha = response.headers["X-Package-SHA256"]
         base = root + "/" + str(package.package_id)
         assert client.get(base).headers["X-Package-SHA256"] == sha
         assert client.get(base + "/review").json()["effective_review_status"] == "pending"
         incomplete = request_for(package, acknowledged_condition_ids=[]).model_dump(mode="json")
-        assert client.post(base + "/decisions", json=incomplete).status_code == 409
+        incomplete_resp = client.post(base + "/decisions", json=incomplete)
+        assert incomplete_resp.status_code == 409
+        assert "Acknowledge every published review condition" in incomplete_resp.text
         approved = request_for(package).model_dump(mode="json")
         response = client.post(base + "/decisions", json=approved)
         assert response.status_code == 200, response.text
@@ -353,6 +367,21 @@ async def test_native_decisions_require_real_existing_operator_capability(verifi
     with TestClient(create_app(secured)) as client:
         assert client.get(base).status_code == 403
         headers = {"X-Operator-Token": credential, "X-Engineer-Name": "Unverified claimed identity"}
+        native_recs = client.get(
+            f"/api/v1/investigations/{job}/recommendations", headers=headers
+        )
+        assert native_recs.status_code == 200
+        assert [r["recommendation_id"] for r in native_recs.json()] == [
+            str(rec.recommendation_id)
+        ]
+        native_assessments = client.get(
+            f"/api/v1/investigations/{job}/recommendations/{rec.recommendation_id}/assessments",
+            headers=headers,
+        )
+        assert native_assessments.status_code == 200
+        assert [a["assessment_id"] for a in native_assessments.json()] == [
+            str(assessment.assessment_id)
+        ]
         response = client.post(base + "/decisions", json=payload, headers=headers)
         assert response.status_code == 200, response.text
         value = response.json()

@@ -178,11 +178,16 @@ async def get_ready(
             "autonomous_investigation_agent_phase_04",
             "evidence_verifier_and_confidence_phase_05",
             "investigation_dashboard_phase_06",
+            "level2_remediation_recommendations",
+            "level2_engineering_assessment",
+            "level2_approval_packages_and_review",
+            "level2_dashboard_integration",
         ],
         pending_features=[
             "genuine_t02_integrated_acceptance",
-            "broad_nine_class_qualification",
-            "organizer_bundle_interoperability",
+            "genuine_imported_review_qualification",
+            "individual_engineer_identity_provider",
+            "independent_level2_evaluation",
         ],
         as_of=datetime.now(UTC),
     )

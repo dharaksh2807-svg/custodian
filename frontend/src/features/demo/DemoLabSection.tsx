@@ -96,7 +96,7 @@ export function DemoLabSection({
   onOpenInvestigation,
 }: {
   onNavigate: (section: NavSection) => void;
-  onOpenInvestigation: (jobId: string) => void;
+  onOpenInvestigation: (jobId: string, tab?: "summary" | "remediation") => void;
 }) {
   const [meta, setMeta] = useState<DataSourcesResponse | null>(null);
   const [recentIncidents, setRecentIncidents] = useState<IncidentItem[] | null>(
@@ -191,6 +191,31 @@ export function DemoLabSection({
     },
     {
       step: "4",
+      stage: "Level 2 review",
+      title: "Recommendation, assessment & approval package",
+      tag: "not_applied · 0 AI",
+      tone: "accent" as const,
+      desc: "Inspect the retained genuine recommendation, risk/impact assessment (separate 90→60 populations), immutable approval package, test-only decision history, and JSON/Markdown exports.",
+      cta: acceptedT01?.investigation_id
+        ? "Open Approval Package"
+        : "Open Incidents",
+      onClick: () =>
+        acceptedT01?.investigation_id
+          ? onOpenInvestigation(acceptedT01.investigation_id, "remediation")
+          : onNavigate("incidents"),
+    },
+    {
+      step: "5",
+      stage: "Judge workspace",
+      title: "Sample & custom incident imports",
+      tag: "Session-isolated",
+      tone: "neutral" as const,
+      desc: "Discover credential-free sample evaluation and isolated custom-bundle import with session-scoped recommendation and review APIs.",
+      cta: "Open Import Incident",
+      onClick: () => onNavigate("import"),
+    },
+    {
+      step: "6",
       stage: "Security boundary",
       title: "Read-only boundary & unimplemented integrations",
       tag: "Security proof",
@@ -229,14 +254,16 @@ export function DemoLabSection({
           <Tag>Read-only walkthrough</Tag>
         </div>
 
-        <ol className="grid grid-cols-1 divide-y divide-[#E6EBF0] md:grid-cols-2 md:divide-y-0 xl:grid-cols-4 xl:divide-x">
+        <ol className="grid grid-cols-1 divide-y divide-[#E6EBF0] md:grid-cols-2 md:divide-y-0 xl:grid-cols-3">
           {steps.map((row, idx) => (
             <li
               key={row.step}
               className={[
                 "flex flex-col justify-between gap-4 p-4",
                 idx % 2 === 1 ? "md:border-l md:border-[#E6EBF0] xl:border-l-0" : "",
-                idx >= 2 ? "md:border-t md:border-[#E6EBF0] xl:border-t-0" : "",
+                idx >= 2 ? "md:border-t md:border-[#E6EBF0]" : "",
+                idx === 2 ? "xl:border-t-0" : "",
+                idx % 3 !== 0 ? "xl:border-l xl:border-[#E6EBF0]" : "",
               ].join(" ")}
             >
               <div className="space-y-2">

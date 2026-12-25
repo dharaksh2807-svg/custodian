@@ -58,10 +58,46 @@ def authenticated_actor(request: Request, settings: Settings, subject: str) -> R
     )
 
 
+CONFLICT_MESSAGES: dict[str, str] = {
+    "decision_package_conflict": (
+        "Package is stale or digest does not match the current revision. Reload before deciding."
+    ),
+    "decision_head_conflict": (
+        "Another decision was already recorded against the previous head. "
+        "Reload decision history before resubmitting."
+    ),
+    "decision_reconsideration_required": (
+        "Provide a reconsideration reason when recording a subsequent decision."
+    ),
+    "decision_conditions_required": (
+        "Acknowledge every published review condition before endorsing."
+    ),
+    "decision_endorsement_conflict": (
+        "This package is not eligible for remediation endorsement."
+    ),
+    "decision_questions_required": (
+        "Select at least one unresolved question or add a reviewer question when "
+        "requesting further investigation."
+    ),
+    "decision_idempotency_conflict": (
+        "This idempotency key was already used with a different decision payload."
+    ),
+    "decision_rationale_required": "Provide a non-empty rationale and valid follow-up questions.",
+    "package_version_conflict": (
+        "A newer approval package revision already exists. Reload package versions."
+    ),
+    "package_source_version_conflict": (
+        "Cannot create a package from an older assessment after a newer revision exists."
+    ),
+}
+
+
 def failure(error: Exception) -> HTTPException:
     code = str(error)
     if code.endswith("unavailable") or code == "unknown_investigation":
         return HTTPException(404, "Package or source unavailable in this scope.")
+    if code in CONFLICT_MESSAGES:
+        return HTTPException(409, CONFLICT_MESSAGES[code])
     if code.endswith(("conflict", "required")):
         return HTTPException(
             409, "Review conflict. Reload the package, review head and required conditions."

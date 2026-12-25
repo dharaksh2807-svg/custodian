@@ -31,10 +31,16 @@ export function IncidentsSection({
   selectedJobId,
   onSelectJob,
   initialIncidents,
+  initialDetailTab,
+  providerMode = null,
+  operatorAuthConfigured = null,
 }: {
   selectedJobId: string | null;
   onSelectJob: (jobId: string | null) => void;
   initialIncidents?: IncidentItem[] | null;
+  initialDetailTab?: "summary" | "remediation";
+  providerMode?: string | null;
+  operatorAuthConfigured?: boolean | null;
 }) {
   const [mode, setMode] = useState<IncidentMode>("incidents");
   const [items, setItems] = useState<IncidentItem[] | null>(
@@ -574,7 +580,13 @@ export function IncidentsSection({
 
             <div className="min-w-0">
               {selectedJobId ? (
-                <IncidentDetail key={selectedJobId} jobId={selectedJobId} />
+                <IncidentDetail
+                  key={selectedJobId}
+                  jobId={selectedJobId}
+                  initialTab={initialDetailTab}
+                  providerMode={providerMode}
+                  operatorAuthConfigured={operatorAuthConfigured}
+                />
               ) : (
                 <Panel className="p-8">
                   <EmptyState

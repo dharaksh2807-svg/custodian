@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   ApiClientError,
+  fetchDataSources,
   fetchHealth,
   fetchIncidents,
   fetchPlatform,
   fetchReadiness,
 } from "../api/client";
+import { RETAINED_DEMO_RECORDS } from "../lib/format";
 import type {
   HealthResponse,
   IncidentItem,
@@ -53,11 +55,17 @@ const NAV_LABELS: Record<NavSection, string> = {
   demo: "Demo Lab",
 };
 
-function readRoute(): { nav: NavSection; jobId: string | null } {
+function readRoute(): {
+  nav: NavSection;
+  jobId: string | null;
+  detailTab: "summary" | "remediation";
+} {
   const params = new URLSearchParams(location.search);
   const inv = params.get("investigation");
   const validJob = inv && /^[a-f0-9-]{36}$/i.test(inv) ? inv : null;
-  if (validJob) return { nav: "incidents", jobId: validJob };
+  const tabParam = params.get("tab");
+  const detailTab = tabParam === "remediation" ? "remediation" : "summary";
+  if (validJob) return { nav: "incidents", jobId: validJob, detailTab };
   const view = params.get("view");
   if (
     view === "overview" ||
@@ -67,9 +75,9 @@ function readRoute(): { nav: NavSection; jobId: string | null } {
     view === "sources" ||
     view === "demo"
   ) {
-    return { nav: view, jobId: null };
+    return { nav: view, jobId: null, detailTab };
   }
-  return { nav: "overview", jobId: null };
+  return { nav: "overview", jobId: null, detailTab };
 }
 
 export function App() {
@@ -78,6 +86,10 @@ export function App() {
   const [selectedJob, setSelectedJob] = useState<string | null>(
     () => readRoute().jobId,
   );
+  const [detailTab, setDetailTab] = useState<"summary" | "remediation">(
+    () => readRoute().detailTab,
+  );
+  const [operatorAuthConfigured, setOperatorAuthConfigured] = useState<boolean | null>(null);
   const [platform, setPlatform] = useState<PlatformResponse | null>(null);
   const [platformError, setPlatformError] = useState<string | null>(null);
   const [incidents, setIncidents] = useState<IncidentItem[] | null>(null);
@@ -88,6 +100,7 @@ export function App() {
       const next = readRoute();
       setNav(next.nav);
       setSelectedJob(next.jobId);
+      setDetailTab(next.detailTab);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -156,6 +169,20 @@ export function App() {
       }
     }
 
+    void fetchDataSources(controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setOperatorAuthConfigured(
+            typeof res.runtime_policy?.operator_decision_auth_configured === "boolean"
+              ? res.runtime_policy.operator_decision_auth_configured
+              : null,
+          );
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setOperatorAuthConfigured(null);
+      });
+
     void loadSummary();
     const timer = setInterval(() => void loadSummary(), 15_000);
     return () => {
@@ -176,13 +203,20 @@ export function App() {
   }, []);
 
   const selectInvestigation = useCallback(
-    (jobId: string | null, switchSection = false) => {
+    (
+      jobId: string | null,
+      switchSection = false,
+      targetTab: "summary" | "remediation" = "summary",
+    ) => {
       setSelectedJob(jobId);
+      setDetailTab(targetTab);
       if (switchSection) setNav("incidents");
       const params = new URLSearchParams(location.search);
       params.set("view", switchSection ? "incidents" : nav);
       if (jobId) params.set("investigation", jobId);
       else params.delete("investigation");
+      if (targetTab === "remediation" && jobId) params.set("tab", "remediation");
+      else params.delete("tab");
       const nextUrl = `${location.pathname}?${params.toString()}`;
       if (nextUrl !== `${location.pathname}${location.search}`) {
         window.history.pushState(null, "", nextUrl);
@@ -192,12 +226,13 @@ export function App() {
   );
 
   const openInvestigation = useCallback(
-    (jobId: string) => selectInvestigation(jobId, true),
+    (jobId: string, tab: "summary" | "remediation" = "summary") =>
+      selectInvestigation(jobId, true, tab),
     [selectInvestigation],
   );
 
   const liveTone: Tone = !platform
-    ? conn.kind === "loading"
+    ? conn.kind === "loading" || (conn.kind === "connected" && !platformError)
       ? "neutral"
       : "error"
     : platform.status === "healthy"
@@ -213,7 +248,7 @@ export function App() {
         ? "Stale"
         : platform
           ? "Degraded"
-          : conn.kind === "loading"
+          : conn.kind === "loading" || (conn.kind === "connected" && !platformError)
             ? "Checking"
             : "Unavailable";
 
@@ -442,9 +477,21 @@ export function App() {
                   selectedJobId={selectedJob}
                   onSelectJob={(id) => selectInvestigation(id, false)}
                   initialIncidents={incidents}
+                  initialDetailTab={detailTab}
+                  providerMode={conn.ready.provider_mode}
+                  operatorAuthConfigured={operatorAuthConfigured}
                 />
               )}
-              {nav === "import" && <ImportIncident />}
+              {nav === "import" && (
+                <ImportIncident
+                  onOpenRetainedShowcase={() =>
+                    openInvestigation(
+                      RETAINED_DEMO_RECORDS.t01.jobId,
+                      "remediation",
+                    )
+                  }
+                />
+              )}
               {nav === "sources" && <DataSourcesSection />}
               {nav === "demo" && (
                 <DemoLabSection
@@ -462,7 +509,7 @@ export function App() {
               Synthetic LogiFlow environment · No proprietary FedEx or customer
               data.
             </span>
-            <span>Read-only advisory · Level 1</span>
+            <span>Read-only advisory · Level 2 approval workflow (not_applied)</span>
           </div>
         </footer>
       </div>

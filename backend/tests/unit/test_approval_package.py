@@ -207,3 +207,25 @@ def test_review_source_modules_have_no_dispatch_or_execution_dependencies() -> N
             "eval(",
         ):
             assert forbidden not in source
+
+
+def test_approval_conflict_messages_are_specific_and_safe() -> None:
+    from custodian.api.approvals import failure
+
+    assert "stale or digest" in failure(ValueError("decision_package_conflict")).detail
+    assert "Another decision was already recorded" in (
+        failure(ValueError("decision_head_conflict")).detail
+    )
+    assert "reconsideration reason" in (
+        failure(ValueError("decision_reconsideration_required")).detail
+    )
+    assert "Acknowledge every published" in (
+        failure(ValueError("decision_conditions_required")).detail
+    )
+    assert "not eligible" in failure(ValueError("decision_endorsement_conflict")).detail
+    assert "unresolved question" in failure(ValueError("decision_questions_required")).detail
+    assert failure(ValueError("unknown_investigation")).status_code == 404
+    assert failure(ValueError("unexpected_internal_db_error")).status_code == 503
+    assert "unexpected_internal_db_error" not in (
+        failure(ValueError("unexpected_internal_db_error")).detail
+    )

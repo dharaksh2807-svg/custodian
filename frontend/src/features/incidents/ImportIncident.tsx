@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_BASE } from "../../api/client";
-import { Button, Notice, Panel, Tag } from "../../components/ui/primitives";
+import { RemediationWorkflowPanel } from "../../components/remediation/RemediationWorkflowPanel";
+import { Button, Icons, Notice, Panel, StatusMark, Tag } from "../../components/ui/primitives";
 
 type Envelope = {
   schema_version: string;
@@ -68,7 +69,11 @@ function download(name: string, content: unknown) {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function ImportIncident() {
+export function ImportIncident({
+  onOpenRetainedShowcase,
+}: {
+  onOpenRetainedShowcase?: () => void;
+} = {}) {
   const [custom, setCustom] = useState(false);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [input, setInput] = useState("");
@@ -77,20 +82,22 @@ export function ImportIncident() {
   const [result, setResult] = useState<Investigation | null>(null);
   const [job, setJob] = useState("");
   const [history, setHistory] = useState<
-    { investigation_id: string; state: string }[]
+    { investigation_id: string; state: string; admission_kind?: string }[]
   >([]);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [wsTick, setWsTick] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    setError("");
     request<Workspace>("/workspace", { signal: controller.signal })
       .then(setWorkspace)
       .catch((e: Error) => {
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, []);
+  }, [wsTick]);
   useEffect(() => {
     if (!workspace) return;
     const controller = new AbortController();
@@ -253,15 +260,39 @@ export function ImportIncident() {
           External snapshots · read-only investigation
         </p>
         <h1 className="text-2xl font-semibold">Investigate an incident</h1>
-        <div className="mt-2">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           <Tag>Autonomous AI · independent host verification</Tag>
+          <Tag>Level 2 approval workflow · not_applied</Tag>
         </div>
         <p className="mt-2 text-sm text-[#576675]">
-          Start a new provider-backed investigation. Evidence provenance, causal
+          Start a new provider-backed investigation or inspect the retained genuine
+          case through the full 7-stage workflow. Evidence provenance, causal
           support and confidence are checked by the host. Sessions retain access
           for 24 hours.
         </p>
       </header>
+      {onOpenRetainedShowcase && (
+        <Panel className="border-[#B4D6D8] bg-[#F2F8F8] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[14px] font-semibold text-[#141E26]">
+                  Explore the complete retained Level 2 workflow (no credentials or AI quota needed)
+                </p>
+                <StatusMark variant="tag" tone="ok">
+                  Retained genuine case
+                </StatusMark>
+              </div>
+              <p className="text-[12.5px] text-[#3F4E5E]">
+                Abnormal signal → Verified RCA → Retained recommendation → Engineering assessment → Immutable approval package → Test-only decision history &amp; exports.
+              </p>
+            </div>
+            <Button variant="primary" size="sm" onClick={onOpenRetainedShowcase}>
+              Open retained Level 2 case →
+            </Button>
+          </div>
+        </Panel>
+      )}
       <Panel className="p-5 space-y-4">
         <fieldset disabled={busy}>
           <legend className="mb-2 text-sm font-semibold">Choose an incident source</legend>
@@ -405,7 +436,15 @@ export function ImportIncident() {
         )}
         {error && (
           <Notice tone="error" role="alert">
-            {error}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>{error}</span>
+              {!workspace && (
+                <Button size="sm" onClick={() => setWsTick((n) => n + 1)}>
+                  {Icons.refresh}
+                  Retry workspace
+                </Button>
+              )}
+            </div>
           </Notice>
         )}
       </Panel>
@@ -510,17 +549,44 @@ export function ImportIncident() {
           </nav>
         </Panel>
       )}
+      {result &&
+        job &&
+        !["queued", "running"].includes(result.investigation.state) && (
+          <RemediationWorkflowPanel
+            key={job}
+            scope="imported"
+            investigationId={job}
+            investigationOutcome={result.report?.outcome ?? null}
+            investigationState={result.investigation.state}
+            providerMode={workspace?.provider_mode ?? null}
+          />
+        )}
       <Panel className="p-5 space-y-3">
-        <h2 className="font-semibold">This session’s investigations</h2>
-        {history.map((h) => (
-          <Button
-            key={h.investigation_id}
-            disabled={busy}
-            onClick={() => setJob(h.investigation_id)}
-          >
-            {h.investigation_id.slice(0, 8)} · {h.state}
-          </Button>
-        ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">This session’s investigations</h2>
+          <span className="text-xs text-[#576675]">
+            Isolated to your HttpOnly judge session cookie
+          </span>
+        </div>
+        {history.length === 0 ? (
+          <p className="text-sm text-[#576675]">
+            No imported or sample investigations have been run in this session yet.
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {history.map((h) => (
+              <Button
+                key={h.investigation_id}
+                disabled={busy}
+                variant={job === h.investigation_id ? "primary" : "default"}
+                onClick={() => setJob(h.investigation_id)}
+              >
+                {h.investigation_id.slice(0, 8)} · {h.state}
+                {h.admission_kind ? ` (${h.admission_kind})` : ""}
+              </Button>
+            ))}
+          </div>
+        )}
       </Panel>
     </section>
   );

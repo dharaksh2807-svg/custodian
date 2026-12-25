@@ -539,6 +539,7 @@ export interface DataSourcesResponse {
     job_max_tools: number;
     provider_max_retries: number;
     replay_enabled: boolean;
+    operator_decision_auth_configured?: boolean;
   };
   unimplemented_integrations: {
     id: string;

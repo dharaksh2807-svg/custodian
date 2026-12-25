@@ -18,16 +18,19 @@ export const API_BASE =
 export class ApiClientError extends Error {
   readonly status: number;
   readonly requestId: string | null;
+  readonly code: string | null;
 
   constructor(
     message: string,
     status: number,
     requestId: string | null = null,
+    code: string | null = null,
   ) {
     super(message);
     this.name = "ApiClientError";
     this.status = status;
     this.requestId = requestId;
+    this.code = code;
   }
 }
 

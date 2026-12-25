@@ -58,6 +58,25 @@ async def native_generate(
 
 
 @router.get(
+    "/api/v1/investigations/{investigation_id}/recommendations",
+    response_model=list[Recommendation],
+)
+def native_list(
+    investigation_id: UUID,
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+) -> list[Recommendation]:
+    same_origin(request)
+    owner_reports(request, settings)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return RecommendationStore(settings).list_for_investigation(investigation_id, "operator")
+    except (InvestigationError, psycopg.Error) as error:
+        raise failure(error) from None
+
+
+@router.get(
     "/api/v1/investigations/{investigation_id}/recommendations/{recommendation_id}",
     response_model=Recommendation,
 )
@@ -95,6 +114,26 @@ async def imported_generate(
         context = load_imported_context(Metadata(settings), investigation_id, identifier)
         return await generate(settings, context, str(identifier), payload.idempotency_key)
     except (ValueError, psycopg.Error) as error:
+        raise failure(error) from None
+
+
+@router.get(
+    "/api/v1/judge/investigations/{investigation_id}/recommendations",
+    response_model=list[Recommendation],
+)
+def imported_list(
+    investigation_id: UUID,
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+) -> list[Recommendation]:
+    identifier = session(request, settings)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return RecommendationStore(settings).list_for_investigation(
+            investigation_id, str(identifier)
+        )
+    except (InvestigationError, psycopg.Error) as error:
         raise failure(error) from None
 
 
@@ -140,6 +179,28 @@ def native_assess(
 
 
 @router.get(
+    "/api/v1/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments",
+    response_model=list[Assessment],
+)
+def native_assessment_list(
+    investigation_id: UUID,
+    recommendation_id: UUID,
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+) -> list[Assessment]:
+    same_origin(request)
+    owner_reports(request, settings)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return AssessmentStore(settings).list_for_recommendation(
+            recommendation_id, investigation_id, "operator"
+        )
+    except (ValueError, psycopg.Error) as error:
+        raise failure(error) from None
+
+
+@router.get(
     "/api/v1/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments/{assessment_id}",
     response_model=Assessment,
 )
@@ -177,6 +238,27 @@ def imported_assess(
     response.headers["Cache-Control"] = "no-store"
     try:
         return AssessmentStore(settings).generate(
+            recommendation_id, investigation_id, str(identifier)
+        )
+    except (ValueError, psycopg.Error) as error:
+        raise failure(error) from None
+
+
+@router.get(
+    "/api/v1/judge/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments",
+    response_model=list[Assessment],
+)
+def imported_assessment_list(
+    investigation_id: UUID,
+    recommendation_id: UUID,
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+) -> list[Assessment]:
+    identifier = session(request, settings)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return AssessmentStore(settings).list_for_recommendation(
             recommendation_id, investigation_id, str(identifier)
         )
     except (ValueError, psycopg.Error) as error:

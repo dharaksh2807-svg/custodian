@@ -922,6 +922,10 @@ def data_sources(settings: SettingsDep) -> dict[str, Any]:
                     "job_max_tools": settings.job_max_tools,
                     "provider_max_retries": settings.provider_max_retries,
                     "replay_enabled": settings.replay_enabled,
+                    "operator_decision_auth_configured": bool(
+                        settings.operator_token
+                        and settings.operator_token.get_secret_value().strip()
+                    ),
                 },
                 "unimplemented_integrations": UNIMPLEMENTED_INTEGRATIONS,
                 "as_of": now,

@@ -5517,6 +5517,51 @@
         }
       },
       "/api/v1/investigations/{investigation_id}/recommendations": {
+        "get": {
+          "operationId": "native_list_api_v1_investigations__investigation_id__recommendations_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "$ref": "#/components/schemas/Recommendation"
+                    },
+                    "title": "Response Native List Api V1 Investigations  Investigation Id  Recommendations Get",
+                    "type": "array"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Native List",
+          "tags": [
+            "remediation advice"
+          ]
+        },
         "post": {
           "operationId": "native_generate_api_v1_investigations__investigation_id__recommendations_post",
           "parameters": [
@@ -5623,6 +5668,61 @@
         }
       },
       "/api/v1/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments": {
+        "get": {
+          "operationId": "native_assessment_list_api_v1_investigations__investigation_id__recommendations__recommendation_id__assessments_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "recommendation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Recommendation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "$ref": "#/components/schemas/Assessment"
+                    },
+                    "title": "Response Native Assessment List Api V1 Investigations  Investigation Id  Recommendations  Recommendation Id  Assessments Get",
+                    "type": "array"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Native Assessment List",
+          "tags": [
+            "remediation advice"
+          ]
+        },
         "post": {
           "operationId": "native_assess_api_v1_investigations__investigation_id__recommendations__recommendation_id__assessments_post",
           "parameters": [
@@ -6387,6 +6487,51 @@
         }
       },
       "/api/v1/judge/investigations/{investigation_id}/recommendations": {
+        "get": {
+          "operationId": "imported_list_api_v1_judge_investigations__investigation_id__recommendations_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "$ref": "#/components/schemas/Recommendation"
+                    },
+                    "title": "Response Imported List Api V1 Judge Investigations  Investigation Id  Recommendations Get",
+                    "type": "array"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Imported List",
+          "tags": [
+            "remediation advice"
+          ]
+        },
         "post": {
           "operationId": "imported_generate_api_v1_judge_investigations__investigation_id__recommendations_post",
           "parameters": [
@@ -6493,6 +6638,61 @@
         }
       },
       "/api/v1/judge/investigations/{investigation_id}/recommendations/{recommendation_id}/assessments": {
+        "get": {
+          "operationId": "imported_assessment_list_api_v1_judge_investigations__investigation_id__recommendations__recommendation_id__assessments_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "recommendation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Recommendation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "items": {
+                      "$ref": "#/components/schemas/Assessment"
+                    },
+                    "title": "Response Imported Assessment List Api V1 Judge Investigations  Investigation Id  Recommendations  Recommendation Id  Assessments Get",
+                    "type": "array"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Imported Assessment List",
+          "tags": [
+            "remediation advice"
+          ]
+        },
         "post": {
           "operationId": "imported_assess_api_v1_judge_investigations__investigation_id__recommendations__recommendation_id__assessments_post",
           "parameters": [

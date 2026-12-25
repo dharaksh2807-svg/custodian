@@ -68,7 +68,7 @@ export function OverviewSection({
   platformError: string | null;
   incidents: IncidentItem[] | null;
   onNavigate: (section: NavSection) => void;
-  onOpenInvestigation: (jobId: string) => void;
+  onOpenInvestigation: (jobId: string, tab?: "summary" | "remediation") => void;
 }) {
   const [miniHistory, setMiniHistory] = useState<PlatformHistoryResponse | null>(
     null,
@@ -198,6 +198,41 @@ export function OverviewSection({
           {platformError}
         </Notice>
       )}
+
+      {/* Level 2 End-to-End Hackathon Workflow Entry Card */}
+      <Panel className="border-[#B4D6D8] bg-[#F4F9F9] px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[14.5px] font-semibold text-[#141E26]">
+                Level 2 end-to-end engineering review workflow
+              </h2>
+              <StatusMark variant="tag" tone="accent">
+                Advisory · not_applied
+              </StatusMark>
+            </div>
+            <p className="text-[12.5px] text-[#3F4E5E]">
+              Abnormal signal → Investigation → Verified RCA → Recommendation → Engineering assessment → Approval package → Human decision
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {t01Item?.investigation_id && (
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() =>
+                  onOpenInvestigation(t01Item.investigation_id!, "remediation")
+                }
+              >
+                Open approval package →
+              </Button>
+            )}
+            <Button size="sm" onClick={() => onNavigate("import")}>
+              Judge workspace
+            </Button>
+          </div>
+        </div>
+      </Panel>
 
       {/* Airy 5-column KPI strip */}
       <Panel>
