@@ -231,6 +231,13 @@ def compact_packet(value: dict[str, Any]) -> str:
         repair.pop("selected_records", None)
         if "captured_binding_options" in packet:
             repair.pop("captured_binding_options", None)
+        if isinstance(repair.get("previous_proposal"), dict):
+            repair["previous_proposal"] = {
+                key: item
+                for key, item in repair["previous_proposal"].items()
+                if key not in {"summary", "limitations", "missing_evidence"}
+            }
+        packet.pop("public_hypotheses", None)
         packet["repair_context"] = repair
     if isinstance(packet.get("source"), dict) and isinstance(
         packet["source"].get("evidence"), list
@@ -609,13 +616,13 @@ class InvestigationLoop:
                     and getattr(active_provider, "diagnostic_contract", False)
                 )
                 if reference_contract:
-                    from custodian.agent.diagnostic import packet
+                    from custodian.agent.diagnostic import packet as diagnostic_packet
                     from custodian.agent.diagnostic import policy as diagnostic_policy
 
                     if job["context"]["diagnostic_policy"] != diagnostic_policy():
                         raise BudgetStop("diagnostic_policy_changed")
                     synthesis_input = active_provider.user(
-                        packet(
+                        diagnostic_packet(
                             collection_context(job["context"], captures),
                             captures,
                             hypotheses,
@@ -739,7 +746,7 @@ class InvestigationLoop:
                         and reference_contract
                     ):
                         # Rebuild from the packet, never mutate opaque SDK signatures.
-                        text = packet(
+                        text = diagnostic_packet(
                             collection_context(job["context"], captures),
                             captures,
                             hypotheses,

@@ -1,5 +1,6 @@
 """Deterministic recommendation contracts and host grounding. No live provider calls."""
 
+import json
 from uuid import uuid4
 
 import pytest
@@ -70,6 +71,22 @@ def test_specific_proposal_grounded_in_captured_target() -> None:
     assert result.disposition == "recommend"
     assert "predicate" in result.intervention
     assert '"model_proposal"' in build_packet(context())
+
+
+def test_model_evidence_labels_are_short_literal_and_resolve_to_original_capture() -> None:
+    source = context()
+    packet = json.loads(build_packet(source))
+    assert packet["source"]["evidence"][0]["ref"] == "R1"
+    assert packet["source"]["targets"][0]["evidence_refs"] == ["R1"]
+    assert packet["output_contract"]["schema"]["properties"]["evidence_refs"]["items"] == {
+        "type": "string", "enum": ["R1"]
+    }
+    selected = draft().model_copy(update={"evidence_refs": ["R1"]})
+    resolved = validate_draft(source, selected)
+    assert resolved.evidence_refs == ["native:one"]
+    assert selected.evidence_refs == ["R1"]
+    with pytest.raises(ValueError, match="unsupported_evidence"):
+        validate_draft(source, draft().model_copy(update={"evidence_refs": ["R2"]}))
 
 
 @pytest.mark.parametrize(

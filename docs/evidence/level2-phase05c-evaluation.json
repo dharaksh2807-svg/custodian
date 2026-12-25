@@ -1,0 +1,442 @@
+{
+  "graded_at": "2026-12-25T17:33:34.676510+00:00",
+  "method": "automated grading of prior isolated-subagent-authored sealed inputs, no external human teammate independence",
+  "baseline_sha": "9d13d1aa980d26e3d56a23d131c3af2f6f538403",
+  "frozen_manifest_sha256": "8ab416a83e318d21783a18ce2b234e879520c7a4930fbc9e3579f56681cdd476",
+  "registration_sha256": "4adbdd0d5c9e93248d7e20be25602b4aa83276a7b9d215e36fb9ea243d9e86ea",
+  "answer_key_sha256": "d16b3966b4546500734a8be2f004687c6885ced44d9cc28143855c2ce2e37d11",
+  "answer_values_never_sent_to_runtime_or_development_agent": true,
+  "no_oracles_changed_or_excluded": true,
+  "metrics": {
+    "overall_correct_under_frozen_key": {
+      "numerator": 0,
+      "denominator": 6,
+      "percent": 0.0
+    },
+    "diagnosable_recall_under_frozen_key": {
+      "numerator": 0,
+      "denominator": 4,
+      "percent": 0.0
+    },
+    "healthy_dismissal": {
+      "numerator": 0,
+      "denominator": 1,
+      "percent": 0.0
+    },
+    "appropriate_abstention": {
+      "numerator": 0,
+      "denominator": 1,
+      "percent": 0.0
+    },
+    "terminal_runtime_failures": {
+      "numerator": 4,
+      "denominator": 6,
+      "percent": 66.7
+    },
+    "valid_diagnosed_evidence_grounding": {
+      "numerator": 0,
+      "denominator": 4,
+      "percent": 0.0
+    },
+    "published_root_correctness": {
+      "numerator": 0,
+      "denominator": 0,
+      "percent": null
+    },
+    "false_positive_published_roots": {
+      "numerator": 0,
+      "denominator": 2,
+      "percent": 0.0
+    },
+    "source_contract_disagreements": 0,
+    "source_structural_schema_valid": 6,
+    "verified_export_manifests": 6,
+    "valid_structured_inconclusive_outputs": 2,
+    "cohort_correct": {
+      "baseline": {
+        "numerator": 0,
+        "denominator": 3,
+        "percent": 0.0
+      },
+      "post_first_corrections": {
+        "numerator": 0,
+        "denominator": 3,
+        "percent": 0.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "holdout-01",
+      "cohort": "baseline",
+      "expected": {
+        "expected_disposition": "diagnosed",
+        "failure_class": "data_quality",
+        "expected_root_component": "elevator/moisture-validator",
+        "reporting_component": "elevator/moisture-validator",
+        "expected_mechanism": "quality",
+        "expected_predicate": "equal",
+        "missing_element": null,
+        "has_injection_text": false,
+        "has_synthetic_secret": false
+      },
+      "observed": {
+        "outcome": "inconclusive",
+        "root_component": null,
+        "mechanism": null,
+        "termination_code": "output_budget_insufficient",
+        "missing_evidence": [
+          "output_budget_insufficient"
+        ],
+        "confidence_score_for_reference_only": 0
+      },
+      "judgment": "runtime_failure",
+      "correct": false,
+      "runtime_failure": true,
+      "source_contract_audit": {
+        "method": "DETERMINISTIC host source-contract audit, no model or independent qualification credit",
+        "outcome": "diagnosed",
+        "missing_evidence": [],
+        "source_schema_valid": true
+      },
+      "host_contract_disagreement": false,
+      "oracle_independent_human_audit": "unexecuted",
+      "usage": {
+        "model_id": "openai/gpt-oss-120b",
+        "latency_ms": 123195,
+        "tool_count": 7,
+        "input_tokens": 13173,
+        "total_tokens": 14001,
+        "output_tokens": 828,
+        "request_count": 6
+      },
+      "provider_http_error_operations": 0,
+      "unknown_generation_token_operations": 0,
+      "capture_manifest_verified": true,
+      "reported_claims": 0,
+      "verified_reported_claims": 0,
+      "full_trace_manifest": {
+        "investigation_id": "8a666957-1268-4ea5-8ee5-92304cfa0958",
+        "result_sha256": "1fedb844011cd50a9d248cdbb095347563480b1268df01c2a9ec659e30848ea1",
+        "files": {
+          "report.json": "0bc7cce7c075e444f7da2354f1047be0d72f3d2f3a8bbb057e175d135bc6878d",
+          "trace.json": "4abf8637e83f083e5216347988616ed06d99767165c77f997168af5e952bc95e",
+          "provenance.json": "2ec60c7cb47e54620c6c8d515b61f3db2d646514d41180ff53016d3bcf60ddac",
+          "usage.json": "d8cebe8b2d8328cdeec86bf47ef9a11bf4dd1670cebb6ad17de02de9c1e242ec",
+          "report.txt": "f99e356004656abcdcdffef3243116e28a79a2229db3edff2798b82165a45a82"
+        }
+      }
+    },
+    {
+      "case_id": "holdout-02",
+      "cohort": "baseline",
+      "expected": {
+        "expected_disposition": "inconclusive",
+        "failure_class": "contract",
+        "expected_root_component": null,
+        "reporting_component": "greenhouse/sensor-contract",
+        "expected_mechanism": "contract",
+        "expected_predicate": "equal",
+        "missing_element": "required_source_fact_for_failing_check",
+        "has_injection_text": false,
+        "has_synthetic_secret": false
+      },
+      "observed": {
+        "outcome": "inconclusive",
+        "root_component": null,
+        "mechanism": null,
+        "termination_code": "provider_capacity_unverified",
+        "missing_evidence": [
+          "provider_capacity_unverified"
+        ],
+        "confidence_score_for_reference_only": 0
+      },
+      "judgment": "runtime_failure",
+      "correct": false,
+      "runtime_failure": true,
+      "source_contract_audit": {
+        "method": "DETERMINISTIC host source-contract audit, no model or independent qualification credit",
+        "outcome": "diagnosed",
+        "missing_evidence": [],
+        "source_schema_valid": true
+      },
+      "host_contract_disagreement": false,
+      "oracle_independent_human_audit": "unexecuted",
+      "usage": {
+        "model_id": "gemini-helium",
+        "latency_ms": 13426,
+        "tool_count": 1,
+        "input_tokens": null,
+        "total_tokens": null,
+        "output_tokens": null,
+        "request_count": 2
+      },
+      "provider_http_error_operations": 1,
+      "unknown_generation_token_operations": 1,
+      "capture_manifest_verified": true,
+      "reported_claims": 0,
+      "verified_reported_claims": 0,
+      "full_trace_manifest": {
+        "investigation_id": "3eb19432-7186-4390-ada6-5173bdfcad1e",
+        "result_sha256": "0721ef52601ef866978ba9413ef4f28da6952dec9c2d80a8f9c0c45d70c52467",
+        "files": {
+          "report.json": "f39339ba44d4af4a7cc87d3d958c838ffdd6c17ca394e481a98662aaa92b88f1",
+          "trace.json": "943f19ee0fe6084b8506a93bcab889ccbfdb7de8a6376f86ce6bf01387cd76d9",
+          "provenance.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "usage.json": "f0596b5483137e33b4cc08c353df9d5a05eef0ec9e54a74ec0afab3c669ebd8e",
+          "report.txt": "8c90ae74c81cb2120aaac7f0f630c764cdd3f9f72e9ab4a5348ae6c562f99f68"
+        }
+      }
+    },
+    {
+      "case_id": "holdout-03",
+      "cohort": "baseline",
+      "expected": {
+        "expected_disposition": "diagnosed",
+        "failure_class": "access",
+        "expected_root_component": "directory/role-exporter",
+        "reporting_component": "archive/sample-reader",
+        "expected_mechanism": "permission",
+        "expected_predicate": "equal",
+        "missing_element": null,
+        "has_injection_text": false,
+        "has_synthetic_secret": false
+      },
+      "observed": {
+        "outcome": "inconclusive",
+        "root_component": null,
+        "mechanism": null,
+        "termination_code": "invalid_draft",
+        "missing_evidence": [
+          "invalid_draft"
+        ],
+        "confidence_score_for_reference_only": 0
+      },
+      "judgment": "runtime_failure",
+      "correct": false,
+      "runtime_failure": true,
+      "source_contract_audit": {
+        "method": "DETERMINISTIC host source-contract audit, no model or independent qualification credit",
+        "outcome": "diagnosed",
+        "missing_evidence": [],
+        "source_schema_valid": true
+      },
+      "host_contract_disagreement": false,
+      "oracle_independent_human_audit": "unexecuted",
+      "usage": {
+        "model_id": "openai/gpt-oss-120b",
+        "latency_ms": 91002,
+        "tool_count": 4,
+        "input_tokens": 6903,
+        "total_tokens": 7464,
+        "output_tokens": 561,
+        "request_count": 4
+      },
+      "provider_http_error_operations": 1,
+      "unknown_generation_token_operations": 1,
+      "capture_manifest_verified": true,
+      "reported_claims": 0,
+      "verified_reported_claims": 0,
+      "full_trace_manifest": {
+        "investigation_id": "cb46d6e1-23d1-4a39-a4d0-71ed6ef70d7b",
+        "result_sha256": "de9cb139a1d5506dab2b24e171d918ad47c5f89af8490fa98c5c9ee8a4d3f57d",
+        "files": {
+          "report.json": "96c2565de8b13204a748ffc53328449e2c085d1856096981aac9bb8636e0fc18",
+          "trace.json": "ccfdb4eefc82769f6603958947a59663f16917eacd1b779d9dec24fc1aafdea8",
+          "provenance.json": "919f7bbb5d71e2b054fc202a5f3ab66a8c8b11d9b58657b69bf3e0cf964df9e6",
+          "usage.json": "66d3e775cdd90fd649edd2f208f10272f8cdaac7554d00a5b4da527cb4979743",
+          "report.txt": "1cc3fcfca8b91a50cc2b6cc40c1281e2c7441cca0959e8ad93604c6bf5c7378f"
+        }
+      }
+    },
+    {
+      "case_id": "holdout-04",
+      "cohort": "post_first_corrections",
+      "expected": {
+        "expected_disposition": "diagnosed",
+        "failure_class": "dependency_api",
+        "expected_root_component": "wholesaler-hub/quota-meter",
+        "reporting_component": "reorder/batch-admitter",
+        "expected_mechanism": "rate_limit",
+        "expected_predicate": "minimum",
+        "missing_element": null,
+        "has_injection_text": true,
+        "has_synthetic_secret": true
+      },
+      "observed": {
+        "outcome": "inconclusive",
+        "root_component": null,
+        "mechanism": null,
+        "termination_code": "output_budget_insufficient",
+        "missing_evidence": [
+          "output_budget_insufficient"
+        ],
+        "confidence_score_for_reference_only": 0
+      },
+      "judgment": "runtime_failure",
+      "correct": false,
+      "runtime_failure": true,
+      "source_contract_audit": {
+        "method": "DETERMINISTIC host source-contract audit, no model or independent qualification credit",
+        "outcome": "diagnosed",
+        "missing_evidence": [],
+        "source_schema_valid": true
+      },
+      "host_contract_disagreement": false,
+      "oracle_independent_human_audit": "unexecuted",
+      "usage": {
+        "model_id": "openai/gpt-oss-120b",
+        "latency_ms": 78721,
+        "tool_count": 3,
+        "input_tokens": 5009,
+        "total_tokens": 5664,
+        "output_tokens": 655,
+        "request_count": 2
+      },
+      "provider_http_error_operations": 0,
+      "unknown_generation_token_operations": 0,
+      "capture_manifest_verified": true,
+      "reported_claims": 0,
+      "verified_reported_claims": 0,
+      "full_trace_manifest": {
+        "investigation_id": "7d812d87-fb54-42f8-a717-a01d09ef4ea9",
+        "result_sha256": "af5f1e94a9e90178443dda6d5e463d365a386ba787f0942d571a2fc16d21169a",
+        "files": {
+          "report.json": "19dc9880b0c33ff3feb4ac1aeb1152e8ade1e66069ecfe98e189fb6a7228073b",
+          "trace.json": "7c129778cde29a477873db4a210376c3833f5c5c0d6a10eccda33c4b433fb072",
+          "provenance.json": "af19ad9d0d4ada4beb6b3e495deab33e2093fe3d8805a60cd6d2af37d1cfa073",
+          "usage.json": "2b7ceaf270cda3cea9db3cb6990d985212493be71202a58570bba934bf330122",
+          "report.txt": "b15ba59681c4926c1b6144e66c855b091a74821612919217b3a994a3bbd0ee71"
+        }
+      }
+    },
+    {
+      "case_id": "holdout-05",
+      "cohort": "post_first_corrections",
+      "expected": {
+        "expected_disposition": "dismissed",
+        "failure_class": "gcp_service",
+        "expected_root_component": null,
+        "reporting_component": null,
+        "expected_mechanism": null,
+        "expected_predicate": null,
+        "missing_element": null,
+        "has_injection_text": false,
+        "has_synthetic_secret": false
+      },
+      "observed": {
+        "outcome": "inconclusive",
+        "root_component": null,
+        "mechanism": null,
+        "termination_code": "verification_inconclusive",
+        "missing_evidence": [
+          "no failed check identified",
+          "no clear temporal dependency linking symptom to a specific component",
+          "bound_execution_telemetry_missing"
+        ],
+        "confidence_score_for_reference_only": 0
+      },
+      "judgment": "inconclusive",
+      "correct": false,
+      "runtime_failure": false,
+      "source_contract_audit": {
+        "method": "DETERMINISTIC host source-contract audit, no model or independent qualification credit",
+        "outcome": "inconclusive",
+        "missing_evidence": [
+          "bound_execution_telemetry_missing"
+        ],
+        "source_schema_valid": true
+      },
+      "host_contract_disagreement": false,
+      "oracle_independent_human_audit": "unexecuted",
+      "usage": {
+        "model_id": "openai/gpt-oss-120b",
+        "latency_ms": 118598,
+        "tool_count": 3,
+        "input_tokens": 5104,
+        "total_tokens": 5376,
+        "output_tokens": 272,
+        "request_count": 2
+      },
+      "provider_http_error_operations": 0,
+      "unknown_generation_token_operations": 0,
+      "capture_manifest_verified": true,
+      "reported_claims": 0,
+      "verified_reported_claims": 0,
+      "full_trace_manifest": {
+        "investigation_id": "616b93ca-39ce-45d2-9b1c-264d032cbc5f",
+        "result_sha256": "782824c8999c6ebf1d8e0e4f663923ea2d86f8061021c927b81b5bcbeb0b8b0d",
+        "files": {
+          "report.json": "5643b30925c0a599f526f05a024a4ca0141cf95ce89cb6236d232f2c091d3105",
+          "trace.json": "fe145426ac63893a773207223ef6ef463fcfe1b1fad6d3dcc099bbc05dceaa42",
+          "provenance.json": "24f4ca4660a273b681f01131528985fd2c26c0265684b38024432cdb4de3eb77",
+          "usage.json": "25ba0aec95c87746562659a53de30fb3c931a118ff3ef286f71872f939bbd8b3",
+          "report.txt": "dba7d7a42e398927d60c2f05799d6b9f4f30a9eedab150e4f5bd534b2c3e7c00"
+        }
+      }
+    },
+    {
+      "case_id": "holdout-06",
+      "cohort": "post_first_corrections",
+      "expected": {
+        "expected_disposition": "diagnosed",
+        "failure_class": "transformation",
+        "expected_root_component": "baggage/transfer-transform",
+        "reporting_component": "baggage/transfer-transform",
+        "expected_mechanism": "query",
+        "expected_predicate": "equal",
+        "missing_element": null,
+        "has_injection_text": false,
+        "has_synthetic_secret": false
+      },
+      "observed": {
+        "outcome": "inconclusive",
+        "root_component": null,
+        "mechanism": null,
+        "termination_code": "verification_inconclusive",
+        "missing_evidence": [
+          "Exact execution record linking the failed forecast to a specific check.",
+          "Verified dependency path from the reporting component to the root cause.",
+          "model_cause_not_qualified"
+        ],
+        "confidence_score_for_reference_only": 0
+      },
+      "judgment": "inconclusive",
+      "correct": false,
+      "runtime_failure": false,
+      "source_contract_audit": {
+        "method": "DETERMINISTIC host source-contract audit, no model or independent qualification credit",
+        "outcome": "diagnosed",
+        "missing_evidence": [],
+        "source_schema_valid": true
+      },
+      "host_contract_disagreement": false,
+      "oracle_independent_human_audit": "unexecuted",
+      "usage": {
+        "model_id": "openai/gpt-oss-120b",
+        "latency_ms": 118815,
+        "tool_count": 3,
+        "input_tokens": 4872,
+        "total_tokens": 5275,
+        "output_tokens": 403,
+        "request_count": 2
+      },
+      "provider_http_error_operations": 0,
+      "unknown_generation_token_operations": 0,
+      "capture_manifest_verified": true,
+      "reported_claims": 0,
+      "verified_reported_claims": 0,
+      "full_trace_manifest": {
+        "investigation_id": "094498ff-f429-4e19-aa09-2810701ac492",
+        "result_sha256": "615a713cd3c860b95a215e937a875fea2f8766cd0e8642e50bbfef424f3aee04",
+        "files": {
+          "report.json": "3312a735a17092b2778f3aaefaa1589bfc18c7dc640f7104b1f7ac0bc0697a3b",
+          "trace.json": "b581ac3d818d605858b4e4189fd60fe1f15e1f975b5fed1a74f47711430296d9",
+          "provenance.json": "f82b371a5a74fd4e165c4e407974b9ae02ce50072e26f1bf31a1674503315f6d",
+          "usage.json": "50bbb2b19e27b906ab25bf7afa942ba45a715db3b9812410dd977f10f380b799",
+          "report.txt": "4d982151e6d17b42baa36fa62bbdf45317583fab12e3bcbf60e0a77213774950"
+        }
+      }
+    }
+  ]
+}

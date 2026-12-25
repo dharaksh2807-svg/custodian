@@ -287,7 +287,7 @@ class ImportedStore:
             parsed = None
         if isinstance(parsed, dict):
             try:
-                if parsed.get("model_contract") == DIAGNOSTIC_VERSION:
+                if "model_contract" in parsed or "claims" not in parsed:
                     SnapshotProposal.model_validate(parsed)
                 else:
                     SnapshotDiagnosis.model_validate(parsed)

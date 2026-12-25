@@ -364,67 +364,73 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                 if estimate > loop.settings.max_context_tokens:
                     raise BudgetStop("context_budget")
                 counted = True
-            request = await loop.reserve(
-                identity,
-                estimate,
-                deadline,
-                counted=counted,
-                synthesis=final,
-                provider_id=provider_id,
-            )
-            if provider_id == "groq":
-                with loop.meta.connect() as conn:
-                    reservation = conn.execute(
-                        "SELECT output_reserved FROM app.provider_requests WHERE request_id=%s",
-                        (request,),
-                    ).fetchone()
-                    assert reservation is not None
-                    ceiling = reservation["output_reserved"]
-            try:
-                turn = await loop.guarded(
-                    provider.generate(
-                        wire,
-                        system,
-                        final=final,
-                        timeout=min(timeout, deadline - time.monotonic()),
-                        output_tokens=ceiling,
-                    ),
+            while True:
+                request = await loop.reserve(
                     identity,
+                    estimate,
                     deadline,
+                    counted=counted,
+                    synthesis=final,
+                    provider_id=provider_id,
                 )
-            except ProviderError as error:
-                loop.budget.result(
-                    request,
-                    "error",
-                    error=error.code,
-                    payload={
-                        "category": error.category,
-                        "stage": "synthesis" if final else "gathering",
-                        "status_code": error.status_code,
-                        "message": error.message,
-                        "rate_limit_headers": error.rate_limit_headers,
-                    },
-                )
-                if (
-                    error.code in {"provider_output_invalid", "provider_output_truncated"}
-                    and not repair
-                ):
-                    repair = True
-                    errors = [{"code": error.code, "message": error.message}]
-                    # Complete the counted typed roster before a fresh synthesis.
-                    final = True
-                    continue
-                if error.retryable and not retried and loop.settings.provider_max_retries:
-                    retried = True
-                    delay = max(1, error.retry_after or 1)
-                    if delay > 3 or delay >= deadline - time.monotonic():
-                        raise BudgetStop("provider_retry_after_exceeds_budget") from error
-                    await loop.guarded(asyncio.sleep(delay), identity, deadline)
-                    continue
-                raise BudgetStop(error.code) from None
-            except BaseException:
-                loop.budget.result(request, "interrupted", error="cancelled_or_deadline")
-                raise
+                if provider_id == "groq":
+                    with loop.meta.connect() as conn:
+                        reservation = conn.execute(
+                            "SELECT output_reserved FROM app.provider_requests WHERE request_id=%s",
+                            (request,),
+                        ).fetchone()
+                        assert reservation is not None
+                        ceiling = reservation["output_reserved"]
+                try:
+                    turn = await loop.guarded(
+                        provider.generate(
+                            wire,
+                            system,
+                            final=final,
+                            timeout=min(timeout, deadline - time.monotonic()),
+                            output_tokens=ceiling,
+                        ),
+                        identity,
+                        deadline,
+                    )
+                except ProviderError as error:
+                    loop.budget.result(
+                        request,
+                        "error",
+                        error=error.code,
+                        payload={
+                            "category": error.category,
+                            "stage": "synthesis" if final else "gathering",
+                            "status_code": error.status_code,
+                            "message": error.message,
+                            "rate_limit_headers": error.rate_limit_headers,
+                        },
+                    )
+                    if (
+                        error.code in {"provider_output_invalid", "provider_output_truncated"}
+                        and not repair
+                    ):
+                        repair = True
+                        errors = [{"code": error.code, "message": error.message}]
+                        # Complete the counted roster before fresh structured repair.
+                        final, turn = True, None
+                        break
+                    if error.retryable and not retried and loop.settings.provider_max_retries:
+                        retried = True
+                        delay = max(1, error.retry_after or 1)
+                        if delay > 3 or delay >= deadline - time.monotonic():
+                            raise BudgetStop("provider_retry_after_exceeds_budget") from error
+                        await loop.guarded(asyncio.sleep(delay), identity, deadline)
+                        # Reuse this packet and its count. Replanning could consume
+                        # the sole recovery operation on counting a different stage.
+                        continue
+                    raise BudgetStop(error.code) from None
+                except BaseException:
+                    loop.budget.result(request, "interrupted", error="cancelled_or_deadline")
+                    raise
+                break
+            if turn is None:
+                continue
             loop.budget.result(
                 request,
                 "ok",

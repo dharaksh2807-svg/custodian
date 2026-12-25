@@ -139,6 +139,7 @@ def diagnostic_prompt(output_tokens: int = 4096) -> str:
         "fact's choices list. The host binds actual values, UUIDs, operators and operands. "
         "Claims are grouped by role. Use symptom, mechanism, change, impact and temporal arrays "
         "for the leading candidate, and alternative for each rival's discriminating check. "
+        "Use at most eight claims per hypothesis in total across all six role arrays. "
         "Use empty arrays where support is unavailable, and record missing evidence honestly. "
         "For temporal support explicitly choose cause and effect fact refs and their named time "
         "fields. The cause time must precede the effect. Match impact to the signal window. "

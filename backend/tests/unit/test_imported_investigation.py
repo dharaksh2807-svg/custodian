@@ -973,8 +973,9 @@ def test_snapshot_compiler_preserves_model_abstention(selected_snapshot_proposal
 
 
 @pytest.mark.parametrize("private_extra", [False, True])
+@pytest.mark.parametrize("omit_host_contract", [False, True])
 def test_imported_model_audit_preserves_only_declared_public_fields(
-    selected_snapshot_proposal, private_extra
+    selected_snapshot_proposal, private_extra, omit_host_contract
 ):
     from contextlib import contextmanager
     from uuid import uuid4
@@ -983,6 +984,8 @@ def test_imported_model_audit_preserves_only_declared_public_fields(
 
     _, _, proposal = selected_snapshot_proposal
     payload = proposal.model_dump(mode="json")
+    if omit_host_contract:
+        payload.pop("model_contract")
     if private_extra:
         payload["cause"]["private_reasoning"] = "UNREQUESTED PRIVATE FIELD"
     raw = json.dumps(payload)

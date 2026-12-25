@@ -384,3 +384,47 @@ async def test_identical_generation_retry_reuses_only_exact_complete_token_count
     assert meta.status(job)["request_count"] == (4 if changed_packet else 3)
     assert meta.status(job)["state"] == "draft_complete"
     monkeypatch.setattr("custodian.agent.loop.context_estimate", context_estimate)
+
+
+@pytest.mark.parametrize("context_restart", [False, True])
+async def test_native_gemini_reference_synthesis_survives_context_projection(
+    quota_case: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, context_restart: bool
+) -> None:
+    """Real native entry/ledger with scripted transport, zero external operations."""
+    from custodian.agent.provider import ProviderError
+
+    settings, incident, meta = quota_case
+    monkeypatch.setattr("custodian.db.metadata.policy_snapshot", policy_snapshot)
+    snapshot(meta, tmp_path / "quota-reference.json", rpd=20)
+    execution = Execution.resolve(meta)
+    budget = Budget(settings, execution)
+    lookup = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+    budget.verified(lookup, "models/gemini-helium", ["generateContent"])
+    budget.result(lookup, "ok")
+    if context_restart:
+        monkeypatch.setattr(
+            "custodian.agent.loop.context_estimate",
+            lambda *args, with_tools=True, **kwargs: (
+                settings.max_context_tokens + 1 if with_tools else 1000
+            ),
+        )
+
+    class Unavailable(Scripted):
+        mode = "live"
+        diagnostic_contract = True
+
+        async def generate(self, contents, system, **kwargs):
+            self.turns += 1
+            assert kwargs["final"]
+            projected = json.loads(contents[0]["user"])
+            assert "encoding" in projected and "fact_catalog" in projected
+            assert "output_contract" in projected
+            raise ProviderError("auth_error", "SCRIPTED unavailable transport", retryable=False)
+
+    provider = Unavailable()
+    job = meta.enqueue(incident, uuid4(), execution=execution)
+    await run_once(settings, job, provider, execution=execution)
+    status = meta.status(job)
+    assert provider.turns == status["request_count"] == 1
+    assert status["state"] == "inconclusive"
+    assert status["termination_code"] == "auth_error"

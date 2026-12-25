@@ -255,3 +255,50 @@ def test_control_checks_require_prior_complete_population(tmp_path, effective, i
         )
     )
     assert (investigate_bundle(tmp_path, save())["outcome"] == "diagnosed") is accepted
+
+
+def test_repair_wire_keeps_bindings_without_repeating_model_narrative(
+    selected_snapshot_proposal,
+):
+    from custodian.agent.imported_diagnostic import repair_context
+    from custodian.agent.imported_runtime import synthesis_evidence
+    from custodian.agent.loop import compact_packet
+
+    _, calls, proposal = selected_snapshot_proposal
+    proposal.summary = "Redundant previous model narrative. " * 15
+    packet = dict(
+        retrieved_evidence=synthesis_evidence(calls),
+        repair_context=repair_context(proposal, calls),
+        captured_binding_options=[],
+        public_hypotheses="Redundant gathering narrative. " * 30,
+        repair_errors=[{"code": "mechanism_check_mismatch"}],
+    )
+    wire = json.loads(compact_packet(packet))
+    selected = wire["repair_context"]["previous_proposal"]
+    assert "summary" not in selected
+    assert "limitations" not in selected
+    assert "public_hypotheses" not in wire
+    assert selected["cause"]
+    assert wire["repair_errors"] == [{"code": "mechanism_check_mismatch"}]
+    assert packet["repair_context"]["previous_proposal"]["summary"] == proposal.summary
+
+
+@pytest.mark.parametrize("symptoms,valid", [(7, True), (8, False)])
+def test_grouped_diagnostic_claims_share_the_compiled_candidate_budget(symptoms, valid):
+    from custodian.agent.contracts import DiagnosticClaims
+    from pydantic import ValidationError
+
+    selection = dict(fact=1, observation="value observed", relation="supports", reason="Observed")
+    grouped = dict(
+        symptom=[selection] * symptoms,
+        mechanism=[selection],
+        change=[],
+        impact=[],
+        temporal=[],
+        alternative=[],
+    )
+    if valid:
+        assert len(DiagnosticClaims.model_validate(grouped).symptom) == 7
+    else:
+        with pytest.raises(ValidationError, match="diagnostic_claim_budget"):
+            DiagnosticClaims.model_validate(grouped)

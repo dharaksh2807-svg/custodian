@@ -15,7 +15,7 @@ from custodian.agent.provider import (
     ProviderTurn,
     build_investigation_provider,
 )
-from custodian.agent.tools import canonical, compact_schema
+from custodian.agent.tools import canonical
 from custodian.config import Settings
 from custodian.db.metadata import InvestigationError, Metadata
 from custodian.db.remediation import RecommendationStore
@@ -184,11 +184,9 @@ async def generate(
                 )
                 if provider.mode != settings.provider_mode:
                     raise BudgetStop("provider_mode_mismatch")
-                if hasattr(provider, "response_schema"):
-                    provider.response_schema = compact_schema(
-                        RecommendationDraft.model_json_schema()
-                    )
                 packet = json.loads(build_packet(context))
+                if hasattr(provider, "response_schema"):
+                    provider.response_schema = packet["output_contract"]["schema"]
                 if feedback:
                     packet["host_repair"] = {
                         "error_code": feedback,
@@ -216,7 +214,7 @@ async def generate(
                     raise ValueError("invalid_recommendation_output")
                 candidate = decoded
                 proposal = RecommendationDraft.model_validate(candidate)
-                validate_draft(context, proposal)
+                proposal = validate_draft(context, proposal)
                 store.record_candidate(attempt, request, candidate, "grounding_checked")
                 return store.complete(
                     attempt, proposal, proposal.disposition, "model_proposal_grounding_checked"

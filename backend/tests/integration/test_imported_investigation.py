@@ -761,3 +761,76 @@ async def test_groq_synthesis_keeps_one_more_operation_for_tpm_repair(prepared: 
     assert status["state"] == "diagnosed"
     assert status["request_count"] == provider.turns == 6
     assert status["tool_count"] == 7
+
+
+async def test_transient_recovery_retries_same_packet_before_replanning(
+    quota_case: Any, tmp_path: Path
+) -> None:
+    """Scripted transient response and real stale-policy lease. Zero external calls."""
+    from custodian.agent.budget import Budget
+    from custodian.agent.execution import Execution
+    from custodian.agent.provider import ProviderError
+    from test_platform import dsn
+    from test_quota_separation import snapshot
+
+    settings, _, meta = quota_case
+    snapshot(meta, tmp_path / "quota.json")
+    execution = Execution.resolve(meta, "owner_development")
+    budget = Budget(settings, execution)
+    lookup = budget.reserve(None, 0, operation="model_lookup", purpose="preflight")
+    budget.verified(lookup, "models/gemini-helium", ["generateContent"])
+    budget.result(lookup, "ok")
+    proof = budget.reserve(None, 128, purpose="preflight")
+    budget.result(
+        proof,
+        "ok",
+        usage={"input_tokens": 37, "output_tokens": 3, "total_tokens": 40},
+        payload={"owner_capacity_verification": True}
+    )
+    with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:
+        admin.execute(
+            "UPDATE app.provider_quota_policies SET observed_at=clock_timestamp()-interval '2 days'"
+        )
+    session = uuid4()
+    with meta.connect() as conn:
+        conn.execute(
+            "INSERT INTO app.investigation_sessions "
+            "(session_id,token_sha256,client_sha256,expires_at) VALUES(%s,%s,%s,%s)",
+            (session, uuid4().hex * 2, uuid4().hex * 2, datetime.now(UTC) + timedelta(hours=1)),
+        )
+    root = Path(__file__).resolve().parents[2]
+    root = root.parent if root.name == "backend" else root
+    bundle = inspect_bundle(root / "examples/portable/sample-01", "bundle.json")
+    job = ImportedStore(settings).enqueue(
+        session, bundle, uuid4(), kind="custom", execution=execution
+    )
+
+    class Transient(ImportedScript):
+        mode = "live"
+
+        def __init__(self):
+            super().__init__()
+            self.dispatches = []
+
+        async def generate(self, contents, system, **kwargs):
+            self.dispatches.append((contents, system, kwargs["final"]))
+            if len(self.dispatches) == 1:
+                raise ProviderError("service_unavailable", "SCRIPTED 503", retryable=True)
+            return ProviderTurn(
+                content={"model": "SCRIPTED"},
+                text="SCRIPTED public summary",
+                usage={"input_tokens": 100, "output_tokens": 50, "total_tokens": 150},
+            )
+
+    provider = Transient()
+    await run_once(settings, job, provider, execution=execution)
+    assert len(provider.dispatches) == 2
+    assert provider.dispatches[0] == provider.dispatches[1]
+    with meta.connect() as conn:
+        requests = conn.execute(
+            "SELECT operation FROM app.provider_requests "
+            "WHERE investigation_id=%s ORDER BY requested_at", (job,)
+        ).fetchall()
+    assert [r["operation"] for r in requests] == ["generate", "generate"]
+    assert budget.summary()["available"] == 0
+    assert budget.summary()["reserve"] == 3

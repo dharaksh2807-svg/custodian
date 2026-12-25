@@ -185,12 +185,28 @@ class DiagnosticTemporal(Contract):
 
 
 class DiagnosticClaims(Contract):
+    """At most eight selections in total across all claim-role arrays."""
+
     symptom: list[DiagnosticSelection] = Field(max_length=8)
     mechanism: list[DiagnosticSelection] = Field(max_length=8)
     change: list[DiagnosticSelection] = Field(max_length=8)
     impact: list[DiagnosticSelection] = Field(max_length=8)
     temporal: list[DiagnosticTemporal] = Field(max_length=8)
     alternative: list[DiagnosticSelection] = Field(max_length=8)
+
+    @model_validator(mode="after")
+    def compiled_budget(self) -> DiagnosticClaims:
+        groups = (
+            self.symptom,
+            self.mechanism,
+            self.change,
+            self.impact,
+            self.temporal,
+            self.alternative,
+        )
+        if sum(len(group) for group in groups) > 8:
+            raise ValueError("diagnostic_claim_budget")
+        return self
 
 
 class DiagnosticHypothesis(Contract):

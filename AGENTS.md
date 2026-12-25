@@ -214,3 +214,48 @@ all three demonstration reserves and the PAUSED continuation. Prefer offline che
 and reserve genuine provider capacity for Phase 05C. The six reserved holdouts and
 sealed answer key remain unopened. Phase 05C qualification, paid services, production
 deployment, remediation execution, additional coding agents and Phase 06 are excluded.
+
+## Level 2 Phase 05C explicit owner authorization
+
+25 December 2026 IST. The owner authorizes genuine free-tier provider requalification,
+independent blinded evaluation, essential corrections, local testing and validated
+direct-main release. This additive disposition supersedes the Phase 05B exclusion
+of Phase 05C qualification. Verify actual capacity before dispatch and preserve all
+three protected demonstrations, source-system read-only enforcement, metadata-only
+writes, historical evidence, credential and session isolation, `not_applied`, one
+editor and the PAUSED continuation. Freeze complete evaluation outputs, provider
+traces and source evidence before opening answer keys. Keep ground truth outside
+Custodian runtime and model context. Previously revealed cases remain development
+regressions. Preserve untouched cases for post-correction assessment if essential
+changes occur. Paid services, production deployment, remediation execution,
+additional coding agents and Phase 06 remain outside this authorization.
+
+## Level 2 Phase 05C checkpoint disposition
+
+25 December 2026 IST. Phase 05C genuine execution is complete with a PARTIAL
+technical disposition and NOT READY recommendation for Phase 06. The six previously
+sealed imported cases score 0/6 under their frozen key, including 0/4 diagnosed,
+0/1 healthy dismissal and 0/1 appropriate abstention. Four terminate on runtime or
+output-contract failures. Their original outputs and source bundles were frozen
+before a host-only grader opened the key. External human teammate evaluation remains
+unexecuted. All six cases are now retired from independent reuse. The existing
+fourteen-case checkpoint has nine used slots and five remaining.
+
+Native developer-controlled follow-up d791042b-0ee1-414d-bdaf-cc247876b2b6 genuinely
+diagnoses the filtering fault with six tools and two Gemini operations in 8.329
+seconds after the diagnostic-references-v8 cardinality correction. Earlier failures,
+including two zero-operation host crashes, remain intact. This revealed-case
+follow-up supplies no independent unfamiliar-case acceptance. Concurrent mapping
+detection, native symptom over-fragmentation, general imported diagnosis, healthy
+dismissal and actionable genuine remediation remain open. Nine qualification
+packages and simulated decisions remain not_applied.
+
+Twenty-eight external operations were used. Groq default is at 61 daily ledger
+operations and 195,943 conservative tokens, leaving 36 requests outside three
+protected requests and 4,057 tokens. Gemini default is at ten daily operations,
+leaving seven provider requests outside protected reserves, with production
+availability two below the unchanged three-operation start floor. No protected
+demonstration was spent. Further live qualification is closed at this checkpoint.
+Preserve all historical records, tags, role/session boundaries, source read-only
+access, metadata-only writes and the PAUSED continuation. Phase 06, deployment,
+paid services and remediation execution remain outside authorization.
