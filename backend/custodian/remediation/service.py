@@ -1,0 +1,214 @@
+"""Bounded synthesis and host feedback through the shared provider quota ledger."""
+
+import asyncio
+import json
+from datetime import UTC, datetime
+from typing import Any
+from uuid import UUID
+
+from custodian.agent.budget import Budget, BudgetStop
+from custodian.agent.execution import Execution
+from custodian.agent.loop import context_estimate
+from custodian.agent.provider import (
+    InvestigationProvider,
+    ProviderError,
+    ProviderTurn,
+    build_investigation_provider,
+)
+from custodian.agent.tools import canonical, compact_schema
+from custodian.config import Settings
+from custodian.db.metadata import InvestigationError, Metadata
+from custodian.db.remediation import RecommendationStore
+from custodian.remediation.contracts import (
+    Recommendation,
+    RecommendationContext,
+    RecommendationDraft,
+)
+from custodian.remediation.engine import SYSTEM, build_packet, validate_draft
+from custodian.security import mask
+
+REJECTION_CODES = frozenset(
+    {
+        "unsupported_evidence",
+        "unsupported_target",
+        "unsupported_target_evidence",
+        "unsupported_patch_context",
+        "unsupported_target_literal",
+        "unsupported_code_context",
+        "incomplete_intervention",
+        "missing_target_information",
+        "blank_or_oversized_condition",
+        "invalid_recommendation_output",
+    }
+)
+
+
+def error_code(error: Exception) -> str:
+    if isinstance(error, (ProviderError, BudgetStop)):
+        return error.code
+    if isinstance(error, TimeoutError):
+        return "provider_timeout"
+    return str(error) if str(error) in REJECTION_CODES else "invalid_or_unsupported_proposal"
+
+
+def remaining(meta: Metadata, attempt: UUID) -> float:
+    with meta.connect() as conn:
+        row = conn.execute(
+            "SELECT deadline_at FROM app.recommendation_attempts WHERE attempt_id=%s", (attempt,)
+        ).fetchone()
+    if not row:
+        raise BudgetStop("inactive_recommendation")
+    return float((row["deadline_at"] - datetime.now(UTC)).total_seconds()) - 5
+
+
+async def synthesis(
+    settings: Settings,
+    meta: Metadata,
+    budget: Budget,
+    provider: InvestigationProvider,
+    attempt: UUID,
+    packet: str,
+) -> tuple[UUID, ProviderTurn]:
+    contents = [provider.user(packet)]
+    estimate = context_estimate(
+        contents,
+        SYSTEM,
+        with_tools=False,
+        output_tokens=settings.synthesis_max_output_tokens,
+        provider=provider,
+    )
+    while True:
+        try:
+            request = budget.reserve(
+                None,
+                estimate,
+                purpose="recommendation",
+                synthesis=True,
+                recommendation_attempt=attempt,
+            )
+            break
+        except BudgetStop as error:
+            delay = error.retry_after_sec
+            if delay is None or delay + 1 >= remaining(meta, attempt):
+                raise
+            await asyncio.sleep(max(0.05, delay))
+    try:
+        with meta.connect() as conn:
+            row = conn.execute(
+                "SELECT output_reserved FROM app.provider_requests WHERE request_id=%s", (request,)
+            ).fetchone()
+        assert row
+        timeout = min(settings.provider_request_timeout_sec, remaining(meta, attempt))
+        if timeout <= 0:
+            raise BudgetStop("deadline")
+        turn = await asyncio.wait_for(
+            provider.generate(
+                contents,
+                SYSTEM,
+                final=True,
+                timeout=timeout,
+                output_tokens=row["output_reserved"],
+            ),
+            timeout=timeout,
+        )
+        budget.result(
+            request,
+            "ok",
+            usage=turn.usage,
+            cost_usd=turn.cost_usd,
+            cost_source=turn.cost_source,
+            payload={"finish_reason": turn.finish_reason, "rate_headers": turn.rate_limit_headers},
+        )
+        return request, turn
+    except asyncio.CancelledError:
+        budget.result(request, "error", error="interrupted_dispatch")
+        raise
+    except (ProviderError, BudgetStop, ValueError, TimeoutError) as error:
+        budget.result(request, "error", error=error_code(error))
+        raise
+
+
+async def generate(
+    settings: Settings,
+    context: RecommendationContext,
+    principal: str,
+    idempotency_key: UUID,
+    *,
+    execution: Execution | None = None,
+    provider: InvestigationProvider | None = None,
+) -> Recommendation:
+    meta, store = Metadata(settings), RecommendationStore(settings)
+    execution = execution or Execution.resolve(meta, provider_id=settings.default_provider)
+    with meta.runner_lock() as acquired:
+        if not acquired:
+            raise InvestigationError("recommendation_runner_busy")
+        attempt, created = store.admit(context, principal, idempotency_key, execution)
+        prior = store.existing(attempt, context.investigation_id, principal)
+        if prior:
+            return prior
+        if not created:
+            return store.complete(attempt, None, "abstain", "interrupted_attempt")
+        if context.outcome == "dismissed":
+            return store.complete(attempt, None, "no_change", "host_verified_healthy_dismissal")
+        if context.outcome != "diagnosed":
+            return store.complete(
+                attempt, None, "needs_investigation", "host_diagnosis_inconclusive"
+            )
+        budget = Budget(settings, execution)
+        feedback: str | None = None
+        for index in range(settings.provider_max_retries + 1):
+            candidate: dict[str, Any] | None = None
+            request: UUID | None = None
+            try:
+                provider = provider or build_investigation_provider(
+                    settings, execution.provider_id, execution
+                )
+                if provider.mode != settings.provider_mode:
+                    raise BudgetStop("provider_mode_mismatch")
+                if hasattr(provider, "response_schema"):
+                    provider.response_schema = compact_schema(
+                        RecommendationDraft.model_json_schema()
+                    )
+                packet = json.loads(build_packet(context))
+                if feedback:
+                    packet["host_repair"] = {
+                        "error_code": feedback,
+                        "instruction": (
+                            "Regenerate the complete object. Cite only exact supplied references. "
+                            "Remove placeholder references and unsupported identifiers. "
+                            "If complete source "
+                            "is unavailable, describe only the minimal intervention "
+                            "in plain language. "
+                            "Omit replacement code, new predicates and invented whitelists. "
+                            "List missing information and preserve unrelated guards."
+                        ),
+                    }
+                request, turn = await synthesis(
+                    settings, meta, budget, provider, attempt, canonical(packet)
+                )
+                if turn.calls or len(turn.text.encode()) > 65536:
+                    raise ValueError("invalid_recommendation_output")
+                decoded = mask(json.loads(turn.text))
+                if not isinstance(decoded, dict):
+                    raise ValueError("invalid_recommendation_output")
+                candidate = decoded
+                proposal = RecommendationDraft.model_validate(candidate)
+                validate_draft(context, proposal)
+                store.record_candidate(attempt, request, candidate, "grounding_checked")
+                return store.complete(
+                    attempt, proposal, proposal.disposition, "model_proposal_grounding_checked"
+                )
+            except asyncio.CancelledError:
+                store.complete(attempt, None, "abstain", "interrupted_dispatch")
+                raise
+            except (ProviderError, BudgetStop, ValueError, TimeoutError) as error:
+                code = error_code(error)
+                if request and candidate is not None:
+                    store.record_candidate(attempt, request, candidate, code)
+                retryable = isinstance(error, ValueError) and not isinstance(error, BudgetStop)
+                if isinstance(error, ProviderError):
+                    retryable = error.retryable
+                if index == settings.provider_max_retries or not retryable:
+                    return store.complete(attempt, None, "abstain", code)
+                feedback = code
+        raise AssertionError("bounded recommendation loop exhausted without a result")

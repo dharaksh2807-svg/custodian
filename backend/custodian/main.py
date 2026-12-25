@@ -20,6 +20,7 @@ from custodian.api.history import router as history_router
 from custodian.api.incident_import import router as import_router
 from custodian.api.judge import router as judge_router
 from custodian.api.portable import router as portable_router
+from custodian.api.remediation import router as remediation_router
 from custodian.api.routes import router as api_v1_router
 from custodian.api.signals import router as signals_router
 from custodian.config import Settings, get_settings
@@ -122,6 +123,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(judge_router)
     app.include_router(portable_router)
     app.include_router(history_router)
+    app.include_router(remediation_router)
 
     # Serve compiled frontend SPA when present (single-process production/local container).
     dist_dir = Path(__file__).resolve().parents[2] / "frontend" / "dist"

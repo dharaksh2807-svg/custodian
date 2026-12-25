@@ -1483,6 +1483,46 @@
           "title": "DiagnosisReport",
           "type": "object"
         },
+        "EvidenceItem": {
+          "additionalProperties": false,
+          "properties": {
+            "evidence_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 16,
+              "title": "Evidence Ids",
+              "type": "array"
+            },
+            "origin": {
+              "enum": [
+                "native",
+                "imported"
+              ],
+              "title": "Origin",
+              "type": "string"
+            },
+            "ref": {
+              "maxLength": 400,
+              "minLength": 1,
+              "title": "Ref",
+              "type": "string"
+            },
+            "value": {
+              "additionalProperties": true,
+              "title": "Value",
+              "type": "object"
+            }
+          },
+          "required": [
+            "ref",
+            "origin",
+            "evidence_ids",
+            "value"
+          ],
+          "title": "EvidenceItem",
+          "type": "object"
+        },
         "FailureDomain": {
           "enum": [
             "source",
@@ -1496,6 +1536,33 @@
           ],
           "title": "FailureDomain",
           "type": "string"
+        },
+        "GenerateRecommendation": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency_key": {
+              "format": "uuid",
+              "title": "Idempotency Key",
+              "type": "string"
+            },
+            "verification_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verification Id"
+            }
+          },
+          "required": [
+            "idempotency_key"
+          ],
+          "title": "GenerateRecommendation",
+          "type": "object"
         },
         "HTTPValidationError": {
           "properties": {
@@ -1616,6 +1683,36 @@
           "title": "Page[SignalSummary]",
           "type": "object"
         },
+        "ProposedPatch": {
+          "additionalProperties": false,
+          "properties": {
+            "after": {
+              "maxLength": 65536,
+              "minLength": 1,
+              "title": "After",
+              "type": "string"
+            },
+            "before": {
+              "maxLength": 65536,
+              "minLength": 1,
+              "title": "Before",
+              "type": "string"
+            },
+            "target_id": {
+              "maxLength": 400,
+              "minLength": 1,
+              "title": "Target Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "target_id",
+            "before",
+            "after"
+          ],
+          "title": "ProposedPatch",
+          "type": "object"
+        },
         "ProviderMode": {
           "enum": [
             "live",
@@ -1714,6 +1811,286 @@
           ],
           "title": "ReadyStatus",
           "type": "string"
+        },
+        "Recommendation": {
+          "additionalProperties": false,
+          "properties": {
+            "attempt_id": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "disposition": {
+              "enum": [
+                "recommend",
+                "advisory",
+                "needs_investigation",
+                "no_change",
+                "abstain"
+              ],
+              "title": "Disposition",
+              "type": "string"
+            },
+            "host_validation": {
+              "enum": [
+                "grounding_checked",
+                "not_generated",
+                "rejected"
+              ],
+              "title": "Host Validation",
+              "type": "string"
+            },
+            "impact": {
+              "additionalProperties": true,
+              "title": "Impact",
+              "type": "object"
+            },
+            "investigation_id": {
+              "format": "uuid",
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "model_proposal": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RecommendationDraft"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "provenance": {
+              "additionalProperties": true,
+              "title": "Provenance",
+              "type": "object"
+            },
+            "reason": {
+              "title": "Reason",
+              "type": "string"
+            },
+            "recommendation_id": {
+              "format": "uuid",
+              "title": "Recommendation Id",
+              "type": "string"
+            },
+            "schema_version": {
+              "const": "remediation-recommendation-1",
+              "default": "remediation-recommendation-1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "status": {
+              "const": "not_applied",
+              "default": "not_applied",
+              "title": "Status",
+              "type": "string"
+            },
+            "targets": {
+              "items": {
+                "$ref": "#/components/schemas/Target"
+              },
+              "title": "Targets",
+              "type": "array"
+            },
+            "usage": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Usage",
+              "type": "array"
+            },
+            "verified_observations": {
+              "items": {
+                "$ref": "#/components/schemas/EvidenceItem"
+              },
+              "title": "Verified Observations",
+              "type": "array"
+            }
+          },
+          "required": [
+            "recommendation_id",
+            "attempt_id",
+            "investigation_id",
+            "created_at",
+            "provenance",
+            "verified_observations",
+            "targets",
+            "model_proposal",
+            "disposition",
+            "reason",
+            "impact",
+            "usage",
+            "host_validation",
+            "limitations"
+          ],
+          "title": "Recommendation",
+          "type": "object"
+        },
+        "RecommendationDraft": {
+          "additionalProperties": false,
+          "properties": {
+            "alternatives": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "title": "Alternatives",
+              "type": "array"
+            },
+            "assumptions": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "title": "Assumptions",
+              "type": "array"
+            },
+            "category": {
+              "enum": [
+                "code",
+                "sql",
+                "schema",
+                "configuration",
+                "infrastructure",
+                "permissions",
+                "connectivity",
+                "dependency",
+                "data",
+                "wait",
+                "escalate",
+                "none"
+              ],
+              "title": "Category",
+              "type": "string"
+            },
+            "causal_explanation": {
+              "maxLength": 1600,
+              "minLength": 1,
+              "title": "Causal Explanation",
+              "type": "string"
+            },
+            "disposition": {
+              "enum": [
+                "recommend",
+                "advisory",
+                "needs_investigation",
+                "no_change",
+                "abstain"
+              ],
+              "title": "Disposition",
+              "type": "string"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 24,
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "expected_effects": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "title": "Expected Effects",
+              "type": "array"
+            },
+            "intervention": {
+              "maxLength": 2400,
+              "minLength": 1,
+              "title": "Intervention",
+              "type": "string"
+            },
+            "missing_information": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 12,
+              "title": "Missing Information",
+              "type": "array"
+            },
+            "patch": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ProposedPatch"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rationale": {
+              "maxLength": 1600,
+              "minLength": 1,
+              "title": "Rationale",
+              "type": "string"
+            },
+            "risks": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "title": "Risks",
+              "type": "array"
+            },
+            "rollback": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "title": "Rollback",
+              "type": "array"
+            },
+            "target_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "title": "Target Ids",
+              "type": "array"
+            },
+            "validation": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 12,
+              "title": "Validation",
+              "type": "array"
+            }
+          },
+          "required": [
+            "disposition",
+            "category",
+            "target_ids",
+            "evidence_refs",
+            "causal_explanation",
+            "intervention",
+            "rationale",
+            "expected_effects",
+            "assumptions",
+            "alternatives",
+            "missing_information",
+            "risks",
+            "validation",
+            "rollback"
+          ],
+          "title": "RecommendationDraft",
+          "type": "object"
         },
         "RootCauseClaim": {
           "additionalProperties": false,
@@ -1840,6 +2217,68 @@
             "reason_code"
           ],
           "title": "SignalSummary",
+          "type": "object"
+        },
+        "Target": {
+          "additionalProperties": false,
+          "properties": {
+            "captured_content": {
+              "anyOf": [
+                {
+                  "maxLength": 65536,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Captured Content"
+            },
+            "evidence_refs": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 64,
+              "minItems": 1,
+              "title": "Evidence Refs",
+              "type": "array"
+            },
+            "id": {
+              "maxLength": 400,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            },
+            "identity": {
+              "maxLength": 400,
+              "minLength": 1,
+              "title": "Identity",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "component",
+                "artifact",
+                "snapshot"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "source_version": {
+              "maxLength": 160,
+              "minLength": 1,
+              "title": "Source Version",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "identity",
+            "source_version",
+            "evidence_refs"
+          ],
+          "title": "Target",
           "type": "object"
         },
         "UsageSummary": {
@@ -2441,6 +2880,112 @@
           ]
         }
       },
+      "/api/v1/investigations/{investigation_id}/recommendations": {
+        "post": {
+          "operationId": "native_generate_api_v1_investigations__investigation_id__recommendations_post",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateRecommendation"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Recommendation"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Native Generate",
+          "tags": [
+            "remediation advice"
+          ]
+        }
+      },
+      "/api/v1/investigations/{investigation_id}/recommendations/{recommendation_id}": {
+        "get": {
+          "operationId": "native_get_api_v1_investigations__investigation_id__recommendations__recommendation_id__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "recommendation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Recommendation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Recommendation"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Native Get",
+          "tags": [
+            "remediation advice"
+          ]
+        }
+      },
       "/api/v1/investigations/{investigation_id}/report": {
         "get": {
           "operationId": "get_investigation_report_api_v1_investigations__investigation_id__report_get",
@@ -2658,6 +3203,112 @@
           "summary": "History",
           "tags": [
             "judge workspace"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{investigation_id}/recommendations": {
+        "post": {
+          "operationId": "imported_generate_api_v1_judge_investigations__investigation_id__recommendations_post",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateRecommendation"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Recommendation"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Imported Generate",
+          "tags": [
+            "remediation advice"
+          ]
+        }
+      },
+      "/api/v1/judge/investigations/{investigation_id}/recommendations/{recommendation_id}": {
+        "get": {
+          "operationId": "imported_get_api_v1_judge_investigations__investigation_id__recommendations__recommendation_id__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            },
+            {
+              "in": "path",
+              "name": "recommendation_id",
+              "required": true,
+              "schema": {
+                "format": "uuid",
+                "title": "Recommendation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Recommendation"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
+            }
+          },
+          "summary": "Imported Get",
+          "tags": [
+            "remediation advice"
           ]
         }
       },

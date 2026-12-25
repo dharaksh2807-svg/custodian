@@ -37,6 +37,18 @@ QUALIFICATION_CHECKPOINTS = (
     INDEPENDENT_EVALUATION_CHECKPOINT,
 )
 PUBLIC_DAILY_JOB_LIMIT = 6
+CAPTURE_STORAGE_LIMIT = 32 * 1024**2
+CAPTURE_STORAGE_RESERVE = 8 * 1024**2
+
+
+def capture_storage_bytes(conn: Any) -> int:
+    row = conn.execute(
+        "SELECT sum(pg_total_relation_size(t::regclass)) AS bytes FROM unnest(ARRAY["
+        "'app.imported_investigations','app.imported_tool_calls','app.imported_results',"
+        "'app.recommendation_attempts','app.recommendations']) t"
+    ).fetchone()
+    assert row is not None
+    return int(row["bytes"])
 
 
 class ImportedStore:
@@ -141,16 +153,18 @@ class ImportedStore:
                 assert qualification_count is not None
                 if qualification_count["n"] >= qualification_limit:
                     raise InvestigationError("owner_qualification_budget")
-            storage = conn.execute(
-                "SELECT sum(pg_total_relation_size(t::regclass)) AS bytes FROM unnest(ARRAY["
-                "'app.imported_investigations','app.imported_tool_calls','app.imported_results']) t"
+            storage = capture_storage_bytes(conn)
+            recommendations = conn.execute(
+                "SELECT count(*) AS n FROM app.recommendation_attempts "
+                "WHERE state='running' AND deadline_at>clock_timestamp()"
             ).fetchone()
-            assert admissions and storage
+            assert admissions and recommendations
             if not qualified and admissions["daily"] >= PUBLIC_DAILY_JOB_LIMIT:
                 raise InvestigationError("public_admission_budget")
             # Reserve space for an entire bounded case before storing its input.
             # Existing reports remain intact when admission closes.
-            if int(storage["bytes"]) + (admissions["pending"] + 1) * 8 * 1024**2 > 32 * 1024**2:
+            pending = admissions["pending"] + recommendations["n"] + 1
+            if storage + pending * CAPTURE_STORAGE_RESERVE > CAPTURE_STORAGE_LIMIT:
                 raise InvestigationError("imported_storage_backpressure")
             conn.execute(
                 """INSERT INTO app.investigations

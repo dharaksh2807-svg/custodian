@@ -35,6 +35,7 @@ def main() -> int:
             "verify-model",
             "register-provider-quota",
             "profiles",
+            "recommend",
         ],
     )
     parser.add_argument("--incident", type=UUID)
@@ -146,6 +147,22 @@ def main() -> int:
                 except Exception:
                     budget.result(request, "error", error="model_verification_failed")
                     raise
+        elif args.command == "recommend":
+            from custodian.remediation.context import load_native_context
+            from custodian.remediation.service import generate
+
+            if not args.job or not args.live:
+                parser.error("recommend requires --job and explicit --live")
+            context = load_native_context(meta, args.job)
+            result = asyncio.run(
+                generate(
+                    settings,
+                    context,
+                    "operator",
+                    args.idempotency_key or uuid4(),
+                    execution=execution,
+                )
+            ).model_dump(mode="json")
         elif args.command in ("run", "enqueue"):
             selected_credential(settings, args.credential_profile, provider_id=target_provider)
             if fallback_enabled and fallback_provider is not None:

@@ -257,7 +257,12 @@ class Budget:
         provider_id: LiveProviderId | None = None,
         model_id: str | None = None,
         owner_verification: bool = False,
+        recommendation_attempt: UUID | None = None,
     ) -> UUID:
+        if (purpose == "recommendation") != (recommendation_attempt is not None):
+            raise BudgetStop("invalid_recommendation_identity")
+        if recommendation_attempt and (job is not None or owner_verification):
+            raise BudgetStop("invalid_recommendation_identity")
         if owner_verification and (
             job is not None
             or purpose != "preflight"
@@ -304,6 +309,21 @@ class Budget:
                     raise BudgetStop("deadline")
                 if row["request_count"] >= row["request_limit"]:
                     raise BudgetStop("request_budget")
+            if recommendation_attempt:
+                row = conn.execute(
+                    "SELECT * FROM app.recommendation_attempts WHERE attempt_id=%s FOR UPDATE",
+                    (recommendation_attempt,),
+                ).fetchone()
+                if not row or row["state"] != "running" or row["cancel_requested"]:
+                    raise BudgetStop("inactive_recommendation")
+                if not self.execution.matches(row):
+                    raise BudgetStop("execution_scope_mismatch")
+                if datetime.now(UTC) >= row["deadline_at"]:
+                    raise BudgetStop("deadline")
+                if row["request_count"] >= row["request_limit"]:
+                    raise BudgetStop("request_budget")
+                if target_provider not in {"gemini", "groq"}:
+                    raise BudgetStop("recommendation_requires_free_provider")
             mode = row["provider_mode"] if row else self.settings.provider_mode
             model = model_id or (
                 row["model_id"]
@@ -382,6 +402,11 @@ class Budget:
                         ):
                             raise BudgetStop("provider_spend_budget")
                 capacity = self._capacity(conn, provider_id=target_provider, model_id=model)
+                if recommendation_attempt:
+                    if not capacity["production_policy_confirmed"]:
+                        raise BudgetStop("free_tier_attestation_required")
+                    if row and row["request_count"] == 0 and capacity["available"] < 3:
+                        raise BudgetStop("recommendation_admission_floor")
                 if owner_verification:
                     if not capacity["quota_verified"] or target_provider not in {"gemini", "groq"}:
                         raise BudgetStop("owner_verification_requires_known_policy")
@@ -467,8 +492,8 @@ class Budget:
                 """INSERT INTO app.provider_requests
                 (request_id,investigation_id,provider_id,model_id,operation,input_reserved,
                  output_reserved,purpose,provider_mode,execution_class,credential_profile,
-                 provider_scope,usage_kind)
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                 provider_scope,usage_kind,recommendation_attempt)
+                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                 (
                     request,
                     job,
@@ -485,8 +510,14 @@ class Budget:
                     else "default",
                     request_scope,
                     req_usage_kind,
+                    recommendation_attempt,
                 ),
             )
+            if recommendation_attempt:
+                conn.execute(
+                    "UPDATE app.recommendation_attempts SET request_count=request_count+1 "
+                    "WHERE attempt_id=%s", (recommendation_attempt,),
+                )
             if job:
                 conn.execute(
                     "UPDATE app.investigations SET request_count=request_count+1 "
