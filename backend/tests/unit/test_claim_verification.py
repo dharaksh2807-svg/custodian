@@ -134,16 +134,17 @@ def test_time_requires_two_identified_comparable_observations() -> None:
     assert verify_claim(proposed, snapshot).state == "contradicted"
 
 
-def test_recorded_baseline_needs_full_policy_history_before_signal() -> None:
+@pytest.mark.parametrize("detector_version", ["g2-v1", "g2-v2"])
+def test_recorded_baseline_needs_full_policy_history_before_signal(detector_version) -> None:
     from datetime import timedelta
 
     from custodian.evidence.ledger import utc
     from custodian.evidence.validator import recorded_baseline
-    from custodian.monitor.detector import CONFIG
+    from custodian.monitor.detector import CONFIGURATIONS
 
     snapshot, capture, _ = snapshot_case()
     observed = capture["facts"]["facts"][0]
-    config = CONFIG | {"windows": 4}
+    config = CONFIGURATIONS[detector_version] | {"windows": 4}
     history = []
     windows = []
     signal_start = utc(observed["start"])
@@ -162,7 +163,7 @@ def test_recorded_baseline_needs_full_policy_history_before_signal() -> None:
                 source_run_id=snapshot.scope.source_run_id,
                 bucket_start=point["start"],
                 bucket_end=point["end"],
-                threshold_version="g2-v1",
+                threshold_version=detector_version,
                 configuration=config,
                 metrics=[point],
                 observed_at=snapshot.scope.cutoff.isoformat(),
@@ -176,7 +177,7 @@ def test_recorded_baseline_needs_full_policy_history_before_signal() -> None:
             window_start=observed["start"],
             baseline=1,
             baseline_storage_projection=1,
-            threshold_version="g2-v1",
+            threshold_version=detector_version,
             basis=dict(config=config, history_ids=history, baseline=1),
         ),
     )

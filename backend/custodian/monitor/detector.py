@@ -9,7 +9,7 @@ from typing import Any
 
 from custodian.monitor.catalog import Metric
 
-VERSION = "g2-v1"
+VERSION = "g2-v2"
 CONFIG = {
     "version": VERSION,
     "windows": 12,
@@ -22,12 +22,17 @@ CONFIG = {
     "persistence": 2,
     "rearm": 2,
     "minimum_denominator": 20,
+    "minimum_sequence_violations": 3,
     "completeness": 0.9,
     "rate": 0.1,
     "rate_delta": 0.05,
     "freshness_s": 60,
     "invalid_sequence_rate": 0.05,
 }
+LEGACY_CONFIG = {
+    key: value for key, value in CONFIG.items() if key != "minimum_sequence_violations"
+} | {"version": "g2-v1"}
+CONFIGURATIONS = {"g2-v1": LEGACY_CONFIG, VERSION: CONFIG}
 
 
 @dataclass
@@ -108,7 +113,14 @@ def decide(
             elif name == "freshness_lag_s":
                 material = value > 60
             elif name == "invalid_sequence_rate":
-                material = value > 0.05 and denominator >= 20
+                # Sequence checks count observed invariant violations. A complete
+                # small population can establish repeated violations without a
+                # twenty-shipment statistical sample. Retain a minimum event count.
+                material = (
+                    value > 0.05
+                    and denominator > 0
+                    and (denominator >= 20 or (point.numerator or 0) >= 3)
+                )
             elif name == "pipeline_error_rate":
                 material = value > 0 and input_count > 0
             elif name == "latency_ms":

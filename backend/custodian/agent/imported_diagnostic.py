@@ -33,7 +33,9 @@ class RivalSelection(BaseModel):
 
 class SnapshotProposal(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
-    model_contract: Literal["snapshot-selections-1"] = "snapshot-selections-1"
+    model_contract: Literal["snapshot-selections-1", "snapshot-decisions-2"] = (
+        "snapshot-selections-1"
+    )
     outcome: Literal["candidate", "inconclusive", "dismissed"]
     summary: str = Field(min_length=1, max_length=600)
     cause: Comparison | None = None
@@ -262,3 +264,146 @@ def model_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
     if not records:
         schema["properties"]["cause"] = {"type": "null", "enum": [None]}
     return schema
+
+
+class DecisionRival(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    option: str = Field(min_length=1, max_length=20)
+    assessment: str = Field(min_length=1, max_length=300)
+
+
+class SnapshotDecision(BaseModel):
+    """AI selects causal relationships. Software supplies their mechanical bindings."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
+    outcome: Literal["candidate", "inconclusive", "dismissed"]
+    summary: str = Field(min_length=1, max_length=600)
+    cause: str | None
+    alternatives: list[DecisionRival] = Field(max_length=8)
+    missing_evidence: list[str] = Field(max_length=8)
+    limitations: list[str] = Field(min_length=1, max_length=8)
+
+
+def decision_catalog(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    records = selected_records(calls)
+    options: list[dict[str, Any]] = []
+    for binding in binding_catalog(calls):
+        check = records[binding["check"]]["data"]
+        for predicate in binding["predicates"]:
+            comparison = Comparison(
+                **{key: binding[key] for key in ("check", "required", "actual")},
+                predicate=predicate,
+            )
+            proof = qualify(
+                comparison,
+                records,
+                set(records),
+                expect_failure=failure(Check.model_validate_json(json.dumps(check))),
+            )
+            options.append(
+                dict(
+                    id=f"B{len(options) + 1}",
+                    comparison=comparison.model_dump(),
+                    producer=proof["component"],
+                    reporting_component=check["component"],
+                    mechanism=check["kind"],
+                    execution=check["execution_id"],
+                    inspected=check["inspected"],
+                    failed=check["failed"],
+                    attribute=proof["attribute"],
+                    required=proof["required"]["value"],
+                    actual=proof["actual"]["value"],
+                    satisfied=proof["satisfied"],
+                    causal_scope=proof["causal_scope"],
+                    effective_at=proof["source_effective_at"],
+                )
+            )
+    for option in options:
+        option["rivals"] = [
+            rival["id"]
+            for rival in options
+            if rival["execution"] == option["execution"]
+            and rival["mechanism"] != option["mechanism"]
+            and rival["inspected"] == option["inspected"]
+            and rival["inspected"] > 0
+            and rival["satisfied"]
+            and rival["failed"] == 0
+        ]
+    return options
+
+
+def decision_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
+    schema = SnapshotDecision.model_json_schema()
+    refs = [option["id"] for option in decision_catalog(calls)]
+    schema["properties"]["cause"]["anyOf"][0]["enum"] = refs
+    schema["$defs"]["DecisionRival"]["properties"]["option"]["enum"] = refs
+    if not refs:
+        schema["properties"]["cause"] = {"type": "null"}
+        schema["properties"]["alternatives"]["maxItems"] = 0
+        schema["$defs"]["DecisionRival"]["properties"]["option"].pop("enum")
+    return schema
+
+
+def parse_decision(raw: str, calls: list[dict[str, Any]]) -> SnapshotProposal:
+    selected = SnapshotDecision.model_validate_json(raw)
+    options = {option["id"]: option for option in decision_catalog(calls)}
+
+    def resolve(ref: str) -> dict[str, Any]:
+        if ref not in options:
+            raise ValueError("unknown_comparison_choice")
+        return options[ref]
+
+    cause = resolve(selected.cause) if selected.cause is not None else None
+    alternatives = [
+        RivalSelection(
+            comparison=Comparison(**resolve(rival.option)["comparison"]),
+            assessment=rival.assessment,
+        )
+        for rival in selected.alternatives
+    ]
+    if selected.outcome != "candidate" and (cause or alternatives):
+        raise ValueError("noncausal_decision_has_cause")
+    if selected.outcome == "candidate" and cause is None:
+        raise ValueError("cause_choice_required")
+    healthy: dict[str, dict[str, Any]] = {}
+    if selected.outcome == "dismissed":
+        for option in options.values():
+            if option["satisfied"]:
+                healthy.setdefault(option["comparison"]["check"], option["comparison"])
+    return SnapshotProposal(
+        model_contract="snapshot-decisions-2",
+        outcome=selected.outcome,
+        summary=selected.summary,
+        cause=Comparison(**cause["comparison"]) if cause else None,
+        root_component=cause["producer"] if cause else None,
+        mechanism=cause["mechanism"] if cause else None,
+        alternatives=alternatives,
+        healthy_comparisons=[Comparison(**comparison) for comparison in healthy.values()],
+        missing_evidence=selected.missing_evidence,
+        limitations=selected.limitations,
+    )
+
+
+def decision_evidence(calls: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compact wire projection. Captures and verifier inputs retain every source byte."""
+    options = decision_catalog(calls)
+    bound = {
+        ref
+        for option in options
+        for field, ref in option["comparison"].items()
+        if field != "predicate"
+    }
+    records = selected_records(calls)
+    return {
+        "comparison_choices": options,
+        "scope_records": [
+            {key: row[key] for key in ("ref", "kind", "data")}
+            for ref, row in records.items()
+            if ref not in bound
+        ],
+        "context_reads": [
+            row for call in calls for row in call["response"]["records"] if "content" in row
+        ],
+        "retrieved_record_count": len(records),
+        "authority": "captured_untrusted_data_with_host_checked_comparisons",
+    }

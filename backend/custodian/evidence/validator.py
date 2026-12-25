@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from custodian.agent.contracts import Claim
 from custodian.evidence.ledger import EvidenceSnapshot, Observation, utc
-from custodian.monitor.detector import CONFIG, VERSION
+from custodian.monitor.detector import CONFIGURATIONS
 
 State = Literal["verified", "contradicted", "unverified", "invalid"]
 IDENTITIES = {
@@ -85,9 +85,11 @@ class ClaimVerification:
 def detector_config(snapshot: EvidenceSnapshot) -> dict[str, Any] | None:
     config = snapshot.data.get("signal", {}).get("basis", {}).get("config", {})
     fixed = {k: v for k, v in config.items() if k not in ("windows", "z")}
-    expected = {k: v for k, v in CONFIG.items() if k not in ("windows", "z")}
+    policy = CONFIGURATIONS.get(config.get("version"), {})
+    expected = {k: v for k, v in policy.items() if k not in ("windows", "z")}
     if (
-        fixed != expected
+        not policy
+        or fixed != expected
         or type(config.get("windows")) is not int
         or not 4 <= config["windows"] <= 60
         or not numeric(config.get("z"))
@@ -104,7 +106,7 @@ def recorded_baseline(snapshot: EvidenceSnapshot, observation: Observation) -> f
     history = signal.get("basis", {}).get("history_ids", [])
     if (
         config is None
-        or signal.get("threshold_version") != VERSION
+        or signal.get("threshold_version") != config["version"]
         or signal.get("metric_name") != fact["name"]
         or signal.get("component_id") != fact["component"]
         or len(history) != config["windows"]
@@ -115,7 +117,7 @@ def recorded_baseline(snapshot: EvidenceSnapshot, observation: Observation) -> f
     for window in data.get("baseline_windows", []):
         if (
             window["configuration"] != config
-            or window["threshold_version"] != VERSION
+            or window["threshold_version"] != config["version"]
             or window["source_run_id"] != snapshot.scope.source_run_id
             or utc(window["observed_at"]) > snapshot.scope.cutoff
         ):

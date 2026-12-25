@@ -29,11 +29,14 @@ from custodian.security import mask
 
 OWNER_QUALIFICATION_CHECKPOINT = "phase-09d-final-development-1"
 OWNER_QUALIFICATION_LIMIT = 20
+RECOVERY_QUALIFICATION_CHECKPOINT = "level2-phase05d-development-1"
+RECOVERY_QUALIFICATION_LIMIT = 2
 INDEPENDENT_EVALUATION_CHECKPOINT = "level1-independent-evaluation-1"
 INDEPENDENT_EVALUATION_LIMIT = 14
 QUALIFICATION_CHECKPOINTS = (
     "phase-09d-live-qualification-1",
     OWNER_QUALIFICATION_CHECKPOINT,
+    RECOVERY_QUALIFICATION_CHECKPOINT,
     INDEPENDENT_EVALUATION_CHECKPOINT,
 )
 PUBLIC_DAILY_JOB_LIMIT = 6
@@ -67,14 +70,15 @@ class ImportedStore:
         execution: Execution | None = None,
         owner_qualification: bool = False,
         independent_evaluation: bool = False,
+        recovery_qualification: bool = False,
     ) -> UUID:
         execution = execution or Execution.resolve(
             self.meta, provider_id=self.settings.default_provider
         )
         execution.authorize(self.meta)
-        if owner_qualification and independent_evaluation:
+        if sum((owner_qualification, independent_evaluation, recovery_qualification)) > 1:
             raise InvestigationError("qualification_mode_conflict")
-        qualified = owner_qualification or independent_evaluation
+        qualified = owner_qualification or independent_evaluation or recovery_qualification
         if qualified and execution.classification != "owner_development":
             raise InvestigationError("owner_qualification_requires_owner_development")
         if execution.fallback_enabled or execution.provider_id == "grok":
@@ -96,6 +100,9 @@ class ImportedStore:
         qualification_limit = (
             INDEPENDENT_EVALUATION_LIMIT if independent_evaluation else OWNER_QUALIFICATION_LIMIT
         )
+        if recovery_qualification:
+            checkpoint = RECOVERY_QUALIFICATION_CHECKPOINT
+            qualification_limit = RECOVERY_QUALIFICATION_LIMIT
         if qualified:
             context["qualification_checkpoint"] = checkpoint
         live = self.settings.provider_mode == "live"
@@ -287,7 +294,11 @@ class ImportedStore:
             parsed = None
         if isinstance(parsed, dict):
             try:
-                if "model_contract" in parsed or "claims" not in parsed:
+                if isinstance(parsed.get("cause"), str) and "claims" not in parsed:
+                    from custodian.agent.imported_diagnostic import SnapshotDecision
+
+                    SnapshotDecision.model_validate(parsed)
+                elif "model_contract" in parsed or "claims" not in parsed:
                     SnapshotProposal.model_validate(parsed)
                 else:
                     SnapshotDiagnosis.model_validate(parsed)
@@ -326,11 +337,17 @@ class ImportedStore:
             )
 
     def translation(
-        self, job: UUID, request: UUID, original_sha256: str, draft: dict[str, Any]
+        self,
+        job: UUID,
+        request: UUID,
+        original_sha256: str,
+        draft: dict[str, Any],
+        *,
+        model_contract: str = DIAGNOSTIC_VERSION,
     ) -> dict[str, Any]:
         details = mask(
             {
-                "model_contract": DIAGNOSTIC_VERSION,
+                "model_contract": model_contract,
                 "original_sha256": original_sha256,
                 "translated_draft": draft,
                 "policy": policy(),

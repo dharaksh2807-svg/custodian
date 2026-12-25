@@ -136,6 +136,7 @@ async def investigate(settings: Settings, args: argparse.Namespace) -> dict[str,
         execution=execution,
         owner_qualification=args.qualification == "development",
         independent_evaluation=args.qualification == "independent",
+        recovery_qualification=args.qualification == "recovery",
     )
     print(json.dumps({"started": str(job), "idempotency_key": str(key)}), flush=True)
     await run_once(settings, job, execution=execution)
@@ -149,7 +150,9 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--provider", choices=["gemini", "groq"], required=True)
     parser.add_argument("--credential-profile", default="default")
-    parser.add_argument("--qualification", choices=["development", "independent"], required=True)
+    parser.add_argument(
+        "--qualification", choices=["development", "recovery", "independent"], required=True
+    )
     parser.add_argument("--max-requests", type=int, choices=range(3, 9), default=8)
     parser.add_argument("--live", action="store_true")
     args = parser.parse_args()

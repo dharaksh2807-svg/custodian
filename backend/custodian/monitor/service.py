@@ -42,7 +42,7 @@ def correlates(
     if component == cluster["component"] and seed == family:
         return True
     # A distinct primary measurement opens its own incident even when connected.
-    if metric in PRIMARY_METRICS:
+    if metric in PRIMARY_METRICS and not (seed == "requests" and metric == "ingestion_count"):
         return False
     reachable = {cluster["component"]}
     for _ in range(5):

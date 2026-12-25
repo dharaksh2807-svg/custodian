@@ -1,0 +1,201 @@
+{
+  "schema_version": "level2-phase05d-recovery-1",
+  "starting_commit": "b257512e27f885ca58b6d563fd9bcf70a6f017c0",
+  "status": "PARTIAL",
+  "readiness": "NOT_READY",
+  "new_genuine_investigations": 0,
+  "new_genuine_recommendations": 0,
+  "new_independent_evaluation": {
+    "executed": 0,
+    "correct": null,
+    "denominator": 0,
+    "ledger_used": 9,
+    "ledger_limit": 14
+  },
+  "historical_phase05c_score": {
+    "correct": 0,
+    "denominator": 6,
+    "unchanged": true
+  },
+  "recovery_import_allowance": {
+    "limit": 2,
+    "used": 0,
+    "scope": "enrolled_owner_only",
+    "checkpoint": "level2-phase05d-development-1"
+  },
+  "provider_accounting_day": "2026-12-25 America/Los_Angeles",
+  "providers": {
+    "gemini": {
+      "spent": 10,
+      "tpd": 63599,
+      "provider_available": 7,
+      "production_available": 2,
+      "available": 0,
+      "reserve": 3,
+      "capacity_snapshot_current": false,
+      "machine_verification_current": false,
+      "tpd_cap": null,
+      "new_operations": 0,
+      "new_conservative_tokens": 0
+    },
+    "groq": {
+      "spent": 61,
+      "tpd": 195943,
+      "provider_available": 36,
+      "production_available": 9,
+      "available": 36,
+      "reserve": 3,
+      "capacity_snapshot_current": true,
+      "machine_verification_current": false,
+      "tpd_cap": 200000,
+      "new_operations": 0,
+      "new_conservative_tokens": 0
+    }
+  },
+  "availability_checks": {
+    "gemini": {
+      "status": "verification_budget_exhausted"
+    },
+    "groq": {
+      "status": "blocked",
+      "code": "owner_verification_budget"
+    }
+  },
+  "retained_evidence": {
+    "file_count": 256,
+    "changed_files": [],
+    "manifest_sha256": "8ab416a83e318d21783a18ce2b234e879520c7a4930fbc9e3579f56681cdd476"
+  },
+  "offline_revealed_replay": {
+    "qualification_credit": "none_deterministic_software_only",
+    "cases": [
+      {
+        "case": "holdout-01",
+        "outcome": "diagnosed",
+        "legacy_packet_bytes": 10408,
+        "choice_packet_bytes": 4723
+      },
+      {
+        "case": "holdout-02",
+        "outcome": "inconclusive",
+        "legacy_packet_bytes": 9595,
+        "choice_packet_bytes": 4678
+      },
+      {
+        "case": "holdout-03",
+        "outcome": "diagnosed",
+        "legacy_packet_bytes": 10548,
+        "choice_packet_bytes": 4920
+      },
+      {
+        "case": "holdout-04",
+        "outcome": "diagnosed",
+        "legacy_packet_bytes": 10830,
+        "choice_packet_bytes": 5775
+      },
+      {
+        "case": "holdout-05",
+        "outcome": "dismissed",
+        "legacy_packet_bytes": 11130,
+        "choice_packet_bytes": 4803
+      },
+      {
+        "case": "holdout-06",
+        "outcome": "diagnosed",
+        "legacy_packet_bytes": 10268,
+        "choice_packet_bytes": 4666
+      }
+    ],
+    "native_packet": {
+      "legacy_bytes": 13071,
+      "choice_bytes": 13037
+    },
+    "native_detector": {
+      "label": "DETERMINISTIC_REVEALED_NATIVE_REPLAY",
+      "new_provider_operations": 0,
+      "source_sha256": "720379d64bc1f2aa7bee4cdf5018265721bcdf90d7e0df37974cc56fbc5b81a5",
+      "windows": [
+        {
+          "window": "2026-12-22 10:12:30+00:00",
+          "inspected": 10,
+          "violations": 10,
+          "sequence_classification": "real_incident",
+          "real_signals": [
+            "invalid_sequence_rate"
+          ]
+        },
+        {
+          "window": "2026-12-22 10:13:00+00:00",
+          "inspected": 10,
+          "violations": 10,
+          "sequence_classification": "real_incident",
+          "real_signals": [
+            "source_429_rate",
+            "invalid_sequence_rate"
+          ]
+        },
+        {
+          "window": "2026-12-22 10:13:30+00:00",
+          "inspected": 10,
+          "violations": 10,
+          "sequence_classification": "real_incident",
+          "real_signals": [
+            "source_429_rate",
+            "invalid_sequence_rate"
+          ]
+        }
+      ]
+    }
+  },
+  "verification": {
+    "backend_unit_security_passed": 616,
+    "frontend_tests_passed": 22,
+    "browser_passed": 3,
+    "browser_skipped": 3,
+    "postgres": {
+      "initial_complete_passed": 294,
+      "initial_complete_failed": 1,
+      "failure": "new recovery test required the existing enrolled-owner fixture",
+      "corrected_focused_passed": 26,
+      "corrected_focused_deselected": 269
+    }
+  },
+  "source_files": {
+    "backend/custodian/agent/diagnostic.py": "4453e07ef65a40b301e41158ec39d314b449d929c6228fab11f777268e218e23",
+    "backend/custodian/agent/imported_diagnostic.py": "a65608e789940747c7382895d48e7270f4b7efc881a43ef36d5ddab0ffc8d7a1",
+    "backend/custodian/agent/imported_runtime.py": "188d1de77794c55f76a36e6a308d3683cc2ad6e2792cafbb7dc5085d7f00e993",
+    "backend/custodian/agent/loop.py": "8fc3845e854b5a443877a00b74840291ec5b91312edb43d66d1986ffdd772e7e",
+    "backend/custodian/agent/prompts.py": "1f1aa49eb93b98c439cab7b8268191b1fd4b7d53426e10ac286ec82bb1b2d390",
+    "backend/custodian/db/imported.py": "f6b63e71212a634b7cffd08c0e6ba929024b6689a5322c7da2317c2f67ac5e90",
+    "backend/custodian/evidence/validator.py": "5f5e84ac75281d3b8fdaef8034a330306b11c1941a7e1c54f85040475f79a609",
+    "backend/custodian/monitor/detector.py": "e9a9704ab5cd7a606e9407f4fa2ea7c23c8737c7229f5ad08c1114e102ebbde5",
+    "backend/custodian/monitor/service.py": "3ce946d58486916bb85801f1430c8030bf6f2a83bd74f872b5e61461956870a6",
+    "backend/custodian/qualification.py": "b41d675a1689a26e3af584a1a44002ca8227bc2de50f8c1387aa513fa634bf2b",
+    "backend/custodian/remediation/engine.py": "9ade1f7c31a62cc45b0cd252792638ecf8f0c336d16c15de4cfc9919cc399e91",
+    "backend/custodian/remediation/service.py": "2e7ff6259660056f6d7443ba4e42cb7df781aaa847b8a986172a2af80e36b9a8",
+    "backend/tests/integration/test_phase05d_recovery.py": "8a5618af09c01e72f35e3410e0e8f67d2f748e5a6e9e63ef4e72320394467cf6",
+    "backend/tests/unit/test_claim_verification.py": "902fd72a10f2e86d635a2d75681aa3c55e456860046e79f18288531b1f2cecb5",
+    "backend/tests/unit/test_phase05d_recovery.py": "bbf3b0b7dd7a593bdb75218f11f2df38b53a5fa69821f8984efb2fc9a2629e99"
+  },
+  "receipt_hashes": {
+    "availability.json": "cef85ae56e30c497f7d4150d80b52ca82f4876125587dc17ebfd536e59e26ac7",
+    "capacity-read.json": "2682e94a2d5df8f735fe5ca7b155f594e9b1034de4c663d821bc046e2fa09b8d",
+    "offline-replay.json": "9cdb8555e57383478baa07d42bdf1528ee37cb9d38a09911de771f4265a376c9",
+    "native-detector-replay.json": "0bbe52512c892a6d6db79639c21449667258cfbf8cfde82df49d2c2542c3cda2",
+    "groq-before.json": "6b724d339e6c09280abd44f5789d42ab13e516e7c3652d337f2279179a4fbb6d",
+    "groq-after.json": "6b724d339e6c09280abd44f5789d42ab13e516e7c3652d337f2279179a4fbb6d",
+    "gemini-before.json": "486d4fcb569a529c2dbe60b1c94fa4d18b8431a3d028c57f19f021d4b0d5982e",
+    "gemini-after.json": "486d4fcb569a529c2dbe60b1c94fa4d18b8431a3d028c57f19f021d4b0d5982e",
+    "check-candidate.txt": "f4769e5d240b005b44716dd66b70947ff46a50d25a6a9d2c3a69868b6c5826a8",
+    "e2e.txt": "8499fef976fb806802ac7ad5d44e92ac027de9547215baf5a076041983940beb",
+    "postgres-release.txt": "5dc1baf170223bf312a3ab597971602d281c30a6f754744e550eac056a31935e",
+    "postgres-candidate-focused.txt": "cecc232699c17c8707aee7f88f85618e4e173f8a403b6e217843e9b8d7b1ac2c"
+  },
+  "remaining_defects": [
+    "new architecture lacks genuine provider qualification",
+    "genuine actionable native and imported workflows unexecuted",
+    "native expected-mapping causal binding unsupported",
+    "fresh blinded evaluation prerequisites unmet",
+    "external independent human review unexecuted"
+  ]
+}

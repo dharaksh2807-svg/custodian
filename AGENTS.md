@@ -259,3 +259,35 @@ demonstration was spent. Further live qualification is closed at this checkpoint
 Preserve all historical records, tags, role/session boundaries, source read-only
 access, metadata-only writes and the PAUSED continuation. Phase 06, deployment,
 paid services and remediation execution remain outside authorization.
+
+## Level 2 Phase 05D explicit owner authorization and recovery checkpoint
+
+26 December 2026 IST. The attached owner request authorizes essential intelligence-layer
+recovery, local testing, genuine free-tier qualification within verified capacity,
+independent blinded evaluation after genuine native/imported actionable prerequisites,
+and validated commit/push directly to main. Preserve one editor, historical evidence,
+read-only investigated systems, metadata-only writes, authenticated review, not_applied,
+all three protected demonstrations and the PAUSED continuation. Paid services,
+production deployment, remediation execution, additional agents and Phase 06 remain
+outside this authorization.
+
+The recovery implementation introduces context-bound comparison/observation selections
+and captured remediation target/validation selections while retaining independent
+verification. Detector g2-v2 recognizes repeated small-population sequence violations
+and retains strict g2-v1 history verification. A separate owner-only
+level2-phase05d-development-1 allowance is bounded to two imported recovery jobs.
+Historical development checkpoints and all fourteen independent slots retain their
+existing records and limits. The new allowance has zero executed jobs. Nine independent
+slots remain used and five remain untouched.
+
+Genuine Phase 05D execution is blocked before dispatch. Gemini returns
+verification_budget_exhausted with owner availability zero and production availability
+two below the three-request floor. Groq returns owner_verification_budget and retains
+only 4,057 conservative daily tokens against the configured 4,096 synthesis output
+reservation before input. Both providers' operation/token balances are unchanged.
+No demonstration was spent. New code has zero genuine-provider or new independent-case
+acceptance credit. Retained Phase 05C 0/6 imported correctness and zero actionable
+remediation acceptance remain unchanged. See docs/LEVEL2_PHASE05D_RECOVERY_REPORT.md
+for measured offline qualification, limits, release evidence and PARTIAL / NOT READY
+disposition. Further execution under this authorization requires fresh actual capacity
+and normal admission, followed by the genuine prerequisite workflows before blind cases.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import re
 from pathlib import Path
@@ -24,7 +25,7 @@ from custodian.agent.tools import canonical
 from custodian.evidence.ledger import observation_key
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v8"
+VERSION = "diagnostic-references-v9"
 THRESHOLD_FIELDS = {
     "completeness_ratio": "completeness",
     "rejection_rate": "rate",
@@ -94,7 +95,10 @@ def reject(code: str, path: list[str | int] | None = None) -> DraftRejected:
 
 
 def model_schema(
-    catalog: FactCatalog | None = None, context: dict[str, Any] | None = None
+    catalog: FactCatalog | None = None,
+    context: dict[str, Any] | None = None,
+    *,
+    compact_selections: bool = False,
 ) -> dict[str, Any]:
     """Use a small JSON Schema subset. Complete bounds remain enforced on the host."""
 
@@ -116,6 +120,7 @@ def model_schema(
                 "maxLength",
                 "minimum",
                 "maximum",
+                *(["description"] if compact_selections else []),
             }
         }
         if "properties" in result:
@@ -152,6 +157,20 @@ def model_schema(
         edges = [row["ref"] for row in catalog.data if row["fact"]["kind"] == "edge"]
         if edges:
             schema["properties"]["depends_on_edges"]["items"]["enum"] = edges
+        if compact_selections:
+            selection.pop("fact")
+            selection["observation"]["enum"] = [
+                ref for ref, value in choices.items() if value["test"] != "time"
+            ]
+            if not selection["observation"]["enum"]:
+                selection["observation"].pop("enum")
+            definition = schema["$defs"]["DiagnosticSelection"]
+            definition["required"].remove("fact")
+            times = [ref for ref, value in choices.items() if value["test"] == "time"]
+            temporal = schema["$defs"]["DiagnosticTemporal"]["properties"]
+            for side in ("cause", "effect"):
+                temporal[side] = {"type": "string", **({"enum": times} if times else {})}
+            schema["$defs"].pop("DiagnosticTimeReference")
     return schema
 
 
@@ -175,6 +194,8 @@ def packet(
     hypotheses: str,
     repair_errors: list[dict[str, Any]],
     previous_hypotheses: DiagnosticHypotheses | None = None,
+    *,
+    compact_selections: bool = False,
 ) -> str:
     from custodian.logging_utils import redact_text
 
@@ -194,6 +215,25 @@ def packet(
                     selection.pop("reason")
     signal = context.get("signal", {})
     signal_id = signal.get("metric_source_ids", {}).get("metric_id")
+    view = catalog.model_view(context)
+    if compact_selections:
+        choices = catalog.observations(context)
+        for row in view:
+            row["data"] = {
+                key: value
+                for key, value in row["data"].items()
+                if key not in {"metric_id", "change_id", "log_id", "edge_id", "record_id"}
+            }
+            row["choices"] = {
+                ref: value["field"] + " " + value["test"]
+                for ref, value in choices.items()
+                if value["fact"] == row["ref"] and value["test"] != "time"
+            }
+            row["times"] = {
+                ref: value["field"]
+                for ref, value in choices.items()
+                if value["fact"] == row["ref"] and value["test"] == "time"
+            }
     return canonical(
         {
             "diagnostic_contract": VERSION,
@@ -210,16 +250,63 @@ def packet(
                 (row["ref"] for row in catalog.data if row["fact"].get("metric_id") == signal_id),
                 None,
             ),
-            "fact_catalog": catalog.model_view(context),
+            "fact_catalog": view,
+            **({"selection_contract": "context_bound_choices"} if compact_selections else {}),
             "edge_refs": [row["ref"] for row in catalog.data if row["fact"]["kind"] == "edge"],
             "mechanisms": MECHANISMS,
             "coverage": context.get("host_collection", {}),
             "hypotheses": redact_text(hypotheses),
             "repair_errors": repair_errors,
             "previous_model_hypotheses_untrusted": prior_selections,
-            "output_contract": {"schema": model_schema(catalog, context)},
+            "output_contract": {
+                "schema": model_schema(catalog, context, compact_selections=compact_selections)
+            },
         }
     )
+
+
+def parse_proposal(raw: str, catalog: FactCatalog, context: dict[str, Any]) -> DiagnosticProposal:
+    """Expand context-bound choice IDs before applying the existing strict contract."""
+    try:
+        decoded = json.loads(raw)
+    except (ValueError, RecursionError):
+        # Preserve the normal structured JSON-validation error and repair path.
+        return DiagnosticProposal.model_validate_json(raw)
+    return DiagnosticProposal.model_validate(expand_selections(decoded, catalog, context))
+
+
+def expand_selections(payload: Any, catalog: FactCatalog, context: dict[str, Any]) -> Any:
+    """Normalize only selections so a repair can retain valid partial hypotheses."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("hypotheses"), dict):
+        return payload
+    choices = catalog.observations(context)
+
+    def resolve(ref: str, *, temporal: bool) -> dict[str, Any]:
+        value = choices.get(ref)
+        if value is None or (value["test"] == "time") != temporal:
+            raise reject("unknown_observation_reference")
+        return value
+
+    for hypothesis in payload["hypotheses"].values():
+        if not isinstance(hypothesis, dict) or not isinstance(hypothesis.get("claims"), dict):
+            continue
+        for kind, selections in hypothesis["claims"].items():
+            if not isinstance(selections, list):
+                continue
+            for selected in selections:
+                if not isinstance(selected, dict):
+                    continue
+                if kind == "temporal":
+                    for side in ("cause", "effect"):
+                        if isinstance(selected.get(side), str):
+                            value = resolve(selected[side], temporal=True)
+                            selected[side] = dict(fact=value["fact"], time=value["field"])
+                elif "fact" not in selected and isinstance(selected.get("observation"), str):
+                    value = resolve(selected["observation"], temporal=False)
+                    selected.update(
+                        fact=value["fact"], observation=value["field"] + " " + value["test"]
+                    )
+    return payload
 
 
 class FactCatalog:

@@ -22,9 +22,8 @@ from custodian.db.remediation import RecommendationStore
 from custodian.remediation.contracts import (
     Recommendation,
     RecommendationContext,
-    RecommendationDraft,
 )
-from custodian.remediation.engine import SYSTEM, build_packet, validate_draft
+from custodian.remediation.engine import SYSTEM, build_packet, compile_selection, validate_draft
 from custodian.security import mask
 
 REJECTION_CODES = frozenset(
@@ -39,6 +38,8 @@ REJECTION_CODES = frozenset(
         "missing_target_information",
         "blank_or_oversized_condition",
         "invalid_recommendation_output",
+        "unsupported_intervention",
+        "unsupported_validation_reference",
     }
 )
 
@@ -184,7 +185,9 @@ async def generate(
                 )
                 if provider.mode != settings.provider_mode:
                     raise BudgetStop("provider_mode_mismatch")
-                packet = json.loads(build_packet(context))
+                packet = json.loads(
+                    build_packet(context, select_interventions=provider.mode == "live")
+                )
                 if hasattr(provider, "response_schema"):
                     provider.response_schema = packet["output_contract"]["schema"]
                 if feedback:
@@ -213,7 +216,7 @@ async def generate(
                 if not isinstance(decoded, dict):
                     raise ValueError("invalid_recommendation_output")
                 candidate = decoded
-                proposal = RecommendationDraft.model_validate(candidate)
+                proposal = compile_selection(context, candidate)
                 proposal = validate_draft(context, proposal)
                 store.record_candidate(attempt, request, candidate, "grounding_checked")
                 return store.complete(

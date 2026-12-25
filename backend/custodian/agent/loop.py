@@ -20,7 +20,6 @@ from custodian.agent.budget import Budget, BudgetStop
 from custodian.agent.contracts import (
     RULES,
     DiagnosticHypotheses,
-    DiagnosticProposal,
     Draft,
     DraftRejected,
     inconclusive,
@@ -628,6 +627,7 @@ class InvestigationLoop:
                             hypotheses,
                             repair_errors,
                             previous_hypotheses,
+                            compact_selections=active_provider.mode == "live",
                         )
                     )
                 if (
@@ -752,6 +752,7 @@ class InvestigationLoop:
                             hypotheses,
                             repair_errors,
                             previous_hypotheses,
+                            compact_selections=True,
                         )
                         request_contents = [active_provider.user(compact_packet(json.loads(text)))]
                 output_tokens = (
@@ -1135,7 +1136,7 @@ class InvestigationLoop:
                     synthesizing = True
                     continue
                 if reference_contract:
-                    from custodian.agent.diagnostic import FactCatalog, translate
+                    from custodian.agent.diagnostic import FactCatalog, parse_proposal, translate
 
                     catalog = FactCatalog(captures)
                 translated = None
@@ -1165,7 +1166,7 @@ class InvestigationLoop:
                                 ]
                             )
                         try:
-                            proposal = DiagnosticProposal.model_validate_json(turn.text)
+                            proposal = parse_proposal(turn.text, catalog, job["context"])
                             translated = translate(proposal, catalog, job["context"])
                         except ValidationError as error:
                             raise DraftRejected(
@@ -1200,8 +1201,12 @@ class InvestigationLoop:
                         )
                     if reference_contract:
                         try:
+                            from custodian.agent.diagnostic import expand_selections
+
                             previous_hypotheses = DiagnosticHypotheses.model_validate(
-                                json.loads(redact_text(turn.text)).get("hypotheses")
+                                expand_selections(
+                                    json.loads(redact_text(turn.text)), catalog, job["context"]
+                                ).get("hypotheses")
                             )
                         except (ValidationError, ValueError, AttributeError):
                             previous_hypotheses = None
