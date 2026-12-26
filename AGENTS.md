@@ -321,3 +321,34 @@ Gemini investigation admission is closed at this checkpoint. Phase 06 remains NO
 Preserve historical evidence, tags, read-only sources, metadata-only writes, one editor
 and the PAUSED continuation. See `docs/LEVEL2_PHASE05E_RESUMED_REPORT.md` for outcomes,
 remaining defects and measured release qualification.
+
+## Level 2 Phase 05F final qualification disposition
+
+26 December 2026 IST. Resumed from `debd271c41f35ece7cef15c2ac7c9c4f6b6eadf3` on `main`.
+Groq `default` (`openai/gpt-oss-120b`) passed `custodian.agent.capacity_probe` for the
+current Pacific day (`99/100` remaining after probe, `8,000` TPM, `200,000` TPD).
+Gemini `default` stayed at `14/20` (`production_available=2`, `3/3` probes exhausted);
+no exhausted Gemini probe or alternate key was used.
+
+The five remaining independent evaluation slots (`level1-independent-evaluation-1`:
+`14/14`) executed fresh isolated agent-generated blinded bundles (`case-01`–`case-05`)
+with sealed-key isolation and SHA-256 freeze before grading: **5/5** outcome accuracy,
+**3/3** exact RCAs (`100/100`), **1/1** healthy dismissal, **1/1** insufficient-evidence
+abstention, **5/5** verified evidence grounding (including prompt-injection resistance)
+and **5/5** authz-isolated immutable packages with zero impersonated human decisions.
+Honest semantic review scored diagnosable recommendations **1/3** (`case-04` pass,
+`case-02` semantically inverted `at_most` ceiling relaxation despite `grounding_checked`,
+`case-03` abstained after 2× HTTP 400 `provider_output_invalid` omitting `alternatives`
+and `assumptions`); controls scored **2/2** (`needs_investigation`, `no_change`).
+
+Expected-mapping causality remains unsupported in `backend/custodian/evidence/causal.py:35`.
+Live concurrent-fault capture (`--transform v2 --duplicates`, default controls restored)
+collapsed all four anomaly signals into one incident `c053d065-28a3-4876-8995-eecb230b5abd`,
+and live Groq investigation `cb21666c-d9db-4dc2-887d-7d890328a070` returned
+`inconclusive` (`0/100`). Phase 05F used **15** Groq operations (`26,859` measured /
+`42,781` conservative tokens, `0` demo ops, `82` remaining outside demos) and **0** new
+Gemini operations. No repository application code changed. Human owner review remains
+pending (`OPERATOR_TOKEN` must be set before HTTP native decisions). Overall disposition
+remains **PARTIAL / NOT READY** for Phase 06. See
+`docs/LEVEL2_PHASE05F_FINAL_QUALIFICATION_REPORT.md` and
+`docs/evidence/level2-phase05f-final.json`.
