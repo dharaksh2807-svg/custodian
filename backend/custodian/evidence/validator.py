@@ -22,6 +22,7 @@ IDENTITIES = {
     "sample": "record_id",
     "contract": "record_id",
     "requests": "record_id",
+    "mapping": "record_id",
 }
 COUNT_FIELDS = frozenset(
     (
@@ -54,6 +55,7 @@ TIME_FIELDS = frozenset(
         "ingested_at",
         "occurred_at",
         "first_429_at",
+        "first_violation_at",
     )
 )
 
@@ -380,6 +382,14 @@ def evaluate(
             "sanitized_diff",
         },
         ("rule_violation_observed", "contract"): {"mismatch_count", "differences"},
+        ("rule_violation_observed", "mapping"): {"mismatch_count", "total"},
+        ("artifact_change_observed", "mapping"): {
+            "artifact_id",
+            "contract_id",
+            "contract_version",
+            "expected_sha256",
+            "valid_from",
+        },
         ("artifact_change_observed", "contract"): {
             "artifact_id",
             "previous_artifact_id",

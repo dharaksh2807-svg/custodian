@@ -352,3 +352,52 @@ pending (`OPERATOR_TOKEN` must be set before HTTP native decisions). Overall dis
 remains **PARTIAL / NOT READY** for Phase 06. See
 `docs/LEVEL2_PHASE05F_FINAL_QUALIFICATION_REPORT.md` and
 `docs/evidence/level2-phase05f-final.json`.
+
+## Level 2 Phase 05G targeted correction disposition
+
+26 December 2026 IST. The owner authorizes targeted semantic-safety, Groq structured-output,
+concurrent-fault separation and expected-mapping corrections, necessary schemas, local
+validation, genuine free-tier development regressions and validated direct-main commit/push.
+Independent evaluation remains exhausted at 14/14 and receives zero new credit.
+
+Predicate-bound producer corrections preserve required operands for equal, at_most,
+at_least, subset and type_is. Host-rendered selected alternatives and compliant rollback
+strategies prevent the revealed requirement-relaxation and unsafe-restoration proposals.
+Revealed imported case-02 and case-03 now have semantically accepted genuine recommendations,
+conditional assessments and immutable packages. Human owner decisions remain pending.
+Local operator authentication is configured without exposing or committing credentials.
+
+A fresh concurrent capture groups four symptoms into two evidence-backed incidents.
+Isolated controls preserve one contract-rejection incident and benign duplicate dismissal.
+The prior-baseline verifier now accounts for independently reconciled benign duplicates.
+Timestamp bindings accept first_violation_at. A scoped sequence query preserves full prior
+history for selected shipments, matches full-history ordering and returns a retained live
+window in 11.5 ms under the two-second limit. Migration 006 adds immutable, reader-only,
+versioned source mapping requirements. The six-status identity contract is prospective and
+implementation-authored under this authorization. External attestation and owner review of
+that new domain contract remain pending.
+
+Final genuine filtering 8d6c4804-a352-4eb7-9948-d068ed044a4d, duplication
+283f1157-f477-4407-9a24-1bce79b29b8f and mapping
+6945a7eb-7141-4dfd-ac1f-4255589375c5 remain inconclusive at 0/100. Native model synthesis
+still over-abstains or fails to bind available evidence. Mapping bounded recovery now fits
+without relaxing output or evidence limits, but its final model result remains inconclusive.
+All failed, interrupted and cancelled attempts remain preserved. No new native remediation
+is admitted from these inconclusive diagnoses. Captured mechanical-proof replays are offline
+checks and receive no genuine-model or independent acceptance credit.
+
+This checkpoint uses 24 Groq generation operations, 78,954 measured and 118,954 conservative
+tokens, including five unknown-usage HTTP 400 operations reserved at 8,000 tokens each.
+The daily ledger is 39/100 operations and 161,735/200,000 conservative tokens, with 58
+requests outside all three demonstrations. Gemini has zero new operations or probes.
+All three demonstrations, historical records, source read-only enforcement, session
+boundaries, not_applied, one editor and the PAUSED continuation are preserved.
+
+Local make check passes 645 unit/security tests, 22 frontend tests, types, build, contracts
+and secrets. PostgreSQL development groups pass 137 core, 122 investigation and 43 quota
+tests, followed by five focused source tests including the refined sequence query. Mandatory
+exact-commit CI and release identity are reported with the final task response. Overall
+status remains PARTIAL / NOT READY for Phase 06. No paid service, production deployment,
+remediation execution, additional independent evaluation or Phase 06 begins. See
+`docs/LEVEL2_PHASE05G_TARGETED_CORRECTIONS_REPORT.md` and
+`docs/evidence/level2-phase05g-targeted.json`.

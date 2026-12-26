@@ -14,6 +14,7 @@ from custodian.agent.tool_contracts import (
     CountFact,
     DependencyFact,
     LogFact,
+    MappingFact,
     MetricFact,
     QualityFact,
     RequestFact,
@@ -41,7 +42,7 @@ CONTRACT_REVISION_DOMAINS = ("contract", "source")
 
 def policy_snapshot() -> dict[str, Any]:
     policy = {
-        "version": "hybrid-v5",
+        "version": "hybrid-v6",
         "count_reuse": "same_investigation_exact_complete_request_sha256",
         "initial_call_limit": 6,
         "targeted_call_limit": 2,
@@ -288,6 +289,15 @@ def readiness(context: dict[str, Any], captures: list[ToolResponse]) -> Readines
             and f.previous_manifest
             for f in complete
         )
+    if signal["metric_name"] == "invalid_sequence_rate":
+        observed["expected_mapping"] = any(
+            isinstance(f, MappingFact)
+            and f.bucket_start == start
+            and f.bucket_end == end
+            and f.total > 0
+            and bool(f.expected_mapping)
+            for f in complete
+        )
     missing = tuple(name for name, present in observed.items() if not present)
     limitations = tuple(
         "No complete matching " + rule + " observation"
@@ -338,7 +348,12 @@ def next_requests(
                 "get_quality",
                 "controls",
                 {
-                    "rule_codes": ["contract", "duplicate", "sequence"],
+                    "rule_codes": ["contract", "duplicate", "sequence"]
+                    + (
+                        ["mapping"]
+                        if context["signal"]["metric_name"] == "invalid_sequence_rate"
+                        else []
+                    ),
                     "limit": 6,
                 },
             ),
@@ -367,6 +382,13 @@ def next_requests(
         core["get_contracts"] = [
             query(context, "get_contracts", c, wide=True, limit=3) for c in sources
         ]
+    if "expected_mapping" in missing:
+        candidates.extend(
+            query(
+                context, "get_quality", owner, affected_only=True, rule_codes=["mapping"], limit=3
+            )
+            for owner in owners
+        )
     for tool in PLAYBOOKS[name]:
         candidates.extend(core.pop(tool, []))
     candidates.extend(q for values in core.values() for q in values)

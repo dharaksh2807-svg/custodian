@@ -259,9 +259,9 @@ def compact_packet(value: dict[str, Any]) -> str:
     encoded, strings = compact_context(packet)
     encoded["string_values"] = strings
     encoded["encoding"] = (
-        "Expand @ aliases using string_values before selecting output values. @@ escapes @. "
-        "Tables expand to dict(zip(columns,row)) plus constants. Join facts/index by ref. "
-        "Recommendation evidence model_ref is the exact reference to cite."
+        "Resolve @N via string_values; @@ escapes @. Tables merge constants with "
+        "dict(zip(columns,row)). Catalog records are self-contained; split index/facts "
+        "join ref. Cite recommendation model_ref."
     )
     if contract is not None:
         encoded["output_contract"] = contract

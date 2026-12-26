@@ -35,12 +35,19 @@ PRIMARY_METRICS = {
 
 
 def correlates(
-    cluster: dict[str, Any], component: str, metric: str, edges: list[dict[str, Any]]
+    cluster: dict[str, Any],
+    component: str,
+    metric: str,
+    edges: list[dict[str, Any]],
+    *,
+    row: dict[str, Any] | None = None,
 ) -> bool:
-    seed = PRIMARY_METRICS.get(cluster["metric"], cluster["metric"])
-    family = PRIMARY_METRICS.get(metric, metric)
+    seed = cluster.get("family", PRIMARY_METRICS.get(cluster["metric"], cluster["metric"]))
+    family = observation_family(metric, row)
     if component == cluster["component"] and seed == family:
         return True
+    if family == "eligible_output" or seed == "eligible_output":
+        return False
     # A distinct primary measurement opens its own incident even when connected.
     if metric in PRIMARY_METRICS and not (seed == "requests" and metric == "ingestion_count"):
         return False
@@ -48,6 +55,20 @@ def correlates(
     for _ in range(5):
         reachable |= {edge["downstream_id"] for edge in edges if edge["upstream_id"] in reachable}
     return component in reachable
+
+
+def observation_family(metric: str, row: dict[str, Any] | None = None) -> str:
+    if (
+        row is not None
+        and metric in {"completeness_ratio", "output_count", "freshness_lag_s"}
+        and row.get("stat_id") is not None
+        and row["validation_count"] == row["raw_count"]
+        and row["reported_window_output"] == row["emitted"]
+        and row["backlog_count"] == 0
+        and row["eligible"] > row["output_distinct"] >= 0
+    ):
+        return "eligible_output"
+    return PRIMARY_METRICS.get(metric, metric)
 
 
 def safe_json(value: Any) -> Any:
@@ -144,6 +165,9 @@ def poll(settings: Settings) -> dict[str, Any]:
                         row["raw_count"],
                         row["reported_window_output"] == row["emitted"],
                     )
+                    # Prefer the already-primary direct duplicate observation when its
+                    # correlated intake-count symptom is emitted in the same window.
+                    decisions.sort(key=lambda decision: decision.metric != "duplicate_rate")
                     clusters = [
                         cluster
                         for cluster in state.get("clusters", [])
@@ -181,6 +205,20 @@ def poll(settings: Settings) -> dict[str, Any]:
                             (d.component,),
                         ).fetchone()
                         basis = asdict(d) | {
+                            "correlation_policy": "shortfall-attribution-v1",
+                            "correlation_family": observation_family(d.metric, row),
+                            "shortfall_attribution": {
+                                key: row[key]
+                                for key in (
+                                    "eligible",
+                                    "output_distinct",
+                                    "rejected",
+                                    "raw_count",
+                                    "raw_distinct",
+                                    "validation_count",
+                                    "backlog_count",
+                                )
+                            },
                             "domain": domain["domain"] if domain else "unknown",
                             "config": config,
                             "candidate_metrics": [
@@ -236,7 +274,7 @@ def poll(settings: Settings) -> dict[str, Any]:
                                 (
                                     c
                                     for c in reversed(clusters)
-                                    if correlates(c, d.component, d.metric, edges)
+                                    if correlates(c, d.component, d.metric, edges, row=row)
                                 ),
                                 None,
                             )
@@ -258,6 +296,7 @@ def poll(settings: Settings) -> dict[str, Any]:
                                     "id": str(incident),
                                     "component": d.component,
                                     "metric": d.metric,
+                                    "family": observation_family(d.metric, row),
                                 }
                                 clusters.append(cluster)
                             assert cluster is not None

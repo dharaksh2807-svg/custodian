@@ -487,7 +487,7 @@ describe("RemediationWorkflowPanel", () => {
     expect(screen.queryByLabelText(/Operator token/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("radio", { name: /Request further investigation/i }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /Should delivered records flow downstream/i }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Should delivered records flow downstream/i }));
     fireEvent.change(screen.getByPlaceholderText(/Record the specific evidence/i), {
       target: { value: "Need explicit business policy before changing filter." },
     });

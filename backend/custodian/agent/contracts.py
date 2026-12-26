@@ -174,6 +174,7 @@ class DiagnosticTimeReference(Contract):
         "ingested_at",
         "occurred_at",
         "first_429_at",
+        "first_violation_at",
     ]
 
 

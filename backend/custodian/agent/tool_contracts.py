@@ -72,8 +72,8 @@ class CountsArgs(WindowArgs):
 
 class QualityArgs(WindowArgs):
     limit: int = Field(default=20, ge=1, le=20, strict=True)
-    rule_codes: list[Literal["contract", "duplicate", "sequence"]] = Field(
-        default=["contract", "duplicate", "sequence"], max_length=3
+    rule_codes: list[Literal["contract", "duplicate", "sequence", "mapping"]] = Field(
+        default=["contract", "duplicate", "sequence"], max_length=4
     )
     group_by: Literal["status", "rule", "component"] = "rule"
 
@@ -190,6 +190,29 @@ class QualityFact(Contract):
     ratio: float | None
     sample_ids: list[UUID] = Field(default_factory=list)
     detail_codes: list[str] = Field(default_factory=list)
+    first_violation_at: datetime | None = None
+
+
+class MappingFact(Contract):
+    kind: Literal["mapping"] = "mapping"
+    record_id: UUID
+    pipeline_run_id: UUID
+    component_id: Component
+    bucket_start: datetime
+    bucket_end: datetime
+    artifact_id: UUID
+    contract_id: UUID
+    contract_version: str
+    authority_ref: str
+    authority_role: Literal["bootstrap_owner"]
+    issued_at: datetime
+    valid_from: datetime
+    expected_mapping: dict[str, str]
+    expected_sha256: str
+    observed_counts: dict[str, dict[str, int]]
+    total: int = Field(ge=0)
+    mismatch_count: int = Field(ge=0)
+    first_violation_at: datetime | None
 
 
 class LogFact(Contract):
@@ -294,6 +317,7 @@ Fact = Annotated[
     | RequestFact
     | ChangeFact
     | ContractFact
+    | MappingFact
     | DependencyFact
     | SampleFact,
     Field(discriminator="kind"),

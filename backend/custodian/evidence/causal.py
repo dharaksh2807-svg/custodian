@@ -23,7 +23,7 @@ from custodian.evidence.validator import ClaimVerification, component, identity,
 MECHANISMS = {
     "filtering": (
         "applied bounded exclusion predicate, preceding applied artifact, "
-        "matched eligible/output loss"
+        "matched unique eligible/output loss with complete duplicate reconciliation"
     ),
     "contract_mismatch": (
         "positive matched violations at rule owner or typed source revision, stable expected "
@@ -32,7 +32,8 @@ MECHANISMS = {
     "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
     "throttling": "unfiltered source request 429 count with a separately captured rate breach",
     "dependency_failure": "failed upstream run with observed downstream impact",
-    "mapping": "unsupported without an independently bound expected mapping",
+    "mapping": "owner-issued versioned expected mapping, matched observed status counts, "
+    "applied producer artifact and positive independently recomputed violations",
     "demand_change": "unsupported without an independently bound demand observation",
     "other": "unsupported mechanism",
 }
@@ -92,7 +93,10 @@ def affected_observations(
         fact = observation.fact
         kind = fact["kind"]
         direct = kind == "metric" and utc(fact["start"]) == start and utc(fact["end"]) == end
-        joined = kind in ("run", "count", "quality", "contract") and fact["pipeline_run_id"] in runs
+        joined = (
+            kind in ("run", "count", "quality", "contract", "mapping")
+            and fact["pipeline_run_id"] in runs
+        )
         aggregate = (
             kind == "requests"
             and utc(observation.reference["start_at"]) == start
@@ -156,6 +160,41 @@ def mechanism(
     claims: tuple[ClaimVerification, ...],
 ) -> tuple[str, ...]:
     owner, code = candidate.component_id, candidate.mechanism_code
+    if code == "mapping":
+        from custodian.evidence.mapping import valid_mapping
+
+        for observed in affected:
+            fact = observed.fact
+            if (
+                fact["kind"] != "mapping"
+                or component(observed) != owner
+                or not observed.complete
+                or not valid_mapping(fact)
+                or fact["mismatch_count"] <= 0
+            ):
+                continue
+            matching = [
+                o
+                for o in affected
+                if o.fact["kind"] == "run"
+                and component(o) == owner
+                and o.fact["pipeline_run_id"] == fact["pipeline_run_id"]
+                and o.fact["artifact_id"] == fact["artifact_id"]
+                and o.fact["output_count"] == fact["total"]
+            ]
+            mapping_changes = [
+                o
+                for o in observations
+                if o.fact["kind"] == "change"
+                and component(o) == owner
+                and o.complete
+                and not o.fact["truncated"]
+                and o.fact["artifact_id"] == fact["artifact_id"]
+                and utc(o.fact["effective_at"]) <= utc(fact["bucket_start"])
+                and utc(fact["valid_from"]) <= utc(o.fact["effective_at"])
+            ]
+            if len(matching) == 1 and len(mapping_changes) == 1:
+                return (observed.key, matching[0].key, mapping_changes[0].key)
     if code == "filtering":
         for count in counts:
             numbers = count.fact
@@ -171,7 +210,9 @@ def mechanism(
             run = runs[0].fact
             if (
                 run["output_count"] != numbers["downstream_count"]
-                or run["input_count"] != numbers["upstream_count"]
+                or run["input_count"] != numbers["accepted_count"] + numbers["rejected_count"]
+                or numbers["upstream_count"]
+                > numbers["accepted_count"] - numbers["duplicate_count"]
                 or numbers["filtered_or_unemitted_count"]
                 != numbers["upstream_count"] - numbers["downstream_count"]
             ):
@@ -194,11 +235,35 @@ def mechanism(
                     and component(o) == owner
                     and o.fact["artifact_id"] == fact["previous_artifact_id"]
                     and utc(o.fact["bucket_end"]) <= utc(fact["effective_at"])
-                    and o.fact["input_count"] == o.fact["output_count"] == run["input_count"]
+                    and o.fact["output_count"] == numbers["upstream_count"]
+                    and o.fact["rejected_count"] == o.fact["backlog_count"] == 0
                     and o.complete
                 ]
-                if prior:
-                    return tuple(sorted((count.key, runs[0].key, change.key, prior[-1].key)))
+                for baseline in prior:
+                    keys = (count.key, runs[0].key, change.key, baseline.key)
+                    if (
+                        baseline.fact["input_count"] == baseline.fact["output_count"]
+                        and baseline.fact["duplicate_count"] == 0
+                    ):
+                        return tuple(sorted(keys))
+                    matched_prior = [
+                        c
+                        for c in reconciliations(observations)
+                        if c.fact["pipeline_run_id"] == baseline.fact["pipeline_run_id"]
+                        and c.fact["accepted_count"] == baseline.fact["input_count"]
+                        and c.fact["duplicate_count"] == baseline.fact["duplicate_count"]
+                        and c.fact["accepted_count"] - c.fact["duplicate_count"]
+                        == c.fact["upstream_count"]
+                        == c.fact["downstream_count"]
+                        == c.fact["reported_window_output"]
+                        == baseline.fact["output_count"]
+                        and c.fact["filtered_or_unemitted_count"]
+                        == c.fact["rejected_count"]
+                        == c.fact["backlog_count"]
+                        == 0
+                    ]
+                    if len(matched_prior) == 1:
+                        return tuple(sorted((*keys, matched_prior[0].key)))
     if code in ("contract_mismatch", "duplication"):
         rule = "contract" if code == "contract_mismatch" else "duplicate"
         positive = control(affected, counts, rule, zero=False)
@@ -326,7 +391,13 @@ def assess_candidate(
         if candidate.mechanism_code == "contract_mismatch"
         else bool(contract_zero)
     )
-    if candidate.mechanism_code in ("filtering", "throttling", "dependency_failure"):
+    if candidate.mechanism_code == "filtering":
+        # A complete duplicate control can establish an independent co-fault.
+        # Unique eligible/output reconciliation, not an assumption of zero duplicates,
+        # proves the residual filtering loss cannot be explained by duplicate intake.
+        duplicate_accounted = control(affected, counts, "duplicate", zero=False)
+        negative = negative and bool(duplicate_zero or (proof and duplicate_accounted))
+    if candidate.mechanism_code in ("throttling", "dependency_failure", "mapping"):
         negative = negative and bool(duplicate_zero)
     negative = negative and bool(counts) and all(c.fact["backlog_count"] == 0 for c in counts)
     contradiction_keys = (
@@ -360,6 +431,25 @@ def assess_candidate(
             numbers = count.fact
             if metric["pipeline_run_id"] != numbers["pipeline_run_id"]:
                 continue
+            if candidate.mechanism_code == "duplication" and metric["name"] == "duplicate_rate":
+                output = output or (
+                    observation.key in metric_keys
+                    and metric["numerator"] == numbers["duplicate_count"] > 0
+                    and metric["denominator"]
+                    == numbers["accepted_count"] + numbers["rejected_count"]
+                )
+            if candidate.mechanism_code == "mapping" and metric["name"] == "invalid_sequence_rate":
+                sequence = [
+                    o
+                    for o in affected
+                    if o.fact["kind"] == "quality"
+                    and o.fact["rule_code"] == "sequence"
+                    and o.complete
+                    and o.fact["pipeline_run_id"] == metric["pipeline_run_id"]
+                    and o.fact["violations"] == metric["numerator"] > 0
+                    and o.fact["total"] == metric["denominator"]
+                ]
+                output = output or bool(observation.key in metric_keys and proof and sequence)
             if metric["name"] == "completeness_ratio":
                 matched = (
                     metric["numerator"] == numbers["downstream_count"]
@@ -380,8 +470,13 @@ def assess_candidate(
             output = output or (
                 matched
                 and (
-                    numbers["downstream_count"] < numbers["upstream_count"]
-                    or numbers["rejected_count"] > 0
+                    (
+                        candidate.mechanism_code != "duplication"
+                        and (
+                            numbers["downstream_count"] < numbers["upstream_count"]
+                            or numbers["rejected_count"] > 0
+                        )
+                    )
                     or (
                         candidate.mechanism_code == "duplication"
                         and numbers["duplicate_count"] > 0
@@ -438,7 +533,8 @@ def assess_candidate(
         temporal = temporal or bool(
             left
             and right
-            and operands[0].field in ("effective_at", "end", "bucket_end", "first_429_at")
+            and operands[0].field
+            in ("effective_at", "end", "bucket_end", "first_429_at", "first_violation_at")
             and operands[1].field in ("start", "bucket_start", "end", "bucket_end")
         )
     contradictions = frozenset(projection_conflicts) | frozenset(

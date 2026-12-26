@@ -363,3 +363,40 @@ async def test_bounded_host_feedback_repairs_unsupported_proposal(prepared: Any)
     result = await generate(settings, context, str(identifier), uuid4(), provider=provider)
     assert provider.turns == 2 and result.disposition == "recommend"
     assert len(result.usage) == 2 and result.host_validation == "grounding_checked"
+
+
+@pytest.mark.parametrize("recover", [True, False])
+async def test_provider_rejected_required_fields_are_regenerated_never_filled(
+    prepared: Any, recover: bool
+) -> None:
+    from custodian.agent.provider import ProviderError
+
+    class MissingFields(Advice):
+        async def generate(self, contents: list[Any], system: str, **kwargs: Any) -> ProviderTurn:
+            turn = await super().generate(contents, system, **kwargs)
+            if self.turns == 2:
+                feedback = json.loads(contents[0]["user"])["host_repair"]
+                assert set(feedback["missing_required_fields"]) == {"assumptions", "alternatives"}
+            if self.turns == 1 or not recover:
+                value = json.loads(turn.text)
+                value.pop("assumptions")
+                value.pop("alternatives")
+                raise ProviderError(
+                    "provider_output_invalid",
+                    "SCRIPTED provider schema rejection",
+                    diagnostic_output=json.dumps(value),
+                )
+            return turn
+
+    settings, _ = prepared
+    job, identifier = await imported(settings)
+    context = load_imported_context(Metadata(settings), job, identifier)
+    provider = MissingFields()
+    result = await generate(settings, context, str(identifier), uuid4(), provider=provider)
+    assert provider.turns == 2 and len(result.usage) == 2
+    assert result.disposition == ("recommend" if recover else "abstain")
+    if recover:
+        assert result.model_proposal.assumptions == ["Captured requirement is still authoritative."]
+        assert result.model_proposal.alternatives == []
+    else:
+        assert result.model_proposal is None

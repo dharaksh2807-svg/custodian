@@ -377,7 +377,10 @@ def test_reference_contract_uses_compact_schema_without_internal_verifier_fields
     )
     contract = body["response_format"]["json_schema"]
     assert contract["name"] == "custodian_diagnostic" and contract["strict"]
-    assert contract["schema"]["properties"]["limitations"]["minItems"] == 1
+    assert "minItems" not in contract["schema"]["properties"]["limitations"]
+    from custodian.agent.diagnostic import model_schema
+
+    assert model_schema()["properties"]["limitations"]["minItems"] == 1
     serialized = json.dumps(contract["schema"])
     for field in ("candidate_key", "record_id", "operands", "pattern", "format"):
         assert field not in serialized
@@ -408,3 +411,81 @@ async def test_rejected_public_generation_is_available_for_sanitized_audit_only(
     assert caught.value.diagnostic_output == rejected
     assert rejected not in str(caught.value)
     assert caught.value.retryable is False
+
+
+def test_native_catalog_wire_preserves_values_and_bindings_in_one_record():
+    from custodian.agent.diagnostic import VERSION
+
+    rows = [
+        dict(
+            ref=0,
+            owner="raw_ingest",
+            complete=True,
+            scope="signal_window",
+            data=dict(kind="quality", violations=7, total=21),
+            choices={"o1": "violations observed"},
+            times={},
+        ),
+        dict(
+            ref=1,
+            owner="raw_ingest",
+            complete=True,
+            scope="other_window",
+            data=dict(kind="quality", violations=0, total=21),
+            choices={"o2": "violations observed"},
+            times={},
+        ),
+    ]
+    body = build_groq_request_body(
+        model_id="openai/gpt-oss-120b",
+        contents=[
+            dict(
+                role="user",
+                content=json.dumps(
+                    dict(
+                        diagnostic_contract=VERSION,
+                        fact_catalog=rows,
+                        hypotheses="",
+                        previous_model_hypotheses_untrusted=None,
+                        repair_errors=[
+                            dict(
+                                code="unknown_observation_reference",
+                                path=["hypotheses"],
+                                category="diagnostic_reference",
+                                expected="Generic advice",
+                            )
+                        ],
+                    )
+                ),
+            )
+        ],
+        system="Investigate",
+        final=True,
+        output_tokens=4096,
+        reasoning_effort="low",
+        response_format="json_schema",
+    )
+    packet = json.loads(body["messages"][-1]["content"])
+    assert "hypotheses" not in packet and "previous_model_hypotheses_untrusted" not in packet
+    assert packet["repair_errors"] == [
+        dict(code="unknown_observation_reference", path=["hypotheses"])
+    ]
+    strings = packet["string_values"]
+
+    def expand(value):
+        if isinstance(value, str):
+            return strings.get(value, value)
+        if isinstance(value, dict):
+            return {key: expand(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [expand(item) for item in value]
+        return value
+
+    actual = [
+        expand(dict(table["constants"], **dict(zip(table["columns"], row, strict=True))))
+        for table in packet["fact_catalog"]["records"]
+        for row in table["rows"]
+    ]
+    assert actual == [
+        dict(row["data"], **{k: v for k, v in row.items() if k != "data"}) for row in rows
+    ]

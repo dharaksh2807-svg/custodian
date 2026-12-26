@@ -176,7 +176,7 @@ def fact_issues(
         issues.add("fact_scope")
     if component is not None and component not in scope.components:
         issues.add("fact_scope")
-    if kind in ("metric", "run", "contract"):
+    if kind in ("metric", "run", "contract", "mapping"):
         left, right = ("start", "end") if kind == "metric" else ("bucket_start", "bucket_end")
         if not start <= utc(fact[left]) < utc(fact[right]) <= end <= scope.cutoff:
             issues.add("fact_scope")
@@ -209,6 +209,15 @@ def fact_issues(
         ratio = violations / total if total > 0 else None
         if not 0 <= violations <= total or fact["ratio"] != ratio:
             issues.add("fact_arithmetic")
+        if fact.get("first_violation_at") is not None and (
+            violations <= 0 or not start <= utc(fact["first_violation_at"]) < end
+        ):
+            issues.add("fact_scope")
+    if kind == "mapping":
+        from custodian.evidence.mapping import valid_mapping
+
+        if not valid_mapping(fact) or utc(fact["issued_at"]) > scope.cutoff:
+            issues.add("mapping_contract_integrity")
     if kind == "requests":
         rate = fact["statuses"].get("429", 0) / fact["total"] if fact["total"] else None
         if (
@@ -334,7 +343,11 @@ def validate_capture(
                 registered = (
                     {"v2", "v3"} if template_name in ("get_metrics", "get_quality") else {"v2"}
                 )
+                if template_name == "get_quality":
+                    registered |= {"v4"}
                 expected_views = VIEWS.get(template_name)
+                if template_name == "get_quality" and version == "v4":
+                    expected_views = VIEWS["get_quality"] | {"mapping_contracts"}
                 if template_name == "get_event_samples":
                     expected_views = frozenset(("source_events",))
                     if ref["predicates"].get("stage") != "raw":
@@ -365,7 +378,13 @@ def validate_capture(
                     issues.add("provenance")
                 expected_kind = KINDS.get(template_name, "sample")
                 for fact in raw["facts"]:
-                    if fact["kind"] != expected_kind:
+                    mapping = (
+                        template_name == "get_quality"
+                        and version == "v4"
+                        and fact["kind"] == "mapping"
+                        and "mapping" in getattr(parsed, "rule_codes", [])
+                    )
+                    if fact["kind"] != expected_kind and not mapping:
                         issues.add("provenance")
                     else:
                         issues.update(fact_issues(fact, ref, ref["predicates"], scope))
@@ -379,6 +398,8 @@ def validate_capture(
             templates = {f"{name}/v2"}
             if name in ("get_metrics", "get_quality"):
                 templates.add(f"{name}/v3")
+            if name == "get_quality":
+                templates.add("get_quality/v4")
             if name != "get_evidence" and tool["query_template_id"] not in templates:
                 issues.add("provenance")
         if len(raw["source_refs"]) != 1 and raw["facts"]:

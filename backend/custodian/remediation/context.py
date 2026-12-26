@@ -118,6 +118,58 @@ def load_native_context(
     root = report.root_cause
     if root and not set(map(str, root.claim_ids)) <= {c["claim_id"] for c in verified}:
         raise InvestigationError("root_claim_binding")
+    diagnosis = mask(report.model_dump(mode="json"))
+    if root and root.mechanism_code == "mapping":
+        from custodian.evidence.mapping import valid_mapping
+
+        comparisons: list[dict[str, Any]] = []
+        for item in list(evidence):
+            fact = item.value
+            if fact.get("kind") != "mapping" or fact.get("component_id") != root.component_id:
+                continue
+            if not valid_mapping(fact):
+                raise InvestigationError("mapping_contract_integrity")
+            expected, observed = fact["expected_mapping"], fact["observed_counts"]
+            for source, outputs in observed.items():
+                attribute = "tracking_status_mapping." + source
+                if (
+                    source not in expected
+                    or len(outputs) != 1
+                    or any(c["attribute"] == attribute for c in comparisons)
+                ):
+                    continue
+                actual = next(iter(outputs))
+                refs = {}
+                for role, value in (("required", expected[source]), ("actual", actual)):
+                    ref = item.ref + "/" + source + "/" + role
+                    evidence.append(
+                        EvidenceItem(
+                            ref=ref,
+                            origin="native",
+                            evidence_ids=item.evidence_ids,
+                            value=dict(
+                                role=role,
+                                value=value,
+                                component=root.component_id,
+                                attribute=attribute,
+                                source_ref=item.ref,
+                                authority_ref=fact["authority_ref"],
+                                contract_version=fact["contract_version"],
+                            ),
+                        )
+                    )
+                    refs[role] = dict(ref=ref, value=value)
+                comparisons.append(
+                    dict(
+                        state="verified",
+                        predicate="equal",
+                        component=root.component_id,
+                        attribute=attribute,
+                        satisfied=expected[source] == actual,
+                        **refs,
+                    )
+                )
+        diagnosis["mechanism_comparisons"] = comparisons
     # Historical verification hashes include a then-running job projection. Keep that
     # hash in policy and bind this terminal capture separately, without rewriting it.
     version = snapshot.sha256
@@ -133,7 +185,7 @@ def load_native_context(
             "original_snapshot_sha256": row["snapshot_sha256"],
         },
         outcome=report.outcome.value,
-        diagnosis=mask(report.model_dump(mode="json")),
+        diagnosis=diagnosis,
         evidence=evidence,
         targets=component_targets(root.component_id if root else None, evidence, version),
         impact=mask(operational_context(snapshot)),

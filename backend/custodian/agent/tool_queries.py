@@ -142,33 +142,54 @@ QUALITY_CONTRACT = """SELECT p.pipeline_run_id,
 QUALITY_DUPLICATE = """SELECT p.pipeline_run_id,
  CASE %s WHEN 'status' THEN coalesce(r.claimed_status,'unavailable')
  WHEN 'component' THEN 'raw_ingest' ELSE 'duplicate' END AS "group",
- count(*) AS total,count(*)-count(DISTINCT r.event_id) AS violations
- FROM observe.pipeline_runs p JOIN observe.source_events r ON r.run_id=p.run_id
- AND r.ingested_at>=p.bucket_start AND r.ingested_at<p.bucket_end
+ count(*) AS total,count(*)-count(DISTINCT r.event_id) AS violations,
+ min(r.ingested_at) FILTER(WHERE r.event_ordinal>1) AS first_violation_at
+ FROM observe.pipeline_runs p JOIN LATERAL (
+ SELECT r.*,row_number() OVER(PARTITION BY event_id
+ ORDER BY ingested_at,source_sequence,intake_id) AS event_ordinal
+ FROM observe.source_events r WHERE r.run_id=p.run_id
+ AND r.ingested_at>=p.bucket_start AND r.ingested_at<p.bucket_end OFFSET 0) r ON true
  WHERE p.run_id=%s AND p.component_id='normalize_transform' AND p.bucket_start>=%s
  AND p.bucket_end<=%s AND p.finished_at<=%s AND p.status<>'running'
  GROUP BY p.pipeline_run_id,p.bucket_start,2
  ORDER BY p.bucket_start,2,p.pipeline_run_id LIMIT %s"""
-QUALITY_SEQUENCE = """WITH ordered AS (
+QUALITY_SEQUENCE = """WITH scope AS (
+ SELECT %s::uuid AS run_id,%s::timestamptz AS cutoff,%s::text AS grouping,
+ %s::uuid AS selected_run,%s::timestamptz AS start_at,%s::timestamptz AS end_at,
+ %s::timestamptz AS finished_cutoff,%s::int AS row_limit
+), selected AS MATERIALIZED (
+ SELECT p.* FROM observe.pipeline_runs p,scope s
+ WHERE p.run_id=s.selected_run AND p.bucket_start>=s.start_at
+ AND p.bucket_end<=s.end_at AND p.finished_at<=s.finished_cutoff AND p.status<>'running'
+), shipments AS MATERIALIZED (
+ SELECT DISTINCT n.shipment_id FROM selected p,scope s,
+ LATERAL (SELECT shipment_id FROM observe.normalized_events n
+ WHERE n.run_id=s.run_id AND n.pipeline_run_id=p.pipeline_run_id
+ AND n.processed_at<=s.cutoff OFFSET 0) n
+), ordered AS (
  SELECT n.pipeline_run_id,n.shipment_id,n.normalized_status,
  array_position(ARRAY['created','picked_up','in_transit','at_hub','out_for_delivery',
  'delivered'],n.normalized_status) AS rank,
  lag(array_position(ARRAY['created','picked_up','in_transit','at_hub','out_for_delivery',
  'delivered'],n.normalized_status)) OVER
  (PARTITION BY n.shipment_id ORDER BY n.event_at,r.source_sequence,n.normalized_id) AS prior
- FROM observe.normalized_events n JOIN observe.source_events r USING(run_id,intake_id)
- WHERE n.run_id=%s AND n.processed_at<=%s)
+ FROM shipments t,scope s,
+ LATERAL (SELECT * FROM observe.normalized_events n
+ WHERE n.run_id=s.run_id AND n.shipment_id=t.shipment_id
+ AND n.processed_at<=s.cutoff OFFSET 0) n,
+ LATERAL (SELECT source_sequence FROM observe.source_events r
+ WHERE r.run_id=n.run_id AND r.intake_id=n.intake_id OFFSET 0) r
+)
  SELECT p.pipeline_run_id,
- CASE %s WHEN 'status' THEN o.normalized_status
+ CASE s.grouping WHEN 'status' THEN o.normalized_status
  WHEN 'component' THEN 'tracking_mart' ELSE 'sequence' END AS "group",
  count(DISTINCT shipment_id) AS total,
  count(DISTINCT shipment_id) FILTER(WHERE rank<prior) AS violations,
  (array_agg(DISTINCT shipment_id) FILTER(WHERE rank<prior))[1:3] AS sample_ids
- FROM ordered o JOIN observe.pipeline_runs p USING(pipeline_run_id)
- WHERE p.run_id=%s AND p.bucket_start>=%s AND p.bucket_end<=%s
- AND p.finished_at<=%s AND p.status<>'running'
+ FROM ordered o JOIN selected p USING(pipeline_run_id) CROSS JOIN scope s
  GROUP BY p.pipeline_run_id,p.bucket_start,2
- ORDER BY p.bucket_start,2,p.pipeline_run_id LIMIT %s"""
+ ORDER BY p.bucket_start,2,p.pipeline_run_id LIMIT (SELECT row_limit FROM scope)"""
+
 
 CONTRACTS = """SELECT o.*,p.bucket_start,p.bucket_end,c.component_id,c.change_id,
  c.effective_at,c.artifact_id,c.previous_artifact_id,a.sanitized_diff AS producer_manifest,
@@ -183,4 +204,35 @@ CONTRACTS = """SELECT o.*,p.bucket_start,p.bucket_end,c.component_id,c.change_id
  LEFT JOIN observe.artifacts previous ON previous.artifact_id=c.previous_artifact_id
  WHERE c.artifact_id=o.producer_artifact_id AND p.run_id=%s
  AND p.bucket_start>=%s AND p.bucket_end<=%s AND p.finished_at<=%s
+ ORDER BY p.bucket_start DESC,p.pipeline_run_id LIMIT %s"""
+
+MAPPINGS = """SELECT p.pipeline_run_id AS record_id,p.pipeline_run_id,p.component_id,
+ p.bucket_start,p.bucket_end,p.artifact_id,c.contract_id,c.contract_version,
+ c.authority_ref,c.authority_role,c.issued_at,c.valid_from,c.expected_mapping,c.expected_sha256,
+ jsonb_object_agg(o.claimed_status,o.counts) AS observed_counts,
+ sum(o.total)::integer AS total,sum(o.mismatches)::integer AS mismatch_count,
+ min(o.first_violation_at) AS first_violation_at
+ FROM observe.pipeline_runs p
+ JOIN LATERAL (SELECT * FROM observe.mapping_contracts c
+ WHERE c.component_id=p.component_id AND c.valid_from<=p.bucket_start AND c.issued_at<=%s
+ ORDER BY c.valid_from DESC LIMIT 1) c ON true
+ JOIN LATERAL (
+ SELECT pairs.claimed_status,jsonb_object_agg(pairs.normalized_status,pairs.n) AS counts,
+ sum(pairs.n) AS total,
+ sum(pairs.n) FILTER(WHERE pairs.normalized_status IS DISTINCT FROM
+ c.expected_mapping->>pairs.claimed_status) AS mismatches,
+ min(pairs.first_at) FILTER(WHERE pairs.normalized_status IS DISTINCT FROM
+ c.expected_mapping->>pairs.claimed_status) AS first_violation_at
+ FROM (SELECT r.claimed_status,n.normalized_status,count(*) AS n,min(r.ingested_at) AS first_at
+ FROM observe.normalized_events n JOIN LATERAL (
+ SELECT claimed_status,ingested_at FROM observe.source_events r
+ WHERE r.run_id=p.run_id AND r.intake_id=n.intake_id OFFSET 0) r ON true
+ WHERE n.run_id=p.run_id AND n.pipeline_run_id=p.pipeline_run_id AND n.processed_at<=%s
+ GROUP BY r.claimed_status,n.normalized_status) pairs
+ GROUP BY pairs.claimed_status) o ON true
+ WHERE p.run_id=%s AND p.component_id=%s AND p.bucket_start>=%s AND p.bucket_end<=%s
+ AND p.finished_at<=%s AND p.status<>'running'
+ GROUP BY p.pipeline_run_id,p.component_id,p.bucket_start,p.bucket_end,p.artifact_id,
+ c.contract_id,c.contract_version,c.authority_ref,c.authority_role,c.issued_at,c.valid_from,
+ c.expected_mapping,c.expected_sha256
  ORDER BY p.bucket_start DESC,p.pipeline_run_id LIMIT %s"""

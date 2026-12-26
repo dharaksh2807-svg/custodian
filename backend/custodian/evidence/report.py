@@ -60,13 +60,21 @@ def verification_policy() -> dict[str, Any]:
         signal_arithmetic="detector_json_with_postgres_numeric_projection",
         implementation_sha256={
             name: hashlib.sha256((Path(__file__).parent / f"{name}.py").read_bytes()).hexdigest()
-            for name in ("ledger", "validator", "causal", "confidence", "report", "contracts")
+            for name in (
+                "ledger",
+                "validator",
+                "causal",
+                "confidence",
+                "report",
+                "contracts",
+                "mapping",
+            )
         },
         input_contracts_sha256={
             name: hashlib.sha256(
                 (Path(__file__).parents[1] / "agent" / f"{name}.py").read_bytes()
             ).hexdigest()
-            for name in ("contracts", "tool_contracts", "tools")
+            for name in ("contracts", "tool_contracts", "tools", "tool_queries")
         },
     )
     return cast(

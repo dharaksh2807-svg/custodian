@@ -183,6 +183,12 @@ class ToolGateway:
                     as_of=job["cutoff_at"],
                 )
                 template = f"{name}/v3" if name in ("get_quality", "get_metrics") else f"{name}/v2"
+                if (
+                    name == "get_quality"
+                    and isinstance(arguments.get("rule_codes"), list)
+                    and "mapping" in arguments["rule_codes"]
+                ):
+                    template = "get_quality/v4"
                 source_group = {
                     "get_source_requests": "upstream",
                     "get_contracts": "upstream",
@@ -469,6 +475,7 @@ class ToolGateway:
             CountFact,
             DependencyFact,
             LogFact,
+            MappingFact,
             MetricFact,
             QualityFact,
             RequestFact,
@@ -518,7 +525,7 @@ class ToolGateway:
                 "contract_validate": {"contract"},
                 "raw_ingest": {"duplicate"},
                 "tracking_mart": {"sequence"},
-                "normalize_transform": {"contract", "duplicate", "sequence"},
+                "normalize_transform": {"contract", "duplicate", "sequence", "mapping"},
             }
             requested = set(args.rule_codes)
             supported = allowed.get(args.component_id, set())
@@ -526,7 +533,7 @@ class ToolGateway:
                 requested != {"contract", "duplicate", "sequence"} and not requested <= supported
             ):
                 raise ScopeError("quality_component_mismatch")
-            quality = []
+            quality: list[QualityFact | MappingFact] = []
             components = {
                 "contract": "contract_validate",
                 "duplicate": "raw_ingest",
@@ -540,6 +547,24 @@ class ToolGateway:
             for rule in args.rule_codes:
                 self._check_abort()
                 if rule not in supported:
+                    continue
+                if rule == "mapping":
+                    rows = conn.execute(
+                        sql.MAPPINGS,
+                        (
+                            cutoff,
+                            cutoff,
+                            run,
+                            args.component_id,
+                            args.start_at,
+                            args.end_at,
+                            cutoff,
+                            args.limit + 1,
+                        ),
+                    ).fetchall()
+                    for row in rows:
+                        row["mismatch_count"] = row["mismatch_count"] or 0
+                        quality.append(MappingFact.model_validate(row))
                     continue
                 parameters: tuple[Any, ...] = (
                     args.group_by,
@@ -572,7 +597,8 @@ class ToolGateway:
                     "observe.normalized_events",
                     "observe.source_events",
                     "observe.pipeline_runs",
-                ],
+                ]
+                + (["observe.mapping_contracts"] if "mapping" in args.rule_codes else []),
                 False,
             )
         if isinstance(args, (MetricsArgs, CountsArgs)):

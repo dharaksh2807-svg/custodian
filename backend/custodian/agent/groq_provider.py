@@ -41,7 +41,7 @@ from custodian.agent.providers import (
 from custodian.config import Settings
 from custodian.logging_utils import redact_text
 
-GROQ_ADAPTER_VERSION = "groq-chat-httpx-v1"
+GROQ_ADAPTER_VERSION = "groq-chat-httpx-v2"
 GROQ_SUPPORTED_ACTIONS = ("chat_completions", "function_calling", "structured_outputs")
 _HEX64_RE = re.compile(r"\b[0-9a-f]{64}\b", re.IGNORECASE)
 _UUID_RE = re.compile(
@@ -383,7 +383,20 @@ def _strict_schema_node(node: Any) -> Any:
     if isinstance(node, dict):
         result: dict[str, Any] = {}
         for key, value in node.items():
-            if key in ("title", "default"):
+            if key in {
+                "title",
+                "default",
+                "format",
+                "pattern",
+                "minLength",
+                "maxLength",
+                "minimum",
+                "maximum",
+                "exclusiveMinimum",
+                "exclusiveMaximum",
+                "minItems",
+                "maxItems",
+            }:
                 continue
             result[key] = _strict_schema_node(value)
         props = result.get("properties")
@@ -422,6 +435,7 @@ def _strip_duplicate_contract_schema(messages: list[dict[str, Any]]) -> list[dic
 def _compact_final_message(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Compact the text packet, preserving all evidence and host validation contracts."""
     from custodian.agent.loop import compact_packet
+    from custodian.agent.tools import record_tables
 
     message = messages[-1]
     try:
@@ -430,6 +444,27 @@ def _compact_final_message(messages: list[dict[str, Any]]) -> list[dict[str, Any
         return messages
     if not isinstance(packet, dict):
         return messages
+    if isinstance(packet.get("fact_catalog"), list):
+        # Keep each observation's values and offered bindings in the same row.
+        # Shared constants remain lossless, without a second table join for the model.
+        packet["fact_catalog"] = {
+            "records": record_tables(
+                [
+                    dict(row["data"], **{key: value for key, value in row.items() if key != "data"})
+                    for row in packet["fact_catalog"]
+                ]
+            )
+        }
+        for key in ("hypotheses", "previous_model_hypotheses_untrusted", "output_contract"):
+            if packet.get(key) in (None, "", {}):
+                packet.pop(key, None)
+        if packet.get("repair_errors"):
+            # Full feedback remains audited. The model needs its exact code/path,
+            # not repeated host bookkeeping or generic rejection prose.
+            packet["repair_errors"] = [
+                {key: error[key] for key in ("code", "path") if key in error}
+                for error in packet["repair_errors"]
+            ]
     return [*messages[:-1], dict(message, content=compact_packet(packet))]
 
 
@@ -486,9 +521,11 @@ def build_groq_request_body(
                 "json_schema": {
                     "name": "custodian_diagnostic" if reference_contract else "custodian_draft",
                     "strict": True,
-                    "schema": (supplied_schema or model_schema())
-                    if reference_contract
-                    else _strict_schema_node(Draft.model_json_schema()),
+                    "schema": _strict_schema_node(
+                        (supplied_schema or model_schema())
+                        if reference_contract
+                        else Draft.model_json_schema()
+                    ),
                 },
             }
         else:

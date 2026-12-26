@@ -1,0 +1,22 @@
+{
+  "schema_version": "source-mapping-contract-1",
+  "authority_ref": "custodian/source-contracts/tracking-status-1",
+  "contract_version": "tracking-status-1",
+  "authority": "Phase 05G source-contract implementation under owner development authorization",
+  "component_id": "normalize_transform",
+  "input_field": "tracking_event.status",
+  "output_field": "normalized_status",
+  "required_mapping": {
+    "created": "created",
+    "picked_up": "picked_up",
+    "in_transit": "in_transit",
+    "at_hub": "at_hub",
+    "out_for_delivery": "out_for_delivery",
+    "delivered": "delivered"
+  },
+  "expected_sha256": "4a49fc8e369a6c92360d808e0aa9cb9e3038ad07fb37314b8b9fb33d20b97c69",
+  "activation": "Prospective source-window boundary and actual issuance time are recorded by offline migration 006. Historical investigation cutoffs remain binding.",
+  "requirement": "Normalization preserves the business status of valid tracking events. This contract is independent of applied transformation artifacts and simulator controls.",
+  "specification": "docs/PHASE_00_MASTER_TECHNICAL_BLUEPRINT.md, section E1 source stream and approved normalization semantics",
+  "scope": "New prospective identity-mapping requirement for the six canonical business statuses. This is an implementation-authored domain contract, not a recovered external owner attestation."
+}

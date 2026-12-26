@@ -23,6 +23,7 @@ from custodian.remediation.contracts import (
     RecommendationDraft,
 )
 from custodian.remediation.engine import PROMPT_VERSION
+from custodian.remediation.semantics import VERSION as SEMANTIC_POLICY_VERSION
 from custodian.security import mask
 
 
@@ -284,6 +285,13 @@ class RecommendationStore:
                     "policy": context.policy,
                     "context_sha256": attempt["context_sha256"],
                     "prompt_version": PROMPT_VERSION,
+                    "semantic_validation": {
+                        "policy": SEMANTIC_POLICY_VERSION,
+                        "scope": "bound_predicate_interventions",
+                        "required_operands_preserved": True,
+                    }
+                    if proposal and context.diagnosis.get("mechanism_comparisons")
+                    else None,
                 },
                 verified_observations=context.evidence,
                 targets=[t for t in context.targets if proposal and t.id in proposal.target_ids],

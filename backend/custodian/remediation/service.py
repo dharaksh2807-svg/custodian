@@ -6,6 +6,8 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
+from pydantic import ValidationError
+
 from custodian.agent.budget import Budget, BudgetStop
 from custodian.agent.execution import Execution
 from custodian.agent.loop import compact_packet, context_estimate
@@ -40,6 +42,17 @@ REJECTION_CODES = frozenset(
         "invalid_recommendation_output",
         "unsupported_intervention",
         "unsupported_validation_reference",
+        "semantic_unverified_requirement",
+        "semantic_operand_binding",
+        "semantic_nonviolating_operand",
+        "semantic_invalid_correction",
+        "semantic_patch_unverified",
+        "semantic_intervention_unverified",
+        "semantic_correction_missing",
+        "semantic_rollback_unverified",
+        "semantic_requirement_change_unauthorized",
+        "semantic_rollback_violates_requirement",
+        "semantic_alternative_unverified",
     }
 )
 
@@ -227,6 +240,7 @@ async def generate(
             )
         budget = Budget(settings, execution)
         feedback: str | None = None
+        missing_fields: list[str] = []
         for index in range(settings.provider_max_retries + 1):
             candidate: dict[str, Any] | None = None
             request: UUID | None = None
@@ -244,6 +258,7 @@ async def generate(
                 if feedback:
                     packet["host_repair"] = {
                         "error_code": feedback,
+                        "missing_required_fields": missing_fields,
                         "instruction": (
                             "Regenerate the complete object. Cite only exact supplied references. "
                             "Remove placeholder references and unsupported identifiers. "
@@ -283,6 +298,33 @@ async def generate(
                 raise
             except (ProviderError, BudgetStop, ValueError, TimeoutError) as error:
                 code = error_code(error)
+                if isinstance(error, ProviderError) and error.diagnostic_output:
+                    # Provider-rejected public JSON is retained as an unverified candidate.
+                    # Missing substantive fields are requested from the model, never filled.
+                    try:
+                        rejected = mask(json.loads(error.diagnostic_output))
+                        if isinstance(rejected, dict):
+                            with meta.connect() as conn:
+                                row = conn.execute(
+                                    "SELECT request_id FROM app.provider_requests "
+                                    "WHERE recommendation_attempt=%s "
+                                    "ORDER BY requested_at DESC LIMIT 1",
+                                    (attempt,),
+                                ).fetchone()
+                            if row:
+                                request, candidate = row["request_id"], rejected
+                            try:
+                                compile_selection(context, rejected)
+                            except ValidationError as invalid:
+                                missing_fields = [
+                                    str(issue["loc"][0])
+                                    for issue in invalid.errors()
+                                    if issue["type"] == "missing" and issue["loc"]
+                                ]
+                            except ValueError:
+                                pass
+                    except (ValueError, TypeError):
+                        pass
                 if request and candidate is not None:
                     store.record_candidate(attempt, request, candidate, code)
                 retryable = isinstance(error, ValueError) and not isinstance(error, BudgetStop)

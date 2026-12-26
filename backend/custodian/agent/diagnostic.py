@@ -25,7 +25,7 @@ from custodian.agent.tools import canonical
 from custodian.evidence.ledger import observation_key
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v9"
+VERSION = "diagnostic-references-v11"
 THRESHOLD_FIELDS = {
     "completeness_ratio": "completeness",
     "rejection_rate": "rate",
@@ -36,6 +36,14 @@ THRESHOLD_FIELDS = {
 }
 IDENTIFIER = re.compile(r"^(?:[0-9a-f]{64}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$", re.I)
 EXACT_FIELDS = {
+    "mapping": {
+        "mismatch_count": "rule_violation_observed",
+        "total": "rule_violation_observed",
+        "artifact_id": "artifact_change_observed",
+        "contract_id": "artifact_change_observed",
+        "contract_version": "artifact_change_observed",
+        "expected_sha256": "artifact_change_observed",
+    },
     "metric": {"value": "metric_value_observed"},
     "run": {"status": "error_code_observed"},
     "log": {"event_code": "error_code_observed", "level": "error_code_observed"},
@@ -168,8 +176,12 @@ def model_schema(
             definition["required"].remove("fact")
             times = [ref for ref, value in choices.items() if value["test"] == "time"]
             temporal = schema["$defs"]["DiagnosticTemporal"]["properties"]
+            schema["$defs"]["DiagnosticTimeChoice"] = {
+                "type": "string",
+                **({"enum": times} if times else {}),
+            }
             for side in ("cause", "effect"):
-                temporal[side] = {"type": "string", **({"enum": times} if times else {})}
+                temporal[side] = {"$ref": "#/$defs/DiagnosticTimeChoice"}
             schema["$defs"].pop("DiagnosticTimeReference")
     return schema
 
