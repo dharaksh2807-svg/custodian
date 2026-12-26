@@ -8,7 +8,7 @@ from uuid import UUID
 
 from custodian.agent.budget import Budget, BudgetStop
 from custodian.agent.execution import Execution
-from custodian.agent.loop import context_estimate
+from custodian.agent.loop import compact_packet, context_estimate
 from custodian.agent.provider import (
     InvestigationProvider,
     ProviderError,
@@ -78,13 +78,64 @@ async def synthesis(
         output_tokens=settings.synthesis_max_output_tokens,
         provider=provider,
     )
+    counter = getattr(provider, "count_tokens", None) if provider.mode == "live" else None
+    counted = False
+    if estimate > settings.max_context_tokens and (
+        not callable(counter)
+        or estimate > min(2 * settings.max_context_tokens, settings.gemini_tpm_cap)
+    ):
+        raise BudgetStop("context_budget")
     while True:
         try:
+            if estimate > settings.max_context_tokens and not counted:
+                assert callable(counter)
+                count_request = budget.reserve(
+                    None,
+                    settings.max_context_tokens,
+                    operation="count_tokens",
+                    purpose="recommendation",
+                    recommendation_attempt=attempt,
+                )
+                try:
+                    timeout = min(5.0, remaining(meta, attempt))
+                    if timeout <= 0:
+                        raise BudgetStop("deadline")
+                    count = await asyncio.wait_for(
+                        counter(
+                            contents,
+                            SYSTEM,
+                            final=True,
+                            timeout=timeout,
+                            output_tokens=settings.synthesis_max_output_tokens,
+                        ),
+                        timeout=timeout,
+                    )
+                    if type(count) is not int or count <= 0:
+                        raise BudgetStop("invalid_complete_count")
+                except BaseException as error:
+                    budget.result(
+                        count_request,
+                        "error",
+                        error=error_code(error)
+                        if isinstance(error, Exception)
+                        else "interrupted_dispatch",
+                    )
+                    raise
+                budget.result(
+                    count_request,
+                    "ok",
+                    payload={"counted_input_tokens": count, "complete_request": True},
+                )
+                estimate = (count * 11 + 9) // 10 + 512
+                counted = True
+                if estimate > settings.max_context_tokens:
+                    raise BudgetStop("context_budget")
             request = budget.reserve(
                 None,
                 estimate,
                 purpose="recommendation",
                 synthesis=True,
+                counted=counted,
                 recommendation_attempt=attempt,
             )
             break
@@ -203,8 +254,13 @@ async def generate(
                             "List missing information and preserve unrelated guards."
                         ),
                     }
+                wire_packet = (
+                    compact_packet(packet)
+                    if provider.mode == "live" and execution.provider_id == "gemini"
+                    else canonical(packet)
+                )
                 request, turn = await synthesis(
-                    settings, meta, budget, provider, attempt, canonical(packet)
+                    settings, meta, budget, provider, attempt, wire_packet
                 )
                 if (
                     turn.calls

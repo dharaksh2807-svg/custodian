@@ -126,8 +126,15 @@ QUALITY_CONTRACT = """SELECT p.pipeline_run_id,
  count(DISTINCT r.intake_id) FILTER(WHERE v.outcome='reject') AS violations,
  (array_agg(DISTINCT v.intake_id) FILTER(WHERE v.outcome='reject'))[1:3] AS sample_ids,
  array_agg(DISTINCT v.detail_code) FILTER(WHERE v.detail_code IS NOT NULL) AS detail_codes
- FROM observe.pipeline_runs p JOIN observe.validation_results v USING(run_id,pipeline_run_id)
- JOIN observe.source_events r USING(run_id,intake_id)
+ FROM observe.pipeline_runs p
+ JOIN LATERAL (
+  SELECT * FROM observe.validation_results v
+  WHERE v.run_id=p.run_id AND v.pipeline_run_id=p.pipeline_run_id OFFSET 0
+ ) v ON true
+ JOIN LATERAL (
+  SELECT intake_id,claimed_status FROM observe.source_events r
+  WHERE r.run_id=p.run_id AND r.intake_id=v.intake_id OFFSET 0
+ ) r ON true
  WHERE p.run_id=%s AND p.component_id='normalize_transform' AND p.bucket_start>=%s
  AND p.bucket_end<=%s AND p.finished_at<=%s AND p.status<>'running'
  GROUP BY p.pipeline_run_id,p.bucket_start,2

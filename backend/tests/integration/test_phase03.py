@@ -551,6 +551,51 @@ def test_quality_component_scope_and_real_status_grouping(sim: Simulator) -> Non
         assert response.error.code == "quality_component_mismatch"
 
 
+def test_contract_quality_uses_intake_lookup_with_unrelated_source_history(sim: Simulator) -> None:
+    from custodian.agent.tool_queries import QUALITY_CONTRACT
+
+    ticks(sim, 7)
+    with psycopg.connect(dsn()) as conn:
+        conn.execute(
+            """INSERT INTO data.raw_tracking_events
+            (intake_id,run_id,event_id,claimed_shipment_ref,claimed_hub_ref,event_at,
+             ingested_at,source_version,payload,source_sequence)
+            SELECT md5('unrelated-intake-' || g)::uuid,r.run_id,
+             md5('unrelated-event-' || g)::uuid,r.claimed_shipment_ref,r.claimed_hub_ref,
+             r.event_at+interval '1 day',r.ingested_at+interval '1 day',
+             r.source_version,r.payload,1000000+g
+            FROM (SELECT * FROM data.raw_tracking_events LIMIT 1) r
+            CROSS JOIN generate_series(1,20000) g"""
+        )
+        conn.execute("ANALYZE data.raw_tracking_events")
+    response = gateway().call(job(sim.run), "get_quality", args(sim, "contract_validate"))
+    assert response.status == "ok"
+    assert response.facts[0].total == 90
+    assert response.facts[0].violations == 0
+    with connect(dsn("custodian_reader")) as conn:
+        plan = conn.execute(
+            "EXPLAIN (FORMAT JSON) " + QUALITY_CONTRACT,
+            (
+                "rule",
+                sim.run,
+                sim.settings.sim_anchor_utc,
+                sim.settings.sim_anchor_utc + timedelta(seconds=30),
+                datetime.now(UTC),
+                7,
+            ),
+        ).fetchone()["QUERY PLAN"][0]["Plan"]
+
+    def source_accesses(node: dict[str, Any]) -> list[dict[str, Any]]:
+        matches = [node] if node.get("Relation Name") == "raw_tracking_events" else []
+        return matches + [
+            match for child in node.get("Plans", []) for match in source_accesses(child)
+        ]
+
+    accesses = source_accesses(plan)
+    assert accesses
+    assert all("intake_id" in access.get("Index Cond", "") for access in accesses)
+
+
 def test_event_text_is_redacted_without_source_mutation(sim: Simulator) -> None:
     ticks(sim, 7)
     with psycopg.connect(dsn(), autocommit=True) as conn:

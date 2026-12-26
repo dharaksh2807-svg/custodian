@@ -291,3 +291,33 @@ remediation acceptance remain unchanged. See docs/LEVEL2_PHASE05D_RECOVERY_REPOR
 for measured offline qualification, limits, release evidence and PARTIAL / NOT READY
 disposition. Further execution under this authorization requires fresh actual capacity
 and normal admission, followed by the genuine prerequisite workflows before blind cases.
+
+## Level 2 Phase 05E resumed qualification disposition
+
+26 December 2026 IST. The owner authorizes targeted corrections, local validation,
+genuine free-tier qualification and validated direct-main commit/push. The original
+`8f32473b-8e4e-4854-be93-69aa149a3535` export remains unchanged. Its combined quality
+capture failed because the contract query timed out. A scoped intake-lookup correction
+retrieves the available controls within the original two-second limit. The readiness
+and causal verification requirements remain enforced.
+
+Fresh native `c7f455af-1d29-4775-94ec-9b5f99a39733` and imported
+`cf0465e6-a167-4657-b16b-f3cfda059f0b` receive genuine 100/100 host diagnoses,
+grounded actionable recommendations, conditional assessments, immutable approval
+packages and authenticated HTTP qualification reviews. Retired imported development
+source `42556bc4-3ba8-4bff-b4d6-8b78cff1714b` also receives a genuine grounded
+recommendation. Recommendation admission now reuses lossless compaction and accounted
+complete-request counting without raising the context ceiling. Automated decisions
+are explicitly `authenticated_test` and remain `not_applied`. Actual human review
+remains pending. These developer/public-source workflows receive zero independent credit.
+
+The resumption uses thirteen Gemini operations, including four counts, two availability
+probes and one failed HTTP 503. Successful generations report 20,771 tokens. The daily
+ledger reaches fourteen operations and 74,867 conservative tokens. Production availability
+is two below the unchanged three-request floor. Owner verification capacity is exhausted.
+Groq receives zero new operations. All three demonstrations remain protected. Recovery
+imports are 2/2 used. Independent slots remain 9/14 used with five preserved. Further
+Gemini investigation admission is closed at this checkpoint. Phase 06 remains NOT READY.
+Preserve historical evidence, tags, read-only sources, metadata-only writes, one editor
+and the PAUSED continuation. See `docs/LEVEL2_PHASE05E_RESUMED_REPORT.md` for outcomes,
+remaining defects and measured release qualification.
