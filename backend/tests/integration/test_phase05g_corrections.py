@@ -1,7 +1,8 @@
 """Actual PostgreSQL source provenance and concurrent grouping. No provider calls."""
 
 import json
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
 import psycopg
 import pytest
@@ -72,8 +73,15 @@ def test_authoritative_mapping_is_reader_only_versioned_and_source_bound(sim):
     assert fact["mismatch_count"] > 0
     assert fact["expected_mapping"]["created"] == "created"
     assert fact["observed_counts"]["created"]["delivered"] > 0
-    assert fact["contract_version"] == "tracking-status-1"
+    assert fact["contract_version"] == "tracking-status-2"
+    assert fact["authority_ref"] == "custodian/source-contracts/tracking-status-2"
     assert fact["authority_role"] == "bootstrap_owner"
+    versions = rows("SELECT * FROM observe.mapping_contracts ORDER BY valid_from")
+    assert [v["contract_version"] for v in versions] == ["tracking-status-1", "tracking-status-2"]
+    assert versions[0]["authority_ref"] == "custodian/source-contracts/tracking-status-1"
+    assert versions[0]["valid_from"] < versions[1]["valid_from"]
+    assert versions[0]["expected_mapping"] == versions[1]["expected_mapping"]
+    assert versions[0]["expected_sha256"] == versions[1]["expected_sha256"]
     for role in ("logiflow_writer", "custodian_reader"):
         with (
             psycopg.connect(dsn(role)) as conn,
@@ -141,3 +149,50 @@ def test_scoped_sequence_matches_full_history_ordering(sim):
         ).fetchall()
     assert scoped == expected
     assert scoped[0]["violations"] > 0
+
+
+@pytest.mark.parametrize("future_boundary", ["activation", "issuance"])
+def test_mapping_contract_selection_preserves_window_and_capture_cutoff(sim, future_boundary):
+    from custodian.agent.tool_queries import MAPPINGS
+
+    ticks(sim, 13)
+    selected = rows("SELECT * FROM observe.pipeline_runs ORDER BY bucket_start DESC LIMIT 1")[0]
+    cutoff = datetime.now(UTC)
+    later = cutoff + timedelta(minutes=1)
+    activation = (
+        selected["bucket_end"] if future_boundary == "activation" else selected["bucket_start"]
+    )
+    issued = later if future_boundary == "issuance" else cutoff
+    with psycopg.connect(dsn(), row_factory=psycopg.rows.dict_row) as conn:
+        try:
+            conn.execute(
+                "INSERT INTO data.mapping_contracts (contract_id,component_id,contract_version,"
+                "authority_ref,issued_at,valid_from,expected_mapping,canonical_manifest,"
+                "expected_sha256) SELECT %s,component_id,'test-future-version',authority_ref,"
+                "%s,%s,expected_mapping,canonical_manifest,expected_sha256 "
+                "FROM data.mapping_contracts WHERE contract_version='tracking-status-2'",
+                (uuid4(), issued, activation),
+            )
+            conn.execute("SET LOCAL ROLE custodian_reader")
+
+            def query(at):
+                return conn.execute(
+                    MAPPINGS,
+                    (
+                        at,
+                        at,
+                        sim.run,
+                        "normalize_transform",
+                        selected["bucket_start"],
+                        selected["bucket_end"],
+                        at,
+                        3,
+                    ),
+                ).fetchone()
+
+            assert query(cutoff)["contract_version"] == "tracking-status-2"
+            assert query(later)["contract_version"] == (
+                "test-future-version" if future_boundary == "issuance" else "tracking-status-2"
+            )
+        finally:
+            conn.execute("ROLLBACK")

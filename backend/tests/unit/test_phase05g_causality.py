@@ -105,10 +105,20 @@ def test_filtering_proof_accounts_for_positive_duplicate_control():
     assert filtering.status == "supported"
 
 
-def test_mapping_requires_independent_requirement_and_matched_applied_artifact():
+@pytest.mark.parametrize("requirement_after_deploy", [False, True])
+def test_mapping_requires_independent_requirement_and_matched_applied_artifact(
+    requirement_after_deploy,
+):
     draft, snapshot = causal_case()
     observations = snapshot.observations
     run = next(o for o in observations if o.fact["kind"] == "run" and o.fact["output_count"] == 25)
+    if requirement_after_deploy:
+        observations = tuple(
+            replace(o, fact_json=canonical(o.fact | dict(effective_at="2026-01-01T00:00:00Z")))
+            if o.fact["kind"] == "change"
+            else o
+            for o in observations
+        )
     expected = {"created": "created", "delivered": "delivered"}
     fact = dict(
         kind="mapping",
@@ -120,7 +130,7 @@ def test_mapping_requires_independent_requirement_and_matched_applied_artifact()
         contract_version="approved-v1",
         authority_ref="source-owner/status-contract",
         authority_role="bootstrap_owner",
-        valid_from="2026-01-01T00:00:00Z",
+        valid_from=run.fact["bucket_start"],
         issued_at="2026-01-01T00:00:00Z",
         expected_mapping=expected,
         expected_sha256=digest(expected),
@@ -151,4 +161,5 @@ def test_mapping_requires_independent_requirement_and_matched_applied_artifact()
     assert not prove(fact | dict(expected_sha256="0" * 64))
     assert not prove(fact | dict(artifact_id="different-applied-artifact"))
     assert not prove(fact | dict(observed_counts={"created": {"created": 25}}))
+    assert not prove(fact | dict(valid_from=run.fact["bucket_end"]))
     assert not mechanism(candidate, observations, observations, (), ())

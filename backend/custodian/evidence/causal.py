@@ -191,8 +191,9 @@ def mechanism(
                 and not o.fact["truncated"]
                 and o.fact["artifact_id"] == fact["artifact_id"]
                 and utc(o.fact["effective_at"]) <= utc(fact["bucket_start"])
-                and utc(fact["valid_from"]) <= utc(o.fact["effective_at"])
             ]
+            # The requirement governs this observed window, including an artifact
+            # deployed earlier. valid_mapping independently enforces its activation.
             if len(matching) == 1 and len(mapping_changes) == 1:
                 return (observed.key, matching[0].key, mapping_changes[0].key)
     if code == "filtering":

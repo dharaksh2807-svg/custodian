@@ -1,0 +1,24 @@
+{
+  "schema_version": "source-mapping-contract-1",
+  "authority_ref": "custodian/source-contracts/tracking-status-2",
+  "contract_version": "tracking-status-2",
+  "supersedes": "custodian/source-contracts/tracking-status-1",
+  "authority": "Dharaksh Kataria, synthetic LogiFlow source owner",
+  "authorization_date": "2026-12-26",
+  "authorization": "I explicitly authorize identity-preserving event status mapping as the authoritative requirement for synthetic LogiFlow",
+  "component_id": "normalize_transform",
+  "input_field": "tracking_event.status",
+  "output_field": "normalized_status",
+  "required_mapping": {
+    "created": "created",
+    "picked_up": "picked_up",
+    "in_transit": "in_transit",
+    "at_hub": "at_hub",
+    "out_for_delivery": "out_for_delivery",
+    "delivered": "delivered"
+  },
+  "expected_sha256": "4a49fc8e369a6c92360d808e0aa9cb9e3038ad07fb37314b8b9fb33d20b97c69",
+  "activation": "Offline migration 007 appends a new immutable version after completed source windows and the previous activation. Actual issuance time is recorded in PostgreSQL. Historical captures retain their original version and cutoff.",
+  "requirement": "Normalization preserves each valid canonical tracking event status independently of the applied transformation artifact and simulator controls.",
+  "scope": "Owner-confirmed requirement for synthetic LogiFlow. This confirmation establishes status identity only. Record eligibility, current deployment and rollback recoverability require their own evidence."
+}

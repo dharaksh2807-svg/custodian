@@ -70,7 +70,7 @@ def rows(query: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
 
 def test_fresh_schema_and_repeat_migration() -> None:
     with psycopg.connect(dsn()) as conn:
-        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (6,)
+        assert conn.execute("SELECT count(*) FROM migration.schema_migrations").fetchone() == (7,)
         assert conn.execute(
             "SELECT count(*) FROM pg_tables WHERE schemaname='data'"
         ).fetchone() == (19,)
