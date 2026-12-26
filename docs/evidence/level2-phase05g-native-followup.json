@@ -1,0 +1,56 @@
+{
+  "schema_version": "phase05g-native-followup-1",
+  "base_commit": "fa5ee5cd64c47d6c6fae9acf7137e9b3603de35d",
+  "investigation_id": "6b3722f2-ad4e-4143-b4e4-4b2d7e6e2162",
+  "incident_id": "099421f1-960b-42ff-beda-12a7fcf83a2a",
+  "development_regression": true,
+  "independent_credit": false,
+  "independent_used": 14,
+  "independent_limit": 14,
+  "outcome": "inconclusive",
+  "score": 0,
+  "termination_code": "provider_output_invalid",
+  "experimental_wire_enum_removal": "reverted",
+  "final_configuration_live_qualified": false,
+  "provider_operations": 2,
+  "measured_tokens": 4600,
+  "conservative_tokens": 12162,
+  "requests": [
+    {
+      "request_id": "60867016-9051-4134-b750-3b0982b235a3",
+      "status": "ok",
+      "error_code": null,
+      "input_reserved": 4455,
+      "output_reserved": 3072,
+      "total_tokens": 4600
+    },
+    {
+      "request_id": "ad2fb4f0-51e8-4b6b-a577-75252c340987",
+      "status": "error",
+      "error_code": "provider_output_invalid",
+      "input_reserved": 4490,
+      "output_reserved": 3072,
+      "total_tokens": null
+    }
+  ],
+  "daily_used": 41,
+  "daily_conservative_tokens": 173897,
+  "remaining_requests_outside_demos": 56,
+  "demo_operations": 0,
+  "demo_token_provision": 24000,
+  "development_token_headroom": 2103,
+  "new_gemini_operations": 0,
+  "new_probes": 0,
+  "owner_mapping_requirement_confirmation": "pending",
+  "human_decisions_by_agent": 0,
+  "status": "not_applied",
+  "source_read_only": true,
+  "phase06_readiness": "NOT_READY",
+  "local_validation": {
+    "unit_security_tests": 656,
+    "frontend_tests": 22,
+    "targeted_postgres_tests": 23,
+    "make_check": "pass"
+  },
+  "artifact_sha256": "202943fa7d7730e366722bcb6555bd47a03feac8db960c7644bf65a21d69d776"
+}

@@ -137,6 +137,11 @@ class ReferenceModel(Scripted):
             previous = packet["previous_model_hypotheses_untrusted"]
             assert previous["leading"]["origin"] == proposal["hypotheses"]["leading"]["origin"]
             assert packet["output_contract"]["schema"]["properties"]["limitations"]["minItems"] == 1
+        elif self.repair is True and self.turns == 2:
+            previous = packet["previous_model_hypotheses_untrusted"]
+            assert previous["leading"]["claims"]["symptom"][0]["observation"] == (
+                "unknown_observation"
+            )
         elif self.repair and self.turns == 1:
             proposal["hypotheses"]["leading"]["claims"]["symptom"][0]["observation"] = (
                 "unknown_observation"

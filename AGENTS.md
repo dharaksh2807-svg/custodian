@@ -401,3 +401,32 @@ status remains PARTIAL / NOT READY for Phase 06. No paid service, production dep
 remediation execution, additional independent evaluation or Phase 06 begins. See
 `docs/LEVEL2_PHASE05G_TARGETED_CORRECTIONS_REPORT.md` and
 `docs/evidence/level2-phase05g-targeted.json`.
+
+## Phase 05G native-binding follow-up disposition
+
+26 December 2026. The repeated owner correction request continues from validated
+fa5ee5c on main while preserving the a71dd56 baseline and all prior results. Native
+packet values and choice labels are literal. Count population labels come from actual
+captured query predicates. Repair errors identify exact paths and bounded public
+unverified selections survive an invalid binding or provider rejection. Host membership,
+causal checks, budgets and immutable history remain enforced.
+
+Genuine retained-incident regression 6b3722f2-ad4e-4143-b4e4-4b2d7e6e2162 remains
+inconclusive 0/100 after two Groq calls. The dynamic wire-enum experiment failed and was
+reverted. Final exact wire enums are retained alongside host verification. Final repair
+corrections have local qualification only. Source-owner confirmation of the prospective
+six-status mapping requirement remains pending. Human review also remains pending.
+
+The follow-up uses 4,600 measured and 12,162 conservative tokens. The daily Groq ledger
+is 41/100 operations and 173,897/200,000 conservative tokens, with 56 requests outside
+three demos. A 24,000-token demonstration provision leaves 2,103 development tokens,
+below the 3,072-token output floor before input. Further genuine qualification is gated
+by that provision and fresh actual capacity. Independent allowance remains 14/14, with
+zero new credit. Gemini, probes and demonstrations receive zero new operations.
+
+Final local verification passes 656 unit/security tests, 22 frontend tests, 23 targeted
+PostgreSQL tests, types, build, contracts and secrets. Exact-commit CI and release SHA
+are reported with the final task response. Overall disposition remains PARTIAL / NOT
+READY for Phase 06. Preserve source read-only access, session boundaries, not_applied,
+historical evidence, one editor and the PAUSED continuation. See
+`docs/LEVEL2_PHASE05G_NATIVE_BINDING_FOLLOWUP_REPORT.md`.

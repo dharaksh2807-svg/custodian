@@ -25,7 +25,7 @@ from custodian.agent.tools import canonical
 from custodian.evidence.ledger import observation_key
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v11"
+VERSION = "diagnostic-references-v12"
 THRESHOLD_FIELDS = {
     "completeness_ratio": "completeness",
     "rejection_rate": "rate",
@@ -93,10 +93,11 @@ def reject(code: str, path: list[str | int] | None = None) -> DraftRejected:
                 "diagnostic_reference",
                 code,
                 path or [],
-                "Select only choices/times offered by that fact. Graph edges cannot supply "
-                "run status or diagnostic timestamps. If support is insufficient, return "
-                "outcome inconclusive with hypotheses null and explicit missing_evidence. "
-                "Do not set only the rival to null.",
+                "Correct this selection using the same fact's choices/times. Graph edges "
+                "supply no run status or diagnostic time. A binding error does not establish "
+                "missing evidence. Preserve supported claims. Abstain only when the "
+                "required observation is genuinely unavailable, then use hypotheses null and "
+                "explicit missing_evidence.",
             )
         ]
     )
@@ -205,7 +206,7 @@ def packet(
     captures: list[ToolResponse],
     hypotheses: str,
     repair_errors: list[dict[str, Any]],
-    previous_hypotheses: DiagnosticHypotheses | None = None,
+    previous_hypotheses: DiagnosticHypotheses | dict[str, Any] | None = None,
     *,
     compact_selections: bool = False,
 ) -> str:
@@ -214,8 +215,9 @@ def packet(
     catalog = FactCatalog(captures)
     from custodian.evidence.causal import MECHANISMS
 
-    prior_selections = previous_hypotheses.model_dump(mode="json") if previous_hypotheses else None
-    if prior_selections:
+    prior_selections = previous_hypotheses
+    if isinstance(previous_hypotheses, DiagnosticHypotheses):
+        prior_selections = previous_hypotheses.model_dump(mode="json")
         for hypothesis in prior_selections.values():
             hypothesis.pop("reason")
             hypothesis.pop("missing")
@@ -266,6 +268,19 @@ def packet(
             **({"selection_contract": "context_bound_choices"} if compact_selections else {}),
             "edge_refs": [row["ref"] for row in catalog.data if row["fact"]["kind"] == "edge"],
             "mechanisms": MECHANISMS,
+            **(
+                {
+                    "count_grains": {
+                        "accepted_count": "accepted raw intake, including repeat event_ids",
+                        "duplicate_count": "raw repeats excluded from unique counts",
+                        "upstream_count": "stage_a population recorded in that fact's population",
+                        "downstream_count": "stage_b population recorded in that fact's population",
+                        "filtered_or_unemitted_count": "unique eligible minus emitted events",
+                    }
+                }
+                if compact_selections
+                else {}
+            ),
             "coverage": context.get("host_collection", {}),
             "hypotheses": redact_text(hypotheses),
             "repair_errors": repair_errors,
@@ -275,6 +290,50 @@ def packet(
             },
         }
     )
+
+
+def repair_hypotheses(raw: str) -> dict[str, Any] | None:
+    """Retain bounded public model selections, including invalid IDs, for one repair."""
+    from custodian.logging_utils import redact_text
+
+    if len(raw.encode()) > 24000:
+        return None
+    try:
+        value = json.loads(redact_text(raw))
+    except (ValueError, RecursionError):
+        return None
+    hypotheses = value.get("hypotheses") if isinstance(value, dict) else None
+    if not isinstance(hypotheses, dict):
+        return None
+    result = {}
+    for side in ("leading", "rival"):
+        hypothesis = hypotheses.get(side)
+        if not isinstance(hypothesis, dict):
+            continue
+        retained = {
+            key: hypothesis[key] for key in ("origin", "mechanism", "status") if key in hypothesis
+        }
+        claims = hypothesis.get("claims")
+        if isinstance(claims, dict):
+            retained["claims"] = {
+                role: [
+                    {
+                        key: selection[key]
+                        for key in ("fact", "observation", "cause", "effect", "relation")
+                        if key in selection
+                    }
+                    for selection in selections
+                    if isinstance(selection, dict)
+                ]
+                for role, selections in claims.items()
+                if role in ("symptom", "mechanism", "change", "impact", "temporal", "alternative")
+                and isinstance(selections, list)
+            }
+        result[side] = retained
+    try:
+        return result if result and len(canonical(result).encode()) <= 4096 else None
+    except (ValueError, RecursionError):
+        return None
 
 
 def parse_proposal(raw: str, catalog: FactCatalog, context: dict[str, Any]) -> DiagnosticProposal:
@@ -293,28 +352,36 @@ def expand_selections(payload: Any, catalog: FactCatalog, context: dict[str, Any
         return payload
     choices = catalog.observations(context)
 
-    def resolve(ref: str, *, temporal: bool) -> dict[str, Any]:
+    def resolve(ref: str, path: list[str | int], *, temporal: bool) -> dict[str, Any]:
         value = choices.get(ref)
         if value is None or (value["test"] == "time") != temporal:
-            raise reject("unknown_observation_reference")
+            raise reject("unknown_observation_reference", path)
         return value
 
-    for hypothesis in payload["hypotheses"].values():
+    for hypothesis_name, hypothesis in payload["hypotheses"].items():
         if not isinstance(hypothesis, dict) or not isinstance(hypothesis.get("claims"), dict):
             continue
         for kind, selections in hypothesis["claims"].items():
             if not isinstance(selections, list):
                 continue
-            for selected in selections:
+            for index, selected in enumerate(selections):
                 if not isinstance(selected, dict):
                     continue
                 if kind == "temporal":
                     for side in ("cause", "effect"):
                         if isinstance(selected.get(side), str):
-                            value = resolve(selected[side], temporal=True)
+                            value = resolve(
+                                selected[side],
+                                ["hypotheses", hypothesis_name, "claims", kind, index, side],
+                                temporal=True,
+                            )
                             selected[side] = dict(fact=value["fact"], time=value["field"])
                 elif "fact" not in selected and isinstance(selected.get("observation"), str):
-                    value = resolve(selected["observation"], temporal=False)
+                    value = resolve(
+                        selected["observation"],
+                        ["hypotheses", hypothesis_name, "claims", kind, index, "observation"],
+                        temporal=False,
+                    )
                     selected.update(
                         fact=value["fact"], observation=value["field"] + " " + value["test"]
                     )
@@ -405,6 +472,18 @@ class FactCatalog:
                             else "context"
                         ),
                         "data": row["fact"],
+                        **(
+                            {
+                                "population": {
+                                    key: self.captures[row["capture"]]
+                                    .source_refs[0]
+                                    .predicates[key]
+                                    for key in ("stage_a", "stage_b")
+                                }
+                            }
+                            if row["fact"]["kind"] == "count"
+                            else {}
+                        ),
                         "choices": [
                             value["field"] + " " + value["test"]
                             for value in choices.values()
@@ -648,7 +727,10 @@ def translate(proposal: DiagnosticProposal, catalog: FactCatalog, context: dict[
                 values.update(kind=kind, relation=selected["relation"], reason=selected["reason"])
                 claims.append(catalog.claim(FactSelection.model_validate(values), context))
         if origin["owner"] is None or proposed.origin not in selected_facts:
-            raise reject("unbound_causal_origin")
+            raise reject(
+                "unbound_causal_origin",
+                ["hypotheses", "leading" if index == 0 else "rival", "origin"],
+            )
         candidates.append(
             {
                 "candidate_key": f"h{index + 1}",

@@ -19,7 +19,6 @@ from pydantic import ValidationError
 from custodian.agent.budget import Budget, BudgetStop
 from custodian.agent.contracts import (
     RULES,
-    DiagnosticHypotheses,
     Draft,
     DraftRejected,
     inconclusive,
@@ -129,7 +128,9 @@ def model_evidence(response: ToolResponse) -> dict[str, Any]:
     return compact
 
 
-def compact_context(value: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+def compact_context(
+    value: dict[str, Any], *, intern_strings: bool = True
+) -> tuple[dict[str, Any], dict[str, str]]:
     """Intern repeated value strings losslessly, escaping literal @ prefixes."""
     counts: Counter[str] = Counter()
 
@@ -147,7 +148,9 @@ def compact_context(value: dict[str, Any]) -> tuple[dict[str, Any], dict[str, st
     aliases = {
         text: f"@{index}"
         for index, text in enumerate(
-            text for text, count in counts.items() if count > 1 and len(text) >= 12
+            text
+            for text, count in counts.items()
+            if intern_strings and count > 1 and len(text) >= 12
         )
     }
 
@@ -221,7 +224,7 @@ def synthesis_packet(
     )
 
 
-def compact_packet(value: dict[str, Any]) -> str:
+def compact_packet(value: dict[str, Any], *, intern_strings: bool = True) -> str:
     """Intern repeated observations while retaining literal schema choices."""
     packet = dict(value)
     if isinstance(packet.get("repair_context"), dict) and "retrieved_evidence" in packet:
@@ -256,7 +259,7 @@ def compact_packet(value: dict[str, Any]) -> str:
             for block in packet["retrieved_evidence"]
         ]
     contract = packet.pop("output_contract", None)
-    encoded, strings = compact_context(packet)
+    encoded, strings = compact_context(packet, intern_strings=intern_strings)
     encoded["string_values"] = strings
     encoded["encoding"] = (
         "Resolve @N via string_values; @@ escapes @. Tables merge constants with "
@@ -501,7 +504,7 @@ class InvestigationLoop:
         hypotheses = ""
         retry_used = repair_used = False
         repair_errors: list[dict[str, Any]] = []
-        previous_hypotheses: DiagnosticHypotheses | None = None
+        previous_hypotheses: dict[str, Any] | None = None
         requested_ids: set[str] = set()
         gathering_restarted = False
         policy = job["context"].get("investigation_policy")
@@ -946,9 +949,10 @@ class InvestigationLoop:
                         usage_kind="unknown",
                     )
                     if final and reference_contract and error.diagnostic_output is not None:
-                        from custodian.agent.diagnostic import FactCatalog
+                        from custodian.agent.diagnostic import FactCatalog, repair_hypotheses
 
                         failed_catalog = FactCatalog(captures)
+                        previous_hypotheses = repair_hypotheses(error.diagnostic_output)
                         self.meta.record_model_diagnostic(
                             identity,
                             request,
@@ -1200,16 +1204,9 @@ class InvestigationLoop:
                             bindings=catalog.observations(job["context"]),
                         )
                     if reference_contract:
-                        try:
-                            from custodian.agent.diagnostic import expand_selections
+                        from custodian.agent.diagnostic import repair_hypotheses
 
-                            previous_hypotheses = DiagnosticHypotheses.model_validate(
-                                expand_selections(
-                                    json.loads(redact_text(turn.text)), catalog, job["context"]
-                                ).get("hypotheses")
-                            )
-                        except (ValidationError, ValueError, AttributeError):
-                            previous_hypotheses = None
+                        previous_hypotheses = repair_hypotheses(turn.text)
                     repair_errors = error.issues
                     self.meta.trace(
                         identity,

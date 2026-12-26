@@ -160,16 +160,19 @@ def test_gemini_uses_reference_contract_for_metric_operands_and_typed_status():
     run = next(row for row in catalog.data if row["fact"].get("status") == "partial")
     status = catalog.claim(
         FactSelection(
-            kind="impact", fact=run["ref"], field="status", test="observed",
-            relation="supports", reason="Captured partial execution status",
+            kind="impact",
+            fact=run["ref"],
+            field="status",
+            test="observed",
+            relation="supports",
+            reason="Captured partial execution status",
         ),
         context,
     )
     assert status["predicate"] == "error_code_observed"
     assert status["object"]["value"] == "partial"
     assert "status count_equal" not in [
-        value["field"] + " " + value["test"]
-        for value in catalog.observations(context).values()
+        value["field"] + " " + value["test"] for value in catalog.observations(context).values()
     ]
 
 
@@ -381,3 +384,75 @@ def test_insufficient_rival_can_abstain_without_fabricating_support():
     draft = translate(DiagnosticProposal.model_validate(data), catalog, context)
     assert draft.outcome == "inconclusive" and draft.candidates == []
     assert assess_draft(draft, snapshot).selection.selected_key is None
+
+
+@pytest.mark.parametrize("temporal", [False, True])
+def test_compact_binding_errors_identify_the_exact_repair_path(temporal):
+    from custodian.agent.diagnostic import parse_proposal
+
+    proposal, catalog, context, _ = interface_case()
+    data = proposal.model_dump(mode="json")
+    role = "temporal" if temporal else "symptom"
+    selected = data["hypotheses"]["leading"]["claims"][role][0]
+    field = "cause" if temporal else "observation"
+    selected.pop("fact", None)
+    selected[field] = "o99999"
+    with pytest.raises(DraftRejected) as rejected:
+        parse_proposal(json.dumps(data), catalog, context)
+    assert rejected.value.issues[0]["path"] == [
+        "hypotheses",
+        "leading",
+        "claims",
+        role,
+        0,
+        field,
+    ]
+    expected = rejected.value.issues[0]["expected"]
+    assert "binding error does not establish missing evidence" in expected
+
+
+def test_count_populations_come_from_captured_query_predicates():
+    _, catalog, context, _ = interface_case()
+    count = next(row for row in catalog.data if row["fact"]["kind"] == "count")
+    capture = catalog.captures[count["capture"]]
+    capture.source_refs[0].predicates.update(stage_a="raw", stage_b="normalized")
+    row = next(row for row in catalog.model_view(context) if row["ref"] == count["ref"])
+    assert row["population"] == dict(stage_a="raw", stage_b="normalized")
+
+
+def test_failed_selections_survive_repair_without_becoming_verified_claims():
+    from custodian.agent.diagnostic import packet, repair_hypotheses
+
+    proposal, catalog, context, _ = interface_case()
+    data = proposal.model_dump(mode="json")
+    selected = data["hypotheses"]["leading"]["claims"]["symptom"][0]
+    selected["observation"] = "unknown_observation"
+    selected["ignored_extra"] = "untrusted extra text"
+    retained = repair_hypotheses(json.dumps(data))
+    assert retained["leading"]["claims"]["symptom"][0]["observation"] == "unknown_observation"
+    assert "ignored_extra" not in json.dumps(retained)
+    assert "reason" not in retained["leading"] and "missing" not in retained["leading"]
+    encoded = json.loads(packet(context, list(catalog.captures.values()), "", [], retained))
+    assert encoded["previous_model_hypotheses_untrusted"] == retained
+    selected.pop("ignored_extra")
+    with pytest.raises(DraftRejected):
+        translate(DiagnosticProposal.model_validate(data), catalog, context)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "not json",
+        "[]",
+        '{"hypotheses":null}',
+        '"' + "x" * 24000 + '"',
+        '{"hypotheses":{"leading":{"claims":{"mechanism":[{"observation":NaN}]}}}}',
+        json.dumps(
+            {"hypotheses": {"leading": {"claims": {"mechanism": [{"observation": "x" * 5000}]}}}}
+        ),
+    ],
+)
+def test_unusable_repair_context_is_omitted(raw):
+    from custodian.agent.diagnostic import repair_hypotheses
+
+    assert repair_hypotheses(raw) is None

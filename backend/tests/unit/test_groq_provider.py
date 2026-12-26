@@ -489,3 +489,38 @@ def test_native_catalog_wire_preserves_values_and_bindings_in_one_record():
     assert actual == [
         dict(row["data"], **{k: v for k, v in row.items() if k != "data"}) for row in rows
     ]
+
+
+def test_native_wire_and_host_preserve_exact_membership_checks():
+    from custodian.agent.contracts import DraftRejected
+    from custodian.agent.diagnostic import packet, parse_proposal
+    from test_diagnostic_interface import interface_case
+
+    proposal, catalog, context, _ = interface_case()
+    source = packet(context, list(catalog.captures.values()), "", [], compact_selections=True)
+    host_schema = json.loads(source)["output_contract"]["schema"]
+    body = build_groq_request_body(
+        model_id="openai/gpt-oss-120b",
+        contents=[dict(role="user", content=source)],
+        system="Investigate",
+        final=True,
+        output_tokens=3072,
+        reasoning_effort="low",
+        response_format="json_schema",
+    )
+    wire = body["response_format"]["json_schema"]["schema"]
+    assert host_schema["$defs"]["DiagnosticSelection"]["properties"]["observation"]["enum"]
+    assert (
+        wire["$defs"]["DiagnosticSelection"]["properties"]["observation"]["enum"]
+        == (host_schema["$defs"]["DiagnosticSelection"]["properties"]["observation"]["enum"])
+    )
+    assert wire["$defs"]["DiagnosticSelection"]["required"]
+    assert wire["$defs"]["DiagnosticHypothesis"]["properties"]["mechanism"]["enum"]
+    assert json.loads(body["messages"][-1]["content"])["string_values"] == {}
+    bad = proposal.model_dump(mode="json")
+    selection = bad["hypotheses"]["leading"]["claims"]["symptom"][0]
+    selection.pop("fact")
+    selection["observation"] = "o99999"
+    with pytest.raises(DraftRejected) as rejected:
+        parse_proposal(json.dumps(bad), catalog, context)
+    assert rejected.value.issues[0]["code"] == "unknown_observation_reference"

@@ -41,7 +41,7 @@ from custodian.agent.providers import (
 from custodian.config import Settings
 from custodian.logging_utils import redact_text
 
-GROQ_ADAPTER_VERSION = "groq-chat-httpx-v2"
+GROQ_ADAPTER_VERSION = "groq-chat-httpx-v3"
 GROQ_SUPPORTED_ACTIONS = ("chat_completions", "function_calling", "structured_outputs")
 _HEX64_RE = re.compile(r"\b[0-9a-f]{64}\b", re.IGNORECASE)
 _UUID_RE = re.compile(
@@ -444,7 +444,8 @@ def _compact_final_message(messages: list[dict[str, Any]]) -> list[dict[str, Any
         return messages
     if not isinstance(packet, dict):
         return messages
-    if isinstance(packet.get("fact_catalog"), list):
+    native_catalog = isinstance(packet.get("fact_catalog"), list)
+    if native_catalog:
         # Keep each observation's values and offered bindings in the same row.
         # Shared constants remain lossless, without a second table join for the model.
         packet["fact_catalog"] = {
@@ -465,7 +466,10 @@ def _compact_final_message(messages: list[dict[str, Any]]) -> list[dict[str, Any
                 {key: error[key] for key in ("code", "path") if key in error}
                 for error in packet["repair_errors"]
             ]
-    return [*messages[:-1], dict(message, content=compact_packet(packet))]
+    return [
+        *messages[:-1],
+        dict(message, content=compact_packet(packet, intern_strings=not native_catalog)),
+    ]
 
 
 def build_groq_request_body(
