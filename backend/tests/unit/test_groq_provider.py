@@ -560,3 +560,29 @@ def test_schema_error_path_extracts_bounded_json_pointer_segments():
     assert _schema_error_path(msg) == ["hypotheses", "leading", "claims", "temporal", 0, "cause"]
     assert _schema_error_path("Provider returned HTTP 400 without schema pointer") == []
     assert _schema_error_path("Error: jsonschema: '/" + "a/" * 20 + "x'") == []
+
+
+def test_nullable_reference_choices_use_a_single_primitive_schema_for_groq():
+    from custodian.agent.diagnostic import packet
+    from test_diagnostic_interface import interface_case
+
+    _, catalog, context, _ = interface_case()
+    source = packet(context, list(catalog.captures.values()), "", [], compact_selections=True)
+    body = build_groq_request_body(
+        model_id="openai/gpt-oss-120b",
+        contents=[dict(role="user", content=source)],
+        system="Investigate",
+        final=True,
+        output_tokens=3072,
+        reasoning_effort="medium",
+        response_format="json_schema",
+    )
+    schema = body["response_format"]["json_schema"]["schema"]
+    claims = schema["$defs"]["DiagnosticClaims"]["properties"]
+    for role, choice in claims.items():
+        name = "DiagnosticChronologyChoice" if role == "temporal" else "DiagnosticObservationChoice"
+        assert choice == {
+            "type": ["string", "null"],
+            "enum": [*schema["$defs"][name]["enum"], None],
+        }
+    assert "anyOf" in schema["properties"]["hypotheses"]

@@ -41,7 +41,7 @@ from custodian.agent.providers import (
 from custodian.config import Settings
 from custodian.logging_utils import redact_text
 
-GROQ_ADAPTER_VERSION = "groq-chat-httpx-v4"
+GROQ_ADAPTER_VERSION = "groq-chat-httpx-v5"
 GROQ_SUPPORTED_ACTIONS = ("chat_completions", "function_calling", "structured_outputs")
 _HEX64_RE = re.compile(r"\b[0-9a-f]{64}\b", re.IGNORECASE)
 _UUID_RE = re.compile(
@@ -378,9 +378,21 @@ def _parse_chat_turn(
     )
 
 
-def _strict_schema_node(node: Any) -> Any:
+def _strict_schema_node(node: Any, definitions: dict[str, Any] | None = None) -> Any:
     """Make compact Pydantic JSON Schema satisfy Groq strict:true rules."""
     if isinstance(node, dict):
+        if definitions is None:
+            definitions = node.get("$defs", {})
+        branches = node.get("anyOf")
+        if isinstance(branches, list) and len(branches) == 2 and branches[1] == {"type": "null"}:
+            reference = branches[0].get("$ref", "")
+            primitive = definitions.get(reference.removeprefix("#/$defs/"), {})
+            if primitive.get("type") == "string" and set(primitive) <= {"type", "enum"}:
+                # Groq rejects this reference/null anyOf as an ambiguous union.
+                return {
+                    "type": ["string", "null"],
+                    **({"enum": [*primitive["enum"], None]} if "enum" in primitive else {}),
+                }
         result: dict[str, Any] = {}
         for key, value in node.items():
             if key in {
@@ -398,14 +410,14 @@ def _strict_schema_node(node: Any) -> Any:
                 "maxItems",
             }:
                 continue
-            result[key] = _strict_schema_node(value)
+            result[key] = _strict_schema_node(value, definitions)
         props = result.get("properties")
         if isinstance(props, dict):
             result["required"] = sorted(props.keys())
             result["additionalProperties"] = False
         return result
     if isinstance(node, list):
-        return [_strict_schema_node(item) for item in node]
+        return [_strict_schema_node(item, definitions) for item in node]
     return node
 
 
