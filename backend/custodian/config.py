@@ -97,7 +97,7 @@ class Settings(BaseSettings):
     groq_daily_cap: int = Field(default=12, ge=1, le=10000)
     groq_demo_reserve: int = Field(default=3, ge=1, le=12)
     hosted_groq_qualification: bool = False
-    hosted_groq_operation_limit: int = Field(default=7, ge=7, le=10)
+    hosted_groq_operation_limit: int = Field(default=7, ge=7, le=16)
 
     # Global combined investigation budget & safety caps (apply across BOTH providers combined)
     max_context_tokens: int = Field(default=24000, ge=500, le=24000)

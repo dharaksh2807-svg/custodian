@@ -92,7 +92,13 @@ def enqueue_observed(settings: Settings) -> None:
     if not settings.investigation_enabled:
         return
     meta = Metadata(settings)
-    if Budget(settings).summary()["available"] < 2:
+    execution = Execution.resolve(
+        meta,
+        provider_id=settings.default_provider,
+        fallback_enabled=settings.provider_fallback_enabled,
+        fallback_provider=settings.provider_fallback_provider,
+    )
+    if Budget(settings, execution).summary()["available"] < 3:
         return
     with meta.connect() as conn:
         rows = conn.execute("""SELECT i.incident_id FROM app.incidents i
@@ -101,7 +107,7 @@ def enqueue_observed(settings: Settings) -> None:
             ORDER BY opened_at DESC LIMIT 3""").fetchall()
     for row in rows:
         try:
-            meta.enqueue(row["incident_id"], uuid4())
+            meta.enqueue(row["incident_id"], uuid4(), execution=execution)
         except InvestigationError:
             continue
 

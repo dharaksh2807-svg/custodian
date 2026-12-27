@@ -550,3 +550,31 @@ Documentation/evidence release CI is checked after push. Fresh production autono
 generation remains unavailable. Historical accuracy limitations and unresolved human
 engineering prerequisites remain explicit. See docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md
 and docs/evidence/level2-final-deployment.json.
+
+## Final hackathon reliability sprint authorization
+
+28 December 2026 IST. The attached owner request authorizes essential reliability
+corrections, local verification, legitimate free-tier calls, bounded hosted qualification,
+validated direct-main release and deployment to the existing Railway environment.
+The pre-sprint repository checkpoint is 89368d7 and the retained runtime is 653964a.
+An annotated reliability-sprint-rollback-20261227 tag preserves that repository checkpoint.
+Private production backups of both databases and global roles have restored successfully
+in an isolated PostgreSQL 18 container.
+
+This sprint admits at most ten additional hosted default-profile Groq operations,
+including lookup, probe, generation, retry and recommendation. The lifetime ceiling is
+sixteen including the six historical hosted operations. Opt-in remains disabled by
+default. The unchanged daily application cap, three-operation start floor, actual shared
+provider capacity and three protected demonstrations can close admission earlier.
+Local Groq dispatch pauses throughout hosted qualification. The opening local ledger
+contains 24 operations and 122,355 conservative tokens. A 24,000-token demonstration
+provision leaves 53,645 sprint tokens before new hosted operations. Hosted TPD admission
+must subtract that local usage and the demonstration provision. Reconcile both ledgers
+before later local execution. No alternate account or key is authorized by this sprint.
+
+Preserve historical data, frozen evaluation scores, actual human decisions, inert
+not_applied proposals, metadata-only writes, source read-only enforcement, public/session
+limits and the original PAUSED continuation. Development regressions receive zero new
+independent evaluation credit. Existing submission artifacts and recording remain
+preserved. Remediation execution, new paid services and portal submission remain outside
+this authorization.

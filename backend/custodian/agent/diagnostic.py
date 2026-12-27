@@ -22,10 +22,10 @@ from custodian.agent.contracts import (
 )
 from custodian.agent.tool_contracts import ToolResponse
 from custodian.agent.tools import canonical
-from custodian.evidence.ledger import observation_key
+from custodian.evidence.ledger import observation_key, utc
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v15"
+VERSION = "diagnostic-references-v16"
 TIME_FIELD_ORDER = (
     "start",
     "bucket_start",
@@ -193,23 +193,37 @@ def model_schema(
         if edges:
             schema["properties"]["depends_on_edges"]["items"]["enum"] = edges
         if compact_selections:
-            selection.pop("fact")
-            selection["observation"]["enum"] = [
-                ref for ref, value in choices.items() if value["test"] != "time"
+            observations = [
+                ref
+                for ref, value in catalog.scoped_observations(context or {}).items()
+                if value["test"] != "time"
             ]
-            if not selection["observation"]["enum"]:
-                selection["observation"].pop("enum")
-            definition = schema["$defs"]["DiagnosticSelection"]
-            definition["required"].remove("fact")
-            times = [ref for ref, value in choices.items() if value["test"] == "time"]
-            temporal = schema["$defs"]["DiagnosticTemporal"]["properties"]
-            schema["$defs"]["DiagnosticTimeChoice"] = {
+            for name, references in (
+                ("DiagnosticObservationChoice", observations),
+                ("DiagnosticChronologyChoice", list(catalog.chronologies(context or {}))),
+            ):
+                schema["$defs"][name] = {
+                    "type": "string",
+                    **({"enum": references} if references else {}),
+                }
+            claims = schema["$defs"]["DiagnosticClaims"]["properties"]
+            for role, definition in claims.items():
+                definition["items"] = {
+                    "$ref": "#/$defs/DiagnosticChronologyChoice"
+                    if role == "temporal"
+                    else "#/$defs/DiagnosticObservationChoice"
+                }
+            hypothesis = schema["$defs"]["DiagnosticHypothesis"]
+            hypothesis["properties"].pop("origin")
+            owners = sorted({row["owner"] for row in catalog.data if row["owner"]})
+            hypothesis["properties"]["component"] = {
                 "type": "string",
-                **({"enum": times} if times else {}),
+                **({"enum": owners} if owners else {}),
             }
-            for side in ("cause", "effect"):
-                temporal[side] = {"$ref": "#/$defs/DiagnosticTimeChoice"}
-            schema["$defs"].pop("DiagnosticTimeReference")
+            hypothesis["required"].remove("origin")
+            hypothesis["required"].append("component")
+            for name in ("DiagnosticSelection", "DiagnosticTemporal", "DiagnosticTimeReference"):
+                schema["$defs"].pop(name)
     return schema
 
 
@@ -257,7 +271,7 @@ def packet(
     signal_id = signal.get("metric_source_ids", {}).get("metric_id")
     view = catalog.model_view(context)
     if compact_selections:
-        choices = catalog.observations(context)
+        choices = catalog.scoped_observations(context)
         for row in view:
             row["data"] = {
                 key: value
@@ -273,18 +287,12 @@ def packet(
                 for ref, value in choices.items()
                 if value["fact"] == row["ref"] and value["test"] != "time"
             }
-            row["times"] = {
-                ref: value["field"]
-                for ref, value in choices.items()
-                if value["fact"] == row["ref"] and value["test"] == "time"
-            }
+            row.pop("times")
     thresholds = context.get("diagnostic_thresholds", signal.get("thresholds", {}))
     if compact_selections and isinstance(thresholds, dict):
         threshold_key = THRESHOLD_FIELDS.get(signal.get("metric_name", ""))
         thresholds = {
-            key: value
-            for key, value in thresholds.items()
-            if key in ("version", threshold_key)
+            key: value for key, value in thresholds.items() if key in ("version", threshold_key)
         }
     return canonical(
         {
@@ -303,7 +311,28 @@ def packet(
                 None,
             ),
             "fact_catalog": view,
-            **({"selection_contract": "context_bound_choices"} if compact_selections else {}),
+            **(
+                {
+                    "selection_contract": "context_bound_roles",
+                    "chronology_columns": [
+                        "cause_fact",
+                        "cause_field",
+                        "effect_fact",
+                        "effect_field",
+                    ],
+                    "chronology_choices": {
+                        ref: [
+                            pair["cause"]["fact"],
+                            pair["cause"]["time"],
+                            pair["effect"]["fact"],
+                            pair["effect"]["time"],
+                        ]
+                        for ref, pair in catalog.chronologies(context).items()
+                    },
+                }
+                if compact_selections
+                else {}
+            ),
             "edge_refs": [row["ref"] for row in catalog.data if row["fact"]["kind"] == "edge"],
             "mechanisms": COMPACT_MECHANISMS if compact_selections else MECHANISMS,
             **(
@@ -349,19 +378,23 @@ def repair_hypotheses(raw: str) -> dict[str, Any] | None:
         if not isinstance(hypothesis, dict):
             continue
         retained = {
-            key: hypothesis[key] for key in ("origin", "mechanism", "status") if key in hypothesis
+            key: hypothesis[key]
+            for key in ("origin", "component", "mechanism", "status")
+            if key in hypothesis
         }
         claims = hypothesis.get("claims")
         if isinstance(claims, dict):
             retained["claims"] = {
                 role: [
-                    {
+                    selection
+                    if isinstance(selection, str)
+                    else {
                         key: selection[key]
                         for key in ("fact", "observation", "cause", "effect", "relation")
                         if key in selection
                     }
                     for selection in selections
-                    if isinstance(selection, dict)
+                    if isinstance(selection, (dict, str))
                 ]
                 for role, selections in claims.items()
                 if role in ("symptom", "mechanism", "change", "impact", "temporal", "alternative")
@@ -389,6 +422,8 @@ def expand_selections(payload: Any, catalog: FactCatalog, context: dict[str, Any
     if not isinstance(payload, dict) or not isinstance(payload.get("hypotheses"), dict):
         return payload
     choices = catalog.observations(context)
+    scoped_choices = catalog.scoped_observations(context)
+    chronology = catalog.chronologies(context)
 
     def resolve(ref: str, path: list[str | int], *, temporal: bool) -> dict[str, Any]:
         value = choices.get(ref)
@@ -403,6 +438,25 @@ def expand_selections(payload: Any, catalog: FactCatalog, context: dict[str, Any
             if not isinstance(selections, list):
                 continue
             for index, selected in enumerate(selections):
+                path = ["hypotheses", hypothesis_name, "claims", kind, index]
+                if isinstance(selected, str):
+                    relation = (
+                        "contradicts" if hypothesis.get("status") == "contradicted" else "supports"
+                    )
+                    selected = {"relation": relation, "reason": hypothesis.get("reason")}
+                    reference = selections[index]
+                    if kind == "temporal":
+                        if reference not in chronology:
+                            raise reject("unknown_chronology_reference", path)
+                        selected.update(chronology[reference])
+                    else:
+                        if reference not in scoped_choices:
+                            raise reject("incompatible_observation_scope", path)
+                        value = resolve(reference, path, temporal=False)
+                        selected.update(
+                            fact=value["fact"], observation=value["field"] + " " + value["test"]
+                        )
+                    selections[index] = selected
                 if not isinstance(selected, dict):
                     continue
                 if kind == "temporal":
@@ -423,6 +477,20 @@ def expand_selections(payload: Any, catalog: FactCatalog, context: dict[str, Any
                     selected.update(
                         fact=value["fact"], observation=value["field"] + " " + value["test"]
                     )
+        if "component" in hypothesis:
+            component = hypothesis.pop("component")
+            owned = [
+                selected["fact"]
+                for selections in hypothesis["claims"].values()
+                if isinstance(selections, list)
+                for selected in selections
+                if isinstance(selected, dict)
+                and type(selected.get("fact")) is int
+                and catalog.resolve(selected["fact"])["owner"] == component
+            ]
+            if "origin" in hypothesis or not owned:
+                raise reject("unbound_causal_origin", ["hypotheses", hypothesis_name, "component"])
+            hypothesis["origin"] = owned[0]
     return payload
 
 
@@ -544,6 +612,45 @@ class FactCatalog:
             raise reject("record_identity_missing")
         return value
 
+    def chronologies(self, context: dict[str, Any]) -> dict[str, dict[str, Any]]:
+        """Offer true captured time pairs without assigning mechanisms or causal weight."""
+        choices = self.observations(context)
+        signal = context.get("signal", {})
+        pipeline = signal.get("metric_source_ids", {}).get("pipeline_run_id")
+        targets = [
+            value
+            for value in choices.values()
+            if value["test"] == "time"
+            and value["field"] == "bucket_end"
+            and self.resolve(value["fact"])["fact"].get("pipeline_run_id") == pipeline
+            and pipeline is not None
+        ]
+        if not targets:
+            targets = [
+                value
+                for value in choices.values()
+                if value["test"] == "time"
+                and value["field"] == "end"
+                and self.resolve(value["fact"])["fact"].get("metric_id")
+                == signal.get("metric_source_ids", {}).get("metric_id")
+            ]
+        result: dict[str, dict[str, Any]] = {}
+        for cause in choices.values():
+            if cause["test"] != "time":
+                continue
+            cause_row = self.resolve(cause["fact"])
+            for effect in targets:
+                effect_row = self.resolve(effect["fact"])
+                if utc(cause_row["fact"][cause["field"]]) >= utc(
+                    effect_row["fact"][effect["field"]]
+                ):
+                    continue
+                result[f"p{len(result)}"] = {
+                    "cause": {"fact": cause["fact"], "time": cause["field"]},
+                    "effect": {"fact": effect["fact"], "time": effect["field"]},
+                }
+        return result
+
     def observations(self, context: dict[str, Any]) -> dict[str, dict[str, Any]]:
         """Enumerate supported mechanical bindings, including opposing metric comparisons."""
         choices: dict[str, dict[str, Any]] = {}
@@ -596,6 +703,16 @@ class FactCatalog:
                 time_index = sum(1 for item in choices.values() if item["test"] == "time")
                 choices[f"t{time_index}"] = {"fact": row["ref"], "field": field, "test": "time"}
         return choices
+
+    def scoped_observations(self, context: dict[str, Any]) -> dict[str, dict[str, Any]]:
+        """Retain all facts, offering affected-population bindings for compact claims."""
+        pipeline = context.get("signal", {}).get("metric_source_ids", {}).get("pipeline_run_id")
+        return {
+            ref: choice
+            for ref, choice in self.observations(context).items()
+            if pipeline is None
+            or self.resolve(choice["fact"])["fact"].get("pipeline_run_id") in (None, pipeline)
+        }
 
     def operand(self, row: dict[str, Any], field: str) -> dict[str, Any]:
         fact = row["fact"]

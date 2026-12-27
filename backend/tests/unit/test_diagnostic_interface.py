@@ -132,6 +132,120 @@ def interface_case():
     return proposal_from_fields(description, catalog, context), catalog, context, snapshot
 
 
+def role_selections(proposal, catalog, context):
+    """Developer-authored structural fixture, never genuine model evidence."""
+    value = proposal.model_dump(mode="json")
+    observations = catalog.observations(context)
+    chronology = catalog.chronologies(context)
+    for hypothesis in value["hypotheses"].values():
+        hypothesis["component"] = catalog.resolve(hypothesis.pop("origin"))["owner"]
+        for role, selections in hypothesis["claims"].items():
+            refs = []
+            for selected in selections:
+                if role == "temporal":
+                    refs.append(
+                        next(
+                            ref
+                            for ref, pair in chronology.items()
+                            if pair == {"cause": selected["cause"], "effect": selected["effect"]}
+                        )
+                    )
+                else:
+                    refs.append(
+                        next(
+                            ref
+                            for ref, observation in observations.items()
+                            if observation["fact"] == selected["fact"]
+                            and observation["field"] + " " + observation["test"]
+                            == selected["observation"]
+                        )
+                    )
+            hypothesis["claims"][role] = refs
+    return value
+
+
+def test_role_selections_compile_to_the_same_independently_verified_claims():
+    from custodian.agent.diagnostic import parse_proposal
+    from custodian.evidence.causal import assess_draft
+
+    proposal, catalog, context, snapshot = interface_case()
+    wire = role_selections(proposal, catalog, context)
+    parsed = parse_proposal(json.dumps(wire), catalog, context)
+    compiled = translate(parsed, catalog, context)
+    result = assess_draft(compiled, snapshot)
+    assert result.selection.selected_key == "h1"
+    assert result.selection.candidates[0].score == 100
+    expected = translate(proposal, catalog, context)
+    for actual, original in zip(compiled.candidates, expected.candidates, strict=True):
+        assert actual.component_id == original.component_id
+        assert [c.model_dump(exclude={"statement"}) for c in actual.claims] == [
+            c.model_dump(exclude={"statement"}) for c in original.claims
+        ]
+
+
+def test_role_selections_cannot_bind_a_component_without_selected_owned_evidence():
+    from custodian.agent.diagnostic import parse_proposal
+
+    proposal, catalog, context, _ = interface_case()
+    wire = role_selections(proposal, catalog, context)
+    wire["hypotheses"]["leading"]["component"] = "unobserved_service"
+    with pytest.raises(DraftRejected) as error:
+        parse_proposal(json.dumps(wire), catalog, context)
+    assert error.value.issues[0]["code"] == "unbound_causal_origin"
+    assert error.value.issues[0]["path"] == ["hypotheses", "leading", "component"]
+
+
+def test_role_selection_schema_removes_redundant_origin_and_per_claim_joins():
+    from custodian.agent.diagnostic import model_schema
+
+    _, catalog, context, _ = interface_case()
+    schema = model_schema(catalog, context, compact_selections=True)
+    hypothesis = schema["$defs"]["DiagnosticHypothesis"]
+    assert "origin" not in hypothesis["properties"]
+    assert "normalize_transform" in hypothesis["properties"]["component"]["enum"]
+    claims = schema["$defs"]["DiagnosticClaims"]["properties"]
+    assert claims["mechanism"]["items"]["$ref"] == "#/$defs/DiagnosticObservationChoice"
+    assert claims["temporal"]["items"]["$ref"] == "#/$defs/DiagnosticChronologyChoice"
+
+
+def test_role_selection_repair_retains_valid_references():
+    from custodian.agent.diagnostic import repair_hypotheses
+
+    proposal, catalog, context, _ = interface_case()
+    wire = role_selections(proposal, catalog, context)
+    repaired = repair_hypotheses(json.dumps(wire))
+    assert repaired["leading"]["component"] == "normalize_transform"
+    assert (
+        repaired["leading"]["claims"]["mechanism"]
+        == wire["hypotheses"]["leading"]["claims"]["mechanism"]
+    )
+
+
+def test_role_choices_exclude_prior_window_claims_but_preserve_the_observations():
+    from custodian.agent.diagnostic import parse_proposal
+
+    proposal, catalog, context, _ = interface_case()
+    offered = catalog.scoped_observations(context)
+    prior = next(
+        row
+        for row in catalog.data
+        if row["fact"]["kind"] == "run" and row["fact"]["status"] == "succeeded"
+    )
+    assert all(choice["fact"] != prior["ref"] for choice in offered.values())
+    assert prior["fact"]["output_count"] > 0
+    assert any(row["ref"] == prior["ref"] for row in catalog.model_view(context))
+    wire = role_selections(proposal, catalog, context)
+    prior_ref = next(
+        ref
+        for ref, choice in catalog.observations(context).items()
+        if choice["fact"] == prior["ref"] and choice["test"] != "time"
+    )
+    wire["hypotheses"]["leading"]["claims"]["impact"] = [prior_ref]
+    with pytest.raises(DraftRejected) as error:
+        parse_proposal(json.dumps(wire), catalog, context)
+    assert error.value.issues[0]["code"] == "incompatible_observation_scope"
+
+
 def test_translation_binds_operands_timing_impact_rival_and_deterministic_identifiers():
     from custodian.evidence.causal import assess_draft
 
@@ -470,8 +584,14 @@ def test_compact_time_choices_use_distinct_t_ids_and_reject_observation_ids():
     assert not (set(obs_ids) & set(time_ids))
 
     schema = model_schema(catalog, context, compact_selections=True)
-    assert schema["$defs"]["DiagnosticSelection"]["properties"]["observation"]["enum"] == obs_ids
-    assert schema["$defs"]["DiagnosticTimeChoice"]["enum"] == time_ids
+    assert schema["$defs"]["DiagnosticObservationChoice"]["enum"] == [
+        key
+        for key, value in catalog.scoped_observations(context).items()
+        if value["test"] != "time"
+    ]
+    assert schema["$defs"]["DiagnosticChronologyChoice"]["enum"] == list(
+        catalog.chronologies(context)
+    )
 
     data = proposal.model_dump(mode="json")
     for side in ("leading", "rival"):

@@ -985,8 +985,8 @@ def test_approved_application_increase_remains_limited_by_provider_and_demos(
         budget.reserve(None, 0, operation="model_lookup")
 
 
-@pytest.mark.parametrize("lifetime", [7, 9])
-def test_hosted_groq_authority_and_seven_operation_lifetime_ceiling(
+@pytest.mark.parametrize("lifetime", [7, 9, 16])
+def test_hosted_groq_authority_and_operation_lifetime_ceiling(
     quota_case: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lifetime: int
 ) -> None:
     settings, _, meta = quota_case
@@ -997,7 +997,7 @@ def test_hosted_groq_authority_and_seven_operation_lifetime_ceiling(
                 "app_env": "demo",
                 "hosted_groq_qualification": True,
                 "hosted_groq_operation_limit": lifetime,
-                "groq_daily_cap": lifetime + 3,
+                "groq_daily_cap": min(12, lifetime + 3),
             }
         )
     )
@@ -1019,11 +1019,13 @@ def test_hosted_groq_authority_and_seven_operation_lifetime_ceiling(
         with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:
             admin.execute(
                 "UPDATE app.provider_requests "
-                "SET requested_at=clock_timestamp()-interval '2 minutes' "
+                "SET requested_at=clock_timestamp()-interval '2 days' "
                 "WHERE request_id=%s",
                 (request,),
             )
     assert budget.summary()["reserve"] == 3
+    assert budget.summary()["available"] == 0
+    assert budget.summary()["hosted_operations_remaining"] == 0
     fallback = Execution.resolve(
         meta, provider_id="gemini", fallback_enabled=True, fallback_provider="groq"
     )
@@ -1056,3 +1058,40 @@ def test_production_manual_lease_removal_preserves_policy_and_daily_reserve(
     assert budget.summary()["available"] == 0
     with pytest.raises(BudgetStop, match="provider_daily_reserve"):
         budget.reserve(None, 0, operation="model_lookup")
+
+
+def test_native_automatic_admission_uses_the_configured_provider_scope(
+    quota_case: Any, tmp_path: Path
+) -> None:
+    from custodian.monitor.coordinator import enqueue_observed
+
+    settings, incident, _ = quota_case
+    settings = Settings(
+        **(
+            settings.model_dump()
+            | {
+                "app_env": "demo",
+                "default_provider": "groq",
+                "investigation_enabled": True,
+                "hosted_groq_qualification": True,
+            }
+        )
+    )
+    meta = Metadata(settings)
+    snapshot(
+        meta,
+        tmp_path / "groq.json",
+        provider_id="groq",
+        org_id="synthetic_org",
+        model_id=settings.groq_model,
+        tpm=8000,
+    )
+    enqueue_observed(settings)
+    with meta.connect() as conn:
+        job = conn.execute(
+            "SELECT requested_provider,provider_scope FROM app.investigations WHERE incident_id=%s",
+            (incident,),
+        ).fetchone()
+    assert job is not None
+    assert job["requested_provider"] == "groq"
+    assert job["provider_scope"] == "groq-org/synthetic_org"

@@ -456,6 +456,10 @@ def _compact_final_message(messages: list[dict[str, Any]]) -> list[dict[str, Any
                 ]
             )
         }
+        if packet.get("selection_contract") == "context_bound_roles":
+            for group in packet["fact_catalog"]["records"]:
+                columns = group.pop("columns")
+                group["rows"] = [dict(zip(columns, row, strict=True)) for row in group["rows"]]
         for key in ("hypotheses", "previous_model_hypotheses_untrusted", "output_contract"):
             if packet.get(key) in (None, "", {}):
                 packet.pop(key, None)
@@ -463,7 +467,7 @@ def _compact_final_message(messages: list[dict[str, Any]]) -> list[dict[str, Any
             # Full feedback remains audited. The model needs its exact code/path,
             # not repeated host bookkeeping or generic rejection prose.
             packet["repair_errors"] = [
-                {key: error[key] for key in ("code", "path") if key in error}
+                {key: error[key] for key in ("code", "path", "expected") if key in error}
                 for error in packet["repair_errors"]
             ]
     return [

@@ -754,7 +754,10 @@ class InvestigationLoop:
                 if final:
                     request_contents = [synthesis_input]
                     request_system = (
-                        diagnostic_prompt(self.settings.synthesis_max_output_tokens)
+                        diagnostic_prompt(
+                            self.settings.synthesis_max_output_tokens,
+                            compact_selections=active_provider.mode == "live",
+                        )
                         if reference_contract
                         else final_system
                     )

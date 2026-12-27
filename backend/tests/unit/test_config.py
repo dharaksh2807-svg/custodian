@@ -49,6 +49,14 @@ def test_owner_deadline_policy_bounds(values: dict) -> None:
         Settings(_env_file=None, **values)
 
 
+def test_sprint_hosted_opt_in_is_bounded_and_keeps_default_disabled():
+    settings = Settings(_env_file=None, hosted_groq_operation_limit=16)
+    assert settings.hosted_groq_qualification is False
+    assert settings.groq_demo_reserve == 3
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, hosted_groq_operation_limit=17)
+
+
 @pytest.mark.unit
 def test_wildcard_cors_rejected() -> None:
     settings = Settings(app_env="test", cors_origins="*")

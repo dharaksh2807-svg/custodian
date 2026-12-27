@@ -468,7 +468,7 @@ def test_native_catalog_wire_preserves_values_and_bindings_in_one_record():
     packet = json.loads(body["messages"][-1]["content"])
     assert "hypotheses" not in packet and "previous_model_hypotheses_untrusted" not in packet
     assert packet["repair_errors"] == [
-        dict(code="unknown_observation_reference", path=["hypotheses"])
+        dict(code="unknown_observation_reference", path=["hypotheses"], expected="Generic advice")
     ]
     strings = packet["string_values"]
 
@@ -509,12 +509,12 @@ def test_native_wire_and_host_preserve_exact_membership_checks():
         response_format="json_schema",
     )
     wire = body["response_format"]["json_schema"]["schema"]
-    assert host_schema["$defs"]["DiagnosticSelection"]["properties"]["observation"]["enum"]
+    assert host_schema["$defs"]["DiagnosticObservationChoice"]["enum"]
     assert (
-        wire["$defs"]["DiagnosticSelection"]["properties"]["observation"]["enum"]
-        == (host_schema["$defs"]["DiagnosticSelection"]["properties"]["observation"]["enum"])
+        wire["$defs"]["DiagnosticObservationChoice"]["enum"]
+        == host_schema["$defs"]["DiagnosticObservationChoice"]["enum"]
     )
-    assert wire["$defs"]["DiagnosticSelection"]["required"]
+    assert "component" in wire["$defs"]["DiagnosticHypothesis"]["required"]
     assert wire["$defs"]["DiagnosticHypothesis"]["properties"]["mechanism"]["enum"]
     assert json.loads(body["messages"][-1]["content"])["string_values"] == {}
     bad = proposal.model_dump(mode="json")
@@ -524,6 +524,29 @@ def test_native_wire_and_host_preserve_exact_membership_checks():
     with pytest.raises(DraftRejected) as rejected:
         parse_proposal(json.dumps(bad), catalog, context)
     assert rejected.value.issues[0]["code"] == "unknown_observation_reference"
+
+
+def test_role_selection_wire_keeps_named_values_with_their_own_references():
+    from custodian.agent.diagnostic import packet
+    from test_diagnostic_interface import interface_case
+
+    _, catalog, context, _ = interface_case()
+    source = packet(context, list(catalog.captures.values()), "", [], compact_selections=True)
+    body = build_groq_request_body(
+        model_id="openai/gpt-oss-120b",
+        contents=[dict(role="user", content=source)],
+        system="Investigate",
+        final=True,
+        output_tokens=3072,
+        reasoning_effort="low",
+        response_format="json_schema",
+    )
+    encoded = json.loads(body["messages"][-1]["content"])
+    groups = encoded["fact_catalog"]["records"]
+    assert all(isinstance(row, dict) for group in groups for row in group["rows"])
+    actual = [dict(group["constants"], **row) for group in groups for row in group["rows"]]
+    assert len(actual) == len(catalog.data)
+    assert all("ref" in row and "choices" in row for row in actual)
 
 
 def test_schema_error_path_extracts_bounded_json_pointer_segments():

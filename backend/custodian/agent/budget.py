@@ -209,6 +209,17 @@ class Budget:
         available = provider_available
         if self.execution.classification == "production":
             available = min(available, production_available)
+        hosted_remaining = None
+        if target_provider == "groq" and self.execution.classification == "production":
+            hosted = conn.execute(
+                "SELECT count(*) AS n FROM app.provider_requests WHERE "
+                "provider_mode='live' AND provider_id='groq' "
+                "AND execution_class='production'"
+            ).fetchone()
+            hosted_remaining = max(0, self.settings.hosted_groq_operation_limit - hosted["n"])
+            available = (
+                min(available, hosted_remaining) if self.settings.hosted_groq_qualification else 0
+            )
         if self.execution.classification != "production" and not fresh and lease_remaining:
             available = min(available, lease_remaining)
         elif self.execution.classification == "owner_development" and not fresh:
@@ -229,6 +240,7 @@ class Budget:
             "provider_available": provider_available,
             "reserve": reserve,
             "available": available,
+            "hosted_operations_remaining": hosted_remaining,
             "quota_verified": bool(policy),
             "production_policy_confirmed": bool(policy and policy["free_tier_confirmed"]),
             "capacity_snapshot_current": fresh,
