@@ -65,7 +65,9 @@ def test_decision_wire_uses_required_limitation_text_without_array_minimum(
     assert verify(adapter.bundle, calls, translate(selected, calls))["outcome"] == "diagnosed"
 
 
-@pytest.mark.parametrize("limitations", ["", []])
+@pytest.mark.parametrize(
+    "limitations", ["", "x" * 601, []], ids=["empty_text", "long_text", "empty_list"]
+)
 def test_decision_limitations_remain_mandatory(selected_snapshot_proposal, limitations):
     from pydantic import ValidationError
 
@@ -74,6 +76,17 @@ def test_decision_limitations_remain_mandatory(selected_snapshot_proposal, limit
     payload["limitations"] = limitations
     with pytest.raises(ValidationError):
         parse_decision(json.dumps(payload), calls)
+
+
+def test_legacy_limitation_lists_keep_their_original_supported_text_range(
+    selected_snapshot_proposal,
+):
+    _, calls, _ = selected_snapshot_proposal
+    payload = decision(decision_catalog(calls))
+    payload["limitations"] = ["Captured historical limitation. " * 30]
+    selected = parse_decision(json.dumps(payload), calls)
+    assert selected.limitations == payload["limitations"]
+    assert selected.model_contract == "snapshot-decisions-2"
 
 
 @pytest.mark.parametrize("field", ["cause", "alternative"])

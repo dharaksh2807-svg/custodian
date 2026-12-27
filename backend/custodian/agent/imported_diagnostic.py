@@ -7,7 +7,6 @@ from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from custodian.agent.contracts import Text
 from custodian.agent.imported_facts import Comparison, qualify
 from custodian.agent.imported_verifier import SnapshotDiagnosis
 from custodian.portable_workflow import Check, failure
@@ -282,13 +281,17 @@ class SnapshotDecision(BaseModel):
     cause: str | None
     alternatives: list[DecisionRival] = Field(max_length=8)
     missing_evidence: list[str] = Field(max_length=8)
-    limitations: list[Text] = Field(min_length=1, max_length=8)
+    limitations: list[str] = Field(min_length=1, max_length=8)
 
     @field_validator("limitations", mode="before")
     @classmethod
     def normalize_limitation_text(cls, value: Any) -> Any:
         """Preserve model text through the existing list-based host and audit contract."""
-        return [value] if isinstance(value, str) else value
+        if isinstance(value, str):
+            if not 1 <= len(value) <= 600:
+                raise ValueError("Limitation text must contain 1 to 600 characters.")
+            return [value]
+        return value
 
 
 def decision_catalog(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
