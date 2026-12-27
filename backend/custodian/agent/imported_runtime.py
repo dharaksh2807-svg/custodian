@@ -195,6 +195,7 @@ DECISION_SYSTEM = (
     "inconclusive with cause null, alternatives empty and explicit missing_evidence. Runtime "
     "errors are never successful abstentions. Keep public evidence rationales concise. No private "
     "reasoning, confidence or invented evidence. Preserve uncertainty and protect secrets."
+    " limitations must be one nonempty string describing a genuine observation limitation."
 )
 
 
@@ -598,7 +599,11 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
             except (ValidationError, ValueError) as error:
                 errors = (
                     [
-                        {"path": list(item["loc"]), "code": item["type"]}
+                        {
+                            "path": list(item["loc"]),
+                            "code": item["type"],
+                            "expected": item["msg"][:200],
+                        }
                         for item in error.errors(include_input=False, include_url=False)
                     ]
                     if isinstance(error, ValidationError)

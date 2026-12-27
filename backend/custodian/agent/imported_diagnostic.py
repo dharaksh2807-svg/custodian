@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 from typing import Any, Literal, cast
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from custodian.agent.contracts import Text
 from custodian.agent.imported_facts import Comparison, qualify
 from custodian.agent.imported_verifier import SnapshotDiagnosis
 from custodian.portable_workflow import Check, failure
@@ -33,9 +34,9 @@ class RivalSelection(BaseModel):
 
 class SnapshotProposal(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
-    model_contract: Literal["snapshot-selections-1", "snapshot-decisions-2"] = (
-        "snapshot-selections-1"
-    )
+    model_contract: Literal[
+        "snapshot-selections-1", "snapshot-decisions-2", "snapshot-decisions-3"
+    ] = "snapshot-selections-1"
     outcome: Literal["candidate", "inconclusive", "dismissed"]
     summary: str = Field(min_length=1, max_length=600)
     cause: Comparison | None = None
@@ -281,7 +282,13 @@ class SnapshotDecision(BaseModel):
     cause: str | None
     alternatives: list[DecisionRival] = Field(max_length=8)
     missing_evidence: list[str] = Field(max_length=8)
-    limitations: list[str] = Field(min_length=1, max_length=8)
+    limitations: list[Text] = Field(min_length=1, max_length=8)
+
+    @field_validator("limitations", mode="before")
+    @classmethod
+    def normalize_limitation_text(cls, value: Any) -> Any:
+        """Preserve model text through the existing list-based host and audit contract."""
+        return [value] if isinstance(value, str) else value
 
 
 def decision_catalog(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -334,6 +341,12 @@ def decision_catalog(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def decision_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
     schema = SnapshotDecision.model_json_schema()
+    schema["properties"]["limitations"] = {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600,
+        "description": "State one honest limitation of these captured observations.",
+    }
     refs = [option["id"] for option in decision_catalog(calls)]
     schema["properties"]["cause"]["anyOf"][0]["enum"] = refs
     schema["$defs"]["DecisionRival"]["properties"]["option"]["enum"] = refs
@@ -346,6 +359,7 @@ def decision_schema(calls: list[dict[str, Any]]) -> dict[str, Any]:
 
 def parse_decision(raw: str, calls: list[dict[str, Any]]) -> SnapshotProposal:
     selected = SnapshotDecision.model_validate_json(raw)
+    limitation_text = isinstance(json.loads(raw)["limitations"], str)
     options = {option["id"]: option for option in decision_catalog(calls)}
 
     def resolve(ref: str) -> dict[str, Any]:
@@ -371,7 +385,7 @@ def parse_decision(raw: str, calls: list[dict[str, Any]]) -> SnapshotProposal:
             if option["satisfied"]:
                 healthy.setdefault(option["comparison"]["check"], option["comparison"])
     return SnapshotProposal(
-        model_contract="snapshot-decisions-2",
+        model_contract="snapshot-decisions-3" if limitation_text else "snapshot-decisions-2",
         outcome=selected.outcome,
         summary=selected.summary,
         cause=Comparison(**cause["comparison"]) if cause else None,

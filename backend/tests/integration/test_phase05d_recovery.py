@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import pytest
 from custodian.agent.provider import ProviderTurn
+from custodian.config import Settings
 from custodian.db.metadata import Metadata
 from custodian.main import create_app
 from custodian.remediation.context import load_imported_context
@@ -45,7 +46,7 @@ class CompactDecision(ImportedScript):
                         )
                     ],
                     missing_evidence=[],
-                    limitations=["Scripted transport, no live qualification"],
+                    limitations="Scripted transport, no live qualification",
                 )
             ),
             usage={"input_tokens": 100, "output_tokens": 100, "total_tokens": 200},
@@ -60,6 +61,40 @@ class CompactAdvice(Advice):
         payload.update(intervention_id="I1", validation_refs=[payload["evidence_refs"][0]])
         turn.text = json.dumps(payload)
         return turn
+
+
+class AbstainingDecision(CompactDecision):
+    async def generate(self, contents: list[Any], system: str, **kwargs: Any) -> ProviderTurn:
+        turn = await super().generate(contents, system, **kwargs)
+        payload = json.loads(turn.text)
+        payload.update(
+            outcome="inconclusive",
+            cause=None,
+            alternatives=[],
+            missing_evidence=["SCRIPTED request for additional causal observations"],
+        )
+        turn.text = json.dumps(payload)
+        return turn
+
+
+async def test_compact_abstention_preserves_exact_public_output_and_original_hash(prepared):
+    import hashlib
+
+    settings, _ = prepared
+    settings = Settings(**(settings.model_dump() | {"job_max_requests": 3}))
+    meta, provider = Metadata(settings), AbstainingDecision()
+    job, _ = await imported(settings, provider)
+    assert meta.status(job)["state"] == "inconclusive"
+    with meta.connect() as conn:
+        audit = conn.execute(
+            "SELECT details FROM app.audit_events WHERE investigation_id=%s "
+            "AND action='imported_model_output' ORDER BY audit_id DESC LIMIT 1",
+            (job,),
+        ).fetchone()["details"]
+    assert audit["public_output"] is not None
+    assert audit["public_output"]["cause"] is None
+    assert audit["public_output"]["limitations"] == "Scripted transport, no live qualification"
+    assert hashlib.sha256(audit["model_text"].encode()).hexdigest() == audit["original_sha256"]
 
 
 async def test_compact_imported_rca_to_actionable_package_and_authenticated_review(prepared):
@@ -117,7 +152,7 @@ async def test_compact_imported_rca_to_actionable_package_and_authenticated_revi
             (job,),
         ).fetchone()
     assert audit["details"]["public_output"]["cause"].startswith("B")
-    assert translation["details"]["model_contract"] == "snapshot-decisions-2"
+    assert translation["details"]["model_contract"] == "snapshot-decisions-3"
 
 
 async def test_recovery_allowance_is_owner_only_bounded_and_separate_from_independent(quota_case):

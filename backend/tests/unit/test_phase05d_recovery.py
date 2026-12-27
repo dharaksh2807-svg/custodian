@@ -52,6 +52,30 @@ def test_choice_schema_omits_mechanical_model_fields(selected_snapshot_proposal)
     assert schema["properties"]["cause"]["anyOf"][0]["enum"]
 
 
+def test_decision_wire_uses_required_limitation_text_without_array_minimum(
+    selected_snapshot_proposal,
+):
+    adapter, calls, _ = selected_snapshot_proposal
+    assert decision_schema(calls)["properties"]["limitations"]["type"] == "string"
+    payload = decision(decision_catalog(calls))
+    payload["limitations"] = "Captured snapshots cannot establish current cloud state."
+    selected = parse_decision(json.dumps(payload), calls)
+    assert selected.limitations == [payload["limitations"]]
+    assert selected.model_contract == "snapshot-decisions-3"
+    assert verify(adapter.bundle, calls, translate(selected, calls))["outcome"] == "diagnosed"
+
+
+@pytest.mark.parametrize("limitations", ["", []])
+def test_decision_limitations_remain_mandatory(selected_snapshot_proposal, limitations):
+    from pydantic import ValidationError
+
+    _, calls, _ = selected_snapshot_proposal
+    payload = decision(decision_catalog(calls))
+    payload["limitations"] = limitations
+    with pytest.raises(ValidationError):
+        parse_decision(json.dumps(payload), calls)
+
+
 @pytest.mark.parametrize("field", ["cause", "alternative"])
 def test_foreign_choice_cannot_acquire_a_binding(selected_snapshot_proposal, field):
     _, calls, _ = selected_snapshot_proposal

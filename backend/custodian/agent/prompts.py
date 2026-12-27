@@ -1,6 +1,6 @@
 """Versioned, case-independent instructions. No simulator/evaluation imports."""
 
-VERSION = "investigation-v33"
+VERSION = "investigation-v34"
 EVIDENCE_RULES = (
     "Use schema_version draft-2. candidate_key matches ^[a-z0-9_]{1,24}$. "
     "Bind object.record_id/field/value and subject to cited facts. "
@@ -153,7 +153,8 @@ def diagnostic_prompt(output_tokens: int = 4096, *, compact_selections: bool = F
             "selections per hypothesis. Unused role arrays stay empty. Choose depends_on_edges "
             "using edge_refs. Keep public factual rationales concise. If unsupported, choose "
             "inconclusive, hypotheses=null and explicit missing_evidence. Always give at least "
-            "one honest limitations string. Repair specified paths and retain valid selections. "
+            "one honest limitations string (a scalar string). Repair paths and retain "
+            "valid selections. "
             "No confidence, private reasoning or invented evidence. "
             f"Fit {output_tokens} output/thinking tokens."
         )

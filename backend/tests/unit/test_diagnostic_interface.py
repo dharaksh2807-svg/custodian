@@ -183,6 +183,25 @@ def test_role_selections_compile_to_the_same_independently_verified_claims():
         ]
 
 
+def test_native_compact_limitation_text_preserves_the_host_list_contract():
+    from custodian.agent.diagnostic import model_schema, parse_proposal
+    from pydantic import ValidationError
+
+    proposal, catalog, context, _ = interface_case()
+    assert (
+        model_schema(catalog, context, compact_selections=True)["properties"]["limitations"]["type"]
+        == "string"
+    )
+    wire = role_selections(proposal, catalog, context)
+    wire["limitations"] = "Captured observations have bounded time and component coverage."
+    parsed = parse_proposal(json.dumps(wire), catalog, context)
+    assert parsed.limitations == [wire["limitations"]]
+    assert translate(parsed, catalog, context).outcome == "candidate"
+    wire["limitations"] = ""
+    with pytest.raises(ValidationError):
+        parse_proposal(json.dumps(wire), catalog, context)
+
+
 def test_role_selections_cannot_bind_a_component_without_selected_owned_evidence():
     from custodian.agent.diagnostic import parse_proposal
 

@@ -25,7 +25,7 @@ from custodian.agent.tools import canonical
 from custodian.evidence.ledger import observation_key, utc
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v16"
+VERSION = "diagnostic-references-v17"
 TIME_FIELD_ORDER = (
     "start",
     "bucket_start",
@@ -193,6 +193,12 @@ def model_schema(
         if edges:
             schema["properties"]["depends_on_edges"]["items"]["enum"] = edges
         if compact_selections:
+            schema["properties"]["limitations"] = {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600,
+                "description": "State one honest limitation of these captured observations.",
+            }
             observations = [
                 ref
                 for ref, value in catalog.scoped_observations(context or {}).items()
@@ -414,6 +420,8 @@ def parse_proposal(raw: str, catalog: FactCatalog, context: dict[str, Any]) -> D
     except (ValueError, RecursionError):
         # Preserve the normal structured JSON-validation error and repair path.
         return DiagnosticProposal.model_validate_json(raw)
+    if isinstance(decoded, dict) and isinstance(decoded.get("limitations"), str):
+        decoded["limitations"] = [decoded["limitations"]]
     return DiagnosticProposal.model_validate(expand_selections(decoded, catalog, context))
 
 

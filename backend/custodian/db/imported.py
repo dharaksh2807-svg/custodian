@@ -294,7 +294,10 @@ class ImportedStore:
             parsed = None
         if isinstance(parsed, dict):
             try:
-                if isinstance(parsed.get("cause"), str) and "claims" not in parsed:
+                if "claims" not in parsed and (
+                    isinstance(parsed.get("cause"), str)
+                    or isinstance(parsed.get("limitations"), str)
+                ):
                     from custodian.agent.imported_diagnostic import SnapshotDecision
 
                     SnapshotDecision.model_validate(parsed)

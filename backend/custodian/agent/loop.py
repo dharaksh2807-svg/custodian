@@ -1205,7 +1205,9 @@ class InvestigationLoop:
                                         item["type"],
                                         list(item["loc"]),
                                         "Correct this field using its declared type and bounds. "
-                                        "State limitations honestly and use retrieved catalog "
+                                        + item["msg"][:200]
+                                        + " "
+                                        + "State limitations honestly and use retrieved catalog "
                                         "references for supported claims.",
                                     )
                                     for item in error.errors(include_input=False, include_url=False)
