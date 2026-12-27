@@ -509,3 +509,34 @@ def test_repeated_fact_columns_are_lossless_constants() -> None:
         for row in table["rows"]
     ]
     assert restored == capture.model_dump(mode="json")["facts"]
+
+
+@pytest.mark.parametrize("operation", ["generate", "count_tokens"])
+async def test_gemini_transport_failure_remains_recoverable_and_redacted(monkeypatch, operation):
+    """SDK transport simulation only. Hidden SDK retries remain disabled."""
+    from google import genai
+
+    real_client = genai.Client
+
+    def disconnected(request):
+        raise httpx.ConnectError("CONTROLLED disconnect test-placeholder", request=request)
+
+    def client(**kwargs):
+        kwargs["http_options"].async_client_args = {"transport": httpx.MockTransport(disconnected)}
+        return real_client(**kwargs)
+
+    monkeypatch.setattr(genai, "Client", client)
+    provider = GeminiInvestigationProvider(
+        Settings(_env_file=None, provider_mode="live", gemini_api_key=SecretStr("test-placeholder"))
+    )
+    with pytest.raises(ProviderError) as caught:
+        await getattr(provider, operation)(
+            [provider.user("captured observations")],
+            "read-only investigation",
+            final=True,
+            timeout=2,
+            output_tokens=1000,
+        )
+    assert caught.value.code == "provider_connection_error"
+    assert caught.value.retryable and caught.value.fallback_eligible
+    assert "test-placeholder" not in caught.value.message

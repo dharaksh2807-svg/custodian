@@ -133,24 +133,23 @@ def workspace(request: Request, response: Response, settings: SettingsDep) -> di
 
 
 def live_admission(settings: Settings) -> None:
-    if settings.provider_fallback_enabled:
-        raise HTTPException(
-            503, "Snapshot admission requires a qualified single-provider execution."
-        )
     if settings.provider_mode != "live" or not settings.is_provider_configured(
         settings.default_provider
     ):
         raise HTTPException(503, "Live investigation is not enabled on this server.")
     try:
         meta = Metadata(settings)
-        execution = Execution.resolve(meta, provider_id=settings.default_provider)
+        execution = Execution.resolve(
+            meta,
+            provider_id=settings.default_provider,
+            fallback_enabled=settings.provider_fallback_enabled,
+            fallback_provider=settings.provider_fallback_provider,
+        )
         capacity = Budget(settings, execution).summary()
     except (ValueError, psycopg.Error):
         raise HTTPException(503, "Provider admission is unavailable.") from None
     if not capacity["production_policy_confirmed"] or capacity["available"] < 3:
-        raise HTTPException(
-            503, "Provider quota is unavailable outside protected reserves."
-        )
+        raise HTTPException(503, "Provider quota is unavailable outside protected reserves.")
 
 
 class SampleStart(BaseModel):

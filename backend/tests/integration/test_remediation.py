@@ -25,6 +25,7 @@ from test_phase04 import prepared as prepared
 from test_phase05 import verified as verified
 from test_platform import migrated as migrated
 from test_platform import sim as sim
+from test_quota_separation import quota_case as quota_case
 
 pytestmark = pytest.mark.integration
 
@@ -400,3 +401,85 @@ async def test_provider_rejected_required_fields_are_regenerated_never_filled(
         assert result.model_proposal.alternatives == []
     else:
         assert result.model_proposal is None
+
+
+async def test_independent_recommendation_failover_preserves_verified_source(
+    quota_case, monkeypatch
+):
+    """Controlled 503, real metadata accounting and immutable history, no external AI."""
+    from custodian.agent.execution import Execution
+    from custodian.agent.provider import ProviderError
+    from custodian.config import Settings
+
+    settings, _, _ = quota_case
+    settings = Settings(**(settings.model_dump() | {"provider_mode": "mock"}))
+    meta = Metadata(settings)
+    job, session = await imported(settings)
+    context = load_imported_context(meta, job, session)
+    execution = Execution.resolve(meta, fallback_enabled=True, fallback_provider="groq")
+    target = Execution.resolve(meta, provider_id="groq")
+
+    class Unavailable(Advice):
+        provider_id = "gemini"
+
+        async def generate(self, *args, **kwargs):
+            self.turns += 1
+            raise ProviderError("service_unavailable", "CONTROLLED HTTP 503", status_code=503)
+
+    class Recovered(Advice):
+        provider_id = "groq"
+
+    primary, secondary = Unavailable(), Recovered()
+    monkeypatch.setattr("custodian.remediation.service.fallback_execution", lambda *a, **k: target)
+    monkeypatch.setattr(
+        "custodian.remediation.service.build_investigation_provider", lambda *a: secondary
+    )
+    before = meta.status(job)
+    key = uuid4()
+    result = await generate(
+        settings, context, str(session), key, execution=execution, provider=primary
+    )
+    assert result.disposition == "recommend" and result.status == "not_applied"
+    assert primary.turns == secondary.turns == 1
+    assert meta.status(job) == before
+    with meta.connect() as conn:
+        requests = conn.execute(
+            "SELECT q.*,r.status FROM app.provider_requests q "
+            "JOIN app.provider_results r USING(request_id) "
+            "WHERE recommendation_attempt=%s ORDER BY requested_at",
+            (result.attempt_id,),
+        ).fetchall()
+        assert len(requests) == 2
+        assert [r["status"] for r in requests] == ["error", "ok"]
+        assert all(r["investigation_id"] is None for r in requests)
+        policy = conn.execute(
+            "SELECT * FROM app.recommendation_attempts WHERE attempt_id=%s", (result.attempt_id,)
+        ).fetchone()
+        assert policy["fallback_enabled"] and policy["fallback_provider"] == "groq"
+        assert policy["request_count"] == 2
+        assert (
+            conn.execute(
+                "SELECT count(*) AS n FROM app.audit_events WHERE target=%s "
+                "AND action='recommendation_provider_transition'",
+                (str(result.attempt_id),),
+            ).fetchone()["n"]
+            == 1
+        )
+    with pytest.raises(ValueError, match="idempotency_conflict"):
+        await generate(settings, context, str(session), key, provider=secondary)
+    from custodian.db.approvals import ApprovalStore
+    from custodian.db.assessments import AssessmentStore
+    from custodian.remediation.approval_contracts import CreatePackage
+
+    assessment = AssessmentStore(settings).generate(result.recommendation_id, job, str(session))
+    package = ApprovalStore(settings).create(
+        CreatePackage(
+            recommendation_id=result.recommendation_id,
+            assessment_id=assessment.assessment_id,
+            expected_previous_package_id=None,
+        ),
+        job,
+        str(session),
+    )
+    assert package.status == "not_applied"
+    assert meta.status(job) == before

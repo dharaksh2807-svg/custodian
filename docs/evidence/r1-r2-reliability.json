@@ -1,0 +1,160 @@
+{
+  "schema_version": "custodian-r1-r2-checkpoint-1",
+  "recorded_at": "2026-12-27T21:24:12.380604+00:00",
+  "parent_commit": "faee939",
+  "observed_hosted_runtime": "82652f83ebee6532f0b805ac3e8acc56d8ac86d2",
+  "disposition": "PARTIAL. Controlled recovery qualified. Genuine mapping and live failover acceptance remain open.",
+  "final_policy": {
+    "prompt": "investigation-v37",
+    "diagnostic": "diagnostic-references-v20",
+    "post_live_correction": true,
+    "post_live_correction_genuine_acceptance": false
+  },
+  "controlled": {
+    "external_operations": 0,
+    "independent_credit": 0,
+    "imported_recovery": "503 after discovery, one transition, one preserved discovery capture, diagnosed scripted fixture",
+    "recommendation_recovery": "503 then scripted secondary, two accounted operations, source investigation unchanged, grounded result and not_applied approval package",
+    "retry_after": "8 seconds accepted with 60 seconds remaining, rejected with 10 seconds remaining",
+    "transport": "Real SDK with in-memory HTTP disconnect, generation and counting classify as retryable connection failures",
+    "mapping_full_causal_cases": 2,
+    "mapping_full_causal_passes": 2,
+    "mapping_variation": "Controlled in_transit -> created population, 60 mismatches / 90, plus 30 compliant picked_up events",
+    "projection_variations": [
+      "in_transit -> at_hub",
+      "in_transit -> out_for_delivery"
+    ],
+    "rival_controls": "Both retained and varied mapping fixtures reject filtering and duplication selections",
+    "qualification": "Developer-authored fixtures over captured data, supplies zero unfamiliar live-model accuracy credit"
+  },
+  "genuine": {
+    "investigation_id": "6ed0c3d8-90c8-47df-a7a5-c684339c08f1",
+    "source_incident_id": "863a1e41-d2f2-40e5-8766-f6423a711d4c",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "prompt": "investigation-v36",
+    "diagnostic": "diagnostic-references-v19",
+    "state": "inconclusive",
+    "termination": "output_budget_insufficient",
+    "confidence": 0,
+    "operations": 1,
+    "tools": 6,
+    "stored_wall_ms": 3401,
+    "runner_wall_sec": 3.4256405849992007,
+    "input_tokens": 4557,
+    "output_tokens": 662,
+    "reasoning_tokens_included_in_output": 298,
+    "total_tokens": 5219,
+    "estimated_cost_usd": "0.000000",
+    "cost_source": "free_tier",
+    "input_reserved": 5006,
+    "output_reserved": 2800,
+    "rejection_codes": [
+      "incomplete_alternative"
+    ],
+    "proposal_findings": [
+      "Public candidate names normalize_transform and mapping mismatch.",
+      "Rival says insufficient with no missing items.",
+      "Leading mechanism o33 selects run backlog_count, rather than mapping mismatch_count.",
+      "Proposal is unverified and supplies zero accepted diagnosis/remediation credit."
+    ],
+    "tool_duration_ms": [
+      {
+        "tool": "get_metrics",
+        "ms": 292
+      },
+      {
+        "tool": "get_dependencies",
+        "ms": 12
+      },
+      {
+        "tool": "get_pipeline_runs",
+        "ms": 12
+      },
+      {
+        "tool": "compare_counts",
+        "ms": 209
+      },
+      {
+        "tool": "get_quality",
+        "ms": 21
+      },
+      {
+        "tool": "get_changes",
+        "ms": 12
+      }
+    ],
+    "source_export_sha256": "55943ed2a6cb3216359e7481283e086fae9367bb8a80a065c7e1f399da414105",
+    "historical_mapping_export_preserved": true,
+    "new_genuine_recommendations": 0,
+    "new_genuine_approval_packages": 0,
+    "genuine_failure_recovery_executed": false,
+    "genuine_unfamiliar_variation_executed": false
+  },
+  "before": {
+    "investigation_id": "e2a034cb-5ef1-42a7-ae57-6a126ca2e35a",
+    "state": "inconclusive",
+    "score": 0,
+    "operations": 2,
+    "tokens": 12526,
+    "wall_ms": 101497
+  },
+  "capacity": {
+    "new_groq_operations": 1,
+    "new_gemini_operations": 0,
+    "new_paid_operations": 0,
+    "groq_combined_ledger_operations": 35,
+    "groq_combined_conservative_tokens": 172668,
+    "groq_protected_demo_token_provision": 24000,
+    "groq_development_token_headroom": 3332,
+    "protected_demonstrations_spent": 0,
+    "gemini_owner_admission_available": 0,
+    "fresh_hosted_ledger_read": "Blocked because Railway SSH has no registered local key. No key registration performed.",
+    "groq_dispatch_basis": "Current-day registered quota, retained reconciled hosted ledger, live hosted default Gemini and fallback disabled. Local TPD ceiling reduced to 171627 to subtract known hosted usage and full demonstration token provision.",
+    "remote_remaining_token_quota_known": false
+  },
+  "verification": {
+    "unit_security": {
+      "passed": 697,
+      "warnings": 2,
+      "seconds": 5.29
+    },
+    "postgres_prior_regression": {
+      "passed": 65,
+      "deselected": 245,
+      "seconds": 113.22
+    },
+    "postgres_post_correction": {
+      "passed": 9,
+      "deselected": 301,
+      "seconds": 17.43
+    },
+    "final_postgres_regression": {
+      "passed": 65,
+      "deselected": 245,
+      "warnings": 1,
+      "seconds": 116.7
+    },
+    "ruff": "passed",
+    "mypy": "passed, 83 source files",
+    "api_contract_drift": "passed",
+    "diff_whitespace": "passed",
+    "integrated_verification": "reserved for R4",
+    "secret_scan": "passed"
+  },
+  "source_sha256": {
+    "backend/custodian/agent/budget.py": "e47ee7c355aac109935c41635211a19d876ebbd63b0e47226a9ca76d1cdf1265",
+    "backend/custodian/agent/diagnostic.py": "631d589f9bb0ff297c0ab680b5a4f1a81b6500789622461d320493fd612a947c",
+    "backend/custodian/agent/imported_runtime.py": "6d12340c1a6d4d3c9649cfbac03511591e53f58cb5f31cd3dc8e644c32ce9efe",
+    "backend/custodian/agent/loop.py": "15affc9cd375a91eb76788b7e7c5c4270ece6afc03cb5312674ffd3718022902",
+    "backend/custodian/agent/prompts.py": "f3f1ec7ceda9adbdf26288bbb33c6d26190021a387c30502fa6fc6ba4ddc6400",
+    "backend/custodian/agent/provider.py": "fa25cd2e54b2ac77aff8d1b8a5bc16b92299fc35c51694c9323d26834a7d19b9",
+    "backend/custodian/agent/recovery.py": "27cbe01d51d07520cda342beb09532e97b1ee1a1fee71cd99c7d517c7a9f272f",
+    "backend/custodian/api/judge.py": "e6f1c13020a7d96c69cd14ce850ebfce5844ea5cfb1fb6d85e3cd2407ef1b080",
+    "backend/custodian/db/imported.py": "4ce4433e2384224718f04ce7c0c6b57375df3bf84da56217f21b525a49e1474d",
+    "backend/custodian/db/remediation.py": "abca9ab080855fc0e775e5c20ad1b710a3908bd751f5bb45959d3def37f55bfa",
+    "backend/custodian/monitor/coordinator.py": "b1c6845e84314345cdc6ff4d7f0f5f85c106b9a0c06f61ec16a0b1ce43a4784b",
+    "backend/custodian/remediation/service.py": "e44aa28bbd3ea7fe74e071e2faed9c7a49b3df2ea5ac0c2a29e2d70c328fc6ec",
+    "backend/migrations/custodian/018_recommendation_recovery.sql": "e5d5e635779f16993a858882f67b443c4df8710c3ac99968de2259f7d6e2181b"
+  }
+}

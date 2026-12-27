@@ -624,6 +624,7 @@ class GeminiInvestigationProvider:
         """
         import asyncio
 
+        import httpx
         from google import genai
         from google.genai import types
 
@@ -651,6 +652,14 @@ class GeminiInvestigationProvider:
             if not isinstance(count, int) or count <= 0:
                 raise ValueError("missing_complete_count")
             return count
+        except (TimeoutError, httpx.TimeoutException) as exc:
+            raise ProviderError(
+                "provider_timeout", "Provider token counting timed out", provider_id="gemini"
+            ) from exc
+        except httpx.TransportError as exc:
+            raise ProviderError(
+                "provider_connection_error", "Provider connection failed", provider_id="gemini"
+            ) from exc
         except Exception as exc:
             from custodian.logging_utils import redact_text
 
@@ -713,6 +722,10 @@ class GeminiInvestigationProvider:
                 "Provider request timed out",
                 retryable=True,
                 provider_id="gemini",
+            ) from exc
+        except httpx.TransportError as exc:
+            raise ProviderError(
+                "provider_connection_error", "Provider connection failed", provider_id="gemini"
             ) from exc
         except Exception as exc:
             status = getattr(exc, "code", None)

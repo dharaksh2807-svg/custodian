@@ -25,7 +25,7 @@ from custodian.agent.tools import canonical
 from custodian.evidence.ledger import observation_key, utc
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v18"
+VERSION = "diagnostic-references-v20"
 TIME_FIELD_ORDER = (
     "start",
     "bucket_start",
@@ -224,6 +224,22 @@ def model_schema(
                         {"type": "null"},
                     ]
                 }
+            scoped = catalog.scoped_observations(context or {})
+            role_kinds = {
+                "symptom": {"metric"},
+                "impact": {"run", "count", "quality", "mapping", "requests"},
+                "change": {"change", "contract", "mapping"},
+            }
+            for role, kinds in role_kinds.items():
+                refs = [
+                    ref
+                    for ref in observations
+                    if catalog.resolve(scoped[ref]["fact"])["fact"]["kind"] in kinds
+                ]
+                if refs:
+                    name = "Diagnostic" + role.title() + "Choice"
+                    schema["$defs"][name] = {"type": "string", "enum": refs}
+                    claims[role]["anyOf"][0] = {"$ref": "#/$defs/" + name}
             hypothesis = schema["$defs"]["DiagnosticHypothesis"]
             hypothesis["properties"].pop("origin")
             owners = sorted({row["owner"] for row in catalog.data if row["owner"]})
@@ -322,6 +338,11 @@ def packet(
                 None,
             ),
             "fact_catalog": view,
+            **(
+                {"mapping_comparisons": catalog.mapping_comparisons(context)}
+                if any(row["fact"]["kind"] == "mapping" for row in catalog.data)
+                else {}
+            ),
             **(
                 {
                     "selection_contract": "context_bound_roles",
@@ -633,6 +654,93 @@ class FactCatalog:
                 ]
             )
         )
+
+    def mapping_comparisons(self, context: dict[str, Any]) -> list[dict[str, Any]]:
+        """Pair captured values without choosing a hypothesis or assigning causal weight."""
+        from custodian.evidence.mapping import valid_mapping
+
+        choices = self.scoped_observations(context)
+        references = {
+            (value["fact"], value["field"]): ref
+            for ref, value in choices.items()
+            if value["test"] == "observed"
+        }
+        chronology = self.chronologies(context)
+        result = []
+        for row in self.data:
+            fact = row["fact"]
+            if fact["kind"] != "mapping" or not row["complete"] or not valid_mapping(fact):
+                continue
+            changes = [
+                item
+                for item in self.data
+                if item["fact"]["kind"] == "change"
+                and item["complete"]
+                and not item["fact"]["truncated"]
+                and item["owner"] == row["owner"]
+                and item["fact"]["artifact_id"] == fact["artifact_id"]
+                and utc(item["fact"]["effective_at"]) <= utc(fact["bucket_start"])
+            ]
+            change = changes[0] if len(changes) == 1 else None
+            runs = [
+                item
+                for item in self.data
+                if item["fact"]["kind"] == "run"
+                and item["complete"]
+                and item["owner"] == row["owner"]
+                and item["fact"]["pipeline_run_id"] == fact["pipeline_run_id"]
+                and item["fact"]["artifact_id"] == fact["artifact_id"]
+                and item["fact"]["output_count"] == fact["total"]
+            ]
+            run = runs[0] if len(runs) == 1 else None
+            change_ref = change["ref"] if change else None
+            run_ref = run["ref"] if run else None
+            time_ref = next(
+                (
+                    ref
+                    for ref, pair in chronology.items()
+                    if pair
+                    == {
+                        "cause": {"fact": change_ref, "time": "effective_at"},
+                        "effect": {"fact": run_ref, "time": "bucket_end"},
+                    }
+                ),
+                None,
+            )
+            try:
+                rules = json.loads(change["fact"]["sanitized_diff"]) if change else {}
+            except ValueError:
+                rules = {}
+            if not isinstance(rules, dict):
+                rules = {}
+            for source, outputs in sorted(fact["observed_counts"].items()):
+                required = fact["expected_mapping"].get(source)
+                for destination, count in sorted(outputs.items()):
+                    applied = rules.get(source)
+                    result.append(
+                        {
+                            "mapping_fact": row["ref"],
+                            "change_fact": change_ref,
+                            "run_fact": run_ref,
+                            "observation_refs": {
+                                "mismatch_count": references.get((row["ref"], "mismatch_count")),
+                                "output_count": references.get((run_ref, "output_count")),
+                                "sanitized_diff": references.get((change_ref, "sanitized_diff")),
+                                "effective_at_before_bucket_end": time_ref,
+                            },
+                            "source_value": source,
+                            "required_destination": required,
+                            "applied_rule_destination": applied
+                            if isinstance(applied, str)
+                            else None,
+                            "observed_destination": destination,
+                            "count": count,
+                            "matches_requirement": destination == required
+                            if required is not None
+                            else None,
+                        }
+                    )
+        return result
 
     def record_id(self, row: dict[str, Any]) -> str:
         value = row["fact"].get(IDENTITIES.get(row["fact"]["kind"], ""))

@@ -54,8 +54,15 @@ async def test_oversized_byte_estimate_requires_accounted_complete_count(
             return ProviderTurn(content={}, text="{}")
 
     budget = SimpleNamespace(reserve=reserve, result=lambda *a, **k: results.append((a, k)))
+    cache = {}
     invocation = synthesis(
-        settings, SimpleNamespace(connect=connect), budget, Provider(), uuid4(), "complete packet"
+        settings,
+        SimpleNamespace(connect=connect),
+        budget,
+        Provider(),
+        uuid4(),
+        "complete packet",
+        cache,
     )
     if accepted:
         await invocation
@@ -64,6 +71,15 @@ async def test_oversized_byte_estimate_requires_accounted_complete_count(
             assert generated_requests[0][:2] == counted_requests[0][:2]
             assert reservations[1][0] == 1612
         assert reservations[-1][1]["counted"] is requires_count
+        await synthesis(
+            settings,
+            SimpleNamespace(connect=connect),
+            budget,
+            Provider(),
+            uuid4(),
+            "complete packet",
+            cache,
+        )
     else:
         with pytest.raises(BudgetStop):
             await invocation
@@ -76,3 +92,72 @@ async def test_oversized_byte_estimate_requires_accounted_complete_count(
         assert counted_requests[0][2]["final"] is True
         assert counted_requests[0][2]["timeout"] <= 5
     assert bool(results) is (accepted or requires_count)
+
+
+async def test_recommendation_transient_retry_reuses_packet_without_schema_repair(monkeypatch):
+    import json
+
+    from custodian.agent.execution import Execution
+    from custodian.agent.provider import ProviderError
+    from custodian.remediation.service import generate
+
+    packets = []
+    result = SimpleNamespace(disposition="recommend")
+    context = SimpleNamespace(outcome="diagnosed", investigation_id=uuid4())
+
+    @contextmanager
+    def runner_lock():
+        yield True
+
+    class Store:
+        def __init__(self, settings):
+            pass
+
+        def admit(self, *args):
+            return uuid4(), True
+
+        def existing(self, *args):
+            return None
+
+        def recovery_event(self, *args):
+            pass
+
+        def record_candidate(self, *args):
+            pass
+
+        def complete(self, attempt, proposal, disposition, code):
+            return proposal or disposition
+
+    async def scripted(settings, meta, budget, provider, attempt, packet, counted_inputs):
+        packets.append(json.loads(packet))
+        if len(packets) == 1:
+            raise ProviderError("service_unavailable", "controlled 503", status_code=503)
+        return uuid4(), ProviderTurn(content={}, text="{}")
+
+    async def sleep(delay):
+        pass
+
+    monkeypatch.setattr(
+        "custodian.remediation.service.Metadata", lambda s: SimpleNamespace(runner_lock=runner_lock)
+    )
+    monkeypatch.setattr("custodian.remediation.service.RecommendationStore", Store)
+    monkeypatch.setattr("custodian.remediation.service.Budget", lambda *a: None)
+    monkeypatch.setattr(
+        "custodian.remediation.service.build_packet", lambda *a, **k: '{"source":"captured"}'
+    )
+    monkeypatch.setattr("custodian.remediation.service.synthesis", scripted)
+    monkeypatch.setattr("custodian.remediation.service.remaining", lambda *a: 60)
+    monkeypatch.setattr("custodian.remediation.service.compile_selection", lambda *a: result)
+    monkeypatch.setattr("custodian.remediation.service.validate_draft", lambda *a: result)
+    monkeypatch.setattr("custodian.remediation.service.asyncio.sleep", sleep)
+    settings = Settings(_env_file=None)
+    recovered = await generate(
+        settings,
+        context,
+        "operator",
+        uuid4(),
+        execution=Execution(),
+        provider=SimpleNamespace(mode="mock"),
+    )
+    assert recovered is result
+    assert packets == [{"source": "captured"}, {"source": "captured"}]

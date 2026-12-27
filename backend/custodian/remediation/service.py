@@ -17,6 +17,7 @@ from custodian.agent.provider import (
     ProviderTurn,
     build_investigation_provider,
 )
+from custodian.agent.recovery import fallback_execution, retry_delay
 from custodian.agent.tools import canonical
 from custodian.config import Settings
 from custodian.db.metadata import InvestigationError, Metadata
@@ -82,7 +83,9 @@ async def synthesis(
     provider: InvestigationProvider,
     attempt: UUID,
     packet: str,
+    counted_inputs: dict[tuple[str, str], int] | None = None,
 ) -> tuple[UUID, ProviderTurn]:
+    provider_id = getattr(provider, "provider_id", settings.default_provider)
     contents = [provider.user(packet)]
     estimate = context_estimate(
         contents,
@@ -92,10 +95,14 @@ async def synthesis(
         provider=provider,
     )
     counter = getattr(provider, "count_tokens", None) if provider.mode == "live" else None
-    counted = False
+    cache_key = (provider_id, packet)
+    counted = counted_inputs is not None and cache_key in counted_inputs
+    if counted and counted_inputs is not None:
+        estimate = counted_inputs[cache_key]
     if estimate > settings.max_context_tokens and (
         not callable(counter)
-        or estimate > min(2 * settings.max_context_tokens, settings.gemini_tpm_cap)
+        or estimate
+        > min(2 * settings.max_context_tokens, settings.provider_caps(provider_id)["tpm_cap"])
     ):
         raise BudgetStop("context_budget")
     while True:
@@ -108,6 +115,7 @@ async def synthesis(
                     operation="count_tokens",
                     purpose="recommendation",
                     recommendation_attempt=attempt,
+                    provider_id=provider_id,
                 )
                 try:
                     timeout = min(5.0, remaining(meta, attempt))
@@ -143,6 +151,8 @@ async def synthesis(
                 counted = True
                 if estimate > settings.max_context_tokens:
                     raise BudgetStop("context_budget")
+                if counted_inputs is not None:
+                    counted_inputs[cache_key] = estimate
             request = budget.reserve(
                 None,
                 estimate,
@@ -150,6 +160,7 @@ async def synthesis(
                 synthesis=True,
                 counted=counted,
                 recommendation_attempt=attempt,
+                provider_id=provider_id,
             )
             break
         except BudgetStop as error:
@@ -222,7 +233,12 @@ async def generate(
     provider: InvestigationProvider | None = None,
 ) -> Recommendation:
     meta, store = Metadata(settings), RecommendationStore(settings)
-    execution = execution or Execution.resolve(meta, provider_id=settings.default_provider)
+    execution = execution or Execution.resolve(
+        meta,
+        provider_id=settings.default_provider,
+        fallback_enabled=settings.provider_fallback_enabled,
+        fallback_provider=settings.provider_fallback_provider,
+    )
     with meta.runner_lock() as acquired:
         if not acquired:
             raise InvestigationError("recommendation_runner_busy")
@@ -241,12 +257,15 @@ async def generate(
         budget = Budget(settings, execution)
         feedback: str | None = None
         missing_fields: list[str] = []
-        for index in range(settings.provider_max_retries + 1):
+        retry_used = repair_used = transition_used = False
+        active_execution = execution
+        counted_inputs: dict[tuple[str, str], int] = {}
+        for _ in range(settings.provider_max_retries + 3):
             candidate: dict[str, Any] | None = None
             request: UUID | None = None
             try:
                 provider = provider or build_investigation_provider(
-                    settings, execution.provider_id, execution
+                    settings, active_execution.provider_id, active_execution
                 )
                 if provider.mode != settings.provider_mode:
                     raise BudgetStop("provider_mode_mismatch")
@@ -271,11 +290,11 @@ async def generate(
                     }
                 wire_packet = (
                     compact_packet(packet)
-                    if provider.mode == "live" and execution.provider_id == "gemini"
+                    if provider.mode == "live" and active_execution.provider_id == "gemini"
                     else canonical(packet)
                 )
                 request, turn = await synthesis(
-                    settings, meta, budget, provider, attempt, wire_packet
+                    settings, meta, budget, provider, attempt, wire_packet, counted_inputs
                 )
                 if (
                     turn.calls
@@ -333,14 +352,58 @@ async def generate(
                         "provider_output_invalid",
                         "provider_output_truncated",
                     }
-                if index == settings.provider_max_retries or not retryable:
-                    return store.complete(attempt, None, "abstain", code)
-                if isinstance(error, ProviderError) and error.retryable:
-                    delay = max(1, error.retry_after or 1)
-                    if delay > 3 or delay + 1 >= remaining(meta, attempt):
-                        return store.complete(
-                            attempt, None, "abstain", "provider_retry_after_exceeds_budget"
+                if isinstance(error, TimeoutError) or (
+                    isinstance(error, ProviderError) and error.retryable
+                ):
+                    failure = (
+                        error
+                        if isinstance(error, ProviderError)
+                        else ProviderError(
+                            "provider_timeout", "Provider exceeded the bounded response deadline."
                         )
+                    )
+                    try:
+                        target = fallback_execution(
+                            settings, meta, execution, failure, used=transition_used
+                        )
+                    except ValueError:
+                        target = None
+                    if target is not None and remaining(meta, attempt) > 5:
+                        store.recovery_event(
+                            attempt,
+                            "recommendation_provider_transition",
+                            {
+                                "from_provider": active_execution.provider_id,
+                                "to_provider": target.provider_id,
+                                "reason": failure.category,
+                            },
+                        )
+                        transition_used = True
+                        active_execution = target
+                        # Keep the original execution for aggregate per-attempt accounting.
+                        # Budget.reserve validates the persisted fallback policy and target scope.
+                        provider = build_investigation_provider(
+                            settings, target.provider_id, target
+                        )
+                        continue
+                    delay = retry_delay(failure, remaining(meta, attempt))
+                    if retry_used or not settings.provider_max_retries or delay is None:
+                        return store.complete(attempt, None, "abstain", code)
+                    retry_used = True
+                    store.recovery_event(
+                        attempt,
+                        "recommendation_provider_retry",
+                        {
+                            "provider_id": active_execution.provider_id,
+                            "error_code": failure.code,
+                            "delay_sec": delay,
+                        },
+                    )
                     await asyncio.sleep(delay)
+                    # A transport failure supplies no draft to repair.
+                    continue
+                if repair_used or not retryable:
+                    return store.complete(attempt, None, "abstain", code)
+                repair_used = True
                 feedback = code
         raise AssertionError("bounded recommendation loop exhausted without a result")

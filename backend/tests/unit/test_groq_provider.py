@@ -580,7 +580,12 @@ def test_nullable_reference_choices_use_a_single_primitive_schema_for_groq():
     schema = body["response_format"]["json_schema"]["schema"]
     claims = schema["$defs"]["DiagnosticClaims"]["properties"]
     for role, choice in claims.items():
-        name = "DiagnosticChronologyChoice" if role == "temporal" else "DiagnosticObservationChoice"
+        name = {
+            "temporal": "DiagnosticChronologyChoice",
+            "symptom": "DiagnosticSymptomChoice",
+            "impact": "DiagnosticImpactChoice",
+            "change": "DiagnosticChangeChoice",
+        }.get(role, "DiagnosticObservationChoice")
         assert choice == {
             "type": ["string", "null"],
             "enum": [*schema["$defs"][name]["enum"], None],

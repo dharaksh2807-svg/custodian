@@ -42,9 +42,11 @@ from custodian.agent.provider import (
     InvestigationProvider,
     ProviderError,
     ProviderTurn,
+    build_investigation_provider,
     investigation_request,
 )
 from custodian.agent.providers import LiveProviderId
+from custodian.agent.recovery import fallback_execution, retry_delay
 from custodian.agent.tool_contracts import ToolResponse
 from custodian.agent.tools import (
     ToolGateway,
@@ -988,6 +990,18 @@ class InvestigationLoop:
                             bindings=failed_catalog.observations(job["context"]),
                         )
                     fb = self.fallback_provider
+                    if fb is None and job.get("fallback_enabled"):
+                        target = fallback_execution(
+                            self.settings,
+                            self.meta,
+                            self.budget.execution,
+                            error,
+                            used=transition_used,
+                        )
+                        if target is not None:
+                            fb = build_investigation_provider(
+                                self.settings, target.provider_id, target
+                            )
                     fb_id = getattr(fb, "provider_id", None) if fb is not None else None
                     fb_model = getattr(fb, "model_id", None) if fb is not None else None
                     status_after_error = self.meta.status(identity)
@@ -1080,8 +1094,8 @@ class InvestigationLoop:
                         continue
                     if error.retryable and not retry_used and self.settings.provider_max_retries:
                         retry_used = True
-                        delay = max(1, error.retry_after or 1)
-                        if delay > 3 or delay >= deadline - time.monotonic():
+                        delay = retry_delay(error, deadline - time.monotonic())
+                        if delay is None:
                             raise BudgetStop("provider_retry_after_exceeds_budget") from error
                         self.meta.trace(
                             identity,

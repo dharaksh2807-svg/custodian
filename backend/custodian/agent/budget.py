@@ -331,6 +331,12 @@ class Budget:
                     raise BudgetStop("inactive_job")
                 if not self.execution.matches(row):
                     raise BudgetStop("execution_scope_mismatch")
+                if (
+                    row["provider_mode"] == "live"
+                    and target_provider != self.execution.provider_id
+                    and (not row["fallback_enabled"] or row["fallback_provider"] != target_provider)
+                ):
+                    raise BudgetStop("investigation_fallback_not_authorized")
                 if row["cancel_requested"]:
                     raise BudgetStop("cancelled")
                 if datetime.now(UTC) >= row["deadline_at"]:
@@ -350,6 +356,12 @@ class Budget:
                     raise BudgetStop("deadline")
                 if row["request_count"] >= row["request_limit"]:
                     raise BudgetStop("request_budget")
+                if (
+                    row["provider_mode"] == "live"
+                    and target_provider != self.execution.provider_id
+                    and (not row["fallback_enabled"] or row["fallback_provider"] != target_provider)
+                ):
+                    raise BudgetStop("recommendation_fallback_not_authorized")
                 if target_provider not in {"gemini", "groq"}:
                     raise BudgetStop("recommendation_requires_free_provider")
             mode = row["provider_mode"] if row else self.settings.provider_mode
@@ -430,10 +442,33 @@ class Budget:
                         ):
                             raise BudgetStop("provider_spend_budget")
                 capacity = self._capacity(conn, provider_id=target_provider, model_id=model)
+                if (
+                    job
+                    and target_provider != self.execution.provider_id
+                    and capacity["available"] < 3
+                    and not conn.execute(
+                        "SELECT 1 FROM app.provider_requests WHERE investigation_id=%s "
+                        "AND provider_id=%s LIMIT 1",
+                        (job, target_provider),
+                    ).fetchone()
+                ):
+                    raise BudgetStop("fallback_admission_floor")
                 if recommendation_attempt:
                     if not capacity["production_policy_confirmed"]:
                         raise BudgetStop("free_tier_attestation_required")
-                    if row and row["request_count"] == 0 and capacity["available"] < 3:
+                    if (
+                        row
+                        and capacity["available"] < 3
+                        and (
+                            row["request_count"] == 0
+                            or not conn.execute(
+                                "SELECT 1 FROM app.provider_requests "
+                                "WHERE recommendation_attempt=%s "
+                                "AND provider_id=%s LIMIT 1",
+                                (recommendation_attempt, target_provider),
+                            ).fetchone()
+                        )
+                    ):
                         raise BudgetStop("recommendation_admission_floor")
                 if owner_verification:
                     if not capacity["quota_verified"] or target_provider not in {"gemini", "groq"}:

@@ -55,7 +55,7 @@ class RecommendationStore:
         execution: Execution,
     ) -> tuple[UUID, bool]:
         execution.authorize(self.meta)
-        if execution.classification == "protected_demo" or execution.fallback_enabled:
+        if execution.classification == "protected_demo":
             raise InvestigationError("recommendation_execution_not_authorized")
         value, attempt = context.model_dump(mode="json"), uuid4()
         now = datetime.now(UTC)
@@ -68,7 +68,12 @@ class RecommendationStore:
                 (principal, idempotency_key),
             ).fetchone()
             if prior:
-                if prior["context_sha256"] != digest(value) or not execution.matches(prior):
+                if (
+                    prior["context_sha256"] != digest(value)
+                    or not execution.matches(prior)
+                    or prior["fallback_enabled"] != execution.fallback_enabled
+                    or prior["fallback_provider"] != execution.fallback_provider
+                ):
                     raise InvestigationError("recommendation_idempotency_conflict")
                 return UUID(str(prior["attempt_id"])), False
             if principal != "operator" and execution.classification == "production":
@@ -98,8 +103,8 @@ class RecommendationStore:
                 "INSERT INTO app.recommendation_attempts "
                 "(attempt_id,investigation_id,origin,principal,idempotency_key,context,context_sha256,"
                 "created_at,deadline_at,state,provider_mode,model_id,execution_class,credential_profile,"
-                "provider_scope,request_limit) "
-                "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,'running',%s,%s,%s,%s,%s,%s)",
+                "provider_scope,request_limit,fallback_enabled,fallback_provider) "
+                "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,'running',%s,%s,%s,%s,%s,%s,%s,%s)",
                 (
                     attempt,
                     context.investigation_id,
@@ -116,9 +121,20 @@ class RecommendationStore:
                     execution.credential_profile,
                     execution.provider_scope,
                     self.settings.job_max_requests,
+                    execution.fallback_enabled,
+                    execution.fallback_provider,
                 ),
             )
         return attempt, True
+
+    def recovery_event(self, attempt: UUID, event: str, details: dict[str, Any]) -> None:
+        with self.meta.connect() as conn:
+            conn.execute(
+                "INSERT INTO app.audit_events "
+                "(occurred_at,action,actor_type,target,outcome,details) "
+                "VALUES(clock_timestamp(),%s,'agent',%s,'recorded',%s)",
+                (event, str(attempt), Jsonb(details)),
+            )
 
     def existing(self, attempt: UUID, source: UUID, principal: str) -> Recommendation | None:
         with self.meta.connect() as conn:

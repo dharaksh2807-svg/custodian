@@ -64,21 +64,6 @@ async def run_once(
             settings, execution.provider_id, execution
         )
         fallback = fallback_provider
-        if (
-            fallback is None
-            and claimed.get("fallback_enabled")
-            and claimed.get("fallback_provider") in ("gemini", "grok", "groq")
-            and settings.provider_mode == "live"
-        ):
-            fb_id = claimed["fallback_provider"]
-            if settings.is_provider_configured(fb_id) and (
-                fb_id != "grok" or settings.xai_paid_authorized
-            ):
-                fallback = build_investigation_provider(
-                    settings,
-                    fb_id,
-                    Execution.resolve(meta, execution.classification, "default", provider_id=fb_id),
-                )
         await InvestigationLoop(
             settings,
             primary,

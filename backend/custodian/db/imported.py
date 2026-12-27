@@ -73,7 +73,10 @@ class ImportedStore:
         recovery_qualification: bool = False,
     ) -> UUID:
         execution = execution or Execution.resolve(
-            self.meta, provider_id=self.settings.default_provider
+            self.meta,
+            provider_id=self.settings.default_provider,
+            fallback_enabled=self.settings.provider_fallback_enabled,
+            fallback_provider=self.settings.provider_fallback_provider,
         )
         execution.authorize(self.meta)
         if sum((owner_qualification, independent_evaluation, recovery_qualification)) > 1:
@@ -81,7 +84,7 @@ class ImportedStore:
         qualified = owner_qualification or independent_evaluation or recovery_qualification
         if qualified and execution.classification != "owner_development":
             raise InvestigationError("owner_qualification_requires_owner_development")
-        if execution.fallback_enabled or execution.provider_id == "grok":
+        if execution.provider_id == "grok" or execution.fallback_provider == "grok":
             raise InvestigationError("imported_provider_not_qualified")
         SnapshotSource(bundle)
         now, job = datetime.now(UTC), uuid4()
@@ -123,7 +126,12 @@ class ImportedStore:
                 "SELECT * FROM app.investigations WHERE idempotency_key=%s", (key,)
             ).fetchone()
             if prior:
-                if prior["context"] != context or not execution.matches(prior):
+                if (
+                    prior["context"] != context
+                    or not execution.matches(prior)
+                    or prior["fallback_enabled"] != execution.fallback_enabled
+                    or prior["fallback_provider"] != execution.fallback_provider
+                ):
                     raise InvestigationError("idempotency_conflict")
                 return UUID(str(prior["investigation_id"]))
             queued = conn.execute(
@@ -183,7 +191,7 @@ class ImportedStore:
                  provider_timeout_seconds,budget_policy_version,requested_provider,actual_provider,
                  actual_model_id,fallback_enabled,fallback_provider,provider_transitions,provider_policy_version)
                 VALUES(%s,NULL,1,'queued',%s,%s,%s,%s,%s,%s,0,0,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,
-                       'investigation-budget-v2',%s,%s,%s,false,NULL,'[]'::jsonb,%s)""",
+                       'investigation-budget-v2',%s,%s,%s,%s,%s,'[]'::jsonb,%s)""",
                 (
                     job,
                     now,
@@ -207,6 +215,8 @@ class ImportedStore:
                     provider,
                     provider,
                     model,
+                    execution.fallback_enabled,
+                    execution.fallback_provider,
                     PROVIDER_POLICY_VERSION,
                 ),
             )

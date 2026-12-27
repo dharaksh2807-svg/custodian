@@ -785,7 +785,7 @@ async def test_transient_recovery_retries_same_packet_before_replanning(
         proof,
         "ok",
         usage={"input_tokens": 37, "output_tokens": 3, "total_tokens": 40},
-        payload={"owner_capacity_verification": True}
+        payload={"owner_capacity_verification": True},
     )
     with psycopg.connect(dsn(database="custodian"), autocommit=True) as admin:
         admin.execute(
@@ -829,8 +829,65 @@ async def test_transient_recovery_retries_same_packet_before_replanning(
     with meta.connect() as conn:
         requests = conn.execute(
             "SELECT operation FROM app.provider_requests "
-            "WHERE investigation_id=%s ORDER BY requested_at", (job,)
+            "WHERE investigation_id=%s ORDER BY requested_at",
+            (job,),
         ).fetchall()
     assert [r["operation"] for r in requests] == ["generate", "generate"]
     assert budget.summary()["available"] == 0
     assert budget.summary()["reserve"] == 3
+
+
+async def test_imported_transient_failover_retains_completed_capture(quota_case, monkeypatch):
+    """Controlled provider failure after discovery, real PG persistence, no live calls."""
+    from custodian.agent.execution import Execution
+    from custodian.agent.provider import ProviderError
+
+    settings, _, _ = quota_case
+    settings = Settings(**(settings.model_dump() | {"provider_mode": "mock"}))
+    meta = Metadata(settings)
+    session = uuid4()
+    with meta.connect() as conn:
+        conn.execute(
+            "INSERT INTO app.investigation_sessions "
+            "(session_id,token_sha256,client_sha256,expires_at) VALUES(%s,%s,%s,%s)",
+            (session, uuid4().hex * 2, uuid4().hex * 2, datetime.now(UTC) + timedelta(hours=1)),
+        )
+    root = Path(__file__).resolve().parents[2]
+    root = root.parent if root.name == "backend" else root
+    bundle = inspect_bundle(root / "examples/portable/sample-01", "bundle.json")
+    execution = Execution.resolve(meta, fallback_enabled=True, fallback_provider="groq")
+    target = Execution.resolve(meta, provider_id="groq")
+    store = ImportedStore(settings)
+    job = store.enqueue(session, bundle, uuid4(), kind="custom", execution=execution)
+
+    class Transient(ImportedScript):
+        provider_id = "gemini"
+
+        async def generate(self, *args, **kwargs):
+            if self.turns:
+                self.turns += 1
+                assert len(store.calls(job)) == 1
+                raise ProviderError("service_unavailable", "CONTROLLED 503", status_code=503)
+            return await super().generate(*args, **kwargs)
+
+    class Secondary(ImportedScript):
+        provider_id = "groq"
+
+    primary, secondary = Transient(), Secondary()
+    monkeypatch.setattr(
+        "custodian.agent.imported_runtime.fallback_execution", lambda *a, **k: target
+    )
+    await run_once(settings, job, primary, execution=execution, fallback_provider=secondary)
+    with meta.connect() as conn:
+        result = conn.execute(
+            "SELECT result FROM app.imported_results WHERE investigation_id=%s", (job,)
+        ).fetchone()["result"]
+    assert result["outcome"] == "diagnosed"
+    assert primary.turns == 2 and secondary.turns == 1
+    calls = store.calls(job)
+    assert sum(c["arguments"]["operation"] == "list_snapshots" for c in calls) == 1
+    assert len({json.dumps(c["arguments"], sort_keys=True) for c in calls}) == len(calls)
+    status = meta.status(job)
+    assert len(status["provider_transitions"]) == 1
+    assert status["actual_provider"] == "groq" and status["request_count"] == 3
+    assert secondary.tool_declarations is None and secondary.response_schema is None

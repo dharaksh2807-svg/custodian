@@ -693,6 +693,10 @@ async def test_imported_runtime_cancellation_closes_the_actual_reserved_operatio
             self.terminal = args
 
     class Budget:
+        from custodian.agent.execution import Execution
+
+        execution = Execution()
+
         def __init__(self):
             self.results = []
 

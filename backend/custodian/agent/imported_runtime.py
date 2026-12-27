@@ -26,7 +26,8 @@ from custodian.agent.imported_diagnostic import (
 )
 from custodian.agent.imported_verifier import policy, verify
 from custodian.agent.loop import compact_packet, context_estimate
-from custodian.agent.provider import ProviderError
+from custodian.agent.provider import ProviderError, build_investigation_provider
+from custodian.agent.recovery import fallback_execution, retry_delay
 from custodian.agent.tools import canonical
 from custodian.db.imported import ImportedStore
 from custodian.db.metadata import InvestigationError
@@ -214,6 +215,8 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
     provider.tool_declarations = snapshot_tools()
     provider.response_schema = model_schema([])
     final, repair, retried = False, False, False
+    transitioned = False
+    provider_states = [(provider, previous_tools, previous_schema)]
     loopback_used, follow_up = False, False
     requested_ids: set[str] = set()
     public_summary = ""
@@ -441,6 +444,42 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                             "rate_limit_headers": error.rate_limit_headers,
                         },
                     )
+                    target = fallback_execution(
+                        loop.settings, loop.meta, loop.budget.execution, error, used=transitioned
+                    )
+                    if target is not None and deadline - time.monotonic() > 5:
+                        replacement = loop.fallback_provider or build_investigation_provider(
+                            loop.settings, target.provider_id, target
+                        )
+                        loop.meta.record_provider_transition(
+                            identity,
+                            {
+                                "from_provider": provider_id,
+                                "from_model": loop.settings.model_for_provider(provider_id),
+                                "to_provider": target.provider_id,
+                                "to_model": loop.settings.model_for_provider(target.provider_id),
+                                "reason": error.category,
+                                "error_code": error.code,
+                                "status_code": error.status_code,
+                                "request_id": str(request),
+                                "stage": "synthesis" if final else "gathering",
+                                "occurred_at": datetime.now(UTC).isoformat(),
+                            },
+                        )
+                        provider_states.append(
+                            (
+                                replacement,
+                                getattr(replacement, "tool_declarations", None),
+                                getattr(replacement, "response_schema", None),
+                            )
+                        )
+                        provider, provider_id = replacement, target.provider_id
+                        provider.tool_declarations = snapshot_tools()
+                        compact_decisions = bool(getattr(provider, "diagnostic_contract", False))
+                        # Reconstruct a provider-neutral synthesis from immutable captures.
+                        # No successful query or completed investigation is repeated.
+                        final, turn, transitioned = True, None, True
+                        break
                     if (
                         error.code in {"provider_output_invalid", "provider_output_truncated"}
                         and not repair
@@ -452,8 +491,8 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
                         break
                     if error.retryable and not retried and loop.settings.provider_max_retries:
                         retried = True
-                        delay = max(1, error.retry_after or 1)
-                        if delay > 3 or delay >= deadline - time.monotonic():
+                        delay = retry_delay(error, deadline - time.monotonic())
+                        if delay is None:
                             raise BudgetStop("provider_retry_after_exceeds_budget") from error
                         await loop.guarded(asyncio.sleep(delay), identity, deadline)
                         # Reuse this packet and its count. Replanning could consume
@@ -682,5 +721,6 @@ async def run_imported(loop: InvestigationLoop, job: dict[str, Any]) -> None:
         loop.meta.finish(identity, "interrupted", "implementation_or_storage_error")
         raise
     finally:
-        provider.tool_declarations = previous_tools
-        provider.response_schema = previous_schema
+        for changed, tools, schema in provider_states:
+            changed.tool_declarations = tools
+            changed.response_schema = schema
