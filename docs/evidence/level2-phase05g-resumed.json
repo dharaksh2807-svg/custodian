@@ -1,0 +1,1367 @@
+{
+  "schema_version": "phase05g-resumed-1",
+  "base_commit": "8b4b220bd5e352e4104d0f87c5ab5c4edbf512fa",
+  "recorded_at": "2026-12-27T14:14:05.935087+00:00",
+  "quota_day_utc_window_start": "2026-12-27T08:00:00Z",
+  "quota_day_tz": "America/Los_Angeles",
+  "independent_credit": false,
+  "independent_used": 14,
+  "independent_limit": 14,
+  "new_human_decisions_submitted": 0,
+  "new_remediation_applied": 0,
+  "preflight_capacity_verification": {
+    "status": "verified",
+    "request_id": "421211b4-d466-4222-b98b-80a930d65f28",
+    "policy_id": "bf6cd6bb-38a0-4f70-80c9-b58a365eb2d9",
+    "usage": {
+      "input_tokens": 74,
+      "output_tokens": 16,
+      "thinking_tokens": 5,
+      "reasoning_tokens": 5,
+      "cached_tokens": null,
+      "total_tokens": 90
+    },
+    "headers": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "99",
+      "x-ratelimit-remaining-tokens": "7798",
+      "x-ratelimit-reset-requests": "14m24s",
+      "x-ratelimit-reset-tokens": "1.515s"
+    },
+    "quota": {
+      "spent": 2,
+      "quota_spent": 2,
+      "since_snapshot": 0,
+      "demo_spent": 0,
+      "generation_requests": 1,
+      "model_lookups": 1,
+      "legacy_shared_requests": 0,
+      "rpm": 2,
+      "tpd": 90,
+      "rolling_retry_after_sec": 58.737675,
+      "tpm": 90,
+      "provider_id": "groq",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+      "daily_cap": 12,
+      "production_daily_cap": 12,
+      "owner_application_daily_cap": null,
+      "production_spent": 0,
+      "production_available": 9,
+      "provider_daily_cap": 100,
+      "provider_daily_used": 2,
+      "provider_available": 95,
+      "reserve": 3,
+      "available": 95,
+      "quota_verified": true,
+      "production_policy_confirmed": true,
+      "capacity_snapshot_current": true,
+      "machine_verification_current": true,
+      "machine_verification_remaining": 8,
+      "remote_remaining_known": true,
+      "quota_day": "America/Los_Angeles",
+      "rpm_cap": 5,
+      "tpm_cap": 8000,
+      "metadata_counts_toward_quota": true,
+      "paid_authorized": true,
+      "tpd_cap": 200000
+    }
+  },
+  "provider_quota_ledger": {
+    "groq_default_owner_development": {
+      "spent": 24,
+      "quota_spent": 24,
+      "since_snapshot": 22,
+      "demo_spent": 0,
+      "generation_requests": 23,
+      "model_lookups": 1,
+      "legacy_shared_requests": 0,
+      "rpm": 0,
+      "tpd": 122355,
+      "rolling_retry_after_sec": null,
+      "tpm": 0,
+      "provider_id": "groq",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+      "daily_cap": 12,
+      "production_daily_cap": 12,
+      "owner_application_daily_cap": null,
+      "production_spent": 0,
+      "production_available": 9,
+      "provider_daily_cap": 100,
+      "provider_daily_used": 24,
+      "provider_available": 73,
+      "reserve": 3,
+      "available": 73,
+      "quota_verified": true,
+      "production_policy_confirmed": true,
+      "capacity_snapshot_current": true,
+      "machine_verification_current": false,
+      "machine_verification_remaining": 0,
+      "remote_remaining_known": true,
+      "quota_day": "America/Los_Angeles",
+      "rpm_cap": 5,
+      "tpm_cap": 8000,
+      "metadata_counts_toward_quota": true,
+      "paid_authorized": true,
+      "tpd_cap": 200000
+    },
+    "gemini_default_owner_development": {
+      "spent": 0,
+      "quota_spent": 0,
+      "since_snapshot": 0,
+      "demo_spent": 0,
+      "generation_requests": 0,
+      "model_lookups": 0,
+      "legacy_shared_requests": 0,
+      "rpm": 0,
+      "tpd": 0,
+      "rolling_retry_after_sec": null,
+      "tpm": 0,
+      "provider_id": "gemini",
+      "model_id": "gemini-helium",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "provider_scope": "google-project/263363791889",
+      "daily_cap": 12,
+      "production_daily_cap": 12,
+      "owner_application_daily_cap": null,
+      "production_spent": 0,
+      "production_available": 9,
+      "provider_daily_cap": 20,
+      "provider_daily_used": 0,
+      "provider_available": 17,
+      "reserve": 3,
+      "available": 0,
+      "quota_verified": true,
+      "production_policy_confirmed": true,
+      "capacity_snapshot_current": false,
+      "machine_verification_current": false,
+      "machine_verification_remaining": 0,
+      "remote_remaining_known": false,
+      "quota_day": "America/Los_Angeles",
+      "rpm_cap": 5,
+      "tpm_cap": 50000,
+      "metadata_counts_toward_quota": true,
+      "paid_authorized": true,
+      "tpd_cap": null
+    },
+    "grok_default_owner_development": {
+      "spent": 0,
+      "quota_spent": 0,
+      "since_snapshot": 0,
+      "demo_spent": 0,
+      "generation_requests": 0,
+      "model_lookups": 0,
+      "legacy_shared_requests": 0,
+      "rpm": 0,
+      "tpd": 0,
+      "rolling_retry_after_sec": null,
+      "tpm": 0,
+      "provider_id": "grok",
+      "model_id": "grok-4.3",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "provider_scope": "xai-unverified",
+      "daily_cap": 12,
+      "production_daily_cap": 12,
+      "owner_application_daily_cap": null,
+      "production_spent": 0,
+      "production_available": 9,
+      "provider_daily_cap": 12,
+      "provider_daily_used": 0,
+      "provider_available": 9,
+      "reserve": 3,
+      "available": 0,
+      "quota_verified": false,
+      "production_policy_confirmed": false,
+      "capacity_snapshot_current": false,
+      "machine_verification_current": false,
+      "machine_verification_remaining": 0,
+      "remote_remaining_known": false,
+      "quota_day": "America/Los_Angeles",
+      "rpm_cap": 5,
+      "tpm_cap": 50000,
+      "metadata_counts_toward_quota": true,
+      "paid_authorized": false,
+      "tpd_cap": null
+    }
+  },
+  "provider_operations": [
+    {
+      "requested_at": "2026-12-27T13:35:10.101497+00:00",
+      "request_id": "abce5b68-95b0-4578-b69b-ac6403d81617",
+      "investigation_id": null,
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "model_lookup",
+      "purpose": "preflight",
+      "input_reserved": 0,
+      "output_reserved": 0,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "usage_kind": "unknown",
+      "cost_source": "unknown",
+      "estimated_cost_usd": null
+    },
+    {
+      "requested_at": "2026-12-27T13:35:10.814853+00:00",
+      "request_id": "421211b4-d466-4222-b98b-80a930d65f28",
+      "investigation_id": null,
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "preflight",
+      "input_reserved": 1024,
+      "output_reserved": 2000,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 74,
+      "output_tokens": 16,
+      "total_tokens": 90,
+      "usage_kind": "measured",
+      "cost_source": "unknown",
+      "estimated_cost_usd": null
+    },
+    {
+      "requested_at": "2026-12-27T13:36:10.859696+00:00",
+      "request_id": "1d63b829-63fe-4e75-80e3-2ef3a20dc53a",
+      "investigation_id": "b7ceafd0-64a6-4a65-9d08-3bceb953e8d2",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4669,
+      "output_reserved": 3331,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 3883,
+      "output_tokens": 803,
+      "total_tokens": 4686,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T13:37:10.909303+00:00",
+      "request_id": "1f196983-9570-4e9d-9335-bd818a31dd07",
+      "investigation_id": "b7ceafd0-64a6-4a65-9d08-3bceb953e8d2",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4905,
+      "output_reserved": 3095,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4065,
+      "output_tokens": 802,
+      "total_tokens": 4867,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T13:38:39.718375+00:00",
+      "request_id": "7a579afc-3968-4a8b-81d2-b49fe66ed581",
+      "investigation_id": "f93c8426-5f5f-4210-9d0b-45ec234e2c67",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4923,
+      "output_reserved": 3077,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4210,
+      "output_tokens": 433,
+      "total_tokens": 4643,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T13:45:06.89832+00:00",
+      "request_id": "cd8a036d-5071-4d7a-9922-8a154803368a",
+      "investigation_id": "8d820125-7208-4086-bb2f-4ff277e59c10",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4559,
+      "output_reserved": 3441,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 3946,
+      "output_tokens": 761,
+      "total_tokens": 4707,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T13:46:06.953918+00:00",
+      "request_id": "230afec9-1b7e-4d97-9bde-8e1d27fba301",
+      "investigation_id": "8d820125-7208-4086-bb2f-4ff277e59c10",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4814,
+      "output_reserved": 3186,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4141,
+      "output_tokens": 951,
+      "total_tokens": 5092,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T13:47:06.998877+00:00",
+      "request_id": "c6817f54-ec19-4eef-8cfb-1b475831c142",
+      "investigation_id": "d4536f40-16d2-4258-bd30-3730b7e155fc",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4211,
+      "output_reserved": 3789,
+      "status": "error",
+      "error_code": "provider_output_invalid",
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "usage_kind": "unknown",
+      "cost_source": "unknown",
+      "estimated_cost_usd": null
+    },
+    {
+      "requested_at": "2026-12-27T13:48:07.04959+00:00",
+      "request_id": "a19dcd19-317b-4e8c-b45a-9ac2a4c0652d",
+      "investigation_id": "d4536f40-16d2-4258-bd30-3730b7e155fc",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4448,
+      "output_reserved": 3552,
+      "status": "error",
+      "error_code": "provider_output_invalid",
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "usage_kind": "unknown",
+      "cost_source": "unknown",
+      "estimated_cost_usd": null
+    },
+    {
+      "requested_at": "2026-12-27T13:49:07.122058+00:00",
+      "request_id": "775c90bb-eb43-4c6e-93bd-6b16150ae149",
+      "investigation_id": "04ce460a-a784-45ce-9f72-9c2b5580382b",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4454,
+      "output_reserved": 3546,
+      "status": "error",
+      "error_code": "provider_output_invalid",
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "usage_kind": "unknown",
+      "cost_source": "unknown",
+      "estimated_cost_usd": null
+    },
+    {
+      "requested_at": "2026-12-27T13:50:07.171687+00:00",
+      "request_id": "265b8b48-2645-40ad-80b9-f31e3897e476",
+      "investigation_id": "04ce460a-a784-45ce-9f72-9c2b5580382b",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4694,
+      "output_reserved": 3306,
+      "status": "error",
+      "error_code": "provider_output_invalid",
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "usage_kind": "unknown",
+      "cost_source": "unknown",
+      "estimated_cost_usd": null
+    },
+    {
+      "requested_at": "2026-12-27T13:54:47.213332+00:00",
+      "request_id": "2f5d3675-5503-427a-a6e0-da09005f32de",
+      "investigation_id": "748dbc74-c4d2-4ca6-9f59-e70c2bff1b82",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4544,
+      "output_reserved": 3456,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 3958,
+      "output_tokens": 806,
+      "total_tokens": 4764,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T13:55:47.26959+00:00",
+      "request_id": "429632f6-4b2e-4492-bb9f-d8eed9a3b29a",
+      "investigation_id": "748dbc74-c4d2-4ca6-9f59-e70c2bff1b82",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4747,
+      "output_reserved": 3253,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4119,
+      "output_tokens": 777,
+      "total_tokens": 4896,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T13:59:26.221492+00:00",
+      "request_id": "5136817e-a5df-41bd-94e5-5502a6002663",
+      "investigation_id": "36399af8-a633-4cd0-b2bc-914c1abe07db",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4744,
+      "output_reserved": 3256,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4096,
+      "output_tokens": 877,
+      "total_tokens": 4973,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T14:01:02.235633+00:00",
+      "request_id": "8920f2cd-7fb8-45df-87bb-75c6f350e83f",
+      "investigation_id": "6a28fe86-9658-4530-97c0-10f28014fa76",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4126,
+      "output_reserved": 3874,
+      "status": "error",
+      "error_code": "provider_output_invalid",
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "usage_kind": "unknown",
+      "cost_source": "unknown",
+      "estimated_cost_usd": null
+    },
+    {
+      "requested_at": "2026-12-27T14:02:02.287326+00:00",
+      "request_id": "80ff9d0f-c749-40fe-96fb-2e646dc71445",
+      "investigation_id": "6a28fe86-9658-4530-97c0-10f28014fa76",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4380,
+      "output_reserved": 3620,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 3848,
+      "output_tokens": 948,
+      "total_tokens": 4796,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T14:03:02.336151+00:00",
+      "request_id": "7d5922ad-dcd1-4ed0-ae21-6c381a16407a",
+      "investigation_id": "dc9e5720-a8ef-44fc-afd1-8ed48fd32d96",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4368,
+      "output_reserved": 3632,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 3976,
+      "output_tokens": 901,
+      "total_tokens": 4877,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T14:04:02.37452+00:00",
+      "request_id": "577d3f63-a6cb-47b8-88da-c992a2ccfa08",
+      "investigation_id": "dc9e5720-a8ef-44fc-afd1-8ed48fd32d96",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4666,
+      "output_reserved": 3334,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4209,
+      "output_tokens": 853,
+      "total_tokens": 5062,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T14:06:21.974185+00:00",
+      "request_id": "fb4c7181-bdbf-49e3-aad1-334ff3b79582",
+      "investigation_id": "46955932-4c79-4b03-af3b-c9161dda6e24",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4134,
+      "output_reserved": 3866,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 3649,
+      "output_tokens": 738,
+      "total_tokens": 4387,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T14:07:22.005144+00:00",
+      "request_id": "3dde1666-f6a5-4ac6-bf97-d5b31b07a566",
+      "investigation_id": "46955932-4c79-4b03-af3b-c9161dda6e24",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4417,
+      "output_reserved": 3583,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 3873,
+      "output_tokens": 842,
+      "total_tokens": 4715,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T14:08:22.03546+00:00",
+      "request_id": "e5c1eec8-e08c-41c7-a055-5363bcd2e216",
+      "investigation_id": "927cccae-2e2c-48ce-9ece-bd7d4cec6db7",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4375,
+      "output_reserved": 3625,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 3971,
+      "output_tokens": 1038,
+      "total_tokens": 5009,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T14:09:22.064912+00:00",
+      "request_id": "b1ee57b5-2780-45d1-89c8-3e27f95eb284",
+      "investigation_id": "927cccae-2e2c-48ce-9ece-bd7d4cec6db7",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4636,
+      "output_reserved": 3364,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4179,
+      "output_tokens": 797,
+      "total_tokens": 4976,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T14:10:22.14176+00:00",
+      "request_id": "89805220-7a3a-4c58-8e80-e02f33f111d0",
+      "investigation_id": "44470260-6435-4419-9ea0-60572fdb13e7",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4479,
+      "output_reserved": 3521,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 3946,
+      "output_tokens": 894,
+      "total_tokens": 4840,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "requested_at": "2026-12-27T14:11:22.172384+00:00",
+      "request_id": "e75cf997-49c2-48bc-ac9f-ee37c1036e1b",
+      "investigation_id": "44470260-6435-4419-9ea0-60572fdb13e7",
+      "provider_id": "groq",
+      "credential_profile": "default",
+      "execution_class": "owner_development",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "purpose": "investigation",
+      "input_reserved": 4764,
+      "output_reserved": 3236,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4170,
+      "output_tokens": 805,
+      "total_tokens": 4975,
+      "usage_kind": "measured",
+      "cost_source": "free_tier",
+      "estimated_cost_usd": 0.0
+    }
+  ],
+  "investigations": [
+    {
+      "investigation_id": "b7ceafd0-64a6-4a65-9d08-3bceb953e8d2",
+      "incident_id": "099421f1-960b-42ff-beda-12a7fcf83a2a",
+      "incident_title": "tracking_mart completeness_ratio degradation",
+      "state": "inconclusive",
+      "termination_code": "invalid_draft",
+      "prompt_version": "investigation-v27",
+      "config_hash": "9c5ca4e2c7e28eb037dca422552b770beb2e2bb9fc1d0f155d5c8d4460a40949",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 2,
+      "tool_count": 6,
+      "input_tokens": 7948,
+      "output_tokens": 1605,
+      "total_tokens": 9553,
+      "wall_ms": 93728,
+      "start_at": "2026-12-27T13:35:40.332252+00:00",
+      "end_at": "2026-12-27T13:37:14.060471+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "filtering",
+        "model_diagnostics": [
+          {
+            "audit_id": 706,
+            "errors": [
+              {
+                "code": "unbound_causal_origin",
+                "path": [
+                  "hypotheses",
+                  "leading",
+                  "origin"
+                ],
+                "category": "diagnostic_reference"
+              }
+            ],
+            "policy_version": "diagnostic-references-v12",
+            "original_text_sha256": "37c707d56b23bf7ad5f87946324c71b4cc4e96e071cdd01119357db84ee0bb86"
+          },
+          {
+            "audit_id": 707,
+            "errors": [
+              {
+                "code": "unbound_causal_origin",
+                "path": [
+                  "hypotheses",
+                  "leading",
+                  "origin"
+                ],
+                "category": "diagnostic_reference"
+              }
+            ],
+            "policy_version": "diagnostic-references-v12",
+            "original_text_sha256": "c6c4ac9483e4779803befbf7cda7edfb16f42adc5cb1cf735ddbe9131121479b"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "96371cfa7396fa36da4d6594deb4d2ff13fba711800aaf0335a59b2a17876719"
+      }
+    },
+    {
+      "investigation_id": "f93c8426-5f5f-4210-9d0b-45ec234e2c67",
+      "incident_id": "48266776-7d17-4255-998e-96cb81481744",
+      "incident_title": "raw_ingest duplicate_rate degradation",
+      "state": "inconclusive",
+      "termination_code": "verification_inconclusive",
+      "prompt_version": "investigation-v27",
+      "config_hash": "9c5ca4e2c7e28eb037dca422552b770beb2e2bb9fc1d0f155d5c8d4460a40949",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 1,
+      "tool_count": 7,
+      "input_tokens": 4210,
+      "output_tokens": 433,
+      "total_tokens": 4643,
+      "wall_ms": 3724,
+      "start_at": "2026-12-27T13:38:38.542051+00:00",
+      "end_at": "2026-12-27T13:38:42.265758+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "duplication",
+        "model_diagnostics": [
+          {
+            "audit_id": 716,
+            "errors": [],
+            "policy_version": "diagnostic-references-v12",
+            "original_text_sha256": "2424ea4e1fa0872cae6cd867855abc3694a5827360132106558a4cafa7fe60f1"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "0398594f5781f5f8a987ce980f42cc95fdf48196d8e703ed1a38fdadb15b6433"
+      }
+    },
+    {
+      "investigation_id": "a39f452b-6069-43ff-8999-3bdf50d0edda",
+      "incident_id": "863a1e41-d2f2-40e5-8766-f6423a711d4c",
+      "incident_title": "tracking_mart invalid_sequence_rate degradation",
+      "state": "inconclusive",
+      "termination_code": "output_budget_insufficient",
+      "prompt_version": "investigation-v27",
+      "config_hash": "9c5ca4e2c7e28eb037dca422552b770beb2e2bb9fc1d0f155d5c8d4460a40949",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 0,
+      "tool_count": 8,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "wall_ms": 1648,
+      "start_at": "2026-12-27T13:38:50.891037+00:00",
+      "end_at": "2026-12-27T13:38:52.539392+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "mapping",
+        "model_diagnostics": [],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "b25c01adc0ad315729585672128e6eafcb3753390e3f4645635985728bc89f2e"
+      }
+    },
+    {
+      "investigation_id": "8d820125-7208-4086-bb2f-4ff277e59c10",
+      "incident_id": "863a1e41-d2f2-40e5-8766-f6423a711d4c",
+      "incident_title": "tracking_mart invalid_sequence_rate degradation",
+      "state": "inconclusive",
+      "termination_code": "invalid_draft",
+      "prompt_version": "investigation-v28",
+      "config_hash": "9c5ca4e2c7e28eb037dca422552b770beb2e2bb9fc1d0f155d5c8d4460a40949",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 2,
+      "tool_count": 6,
+      "input_tokens": 8087,
+      "output_tokens": 1712,
+      "total_tokens": 9799,
+      "wall_ms": 63242,
+      "start_at": "2026-12-27T13:45:05.973324+00:00",
+      "end_at": "2026-12-27T13:46:09.215519+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "mapping-v28",
+        "model_diagnostics": [
+          {
+            "audit_id": 733,
+            "errors": [
+              {
+                "code": "incomplete_alternative",
+                "path": [],
+                "category": "incomplete_alternative"
+              }
+            ],
+            "policy_version": "diagnostic-references-v13",
+            "original_text_sha256": "f51c9445515da9fd7edff0d91f5230c09a88bf9108634370fe84694d50d7855f"
+          },
+          {
+            "audit_id": 734,
+            "errors": [
+              {
+                "code": "incomplete_alternative",
+                "path": [],
+                "category": "incomplete_alternative"
+              }
+            ],
+            "policy_version": "diagnostic-references-v13",
+            "original_text_sha256": "f0b84173f879a25aedb8134b3d5e1ae64a86b6e45ced74ce8a2a6ac21004525a"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "cd4c2d2f82e20ad1f77dc729df65bbb363f4993ddbdc67087a7a9881d288b943"
+      }
+    },
+    {
+      "investigation_id": "d4536f40-16d2-4258-bd30-3730b7e155fc",
+      "incident_id": "099421f1-960b-42ff-beda-12a7fcf83a2a",
+      "incident_title": "tracking_mart completeness_ratio degradation",
+      "state": "inconclusive",
+      "termination_code": "provider_output_invalid",
+      "prompt_version": "investigation-v28",
+      "config_hash": "9c5ca4e2c7e28eb037dca422552b770beb2e2bb9fc1d0f155d5c8d4460a40949",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 2,
+      "tool_count": 6,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "wall_ms": 112996,
+      "start_at": "2026-12-27T13:46:17.469211+00:00",
+      "end_at": "2026-12-27T13:48:10.46525+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "filtering-v28",
+        "model_diagnostics": [
+          {
+            "audit_id": 742,
+            "errors": [
+              {
+                "code": "provider_output_invalid",
+                "path": [],
+                "category": "provider_schema"
+              }
+            ],
+            "policy_version": "diagnostic-references-v13",
+            "original_text_sha256": "4cbfbe584f9967dffe70740511483f6dd645e6e2df69c027852b26c3d0365b10"
+          },
+          {
+            "audit_id": 743,
+            "errors": [
+              {
+                "code": "provider_output_invalid",
+                "path": [],
+                "category": "provider_schema"
+              }
+            ],
+            "policy_version": "diagnostic-references-v13",
+            "original_text_sha256": "66292aa555771b08359281fdddb899b5f3331eb4906d266c85187f9530af1780"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "afb0f882d88cf94fcb3da6481e04778d54c37a71fc16076b01aa6eb2cd413900"
+      }
+    },
+    {
+      "investigation_id": "04ce460a-a784-45ce-9f72-9c2b5580382b",
+      "incident_id": "48266776-7d17-4255-998e-96cb81481744",
+      "incident_title": "raw_ingest duplicate_rate degradation",
+      "state": "inconclusive",
+      "termination_code": "provider_output_invalid",
+      "prompt_version": "investigation-v28",
+      "config_hash": "9c5ca4e2c7e28eb037dca422552b770beb2e2bb9fc1d0f155d5c8d4460a40949",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 2,
+      "tool_count": 7,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "wall_ms": 109810,
+      "start_at": "2026-12-27T13:48:20.269263+00:00",
+      "end_at": "2026-12-27T13:50:10.078987+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "duplication-v28",
+        "model_diagnostics": [
+          {
+            "audit_id": 752,
+            "errors": [
+              {
+                "code": "provider_output_invalid",
+                "path": [],
+                "category": "provider_schema"
+              }
+            ],
+            "policy_version": "diagnostic-references-v13",
+            "original_text_sha256": "c0383a05d6788dd4473921f86e41c828464e72d6729e4a246b0d544a9597bb21"
+          },
+          {
+            "audit_id": 753,
+            "errors": [
+              {
+                "code": "provider_output_invalid",
+                "path": [],
+                "category": "provider_schema"
+              }
+            ],
+            "policy_version": "diagnostic-references-v13",
+            "original_text_sha256": "e5307852adad5b44bb2a5ab3b586af071481f821390a257aaa3a242141626e2a"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "11d5ee8891b88278085317469818049dbb2a52bb96af12ecef4ba390a2e0feff"
+      }
+    },
+    {
+      "investigation_id": "748dbc74-c4d2-4ca6-9f59-e70c2bff1b82",
+      "incident_id": "863a1e41-d2f2-40e5-8766-f6423a711d4c",
+      "incident_title": "tracking_mart invalid_sequence_rate degradation",
+      "state": "inconclusive",
+      "termination_code": "invalid_draft",
+      "prompt_version": "investigation-v29",
+      "config_hash": "ab71424fe33c4087051afcb20ed9407d3d50333c36c37c424382758ca4e83feb",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 2,
+      "tool_count": 6,
+      "input_tokens": 8077,
+      "output_tokens": 1583,
+      "total_tokens": 9660,
+      "wall_ms": 63620,
+      "start_at": "2026-12-27T13:54:46.318964+00:00",
+      "end_at": "2026-12-27T13:55:49.938607+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "mapping-v29",
+        "model_diagnostics": [
+          {
+            "audit_id": 761,
+            "errors": [
+              {
+                "code": "unbound_causal_origin",
+                "path": [
+                  "hypotheses",
+                  "rival",
+                  "origin"
+                ],
+                "category": "diagnostic_reference"
+              }
+            ],
+            "policy_version": "diagnostic-references-v14",
+            "original_text_sha256": "784a318775f1d08064c47cc0fcd040d6b98df914802da8023e21e63a4682d28f"
+          },
+          {
+            "audit_id": 762,
+            "errors": [
+              {
+                "code": "unbound_causal_origin",
+                "path": [
+                  "hypotheses",
+                  "rival",
+                  "origin"
+                ],
+                "category": "diagnostic_reference"
+              }
+            ],
+            "policy_version": "diagnostic-references-v14",
+            "original_text_sha256": "a109473cba9f9b8bded80d520e6a43f45b2b055952d6e737d18c7516504244d0"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "ab4c1203df1c48297be7b0cb6d16e7689068a06139bc0f05832a17ee64dfa64c"
+      }
+    },
+    {
+      "investigation_id": "36399af8-a633-4cd0-b2bc-914c1abe07db",
+      "incident_id": "863a1e41-d2f2-40e5-8766-f6423a711d4c",
+      "incident_title": "tracking_mart invalid_sequence_rate degradation",
+      "state": "inconclusive",
+      "termination_code": "output_budget_insufficient",
+      "prompt_version": "investigation-v30",
+      "config_hash": "ab71424fe33c4087051afcb20ed9407d3d50333c36c37c424382758ca4e83feb",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 1,
+      "tool_count": 6,
+      "input_tokens": 4096,
+      "output_tokens": 877,
+      "total_tokens": 4973,
+      "wall_ms": 3239,
+      "start_at": "2026-12-27T13:59:25.359677+00:00",
+      "end_at": "2026-12-27T13:59:28.599069+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "mapping-v30",
+        "model_diagnostics": [
+          {
+            "audit_id": 770,
+            "errors": [
+              {
+                "code": "incomplete_alternative",
+                "path": [],
+                "category": "incomplete_alternative"
+              }
+            ],
+            "policy_version": "diagnostic-references-v14",
+            "original_text_sha256": "1f7ddcebb98d84d905ec7e8ac3046e7dee182b7a9650e3c5ab986d7c08bb929f"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "7360289a790d8519d1ea2e06a30632cbf424094fdbf3d2e50aee7468b9a2152c"
+      }
+    },
+    {
+      "investigation_id": "6a28fe86-9658-4530-97c0-10f28014fa76",
+      "incident_id": "099421f1-960b-42ff-beda-12a7fcf83a2a",
+      "incident_title": "tracking_mart completeness_ratio degradation",
+      "state": "inconclusive",
+      "termination_code": "invalid_draft",
+      "prompt_version": "investigation-v31",
+      "config_hash": "ab71424fe33c4087051afcb20ed9407d3d50333c36c37c424382758ca4e83feb",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 2,
+      "tool_count": 6,
+      "input_tokens": 3848,
+      "output_tokens": 948,
+      "total_tokens": 4796,
+      "wall_ms": 64258,
+      "start_at": "2026-12-27T14:01:01.374109+00:00",
+      "end_at": "2026-12-27T14:02:05.63246+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "filtering-v31",
+        "model_diagnostics": [
+          {
+            "audit_id": 778,
+            "errors": [
+              {
+                "code": "provider_output_invalid",
+                "path": [
+                  "hypotheses",
+                  "leading",
+                  "claims",
+                  "mechanism",
+                  0,
+                  "observation"
+                ],
+                "category": "provider_schema"
+              }
+            ],
+            "policy_version": "diagnostic-references-v14",
+            "original_text_sha256": "d9d95ad86696ad155cba0baca4608c02ccb28c68fce1023a6add7174add3ff4b"
+          },
+          {
+            "audit_id": 779,
+            "errors": [
+              {
+                "code": "too_short",
+                "path": [
+                  "limitations"
+                ],
+                "category": "diagnostic_contract"
+              }
+            ],
+            "policy_version": "diagnostic-references-v14",
+            "original_text_sha256": "04a1e199cb31fb62700c351de0e60a27f919272b8a57815c65e6f2bcabf56b5c"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "b168c99a62b724ca16c23fba32e8dea3bd857235925040431c4547202d47ff62"
+      }
+    },
+    {
+      "investigation_id": "dc9e5720-a8ef-44fc-afd1-8ed48fd32d96",
+      "incident_id": "48266776-7d17-4255-998e-96cb81481744",
+      "incident_title": "raw_ingest duplicate_rate degradation",
+      "state": "inconclusive",
+      "termination_code": "invalid_draft",
+      "prompt_version": "investigation-v31",
+      "config_hash": "ab71424fe33c4087051afcb20ed9407d3d50333c36c37c424382758ca4e83feb",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 2,
+      "tool_count": 7,
+      "input_tokens": 8185,
+      "output_tokens": 1754,
+      "total_tokens": 9939,
+      "wall_ms": 88925,
+      "start_at": "2026-12-27T14:02:36.209921+00:00",
+      "end_at": "2026-12-27T14:04:05.135371+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "duplication-v31",
+        "model_diagnostics": [
+          {
+            "audit_id": 788,
+            "errors": [
+              {
+                "code": "unbound_causal_origin",
+                "path": [
+                  "hypotheses",
+                  "leading",
+                  "origin"
+                ],
+                "category": "diagnostic_reference"
+              }
+            ],
+            "policy_version": "diagnostic-references-v14",
+            "original_text_sha256": "93f70e87f8930c2c7c9db354f0332eee60f772bae50797219128ac1e5143f80c"
+          },
+          {
+            "audit_id": 789,
+            "errors": [
+              {
+                "code": "too_short",
+                "path": [
+                  "limitations"
+                ],
+                "category": "diagnostic_contract"
+              }
+            ],
+            "policy_version": "diagnostic-references-v14",
+            "original_text_sha256": "098dcb8ba8e305b4ec796becd475a4714e641925993ad56c4eecb0e9dd127ed2"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "ba3f7913e2526d43ee78c85605fbe5e76dd3d65dd0d1776d338cb1fe828907a1"
+      }
+    },
+    {
+      "investigation_id": "46955932-4c79-4b03-af3b-c9161dda6e24",
+      "incident_id": "099421f1-960b-42ff-beda-12a7fcf83a2a",
+      "incident_title": "tracking_mart completeness_ratio degradation",
+      "state": "inconclusive",
+      "termination_code": "invalid_draft",
+      "prompt_version": "investigation-v32",
+      "config_hash": "ab71424fe33c4087051afcb20ed9407d3d50333c36c37c424382758ca4e83feb",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 2,
+      "tool_count": 6,
+      "input_tokens": 7522,
+      "output_tokens": 1580,
+      "total_tokens": 9102,
+      "wall_ms": 64334,
+      "start_at": "2026-12-27T14:06:20.812778+00:00",
+      "end_at": "2026-12-27T14:07:25.146338+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "filtering-v32",
+        "model_diagnostics": [
+          {
+            "audit_id": 797,
+            "errors": [
+              {
+                "code": "unbound_causal_origin",
+                "path": [
+                  "hypotheses",
+                  "leading",
+                  "origin"
+                ],
+                "category": "diagnostic_reference"
+              }
+            ],
+            "policy_version": "diagnostic-references-v15",
+            "original_text_sha256": "dfc14ece6ffb960f0cac1c12f9097eb5e00d88a0c3a791514cd902e161305e1b"
+          },
+          {
+            "audit_id": 798,
+            "errors": [
+              {
+                "code": "too_short",
+                "path": [
+                  "limitations"
+                ],
+                "category": "diagnostic_contract"
+              }
+            ],
+            "policy_version": "diagnostic-references-v15",
+            "original_text_sha256": "1078fb736761766b0d41e888d19bba9f94fb834e86add56ccfa37b6b98827a18"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "a390de768d8cb84ab8bfaaf4bab8358c4ec4e58592a021fcb648e3ba52fe61ce"
+      }
+    },
+    {
+      "investigation_id": "927cccae-2e2c-48ce-9ece-bd7d4cec6db7",
+      "incident_id": "48266776-7d17-4255-998e-96cb81481744",
+      "incident_title": "raw_ingest duplicate_rate degradation",
+      "state": "inconclusive",
+      "termination_code": "invalid_draft",
+      "prompt_version": "investigation-v32",
+      "config_hash": "ab71424fe33c4087051afcb20ed9407d3d50333c36c37c424382758ca4e83feb",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 2,
+      "tool_count": 7,
+      "input_tokens": 8150,
+      "output_tokens": 1835,
+      "total_tokens": 9985,
+      "wall_ms": 96462,
+      "start_at": "2026-12-27T14:07:48.425004+00:00",
+      "end_at": "2026-12-27T14:09:24.887185+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "duplication-v32",
+        "model_diagnostics": [
+          {
+            "audit_id": 807,
+            "errors": [
+              {
+                "code": "incomplete_alternative",
+                "path": [],
+                "category": "incomplete_alternative"
+              }
+            ],
+            "policy_version": "diagnostic-references-v15",
+            "original_text_sha256": "a0c9aeff152919e400d9c4ed71d34c0ff876caff98bbd7d6fd6b62dbd26d7621"
+          },
+          {
+            "audit_id": 808,
+            "errors": [
+              {
+                "code": "too_short",
+                "path": [
+                  "limitations"
+                ],
+                "category": "diagnostic_contract"
+              }
+            ],
+            "policy_version": "diagnostic-references-v15",
+            "original_text_sha256": "d8d33255100e67a9419e74bee49fe211ceedf8ea4f7538364f7a320e79ef9215"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "32883c6f4302f8e4833d377fa9bb6c8f349224c28f80e378ed826b189e97d99b"
+      }
+    },
+    {
+      "investigation_id": "44470260-6435-4419-9ea0-60572fdb13e7",
+      "incident_id": "863a1e41-d2f2-40e5-8766-f6423a711d4c",
+      "incident_title": "tracking_mart invalid_sequence_rate degradation",
+      "state": "inconclusive",
+      "termination_code": "invalid_draft",
+      "prompt_version": "investigation-v32",
+      "config_hash": "ab71424fe33c4087051afcb20ed9407d3d50333c36c37c424382758ca4e83feb",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "request_count": 2,
+      "tool_count": 6,
+      "input_tokens": 8116,
+      "output_tokens": 1699,
+      "total_tokens": 9815,
+      "wall_ms": 83723,
+      "start_at": "2026-12-27T14:10:00.818529+00:00",
+      "end_at": "2026-12-27T14:11:24.541395+00:00",
+      "diagnostic_summary": {
+        "artifact_label": "mapping-v32",
+        "model_diagnostics": [
+          {
+            "audit_id": 816,
+            "errors": [
+              {
+                "code": "unbound_causal_origin",
+                "path": [
+                  "hypotheses",
+                  "leading",
+                  "origin"
+                ],
+                "category": "diagnostic_reference"
+              }
+            ],
+            "policy_version": "diagnostic-references-v15",
+            "original_text_sha256": "d255306d69a82eaa6985c182f2b8fecbad98d6d6cdd6af6f7fa5f3e248770ab1"
+          },
+          {
+            "audit_id": 817,
+            "errors": [
+              {
+                "code": "too_short",
+                "path": [
+                  "limitations"
+                ],
+                "category": "diagnostic_contract"
+              }
+            ],
+            "policy_version": "diagnostic-references-v15",
+            "original_text_sha256": "1fcffdceba94fa0f12b4e53f600656934d4629081307eb2d72e74f419936d681"
+          }
+        ],
+        "verification_selection": "no_eligible_candidate",
+        "verification_result_sha256": "0ebc7b210ea0884da33eb512201f50c04c084c9621ab24f90df0b47c628afabb"
+      }
+    }
+  ],
+  "preserved_records": {
+    "approval_packages_total": 25,
+    "approval_packages_not_applied": 25,
+    "human_decisions_total": 18,
+    "human_decisions_not_applied": 18,
+    "recommendations_total": 34,
+    "assessments_total": 26,
+    "native_diagnosed_historical": 16,
+    "imported_investigations_total": 46,
+    "portable_cases_total": 2
+  }
+}

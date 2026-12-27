@@ -148,3 +148,86 @@ def test_runtime_refresh_reuses_model_and_retains_bounded_verification(
         assert events[-1] == "accounted"
     else:
         assert result["status"] == "verification_budget_exhausted"
+
+
+def test_groq_capacity_probe_verifies_expired_model_first_with_owner_verification(monkeypatch):
+    events = []
+    request_id = uuid4()
+
+    class Meta:
+        @contextmanager
+        def connect(self):
+            yield self
+
+        def execute(self, query, *args):
+            self.query = query
+            return self
+
+        def fetchone(self):
+            if "free_tier_confirmed" in self.query:
+                return {"free_tier_confirmed": True}
+            if "model_verifications" in self.query:
+                return None
+            return None
+
+    class Budget:
+        def __init__(self, *args):
+            pass
+
+        def summary(self, **_kwargs):
+            return {"capacity_snapshot_current": False}
+
+        def reserve(self, *args, **kwargs):
+            events.append(
+                ("reserve", kwargs.get("operation", "generate"), kwargs.get("owner_verification"))
+            )
+            return request_id
+
+        def verified(self, request, name, actions, **_kwargs):
+            events.append(("verified", name))
+
+        def result(self, request, status, **_kwargs):
+            events.append(("result", status))
+
+    def respond(request):
+        if request.url.path.endswith("/models"):
+            events.append(("http", "models"))
+            return httpx.Response(200, json={"data": [{"id": "openai/gpt-oss-120b"}]})
+        events.append(("http", "chat"))
+        return httpx.Response(429, json={"error": {"message": "Rate limit"}})
+
+    client = httpx.Client
+    monkeypatch.setattr(probe, "Metadata", lambda settings: Meta())
+    monkeypatch.setattr("custodian.db.metadata.Metadata", lambda settings: Meta())
+    monkeypatch.setattr(probe, "Budget", Budget)
+    monkeypatch.setattr("custodian.agent.budget.Budget", Budget)
+    monkeypatch.setattr(
+        probe.Execution,
+        "resolve",
+        lambda *a, **k: SimpleNamespace(
+            classification="owner_development",
+            credential_profile="default",
+            provider_scope="groq-org/test",
+            provider_id="groq",
+            authorize=lambda _meta: None,
+        ),
+    )
+    monkeypatch.setattr(
+        probe.httpx,
+        "Client",
+        lambda **kwargs: client(**(kwargs | {"transport": httpx.MockTransport(respond)})),
+    )
+    settings = Settings(
+        _env_file=None, provider_mode="live", groq_api_key=SecretStr("offline-placeholder")
+    )
+    result = probe.verify_capacity(settings)
+    assert result["status"] == "unavailable"
+    assert events == [
+        ("reserve", "model_lookup", True),
+        ("http", "models"),
+        ("verified", "groq/openai/gpt-oss-120b"),
+        ("result", "ok"),
+        ("reserve", "generate", True),
+        ("http", "chat"),
+        ("result", "error"),
+    ]

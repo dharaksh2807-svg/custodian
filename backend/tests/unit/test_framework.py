@@ -198,3 +198,68 @@ def test_disconnected_or_future_topology_cannot_select_an_owner(future_edge: boo
         ]
     )
     assert not any(q.name == "get_pipeline_runs" for q in next_requests(ctx, [topology], set()))
+
+
+def test_mapping_signal_avoids_duplicate_quality_or_redundant_output_queries() -> None:
+    ctx = context()
+    ctx["signal"]["metric_name"] = "invalid_sequence_rate"
+    ctx["metric_catalog"] = {"output_count": ["tracking_mart"]}
+    topology = capture(
+        [
+            DependencyFact(
+                nodes=["tracking_mart", "normalize_transform"],
+                edges=[
+                    DependencyEdge(
+                        edge_id=uuid4(),
+                        upstream_id="normalize_transform",
+                        downstream_id="tracking_mart",
+                        valid_from=datetime(2025, 1, 1, tzinfo=UTC),
+                        valid_to=None,
+                        relation="feeds",
+                    )
+                ],
+                path_candidates=[["tracking_mart", "normalize_transform"]],
+            )
+        ]
+    )
+    start = datetime.fromisoformat(ctx["signal"]["window_start"])
+    symptom = capture(
+        [
+            MetricFact(
+                metric_id=uuid4(),
+                name="invalid_sequence_rate",
+                component="tracking_mart",
+                start=start,
+                end=start + timedelta(seconds=30),
+                value=1.0,
+                numerator=30,
+                denominator=30,
+                unit="ratio",
+                complete=True,
+                missing=None,
+                pipeline_run_id=uuid4(),
+            ),
+            MetricFact(
+                metric_id=uuid4(),
+                name="invalid_sequence_rate",
+                component="tracking_mart",
+                start=start - timedelta(seconds=30),
+                end=start,
+                value=0.0,
+                numerator=0,
+                denominator=30,
+                unit="ratio",
+                complete=True,
+                missing=None,
+                pipeline_run_id=uuid4(),
+            ),
+        ]
+    )
+    queries = next_requests(ctx, [symptom, topology], set())
+    quality_queries = [q for q in queries if q.name == "get_quality"]
+    assert len(quality_queries) == 1
+    assert "mapping" in quality_queries[0].arguments["rule_codes"]
+    assert not any(
+        q.name == "get_metrics" and q.arguments.get("metric_names") == ["output_count"]
+        for q in queries
+    )

@@ -25,7 +25,33 @@ from custodian.agent.tools import canonical
 from custodian.evidence.ledger import observation_key
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v12"
+VERSION = "diagnostic-references-v15"
+TIME_FIELD_ORDER = (
+    "start",
+    "bucket_start",
+    "effective_at",
+    "event_at",
+    "ingested_at",
+    "occurred_at",
+    "first_429_at",
+    "first_violation_at",
+    "bucket_end",
+    "end",
+)
+COMPACT_MECHANISMS = {
+    "filtering": (
+        "exclusion diff + preceding artifact + unique eligible loss + duplicate reconciliation"
+    ),
+    "contract_mismatch": (
+        "matched contract violations or typed source revision + stable expected contract"
+    ),
+    "duplication": "positive duplicate quality + duplicate input count at rule owner",
+    "throttling": "unfiltered 429 count + source_429_rate breach",
+    "dependency_failure": "failed upstream run + downstream impact",
+    "mapping": "owner expected mapping + matched status counts + applied artifact + mismatches",
+    "demand_change": "unsupported without bound demand observation",
+    "other": "unsupported",
+}
 THRESHOLD_FIELDS = {
     "completeness_ratio": "completeness",
     "rejection_rate": "rate",
@@ -47,7 +73,7 @@ EXACT_FIELDS = {
     "metric": {"value": "metric_value_observed"},
     "run": {"status": "error_code_observed"},
     "log": {"event_code": "error_code_observed", "level": "error_code_observed"},
-    "quality": dict.fromkeys(("rule_code", "violations"), "rule_violation_observed"),
+    "quality": {"violations": "rule_violation_observed"},
     "change": dict.fromkeys(
         (
             "artifact_id",
@@ -239,7 +265,11 @@ def packet(
                 if key not in {"metric_id", "change_id", "log_id", "edge_id", "record_id"}
             }
             row["choices"] = {
-                ref: value["field"] + " " + value["test"]
+                ref: (
+                    value["field"]
+                    if value["test"] in ("observed", "ratio", "delta")
+                    else value["field"] + " " + value["test"]
+                )
                 for ref, value in choices.items()
                 if value["fact"] == row["ref"] and value["test"] != "time"
             }
@@ -248,6 +278,14 @@ def packet(
                 for ref, value in choices.items()
                 if value["fact"] == row["ref"] and value["test"] == "time"
             }
+    thresholds = context.get("diagnostic_thresholds", signal.get("thresholds", {}))
+    if compact_selections and isinstance(thresholds, dict):
+        threshold_key = THRESHOLD_FIELDS.get(signal.get("metric_name", ""))
+        thresholds = {
+            key: value
+            for key, value in thresholds.items()
+            if key in ("version", threshold_key)
+        }
     return canonical(
         {
             "diagnostic_contract": VERSION,
@@ -257,7 +295,7 @@ def packet(
                 if key not in ("signal_id", "metric_source_ids")
             }
             | {
-                "thresholds": context.get("diagnostic_thresholds", signal.get("thresholds", {})),
+                "thresholds": thresholds,
                 "baseline": context.get("diagnostic_baseline", signal.get("baseline")),
             },
             "signal_fact": next(
@@ -267,15 +305,15 @@ def packet(
             "fact_catalog": view,
             **({"selection_contract": "context_bound_choices"} if compact_selections else {}),
             "edge_refs": [row["ref"] for row in catalog.data if row["fact"]["kind"] == "edge"],
-            "mechanisms": MECHANISMS,
+            "mechanisms": COMPACT_MECHANISMS if compact_selections else MECHANISMS,
             **(
                 {
                     "count_grains": {
-                        "accepted_count": "accepted raw intake, including repeat event_ids",
-                        "duplicate_count": "raw repeats excluded from unique counts",
-                        "upstream_count": "stage_a population recorded in that fact's population",
-                        "downstream_count": "stage_b population recorded in that fact's population",
-                        "filtered_or_unemitted_count": "unique eligible minus emitted events",
+                        "accepted_count": "raw accepted incl duplicates",
+                        "duplicate_count": "raw repeats",
+                        "upstream_count": "population.stage_a",
+                        "downstream_count": "population.stage_b",
+                        "filtered_or_unemitted_count": "unique eligible minus emitted",
                     }
                 }
                 if compact_selections
@@ -545,14 +583,18 @@ class FactCatalog:
                 except (DraftRejected, ValidationError):
                     continue
                 choices[f"o{len(choices)}"] = {"fact": row["ref"], "field": field, "test": test}
-            for field in sorted(TIME_FIELDS & fact.keys()):
+            for field in sorted(
+                TIME_FIELDS & fact.keys(),
+                key=lambda name: (TIME_FIELD_ORDER.index(name), name),
+            ):
                 try:
                     operand = self.operand(row, field)
                     if operand["value"] is None:
                         continue
                 except DraftRejected:
                     continue
-                choices[f"o{len(choices)}"] = {"fact": row["ref"], "field": field, "test": "time"}
+                time_index = sum(1 for item in choices.values() if item["test"] == "time")
+                choices[f"t{time_index}"] = {"fact": row["ref"], "field": field, "test": "time"}
         return choices
 
     def operand(self, row: dict[str, Any], field: str) -> dict[str, Any]:

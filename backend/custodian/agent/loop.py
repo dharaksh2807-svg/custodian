@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import hashlib
 import json
+import re
 import threading
 import time
 from collections import Counter
@@ -57,6 +58,17 @@ from custodian.db.metadata import Metadata
 from custodian.logging_utils import redact_text
 
 T = TypeVar("T")
+
+
+def _schema_error_path(message: str) -> list[str | int]:
+    """Extract a bounded JSON Pointer path from a provider schema validation error."""
+    match = re.search(r"jsonschema:\s*'(/[^']+)'", message)
+    if not match:
+        return []
+    parts = [part for part in match.group(1).split("/") if part]
+    if not parts or len(parts) > 16 or any(len(part) > 64 for part in parts):
+        return []
+    return [int(part) if part.isascii() and part.isdigit() else part for part in parts]
 
 
 def context_estimate(
@@ -265,6 +277,9 @@ def compact_packet(value: dict[str, Any], *, intern_strings: bool = True) -> str
         "Resolve @N via string_values; @@ escapes @. Tables merge constants with "
         "dict(zip(columns,row)). Catalog records are self-contained; split index/facts "
         "join ref. Cite recommendation model_ref."
+        if strings
+        else "Tables merge constants with dict(zip(columns,row)). Catalog records bind "
+        "values and choices."
     )
     if contract is not None:
         encoded["output_contract"] = contract
@@ -963,7 +978,7 @@ class InvestigationLoop:
                                 issue(
                                     "provider_schema",
                                     error.code,
-                                    [],
+                                    _schema_error_path(error.message),
                                     "Provider rejected the proposal.",
                                 )
                             ],
@@ -1037,7 +1052,14 @@ class InvestigationLoop:
                         and not repair_used
                     ):
                         repair_used = True
-                        repair_errors = [{"code": error.code, "message": error.message}]
+                        repair_path = _schema_error_path(error.message)
+                        repair_errors = [
+                            {
+                                "code": error.code,
+                                **({"path": repair_path} if repair_path else {}),
+                                "message": error.message,
+                            }
+                        ]
                         if not final:
                             # Failed tool generations have no accepted protocol message.
                             contents.append(

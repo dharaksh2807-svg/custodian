@@ -13,7 +13,7 @@ import httpx
 from custodian.agent.budget import Budget, production_verification_limit
 from custodian.agent.credentials import GeminiCredential, GroqCredential, selected_credential
 from custodian.agent.execution import Execution, record_quota_snapshot
-from custodian.agent.groq_provider import _error_from_response, _parse_chat_turn
+from custodian.agent.groq_provider import GroqLiveProvider, _error_from_response, _parse_chat_turn
 from custodian.agent.provider import ProviderError
 from custodian.config import Settings
 from custodian.db.metadata import Metadata
@@ -35,8 +35,18 @@ def verify_capacity(settings: Settings, profile: str = "default") -> dict[str, A
             "ORDER BY recorded_at DESC LIMIT 1",
             (execution.provider_scope,),
         ).fetchone()
+        verified = conn.execute(
+            "SELECT 1 FROM app.model_verifications v JOIN app.provider_requests q "
+            "USING(request_id) WHERE v.model_id=%s AND v.available_name=%s "
+            "AND q.provider_id='groq' AND q.provider_scope=%s "
+            "AND q.credential_profile=%s "
+            "AND v.verified_at>clock_timestamp()-interval '24 hours' LIMIT 1",
+            (credential.model, f"groq/{credential.model}", execution.provider_scope, profile),
+        ).fetchone()
     if not prior or not prior["free_tier_confirmed"]:
         return {"status": "tier_attestation_required"}
+    if not verified:
+        GroqLiveProvider(settings, execution).verify_configured_model(timeout_sec=30)
     request = budget.reserve(
         None, 1024, purpose="preflight", provider_id="groq", owner_verification=True
     )

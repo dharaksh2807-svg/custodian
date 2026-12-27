@@ -471,3 +471,39 @@ access, metadata-only application writes, one editor, all three demonstrations a
 PAUSED continuation persist. Paid services, production deployment, remediation execution
 and Phase 06 remain outside authorization. See
 `docs/LEVEL2_PHASE05G_FINAL_TARGETED_REPORT.md` and its measured evidence artifact.
+
+## Phase 05G resumed live qualification disposition
+
+27 December 2026 IST. Resumed on `main` from `8b4b220` under the post-rollover
+authorized owner workflow. Live Groq `default` (`openai/gpt-oss-120b`) capacity and
+24-hour model verification succeeded (`abce5b68-95b0-4578-b69b-ac6403d81617` and
+`421211b4-d466-4222-b98b-80a930d65f28`, `90` total tokens, `status=verified`).
+
+Fixed three reproducible code defects: (1) cross-day model/capacity verification
+deadlock in `capacity_probe.py` and `groq_provider.py`; (2) `mapping` token overrun
+and redundant gathering queries in `framework.py` (`hybrid-v7`), `loop.py`,
+`groq_provider.py`, `diagnostic.py` and `test_hybrid.py`; and (3) blank schema-error
+repair paths in `loop.py` (`_schema_error_path`), disjoint chronological `t`-IDs
+and reduced quality `rule_code` noise in `diagnostic.py` (`diagnostic-references-v15`),
+plus concise causal/repair guidance in `prompts.py` (`investigation-v32`).
+
+Across `13` bounded live `owner_development` runs (`filtering`, `duplication`, `mapping`
+across `v27`–`v32`), `0/3` reached `diagnosed`; final `v32` runs (`46955932`, `927cccae`,
+`44470260`) all passed schema/time checks on Turn 1 without HTTP 400s or inverted
+timestamps, then terminated `inconclusive` (`invalid_draft`, Turn 2 `too_short` on
+`limitations: []` plus remaining `openai/gpt-oss-120b` `reasoning_effort=low` table-row
+and `missing_evidence` binding errors). Zero new remediations or packages were created
+from `inconclusive` outcomes; all `16` retained native diagnoses, `46` imported cases,
+`34` recommendations, `26` assessments, `25/25` `not_applied` approval packages and
+`18/18` `not_applied` human decisions remain intact.
+
+Groq `default` usage stands at `24/100` daily operations and `122,355/200,000`
+conservative TPD (`82,355` measured across `18` `ok` calls, `40,000` conservative on
+`5` errors), leaving `73` requests and `53,645` development tokens outside all `3`
+demonstration requests and the `24,000`-token demo reserve (`demo_spent=0`). Gemini
+and Grok recorded zero operations. Independent allowance remains `14/14`. Local checks
+and isolated PostgreSQL integration (`140 + 43 + 122 = 305` tests) pass; exact-commit
+mandatory CI and release SHA are verified on push to `main`. Preserve read-only source
+access, `not_applied`, all reserves, one editor and the PAUSED continuation. See
+`docs/LEVEL2_PHASE05G_RESUMED_QUALIFICATION_REPORT.md` and
+`docs/evidence/level2-phase05g-resumed.json`.

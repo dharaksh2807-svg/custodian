@@ -41,7 +41,7 @@ from custodian.agent.providers import (
 from custodian.config import Settings
 from custodian.logging_utils import redact_text
 
-GROQ_ADAPTER_VERSION = "groq-chat-httpx-v3"
+GROQ_ADAPTER_VERSION = "groq-chat-httpx-v4"
 GROQ_SUPPORTED_ACTIONS = ("chat_completions", "function_calling", "structured_outputs")
 _HEX64_RE = re.compile(r"\b[0-9a-f]{64}\b", re.IGNORECASE)
 _UUID_RE = re.compile(
@@ -697,6 +697,11 @@ class GroqLiveProvider(LLMProvider):
         from custodian.agent.budget import Budget
 
         budget = Budget(self._settings, self.execution)
+        owner_verification = (
+            self.execution is not None
+            and self.execution.classification == "owner_development"
+            and not budget.summary(provider_id="groq")["capacity_snapshot_current"]
+        )
         request = budget.reserve(
             None,
             0,
@@ -704,7 +709,9 @@ class GroqLiveProvider(LLMProvider):
             purpose="preflight",
             provider_id="groq",
             model_id=self.model_id,
+            owner_verification=owner_verification,
         )
+        recorded = False
         try:
             available = self.list_available_models(timeout_sec)
             if self.model_id not in available:
@@ -714,6 +721,7 @@ class GroqLiveProvider(LLMProvider):
                     error="model_verification_failed",
                     payload={"configured_model": self.model_id, "available_count": len(available)},
                 )
+                recorded = True
                 raise ProviderError(
                     "model_verification_failed",
                     f"Configured Groq model {self.model_id!r} not in authorized org models",
@@ -733,15 +741,19 @@ class GroqLiveProvider(LLMProvider):
                 "ok",
                 payload={"model_name": available_name, "available_count": len(available)},
             )
+            recorded = True
             return {
                 "verified_model": available_name,
                 "request_id": str(request),
                 "available_models": available,
             }
-        except ProviderError:
+        except ProviderError as exc:
+            if not recorded:
+                budget.result(request, "error", error=exc.code)
             raise
         except Exception as exc:
-            budget.result(request, "error", error="model_verification_failed")
+            if not recorded:
+                budget.result(request, "error", error="model_verification_failed")
             raise ProviderError(
                 "model_verification_failed",
                 _mask_secret(type(exc).__name__, self._api_key),

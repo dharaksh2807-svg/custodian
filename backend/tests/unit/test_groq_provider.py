@@ -524,3 +524,16 @@ def test_native_wire_and_host_preserve_exact_membership_checks():
     with pytest.raises(DraftRejected) as rejected:
         parse_proposal(json.dumps(bad), catalog, context)
     assert rejected.value.issues[0]["code"] == "unknown_observation_reference"
+
+
+def test_schema_error_path_extracts_bounded_json_pointer_segments():
+    from custodian.agent.loop import _schema_error_path
+
+    msg = (
+        "Generated JSON does not match the expected schema. "
+        "Error: jsonschema: '/hypotheses/leading/claims/temporal/0/cause' "
+        "does not validate with /properties/hypotheses/anyOf/0/$"
+    )
+    assert _schema_error_path(msg) == ["hypotheses", "leading", "claims", "temporal", 0, "cause"]
+    assert _schema_error_path("Provider returned HTTP 400 without schema pointer") == []
+    assert _schema_error_path("Error: jsonschema: '/" + "a/" * 20 + "x'") == []

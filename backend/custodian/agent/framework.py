@@ -42,7 +42,7 @@ CONTRACT_REVISION_DOMAINS = ("contract", "source")
 
 def policy_snapshot() -> dict[str, Any]:
     policy = {
-        "version": "hybrid-v6",
+        "version": "hybrid-v7",
         "count_reuse": "same_investigation_exact_complete_request_sha256",
         "initial_call_limit": 6,
         "targeted_call_limit": 2,
@@ -242,13 +242,16 @@ def readiness(context: dict[str, Any], captures: list[ToolResponse]) -> Readines
         "revisions": bool(revision_targets) and revision_targets <= revision_queries,
         "mechanism": bool(mechanism),
     }
+    affected_metrics = {"output_count", "completeness_ratio", "rejection_rate"}
+    if signal["metric_name"] == "invalid_sequence_rate":
+        affected_metrics.add("invalid_sequence_rate")
     observed["affected_output"] = any(
         isinstance(f, MetricFact)
         and f.complete
         and f.value is not None
         and f.start == start
         and f.end == end
-        and f.name in {"output_count", "completeness_ratio", "rejection_rate"}
+        and f.name in affected_metrics
         for f in facts
     )
     if playbook(context, captures) == "dependency_api":
@@ -382,7 +385,7 @@ def next_requests(
         core["get_contracts"] = [
             query(context, "get_contracts", c, wide=True, limit=3) for c in sources
         ]
-    if "expected_mapping" in missing:
+    if "expected_mapping" in missing and "controls" not in missing:
         candidates.extend(
             query(
                 context, "get_quality", owner, affected_only=True, rule_codes=["mapping"], limit=3
@@ -397,7 +400,10 @@ def next_requests(
         for component in sorted(connected - set(owners)):
             candidates.append(query(context, "get_changes", component, wide=True))
     for q in list(candidates):
-        if q.name in ("get_metrics", "get_pipeline_runs", "compare_counts", "get_quality"):
+        if (
+            q.name in ("get_metrics", "get_pipeline_runs", "compare_counts", "get_quality")
+            and q.arguments.get("start_at") != context["signal"]["window_start"]
+        ):
             candidates.append(
                 FunctionRequest(
                     q.name,

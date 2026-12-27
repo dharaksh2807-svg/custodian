@@ -456,3 +456,67 @@ def test_unusable_repair_context_is_omitted(raw):
     from custodian.agent.diagnostic import repair_hypotheses
 
     assert repair_hypotheses(raw) is None
+
+
+def test_compact_time_choices_use_distinct_t_ids_and_reject_observation_ids():
+    from custodian.agent.diagnostic import model_schema, parse_proposal
+
+    proposal, catalog, context, _ = interface_case()
+    choices = catalog.observations(context)
+    obs_ids = [key for key, value in choices.items() if value["test"] != "time"]
+    time_ids = [key for key, value in choices.items() if value["test"] == "time"]
+    assert obs_ids and all(key.startswith("o") for key in obs_ids)
+    assert time_ids and all(key.startswith("t") for key in time_ids)
+    assert not (set(obs_ids) & set(time_ids))
+
+    schema = model_schema(catalog, context, compact_selections=True)
+    assert schema["$defs"]["DiagnosticSelection"]["properties"]["observation"]["enum"] == obs_ids
+    assert schema["$defs"]["DiagnosticTimeChoice"]["enum"] == time_ids
+
+    data = proposal.model_dump(mode="json")
+    for side in ("leading", "rival"):
+        for role, selections in data["hypotheses"][side]["claims"].items():
+            for selected in selections:
+                if role == "temporal":
+                    for end in ("cause", "effect"):
+                        ref = selected[end]
+                        matched = next(
+                            key
+                            for key, value in choices.items()
+                            if value["test"] == "time"
+                            and value["fact"] == ref["fact"]
+                            and value["field"] == ref["time"]
+                        )
+                        selected[end] = matched
+                else:
+                    label = selected.pop("observation")
+                    fact = selected.pop("fact")
+                    matched = next(
+                        key
+                        for key, value in choices.items()
+                        if value["test"] != "time"
+                        and value["fact"] == fact
+                        and value["field"] + " " + value["test"] == label
+                    )
+                    selected["observation"] = matched
+    translated = parse_proposal(json.dumps(data), catalog, context)
+    assert translated.outcome == "candidate"
+
+    bad = json.loads(json.dumps(data))
+    bad["hypotheses"]["leading"]["claims"]["temporal"][0]["cause"] = obs_ids[0]
+    with pytest.raises(DraftRejected) as rejected:
+        parse_proposal(json.dumps(bad), catalog, context)
+    assert rejected.value.issues[0]["path"] == [
+        "hypotheses",
+        "leading",
+        "claims",
+        "temporal",
+        0,
+        "cause",
+    ]
+    metric_times = [
+        value["field"]
+        for key, value in sorted(choices.items(), key=lambda pair: int(pair[0][1:]))
+        if value["test"] == "time" and catalog.resolve(value["fact"])["fact"]["kind"] == "metric"
+    ]
+    assert metric_times[:2] == ["start", "end"]
