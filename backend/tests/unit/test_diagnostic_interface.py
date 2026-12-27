@@ -202,6 +202,30 @@ def test_native_compact_limitation_text_preserves_the_host_list_contract():
         parse_proposal(json.dumps(wire), catalog, context)
 
 
+def test_scalar_role_choices_keep_claim_cardinality_within_the_host_budget():
+    from custodian.agent.diagnostic import model_schema, parse_proposal, repair_hypotheses
+    from custodian.evidence.causal import assess_draft
+
+    proposal, catalog, context, snapshot = interface_case()
+    wire = role_selections(proposal, catalog, context)
+    for hypothesis in wire["hypotheses"].values():
+        hypothesis["claims"] = {
+            role: refs[0] if refs else None for role, refs in hypothesis["claims"].items()
+        }
+    schema = model_schema(catalog, context, compact_selections=True)
+    for role in schema["$defs"]["DiagnosticClaims"]["properties"].values():
+        assert role["anyOf"][1] == {"type": "null"}
+        assert "items" not in role
+    parsed = parse_proposal(json.dumps(wire), catalog, context)
+    compiled = translate(parsed, catalog, context)
+    assert all(len(candidate.claims) <= 6 for candidate in compiled.candidates)
+    assessed = assess_draft(compiled, snapshot)
+    assert assessed.selection.selected_key == "h1"
+    assert assessed.selection.candidates[0].score == 100
+    retained = repair_hypotheses(json.dumps(wire))
+    assert retained["leading"]["claims"] == wire["hypotheses"]["leading"]["claims"]
+
+
 def test_role_selections_cannot_bind_a_component_without_selected_owned_evidence():
     from custodian.agent.diagnostic import parse_proposal
 
@@ -223,8 +247,8 @@ def test_role_selection_schema_removes_redundant_origin_and_per_claim_joins():
     assert "origin" not in hypothesis["properties"]
     assert "normalize_transform" in hypothesis["properties"]["component"]["enum"]
     claims = schema["$defs"]["DiagnosticClaims"]["properties"]
-    assert claims["mechanism"]["items"]["$ref"] == "#/$defs/DiagnosticObservationChoice"
-    assert claims["temporal"]["items"]["$ref"] == "#/$defs/DiagnosticChronologyChoice"
+    assert claims["mechanism"]["anyOf"][0]["$ref"] == "#/$defs/DiagnosticObservationChoice"
+    assert claims["temporal"]["anyOf"][0]["$ref"] == "#/$defs/DiagnosticChronologyChoice"
 
 
 def test_role_selection_repair_retains_valid_references():

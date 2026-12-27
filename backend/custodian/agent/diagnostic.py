@@ -25,7 +25,7 @@ from custodian.agent.tools import canonical
 from custodian.evidence.ledger import observation_key, utc
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v17"
+VERSION = "diagnostic-references-v18"
 TIME_FIELD_ORDER = (
     "start",
     "bucket_start",
@@ -213,11 +213,16 @@ def model_schema(
                     **({"enum": references} if references else {}),
                 }
             claims = schema["$defs"]["DiagnosticClaims"]["properties"]
-            for role, definition in claims.items():
-                definition["items"] = {
-                    "$ref": "#/$defs/DiagnosticChronologyChoice"
-                    if role == "temporal"
-                    else "#/$defs/DiagnosticObservationChoice"
+            for role in claims:
+                claims[role] = {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DiagnosticChronologyChoice"
+                            if role == "temporal"
+                            else "#/$defs/DiagnosticObservationChoice"
+                        },
+                        {"type": "null"},
+                    ]
                 }
             hypothesis = schema["$defs"]["DiagnosticHypothesis"]
             hypothesis["properties"].pop("origin")
@@ -390,22 +395,31 @@ def repair_hypotheses(raw: str) -> dict[str, Any] | None:
         }
         claims = hypothesis.get("claims")
         if isinstance(claims, dict):
-            retained["claims"] = {
-                role: [
-                    selection
-                    if isinstance(selection, str)
-                    else {
-                        key: selection[key]
-                        for key in ("fact", "observation", "cause", "effect", "relation")
-                        if key in selection
-                    }
-                    for selection in selections
-                    if isinstance(selection, (dict, str))
-                ]
-                for role, selections in claims.items()
-                if role in ("symptom", "mechanism", "change", "impact", "temporal", "alternative")
-                and isinstance(selections, list)
-            }
+            retained["claims"] = {}
+            for role, selections in claims.items():
+                if role not in (
+                    "symptom",
+                    "mechanism",
+                    "change",
+                    "impact",
+                    "temporal",
+                    "alternative",
+                ):
+                    continue
+                if selections is None or isinstance(selections, str):
+                    retained["claims"][role] = selections
+                elif isinstance(selections, list):
+                    retained["claims"][role] = [
+                        selection
+                        if isinstance(selection, str)
+                        else {
+                            key: selection[key]
+                            for key in ("fact", "observation", "cause", "effect", "relation")
+                            if key in selection
+                        }
+                        for selection in selections
+                        if isinstance(selection, (dict, str))
+                    ]
         result[side] = retained
     try:
         return result if result and len(canonical(result).encode()) <= 4096 else None
@@ -443,10 +457,16 @@ def expand_selections(payload: Any, catalog: FactCatalog, context: dict[str, Any
         if not isinstance(hypothesis, dict) or not isinstance(hypothesis.get("claims"), dict):
             continue
         for kind, selections in hypothesis["claims"].items():
+            scalar_role = selections is None or isinstance(selections, str)
+            if scalar_role:
+                selections = [] if selections is None else [selections]
+                hypothesis["claims"][kind] = selections
             if not isinstance(selections, list):
                 continue
             for index, selected in enumerate(selections):
-                path = ["hypotheses", hypothesis_name, "claims", kind, index]
+                path = ["hypotheses", hypothesis_name, "claims", kind]
+                if not scalar_role:
+                    path.append(index)
                 if isinstance(selected, str):
                     relation = (
                         "contradicts" if hypothesis.get("status") == "contradicted" else "supports"
