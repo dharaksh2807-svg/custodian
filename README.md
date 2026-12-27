@@ -2,6 +2,14 @@
 
 Custodian turns a reported pipeline symptom into an evidence-grounded diagnosis. It observes the synthetic LogiFlow platform or a supplied incident snapshot, gathers bounded read-only evidence, asks an AI provider to assess causes, and independently verifies the result before selecting a root component.
 
+## Deployed Level 2 release
+
+The live application runs validated `653964a`. The retained genuine native workflow includes evidence-backed RCA, a conditional remediation recommendation, risk and impact, validation and rollback plans, an immutable approval package and an authenticated human send-back decision. Every proposal and decision remains `not_applied`.
+
+[Open the deployed workflow](https://custodian-production-aa92298d.up.railway.app/?investigation=c7f455af-1d29-4775-94ec-9b5f99a39733&tab=remediation). Shared operator authentication protects package access and review. Credential-free historical exports and the recorded deployed fallback are available in the [Level 2 reading room](submission/evidence/level2-release/README.md).
+
+Final Gemini qualification was gated by two generation timeouts and one HTTP 503 across five accounted operations. Concurrent filtering, duplication and mapping remain unqualified. Automatic native investigations are paused. Public sample discovery and authorized custom-bundle validation pass. Fresh provider-backed execution remains availability-dependent. [Measured release and rollback results](docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md)
+
 ## Judge quick start
 
 1. **[Open the retained genuine investigation reading room](submission/evidence/judge-gallery/README.md).** No credentials, uploads or provider requests are needed. Each case includes its actual evidence, causal assessment, hypotheses, complete sanitized trace and usage. This path remains available during provider outages and exhausted live-import quotas.
@@ -20,14 +28,14 @@ These are completed historical executions against synthetic evidence. Opening a 
 
 Each selected host assessment scored **100/100 on an uncalibrated evidence-strength heuristic**. Diagnostic accuracy and statistical calibration require independent evaluation. These selected successes establish their recorded case scope. [All historical results and failures](submission/evidence/README.md) remain available.
 
-**Overall qualification remains PARTIAL.** Hosted native structured generation remains unqualified after a genuine Gemini 503. The fresh API/dependency case remained inconclusive after an incompatible predicate and a quota-blocked repair. Genuine quality, healthy-dismissal, unfamiliar-mechanism and external independent evaluation gates remain open. [Current acceptance and actual failed results](submission/evidence/deadline-final/README.md)
+**Overall diagnostic qualification remains PARTIAL.** The latest concurrent native cases retain inconclusive outcomes. The final Gemini attempts established model availability but failed generation availability. Retained genuine successes and failures retain their original scope and evaluation credit. [Current deployment report](docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md) · [Historical Level 1 failures](submission/evidence/deadline-final/README.md)
 
 ## Principal differentiators
 
 - **Independent host verification.** Typed source operands, matched populations, chronology, dependency paths, a compatible baseline, unaffected controls and rival checks qualify a selected diagnosis. Missing support retains abstention.
 - **Source attribution.** The evidence contract separates the reporting component, selected source producer, failure mechanism and observed downstream effect.
 - **Inspectable provenance.** Recorded tools, observations, public model hypotheses, translations, verification, alternatives and usage remain linked through immutable records and hashes.
-- **Read-only boundaries.** Fixed SELECT tools, separate source and metadata roles, bounded requests, authorization and protected reserves constrain execution. Level 1 ends at human review.
+- **Read-only boundaries.** Fixed SELECT tools, separate source and metadata roles, bounded requests, authorization and protected reserves constrain execution. Level 2 records authenticated advisory decisions with immutable history and `not_applied` status.
 
 ## Hackathon submission
 
@@ -36,24 +44,22 @@ Each selected host assessment scored **100/100 on an uncalibrated evidence-stren
 | Code | [Public repository](https://github.com/dharaksh2807-svg/custodian) |
 | README | [This README](README.md) |
 | Design document | [Four-page design PDF](output/pdf/LEVEL1_DESIGN.pdf) · [design source](docs/LEVEL1_DESIGN.md) |
-| Approval packages | [Level 1 diagnostic reading room](submission/evidence/judge-gallery/README.md) · [complete evidence archive](submission/evidence/README.md) |
+| Approval packages | [Level 2 workflow, recorded fallback and exports](submission/evidence/level2-release/README.md) · [Level 1 diagnostic reading room](submission/evidence/judge-gallery/README.md) |
 | Reasoning traces | [Three genuine case traces](submission/evidence/judge-gallery/README.md#what-to-inspect) · [historical trace index](submission/evidence/README.md#case-index) |
 | Usage declaration | [Measured usage and unknown-token disclosures](docs/LEVEL1_USAGE.md) |
 
-These packages support read-only Level 1 diagnosis and human review. Level 2 remediation approval and execution are outside this release. [Submission guide](docs/LEVEL1_SUBMISSION.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
+The Level 2 release supports inert recommendations, assessments, immutable packages and authenticated human review. Remediation execution has no implementation path. [Submission guide](docs/LEVEL1_SUBMISSION.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
 
 ## Repository, deployment and CI
 
 | Item | Version and verification |
 | --- | --- |
-| Repository HEAD | [Current `main` commit](https://github.com/dharaksh2807-svg/custodian/commits/main). It includes native reference-contract candidate `b5ece2c` and later documentation/evidence changes. |
-| Healthy production application | [`e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214`](https://github.com/dharaksh2807-svg/custodian/tree/e20ee4f0b6d0fbe7058e7bc1f8616b19ab700214). [Live revision](https://custodian-production-aa92298d.up.railway.app/api/v1/health) · [readiness](https://custodian-production-aa92298d.up.railway.app/api/v1/ready) |
-| Last verified submission baseline | [`5824214`](https://github.com/dharaksh2807-svg/custodian/commit/582421480a1be89f4c2d04473fdbe817ecace615), [all seven mandatory CI jobs passed](https://github.com/dharaksh2807-svg/custodian/actions/runs/51602716896) |
+| Repository HEAD | [Current `main` commit](https://github.com/dharaksh2807-svg/custodian/commits/main). The deployment report identifies the separately verified runtime revision. |
+| Healthy production application | [`653964ada49cad2fc589c3260839425455efa256`](https://github.com/dharaksh2807-svg/custodian/tree/653964ada49cad2fc589c3260839425455efa256). [Live revision](https://custodian-production-aa92298d.up.railway.app/api/v1/health) · [readiness](https://custodian-production-aa92298d.up.railway.app/api/v1/ready) |
+| Historical Level 1 submission baseline | [`5824214`](https://github.com/dharaksh2807-svg/custodian/commit/582421480a1be89f4c2d04473fdbe817ecace615), [all seven mandatory CI jobs passed](https://github.com/dharaksh2807-svg/custodian/actions/runs/51602716896) |
 | Current branch CI | [Latest `main` CI runs](https://github.com/dharaksh2807-svg/custodian/actions/workflows/ci.yml?query=branch%3Amain) |
 
-The native candidate passed offline CI but its genuine hosted attempt received a provider 503, so its promotion gate retained the prior application. The reading room labels the original environment and execution time of every retained case. Repository HEAD and production are separate versions.
-
-The verified baseline passes 522 backend/security tests, 261 PostgreSQL tests, 19 frontend tests and two browser checks. Two data-dependent browser checks explicitly skip without retained records. Eight accepted imported-result replays preserve identical translated drafts, roots and scores. [Acceptance details and history](docs/PHASE_09D_ACCEPTANCE_REPORT.md) · [Judge-access verification](docs/JUDGE_READINESS_VERIFICATION.md)
+The Level 2 runtime passes all seven mandatory exact-commit CI jobs. Fresh local checks pass 661 backend/security tests, 22 frontend tests, types, build, contracts and secrets. Production migrations preserve existing credentials and verify 15 role/database boundaries with zero source-reader write privileges. A complete isolated database restore and a deployed application rollback protect the release. [Runtime CI](https://github.com/dharaksh2807-svg/custodian/actions/runs/52122893300) · [Release evidence](docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md)
 
 ## Reproduce locally
 
@@ -96,7 +102,7 @@ The PostgreSQL tests use a disposable isolated project. Source evidence, databas
 
 ## Fresh investigations and access boundaries
 
-In the live dashboard, **Import Incident → Try Sample Incident** uses server-held provider credentials and needs no upload or access token. Fresh starts are subject to actual provider capacity, the three-operation admission floor and six imported jobs per rolling 24 hours. The last measured public import balance was 6/6. [Timestamped provider readiness and reset policies](docs/JUDGE_PROVIDER_READINESS.md)
+In the live dashboard, **Import Incident → Try Sample Incident** uses server-held provider credentials and needs no upload or access token. Fresh starts are subject to actual provider capacity, the three-operation admission floor and six imported jobs per rolling 24 hours. Final Gemini preflights failed, so fresh generation is unqualified at this checkpoint. [Timestamped provider readiness and reset policies](docs/JUDGE_PROVIDER_READINESS.md)
 
 **Use Custom Incident Data** retains upload, JSON paste, validation and the dedicated import-only authorization token. A custom-import token grants no provider-profile or owner authority. Live imported history is session-scoped for 24 hours. Public reading-room copies are separately sanitized and grant no session access.
 

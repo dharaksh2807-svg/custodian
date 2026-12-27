@@ -507,3 +507,46 @@ mandatory CI and release SHA are verified on push to `main`. Preserve read-only 
 access, `not_applied`, all reserves, one editor and the PAUSED continuation. See
 `docs/LEVEL2_PHASE05G_RESUMED_QUALIFICATION_REPORT.md` and
 `docs/evidence/level2-phase05g-resumed.json`.
+
+## Final Level 2 deployment authorization and checkpoint
+
+27 December 2026 UTC. The owner authorizes final targeted Gemini qualification,
+essential fixes, verified free-tier calls, local validation, direct-main release and
+deployment to the existing Railway environment from validated `653964a`. Preserve
+historical evidence, one editor, read-only investigated systems, metadata-only writes,
+authentication, all three demonstrations and the PAUSED continuation. No paid service,
+destructive migration, remediation execution or repeated independent evaluation is
+admitted.
+
+The Level 2 runtime `653964ada49cad2fc589c3260839425455efa256` is deployed with successful
+health/readiness, additive credential-preserving migrations and an exercised application
+rollback. Both production databases and global roles restored successfully in isolation.
+Storage freshness was recovered within the existing 500 MB volume by setting the source
+operating ceiling to 300,000,000 bytes while retaining 64 MiB headroom. Image-only rollback revision loss was corrected in
+the Railway launch command. The existing operator capability is configured for native review.
+
+Retained genuine native `c7f455af-1d29-4775-94ec-9b5f99a39733` is copied as historical
+metadata with 67 exact rows, preserving its 100/100 filtering diagnosis, grounded
+conditional recommendation, assessment, immutable package and original two-decision
+chain. Actual human `582d7e82-bc53-41ac-a4f1-e4474ce8f950` requests further investigation.
+Deployed browser inspection, JSON/Markdown downloads and authenticated idempotent
+replay pass. The replay creates zero new human decisions. All records remain not_applied.
+Public sample discovery and authorized custom validation pass. The recording and
+sanitized exports supply a credential-free historical fallback, with zero fresh credit.
+
+Five new Gemini operations across reconciled local/hosted ledgers comprise two successful
+model lookups and three failed generations, two ReadTimeouts and one HTTP 503. Unknown
+usage reserves 64,000 conservative tokens. Twelve theoretical daily requests remain
+outside three demos, but fresh generation availability is unverified and the three hosted
+probes are exhausted. Production's cap is reduced to 18 to account for the two local
+operations. Filtering, duplication and mapping qualification remains gated before dispatch.
+No new Groq/Grok operation, demonstration or independent case is used. Native automatic
+investigations remain paused. The independent allowance remains 14/14 and the original
+continuation remains PAUSED with its original identity, time and thread.
+
+Local checks pass 661 backend/security tests, 22 frontend tests and 19 focused PostgreSQL
+approval/assessment/remediation tests. Runtime exact-commit CI passes all seven jobs.
+Documentation/evidence release CI is checked after push. Fresh production autonomous
+generation remains unavailable. Historical accuracy limitations and unresolved human
+engineering prerequisites remain explicit. See docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md
+and docs/evidence/level2-final-deployment.json.

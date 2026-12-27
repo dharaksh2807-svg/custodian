@@ -1,0 +1,2567 @@
+{
+  "schema_version": "approval-export-1",
+  "package_sha256": "334c44430f7a8db45c34ffaaa311b1ed01388793449fb3f74c7e6b2add7d0c55",
+  "package": {
+    "schema_version": "approval-package-1",
+    "package_id": "46c06773-3040-4996-9539-059b0e86ebf9",
+    "revision": 1,
+    "supersedes_package_id": null,
+    "created_at": "2026-12-26T10:25:35.232293Z",
+    "status": "not_applied",
+    "source": {
+      "origin": "native",
+      "investigation_id": "c7f455af-1d29-4775-94ec-9b5f99a39733",
+      "verification_id": "75e5245a-5e18-4d3a-9852-aee5b3ba6189",
+      "verification_sha256": "1264cf0b6173e458671057df87f2ed81cea4b507b762480e2a3ac1b5a7e6f669",
+      "source_sha256": "78d9ceb806f4a520a373e39c3831ef5cdb2d6ba2fbad88dda4b1d90816ea374f",
+      "source_version": "78d9ceb806f4a520a373e39c3831ef5cdb2d6ba2fbad88dda4b1d90816ea374f",
+      "context_sha256": "5cef118515b11c560cef03e8281932c1c7621cc426091d174a84ccc9bd51ec21",
+      "source_policy": {
+        "verification": {
+          "scoring": {
+            "margin": 15,
+            "version": "confidence-h2-v1",
+            "high_band": 80,
+            "threshold": 70,
+            "medium_band": 60,
+            "mechanism_cap": 49,
+            "incomplete_cap": 69,
+            "missing_penalty": 15,
+            "temporal_weight": 20,
+            "mechanism_weight": 30,
+            "dependency_weight": 15,
+            "alternative_weight": 15,
+            "corroboration_weight": 20,
+            "contradiction_penalty": 25
+          },
+          "version": "evidence-verifier-v1",
+          "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+          "integrity": "canonical-v1",
+          "mechanisms": {
+            "other": "unsupported mechanism",
+            "mapping": "unsupported without an independently bound expected mapping",
+            "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched eligible/output loss",
+            "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+            "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+            "demand_change": "unsupported without an independently bound demand observation",
+            "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+            "dependency_failure": "failed upstream run with observed downstream impact"
+          },
+          "predicates": "typed-v2",
+          "maximum_hops": 3,
+          "maximum_calls": 12,
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "confidence_kind": "uncalibrated_heuristic",
+          "partial_absence": "unverified",
+          "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+          "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+          "historical_ambiguity": "unverified",
+          "implementation_sha256": {
+            "causal": "b35f29767179fa3fb5ed69851ac93adb6d2602f7807d18fc07a87e2a0a1d6e21",
+            "ledger": "3d691338c24e9fae6e5e7d512c3665378e0f175e90bdeef2624c3afdb2ec4f32",
+            "report": "91776a2913eebdcbfbb3b7691dadfe101959d4fde6739f69cf740294ae6ffbf2",
+            "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+            "validator": "5f5e84ac75281d3b8fdaef8034a330306b11c1941a7e1c54f85040475f79a609",
+            "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+          },
+          "maximum_capture_bytes": 8192,
+          "input_contracts_sha256": {
+            "tools": "f71b37ce341f9ac9e749f5d73f5b3865345e90690ea643a8fbed98eeff05b742",
+            "contracts": "0bfe175982aefc2dfb7f1bced95588c0129c9d9b01a3d94a55c5606a509d82c4",
+            "tool_contracts": "6d356c91de0e9e9d18ab422a3546488e45f656bf4494b1dcf21da8020738c7e2"
+          },
+          "maximum_snapshot_bytes": 2000000
+        },
+        "original_snapshot_sha256": "387e4898247f553ec1664bcfa7bec8c37b9500a71829bed8b99607ceed688192"
+      },
+      "policy_version": "engineering-approval-package-1",
+      "recommendation_id": "6050125d-057d-4a3f-9e0c-08ac4cc489a7",
+      "recommendation_sha256": "f624c217f1efa123a706fc36bfbc265d8cdc876a71c5c5206c9b23a016b30ce7",
+      "assessment_id": "30bcec80-424b-41e7-8ec7-f79cf19fff47",
+      "assessment_sha256": "c3ce6a0b2639d618e3d6f0d8921678c1318123cb847c0d6907bd07d5abea7c2c",
+      "assessment_policy_version": "engineering-assessment-1",
+      "capture_sha256": "78d9ceb806f4a520a373e39c3831ef5cdb2d6ba2fbad88dda4b1d90816ea374f",
+      "attribution_sha256": "4bbfc2d6ebe10d3fc9b27221c28a0209bf8aa7f1f78ae1da2b51c0b1d99f4e3d"
+    },
+    "incident": {
+      "incident_id": "cd143336-7851-44c2-a20e-265e28bdcd40",
+      "signal_id": "b6d70237-7f1e-49d0-be81-553f91f7646c",
+      "title": "tracking_mart completeness_ratio degradation",
+      "signal": {
+        "basis": {
+          "z": -16.666666666666668,
+          "emit": true,
+          "scale": 0.02,
+          "config": {
+            "z": 4.0,
+            "rate": 0.1,
+            "rearm": 2,
+            "version": "g2-v1",
+            "windows": 12,
+            "rate_delta": 0.05,
+            "rate_scale": 0.02,
+            "count_scale": 3,
+            "freshness_s": 60,
+            "persistence": 2,
+            "completeness": 0.9,
+            "count_fraction": 0.1,
+            "latency_scale_ms": 5000,
+            "freshness_scale_s": 5,
+            "minimum_denominator": 20,
+            "invalid_sequence_rate": 0.05
+          },
+          "domain": "data_quality",
+          "metric": "completeness_ratio",
+          "reason": "persistent",
+          "baseline": 1.0,
+          "observed": 0.6666666666666666,
+          "severity": "medium",
+          "component": "tracking_mart",
+          "history_ids": [
+            "910d9e7c-b453-52fb-ab3e-b94609811617",
+            "e2caa709-5766-5f21-94d9-e8b9823d9afe",
+            "7d1ffc51-a0fe-5acf-8161-3d43a7466f8a",
+            "0a0ebda5-ff93-52d1-aff3-03db7e6711ea",
+            "9cc39667-d39d-5218-ae01-56c94dab2bc0",
+            "2fc5f60b-b55b-50d8-9462-25b3d09c1e39",
+            "73ce40bd-bffc-576c-af7c-5f2299f8cd5b",
+            "72cbc936-e46e-5599-a7ab-ff122627c0c4",
+            "8970ed31-9e56-592d-98a8-5af7316483f8",
+            "12438c2e-40f1-5a34-8288-5c2b8d7c27e1",
+            "5936ffb2-08b4-5f7c-926a-6392e773d57c",
+            "e32686f9-f57f-50b0-bdd4-b23b9ccd12aa"
+          ],
+          "classification": "real_incident",
+          "candidate_metrics": [
+            {
+              "z": -16.666666666666668,
+              "emit": true,
+              "scale": 0.02,
+              "metric": "completeness_ratio",
+              "reason": "persistent",
+              "baseline": 1.0,
+              "observed": 0.6666666666666666,
+              "severity": "medium",
+              "component": "tracking_mart",
+              "history_ids": [
+                "910d9e7c-b453-52fb-ab3e-b94609811617",
+                "e2caa709-5766-5f21-94d9-e8b9823d9afe",
+                "7d1ffc51-a0fe-5acf-8161-3d43a7466f8a",
+                "0a0ebda5-ff93-52d1-aff3-03db7e6711ea",
+                "9cc39667-d39d-5218-ae01-56c94dab2bc0",
+                "2fc5f60b-b55b-50d8-9462-25b3d09c1e39",
+                "73ce40bd-bffc-576c-af7c-5f2299f8cd5b",
+                "72cbc936-e46e-5599-a7ab-ff122627c0c4",
+                "8970ed31-9e56-592d-98a8-5af7316483f8",
+                "12438c2e-40f1-5a34-8288-5c2b8d7c27e1",
+                "5936ffb2-08b4-5f7c-926a-6392e773d57c",
+                "e32686f9-f57f-50b0-bdd4-b23b9ccd12aa"
+              ],
+              "classification": "real_incident"
+            },
+            {
+              "z": 12.0,
+              "emit": false,
+              "scale": 5,
+              "metric": "freshness_lag_s",
+              "reason": "awaiting_persistence",
+              "baseline": 5.0,
+              "observed": 65.0,
+              "severity": "low",
+              "component": "tracking_mart",
+              "history_ids": [
+                "513516d6-8538-57e1-b067-980d0eb0e6d0",
+                "16e2ff0e-9e41-5088-a2af-3a25eab22ae4",
+                "488b7204-4cd8-5ce6-b8fe-7c939693f51d",
+                "747777ad-b1c2-5ec0-881b-0d9445976d90",
+                "66c2c2e6-5af4-5072-9412-fd425e8be391",
+                "2f151704-560d-5dbd-9a73-de3a07a19a16",
+                "6f735012-bcb0-5aff-aedd-49d096e499d4",
+                "649d2ccf-071f-5141-845e-8926214dcb35",
+                "24a3de56-c3e3-5ec4-bd70-c6b8f207ded8",
+                "5326e90e-2cf8-5d3b-bff1-a15f1f51933c",
+                "650d83ac-4996-5ca8-9d29-cdb18804fad7",
+                "584a93b0-9209-5f42-87cd-a45196f7837d"
+              ],
+              "classification": "candidate"
+            }
+          ]
+        },
+        "baseline": 1,
+        "observed": 0.666666666666667,
+        "severity": "medium",
+        "threshold": 4,
+        "window_end": "2026-12-22T16:06:30+00:00",
+        "metric_name": "completeness_ratio",
+        "reason_code": "persistent",
+        "component_id": "tracking_mart",
+        "window_start": "2026-12-22T16:06:00+00:00",
+        "classification": "real_incident"
+      },
+      "components": [
+        "normalize_transform",
+        "tracking_mart"
+      ],
+      "original_investigation_state": "diagnosed",
+      "selected_outcome": "diagnosed"
+    },
+    "rca": {
+      "authority": "selected_host_verification",
+      "root_cause": {
+        "claim_ids": [
+          "306551d9-6f1a-401c-98ae-77c1aa53e6f1",
+          "e7b60a99-b3c2-49fe-8aee-1487cd16d453",
+          "4726aeac-7e76-491b-9277-0e8d1ea61f9a",
+          "c623ff35-6ae3-49ff-87d5-8c3e3f49fb11",
+          "36d21491-d193-439c-9d69-16a6c0baa9dd",
+          "ba829454-3566-462f-84dc-c09ad83acb20",
+          "2f2f0c94-a6a9-431b-860f-416f4ee3edc4"
+        ],
+        "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+        "component_id": "normalize_transform",
+        "mechanism_code": "filtering"
+      },
+      "confidence": {
+        "band": "high",
+        "kind": "heuristic",
+        "score": 100,
+        "breakdown": {
+          "selection": "supported_candidate",
+          "candidates": [
+            {
+              "key": "h1",
+              "raw": 100,
+              "band": "high",
+              "caps": [],
+              "score": 100,
+              "missing": [],
+              "eligible": true,
+              "disqualified": false,
+              "contributions": [
+                [
+                  "M",
+                  30
+                ],
+                [
+                  "T",
+                  20
+                ],
+                [
+                  "D",
+                  15
+                ],
+                [
+                  "S",
+                  20
+                ],
+                [
+                  "A",
+                  15
+                ],
+                [
+                  "C",
+                  0
+                ],
+                [
+                  "U",
+                  0
+                ]
+              ],
+              "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+              "blocking_gates": [],
+              "policy_version": "confidence-h2-v1"
+            },
+            {
+              "key": "h2",
+              "raw": 20,
+              "band": "low",
+              "caps": [
+                {
+                  "reason": "mechanism_missing",
+                  "maximum": 49
+                },
+                {
+                  "reason": "incomplete_coverage",
+                  "maximum": 69
+                },
+                {
+                  "reason": "decisive_contradiction",
+                  "maximum": 0
+                }
+              ],
+              "score": 0,
+              "missing": [
+                "mechanism",
+                "time"
+              ],
+              "eligible": false,
+              "disqualified": true,
+              "contributions": [
+                [
+                  "M",
+                  0
+                ],
+                [
+                  "T",
+                  0
+                ],
+                [
+                  "D",
+                  15
+                ],
+                [
+                  "S",
+                  20
+                ],
+                [
+                  "A",
+                  15
+                ],
+                [
+                  "C",
+                  0
+                ],
+                [
+                  "U",
+                  -30
+                ]
+              ],
+              "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+              "blocking_gates": [
+                "below_threshold",
+                "decisive_contradiction",
+                "incomplete_coverage",
+                "mechanism_missing",
+                "time_missing"
+              ],
+              "policy_version": "confidence-h2-v1"
+            }
+          ]
+        },
+        "explanation": "Host-qualified evidence-strength heuristic. Statistical calibration is unestablished."
+      },
+      "causal_chain": [
+        {
+          "status": "inferred",
+          "relation": "observed_effect",
+          "claim_ids": [
+            "52a3a6bb-f493-5ce4-bb63-25fc432fc563"
+          ],
+          "to_component": "tracking_mart",
+          "from_component": "normalize_transform"
+        }
+      ],
+      "competing_hypotheses": [
+        {
+          "status": "contradicted",
+          "statement": "Complete matched controls contradict contract_mismatch at contract_validate.",
+          "support_ids": [],
+          "hypothesis_id": "a4d9a7fd-5271-5c6b-8aa6-21a5a02b792a",
+          "contradiction_ids": [
+            "e04efee8-a78a-5d90-b139-44a24aae4e61",
+            "ff0648b5-fd6a-5190-89d5-43467b4de575"
+          ]
+        }
+      ],
+      "competing_hypotheses_authority": "historical_or_model_proposed",
+      "evidence_refs": [
+        "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+        "native:count:43ffb1c8d78a1e53063ffe641a852b922a847d238423813bc04afcd5d28a64f4",
+        "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3",
+        "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+        "native:edge:08a3c941e9fc5e68c17a10ae4c2d2e4f8070460a63128e073dfa97eeed9de68f",
+        "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+        "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5",
+        "native:metric:48555b6b24a8a619a573ba5f2e18733fd39d3490d446fe0f9f45bf8cb224e9a7",
+        "native:metric:bb24cb14d24946ba8d6734414255aa0476ccae4fbe48a03bccb9beda787ac24a",
+        "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73",
+        "native:quality:3ffdfa599144f541f0dbb3657ffb6722037c7f2968e02c3a5631f0e282f79a09",
+        "native:quality:4bfa5ea052359d240c1cacdb56ec927ebee1dca5367197f97f8cd96ee9f2e133",
+        "native:quality:a8edf4e9d973bb7477000a678043a7ca35b2b0c5de3e5f23e84565f1332af2d6"
+      ],
+      "limitations": [
+        "Proposed model prose remains unverified. Causal explanation is inferred.",
+        "Captured hashes establish integrity of sanitized observations.",
+        "Unsupported mechanisms and ambiguous operands require abstention.",
+        "Incomplete negative controls require abstention.",
+        "Event-level exclusion membership is unverified without matched event samples."
+      ]
+    },
+    "engineering_readiness": "conditional",
+    "decision_summary": "Human review requires resolution of the listed policy, source, current-state and recovery prerequisites.",
+    "reasoning_summary": [
+      {
+        "code": "selected_rca",
+        "authority": "evidence_supported",
+        "description": "Selected host verification outcome is diagnosed.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:count:43ffb1c8d78a1e53063ffe641a852b922a847d238423813bc04afcd5d28a64f4",
+          "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3",
+          "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+          "native:edge:08a3c941e9fc5e68c17a10ae4c2d2e4f8070460a63128e073dfa97eeed9de68f",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5",
+          "native:metric:48555b6b24a8a619a573ba5f2e18733fd39d3490d446fe0f9f45bf8cb224e9a7",
+          "native:metric:bb24cb14d24946ba8d6734414255aa0476ccae4fbe48a03bccb9beda787ac24a",
+          "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73",
+          "native:quality:3ffdfa599144f541f0dbb3657ffb6722037c7f2968e02c3a5631f0e282f79a09",
+          "native:quality:4bfa5ea052359d240c1cacdb56ec927ebee1dca5367197f97f8cd96ee9f2e133",
+          "native:quality:a8edf4e9d973bb7477000a678043a7ca35b2b0c5de3e5f23e84565f1332af2d6"
+        ]
+      },
+      {
+        "code": "population:41c7854a-8ce3-55c7-af53-1814429cad53",
+        "authority": "host_calculation",
+        "description": "Population 41c7854a-8ce3-55c7-af53-1814429cad53 has 90 accepted inputs and 60 distinct_emitted outputs, with shortfall 30. This population remains separate from all other windows and stages.",
+        "evidence_refs": [
+          "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3"
+        ]
+      },
+      {
+        "code": "population:4bfcb26b-a869-5726-ae35-a039c1f9b08b",
+        "authority": "host_calculation",
+        "description": "Population 4bfcb26b-a869-5726-ae35-a039c1f9b08b has 90 accepted inputs and 90 distinct_emitted outputs, with shortfall 0. This population remains separate from all other windows and stages.",
+        "evidence_refs": [
+          "native:count:43ffb1c8d78a1e53063ffe641a852b922a847d238423813bc04afcd5d28a64f4"
+        ]
+      },
+      {
+        "code": "population:d60f7588-db8a-5e81-aa2b-d9d7a2b7d696",
+        "authority": "host_calculation",
+        "description": "Population d60f7588-db8a-5e81-aa2b-d9d7a2b7d696 has 90 accepted inputs and 60 distinct_emitted outputs, with shortfall 30. This population remains separate from all other windows and stages.",
+        "evidence_refs": [
+          "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+          "native:operational:observed_populations/0"
+        ]
+      },
+      {
+        "code": "population_boundary",
+        "authority": "host_calculation",
+        "description": "Counts and ratios are per captured population. Stages and windows are never summed. An input/output gap does not identify event membership or recoverable records. Accepted inputs can include previously emitted or duplicate records. Native output arithmetic uses captured distinct emitted event counts, never an unlabelled downstream count that may have shipment grain.",
+        "evidence_refs": [
+          "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3",
+          "native:count:43ffb1c8d78a1e53063ffe641a852b922a847d238423813bc04afcd5d28a64f4",
+          "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+          "native:operational:observed_populations/0"
+        ]
+      },
+      {
+        "code": "topology_boundary",
+        "authority": "evidence_supported",
+        "description": "Reachability uses captured dated edges at observed boundaries only. Missing edges and current topology remain unknown. Reachability does not establish actual impact.",
+        "evidence_refs": [
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ]
+      },
+      {
+        "code": "population_scope_incomplete",
+        "authority": "missing_evidence",
+        "description": "Some count records lack a component or window. Preserve their run identities without inventing stage or time bindings.",
+        "evidence_refs": []
+      },
+      {
+        "code": "captured_change",
+        "authority": "observed",
+        "description": "Captured change fragment for normalize_transform. WHERE r.payload->>'status' <> 'delivered'",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6"
+        ]
+      },
+      {
+        "code": "conditional_recovery",
+        "authority": "conditional_advice",
+        "description": "Closing the observed count shortfall is a conditional scenario. No recovered record count or future completeness is verified.",
+        "evidence_refs": [
+          "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3",
+          "native:count:43ffb1c8d78a1e53063ffe641a852b922a847d238423813bc04afcd5d28a64f4",
+          "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+          "native:operational:observed_populations/0"
+        ]
+      },
+      {
+        "code": "historical_quality",
+        "authority": "evidence_supported",
+        "description": "Zero observed quality violations describe only the captured rules and populations. They establish neither future quality nor coverage of newly admitted records.",
+        "evidence_refs": [
+          "native:quality:3ffdfa599144f541f0dbb3657ffb6722037c7f2968e02c3a5631f0e282f79a09",
+          "native:quality:4bfa5ea052359d240c1cacdb56ec927ebee1dca5367197f97f8cd96ee9f2e133",
+          "native:quality:a8edf4e9d973bb7477000a678043a7ca35b2b0c5de3e5f23e84565f1332af2d6"
+        ]
+      }
+    ],
+    "intervention": {
+      "authority": "model_proposed",
+      "proposal": {
+        "disposition": "recommend",
+        "category": "code",
+        "target_ids": [
+          "component:normalize_transform"
+        ],
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:count:43ffb1c8d78a1e53063ffe641a852b922a847d238423813bc04afcd5d28a64f4",
+          "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3",
+          "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+          "native:metric:48555b6b24a8a619a573ba5f2e18733fd39d3490d446fe0f9f45bf8cb224e9a7",
+          "native:metric:bb24cb14d24946ba8d6734414255aa0476ccae4fbe48a03bccb9beda787ac24a",
+          "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73"
+        ],
+        "causal_explanation": "In `normalize_transform`, a change effective at `2026-12-22T16:05:30Z` (R1) modified the filter condition from `WHERE TRUE` to `WHERE r.payload->>'status' <> 'delivered'`. In the window prior to this change (R2, R10), upstream and downstream counts reconciled at 90 with a `completeness_ratio` of 1.0. In the subsequent windows (R3, R4, R8, R9), `filtered_or_unemitted_count` increased to 30, downstream count dropped to 60, and `completeness_ratio` at `tracking_mart` fell to approximately 0.667. This inferred filtering behavior accounts for the observed drop in downstream completeness.",
+        "intervention": "Review the full source of `component:normalize_transform` (target `I1`) and revert or correct the offending filter predicate `WHERE r.payload->>'status' <> 'delivered'` introduced in version `v2` (R1) back to the previous contract behavior (`WHERE TRUE`), while preserving any unrelated predicates, validation, and permission guards. Because full source text is not available in the capture, inspect the full definition before implementing any change.",
+        "rationale": "The captured change in R1 is the only documented modification coinciding with the transition from 90 emitted rows (R2) to 60 emitted rows with 30 filtered (R3, R4). Reverting or correcting this specific predicate at the producer `normalize_transform` directly addresses the inferred filtering mechanism without altering the downstream contract at `tracking_mart`.",
+        "expected_effects": [
+          "If the `WHERE r.payload->>'status' <> 'delivered'` predicate is the sole cause of the 30-row reduction, restoring the previous behavior should allow downstream counts to reconcile with upstream counts (90 rows) in subsequent windows.",
+          "The `completeness_ratio` metric at `tracking_mart` should return toward 1.0 for unaffected windows if no other filtering or failures are present."
+        ],
+        "assumptions": [
+          "The previous behavior (`WHERE TRUE`) reflects the intended required contract for `normalize_transform`.",
+          "No unrelated predicates or permission guards in `normalize_transform` need to be altered alongside this filter condition."
+        ],
+        "alternatives": [
+          "If filtering `'delivered'` statuses is actually an intended business requirement, update the downstream contract and expectations for `completeness_ratio` at `tracking_mart` instead of reverting `normalize_transform`."
+        ],
+        "missing_information": [
+          "Full unredacted source code of `normalize_transform` (only a sanitized diff is available in R1).",
+          "Event-level samples verifying which specific records were excluded by the predicate.",
+          "Business policy confirming whether `'delivered'` status records are required downstream."
+        ],
+        "risks": [
+          "Reverting the filter without reviewing the full source could inadvertently re-introduce unintended records if the predicate was added for an undocumented requirement.",
+          "Downstream consumers may experience increased volume (from 60 to 90 rows per window) once the filter is removed."
+        ],
+        "validation": [
+          "Compare `upstream_count`, `downstream_count`, and `filtered_or_unemitted_count` in subsequent pipeline windows against the pre-change baseline (R2) and post-change windows (R3, R4).",
+          "Verify that the `completeness_ratio` metric at `tracking_mart` returns toward 1.0 as observed prior to the change (R10) rather than remaining at 0.667 (R8, R9).",
+          "Confirm that the diff of the applied fix reverts only the offending condition introduced in R1.",
+          "Captured validation reference R1. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R2. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R3. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R4. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R8. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R9. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R10. Compare this observation in a matched post-change scope against the preserved required contract."
+        ],
+        "rollback": [
+          "If restoring the prior behavior causes downstream errors or violates an undocumented business rule, re-apply version `v2` (`sha256`: `7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f`) and escalate to the component owner."
+        ],
+        "patch": null
+      },
+      "targets": [
+        {
+          "id": "component:normalize_transform",
+          "kind": "component",
+          "identity": "normalize_transform",
+          "source_version": "78d9ceb806f4a520a373e39c3831ef5cdb2d6ba2fbad88dda4b1d90816ea374f",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "captured_content": null
+        }
+      ]
+    },
+    "impact": {
+      "operational_context": {
+        "owner": null,
+        "window": {
+          "end": "2026-12-22T16:06:30+00:00",
+          "start": "2026-12-22T16:06:00+00:00"
+        },
+        "severity": "medium",
+        "sla_breach": null,
+        "limitations": [
+          "Potential downstream reachability does not prove actual impact.",
+          "No business policy or ownership record was retrieved.",
+          "Populations are distinct pipeline windows. Do not sum across stages."
+        ],
+        "dependencies": [
+          {
+            "kind": "edge",
+            "edge_id": "5dc20077-0e1e-5ede-beec-65de5232542d",
+            "relation": "feeds",
+            "valid_to": null,
+            "valid_from": "2020-01-01T00:00:00Z",
+            "upstream_id": "raw_ingest",
+            "evidence_ids": [
+              "176facb1-632c-4473-9617-c13509f8e049"
+            ],
+            "downstream_id": "contract_validate"
+          },
+          {
+            "kind": "edge",
+            "edge_id": "020c0812-a9f1-53f8-a400-1654c49b6f84",
+            "relation": "feeds",
+            "valid_to": null,
+            "valid_from": "2020-01-01T00:00:00Z",
+            "upstream_id": "contract_validate",
+            "evidence_ids": [
+              "176facb1-632c-4473-9617-c13509f8e049"
+            ],
+            "downstream_id": "normalize_transform"
+          },
+          {
+            "kind": "edge",
+            "edge_id": "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+            "relation": "feeds",
+            "valid_to": null,
+            "valid_from": "2020-01-01T00:00:00Z",
+            "upstream_id": "normalize_transform",
+            "evidence_ids": [
+              "176facb1-632c-4473-9617-c13509f8e049"
+            ],
+            "downstream_id": "tracking_mart"
+          }
+        ],
+        "schema_version": "operational-context-1",
+        "severity_basis": "persistent",
+        "business_impact": null,
+        "snapshot_sha256": "78d9ceb806f4a520a373e39c3831ef5cdb2d6ba2fbad88dda4b1d90816ea374f",
+        "symptom_component": "tracking_mart",
+        "observation_cutoff": "2026-12-26T10:22:06.845525Z",
+        "observed_populations": [
+          {
+            "status": "partial",
+            "input_count": 90,
+            "component_id": "normalize_transform",
+            "evidence_ids": [
+              "57132fac-b3cb-432b-8ad3-177197112c23"
+            ],
+            "output_count": 60,
+            "backlog_count": 0,
+            "rejected_count": 0,
+            "duplicate_count": 0,
+            "pipeline_run_id": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696"
+          }
+        ],
+        "potential_downstream": [],
+        "severity_limitations": "Detector severity. Business criticality and SLA are unknown.",
+        "first_affected_component": null,
+        "first_affected_limitation": "Earliest causal failure across all components is unestablished.",
+        "earliest_observed_failure_candidates": []
+      },
+      "populations": [
+        {
+          "population_id": "41c7854a-8ce3-55c7-af53-1814429cad53",
+          "component": null,
+          "window_start": null,
+          "window_end": null,
+          "operand_authority": "observed",
+          "calculation_authority": "host_calculation",
+          "input_basis": "accepted",
+          "input_count": 90,
+          "output_count": 60,
+          "output_basis": "distinct_emitted",
+          "shortfall": 30,
+          "excess": 0,
+          "output_input_ratio": 0.6666666666666666,
+          "filtered_or_unemitted": 30,
+          "classification": "shortfall",
+          "evidence_refs": [
+            "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3"
+          ]
+        },
+        {
+          "population_id": "4bfcb26b-a869-5726-ae35-a039c1f9b08b",
+          "component": null,
+          "window_start": null,
+          "window_end": null,
+          "operand_authority": "observed",
+          "calculation_authority": "host_calculation",
+          "input_basis": "accepted",
+          "input_count": 90,
+          "output_count": 90,
+          "output_basis": "distinct_emitted",
+          "shortfall": 0,
+          "excess": 0,
+          "output_input_ratio": 1.0,
+          "filtered_or_unemitted": 0,
+          "classification": "balanced",
+          "evidence_refs": [
+            "native:count:43ffb1c8d78a1e53063ffe641a852b922a847d238423813bc04afcd5d28a64f4"
+          ]
+        },
+        {
+          "population_id": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696",
+          "component": "normalize_transform",
+          "window_start": "2026-12-22T16:06:00+00:00",
+          "window_end": "2026-12-22T16:06:30+00:00",
+          "operand_authority": "observed",
+          "calculation_authority": "host_calculation",
+          "input_basis": "accepted",
+          "input_count": 90,
+          "output_count": 60,
+          "output_basis": "distinct_emitted",
+          "shortfall": 30,
+          "excess": 0,
+          "output_input_ratio": 0.6666666666666666,
+          "filtered_or_unemitted": 30,
+          "classification": "shortfall",
+          "evidence_refs": [
+            "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+            "native:operational:observed_populations/0"
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "authority": "observed",
+          "component": "tracking_mart",
+          "name": "completeness_ratio",
+          "population_id": "41c7854a-8ce3-55c7-af53-1814429cad53",
+          "window_start": "2026-12-22T16:05:30Z",
+          "window_end": "2026-12-22T16:06:00Z",
+          "value": 0.6666666666666666,
+          "unit": "ratio",
+          "evidence_refs": [
+            "native:metric:48555b6b24a8a619a573ba5f2e18733fd39d3490d446fe0f9f45bf8cb224e9a7"
+          ]
+        },
+        {
+          "authority": "observed",
+          "component": "tracking_mart",
+          "name": "completeness_ratio",
+          "population_id": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696",
+          "window_start": "2026-12-22T16:06:00Z",
+          "window_end": "2026-12-22T16:06:30Z",
+          "value": 0.6666666666666666,
+          "unit": "ratio",
+          "evidence_refs": [
+            "native:metric:bb24cb14d24946ba8d6734414255aa0476ccae4fbe48a03bccb9beda787ac24a"
+          ]
+        },
+        {
+          "authority": "observed",
+          "component": "tracking_mart",
+          "name": "completeness_ratio",
+          "population_id": "4bfcb26b-a869-5726-ae35-a039c1f9b08b",
+          "window_start": "2026-12-22T16:05:00Z",
+          "window_end": "2026-12-22T16:05:30Z",
+          "value": 1.0,
+          "unit": "ratio",
+          "evidence_refs": [
+            "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73"
+          ]
+        }
+      ],
+      "metric_deviations": [
+        {
+          "component": "tracking_mart",
+          "name": "completeness_ratio",
+          "baseline_population": "4bfcb26b-a869-5726-ae35-a039c1f9b08b",
+          "current_population": "41c7854a-8ce3-55c7-af53-1814429cad53",
+          "baseline": 1.0,
+          "current": 0.6666666666666666,
+          "delta": -0.33333333333333337,
+          "percentage_points": -33.333333333333336,
+          "evidence_refs": [
+            "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73",
+            "native:metric:48555b6b24a8a619a573ba5f2e18733fd39d3490d446fe0f9f45bf8cb224e9a7"
+          ],
+          "authority": "host_calculation"
+        },
+        {
+          "component": "tracking_mart",
+          "name": "completeness_ratio",
+          "baseline_population": "4bfcb26b-a869-5726-ae35-a039c1f9b08b",
+          "current_population": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696",
+          "baseline": 1.0,
+          "current": 0.6666666666666666,
+          "delta": -0.33333333333333337,
+          "percentage_points": -33.333333333333336,
+          "evidence_refs": [
+            "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73",
+            "native:metric:bb24cb14d24946ba8d6734414255aa0476ccae4fbe48a03bccb9beda787ac24a"
+          ],
+          "authority": "host_calculation"
+        }
+      ],
+      "potential_change_reach": [
+        {
+          "authority": "host_calculation",
+          "target": "normalize_transform",
+          "downstream": "tracking_mart",
+          "at": "2026-12-22T16:05:00Z",
+          "path": [
+            "normalize_transform",
+            "tracking_mart"
+          ],
+          "evidence_refs": [
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "meaning": "potential_change_reach_only"
+        },
+        {
+          "authority": "host_calculation",
+          "target": "normalize_transform",
+          "downstream": "tracking_mart",
+          "at": "2026-12-22T16:05:30Z",
+          "path": [
+            "normalize_transform",
+            "tracking_mart"
+          ],
+          "evidence_refs": [
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "meaning": "potential_change_reach_only"
+        },
+        {
+          "authority": "host_calculation",
+          "target": "normalize_transform",
+          "downstream": "tracking_mart",
+          "at": "2026-12-22T16:06:00+00:00",
+          "path": [
+            "normalize_transform",
+            "tracking_mart"
+          ],
+          "evidence_refs": [
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "meaning": "potential_change_reach_only"
+        },
+        {
+          "authority": "host_calculation",
+          "target": "normalize_transform",
+          "downstream": "tracking_mart",
+          "at": "2026-12-22T16:06:00Z",
+          "path": [
+            "normalize_transform",
+            "tracking_mart"
+          ],
+          "evidence_refs": [
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "meaning": "potential_change_reach_only"
+        }
+      ],
+      "conditional_predictions": [
+        {
+          "population_id": "41c7854a-8ce3-55c7-af53-1814429cad53",
+          "quantity": "additional_outputs_if_eligible_gap_closed",
+          "basis": "captured_filtered_or_unemitted",
+          "value": 30,
+          "authority": "conditional_advice",
+          "assumptions": [
+            "Business policy confirms these inputs should produce outputs.",
+            "The intervention removes the complete cause without bypassing valid guards.",
+            "The affected population is bound to the proposed intervention target.",
+            "Source records remain available and replay is safe and idempotent.",
+            "Matched event identities establish eligibility and exclude already emitted records."
+          ],
+          "evidence_refs": [
+            "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3"
+          ]
+        },
+        {
+          "population_id": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696",
+          "quantity": "additional_outputs_if_eligible_gap_closed",
+          "basis": "captured_filtered_or_unemitted",
+          "value": 30,
+          "authority": "conditional_advice",
+          "assumptions": [
+            "Business policy confirms these inputs should produce outputs.",
+            "The intervention removes the complete cause without bypassing valid guards.",
+            "The affected population is bound to the proposed intervention target.",
+            "Source records remain available and replay is safe and idempotent.",
+            "Matched event identities establish eligibility and exclude already emitted records."
+          ],
+          "evidence_refs": [
+            "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+            "native:operational:observed_populations/0"
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "code": "population_boundary",
+          "authority": "host_calculation",
+          "description": "Counts and ratios are per captured population. Stages and windows are never summed. An input/output gap does not identify event membership or recoverable records. Accepted inputs can include previously emitted or duplicate records. Native output arithmetic uses captured distinct emitted event counts, never an unlabelled downstream count that may have shipment grain.",
+          "evidence_refs": [
+            "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3",
+            "native:count:43ffb1c8d78a1e53063ffe641a852b922a847d238423813bc04afcd5d28a64f4",
+            "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+            "native:operational:observed_populations/0"
+          ]
+        },
+        {
+          "code": "topology_boundary",
+          "authority": "evidence_supported",
+          "description": "Reachability uses captured dated edges at observed boundaries only. Missing edges and current topology remain unknown. Reachability does not establish actual impact.",
+          "evidence_refs": [
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ]
+        },
+        {
+          "code": "population_scope_incomplete",
+          "authority": "missing_evidence",
+          "description": "Some count records lack a component or window. Preserve their run identities without inventing stage or time bindings.",
+          "evidence_refs": []
+        }
+      ],
+      "aggregation": "per_population_only_no_sum",
+      "business_impact": null,
+      "sla_breach": null,
+      "recovery_duration": null,
+      "infrastructure_cost": null
+    },
+    "risks": [
+      {
+        "dimension": "compatibility",
+        "description": "A target change can alter a downstream consumer's assumptions.",
+        "consequence": "Dependent outputs may become incompatible or inconsistent.",
+        "component": "normalize_transform",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Review the reachable consumer contracts against the exact proposed change.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "disruption",
+        "description": "Changing the target may interrupt processing during transition.",
+        "consequence": "In-flight windows may fail or remain partially processed.",
+        "component": "normalize_transform",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Identify the change boundary and verify handling of in-flight work before implementation.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "irreversibility",
+        "description": "Reverting code or configuration does not undo emitted data or side effects.",
+        "consequence": "Previously emitted records may require a separate restoration plan.",
+        "component": "normalize_transform",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Identify a recoverable preimage and data restoration prerequisites before any change.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "data_loss",
+        "description": "Changing row selection or transformation can omit eligible records.",
+        "consequence": "Valid records may remain missing or be discarded.",
+        "component": "normalize_transform",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Compare eligible event identities and preserve all unrelated guards.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "unintended_inclusion",
+        "description": "Relaxing selection may admit records outside business policy.",
+        "consequence": "Invalid or unauthorized populations may enter downstream data.",
+        "component": "normalize_transform",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Confirm business eligibility and the complete source before relaxing selection.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "duplicates",
+        "description": "Changed selection or reprocessing may emit an existing event again.",
+        "consequence": "Downstream aggregates may double count records.",
+        "component": "normalize_transform",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Prove event-key uniqueness and idempotency with matched input/output samples.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "contract",
+        "description": "Newly emitted or modified records may violate a consumer contract.",
+        "consequence": "Consumers may reject records or silently misinterpret fields.",
+        "component": "normalize_transform",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Check required fields, types and consumer compatibility on the proposed population.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "ordering",
+        "description": "Late or newly admitted events may violate event ordering.",
+        "consequence": "Sequence-dependent consumers may compute inconsistent state.",
+        "component": "normalize_transform",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Compare event and processing order for matched keys, including late-arrival cases.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "security",
+        "description": "Changing access boundaries can broaden the authorized data or actor scope.",
+        "consequence": "An unintended principal may gain access or an authorized reader may lose it.",
+        "component": "normalize_transform",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Review least-privilege grants and positive/negative authorization checks for each principal.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "resources",
+        "description": "Additional output or changed capacity settings may increase resource use.",
+        "consequence": "Processing, memory or storage headroom may be exhausted.",
+        "component": "normalize_transform",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Measure the matched-window volume and available headroom before choosing an operating limit.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      }
+    ],
+    "prerequisites": [
+      {
+        "code": "model_assumption_0",
+        "authority": "unverified_assumption",
+        "description": "The previous behavior (`WHERE TRUE`) reflects the intended required contract for `normalize_transform`.",
+        "evidence_refs": []
+      },
+      {
+        "code": "model_assumption_1",
+        "authority": "unverified_assumption",
+        "description": "No unrelated predicates or permission guards in `normalize_transform` need to be altered alongside this filter condition.",
+        "evidence_refs": []
+      },
+      {
+        "code": "model_missing_0",
+        "authority": "missing_evidence",
+        "description": "Full unredacted source code of `normalize_transform` (only a sanitized diff is available in R1).",
+        "evidence_refs": []
+      },
+      {
+        "code": "model_missing_1",
+        "authority": "missing_evidence",
+        "description": "Event-level samples verifying which specific records were excluded by the predicate.",
+        "evidence_refs": []
+      },
+      {
+        "code": "model_missing_2",
+        "authority": "missing_evidence",
+        "description": "Business policy confirming whether `'delivered'` status records are required downstream.",
+        "evidence_refs": []
+      },
+      {
+        "code": "business_policy",
+        "authority": "missing_evidence",
+        "description": "Authoritative business eligibility for the proposed population is unestablished. A count ratio or output minimum does not establish which records should be included.",
+        "evidence_refs": []
+      },
+      {
+        "code": "current_state",
+        "authority": "missing_evidence",
+        "description": "Captured observations do not establish the current deployed state or artifact recoverability.",
+        "evidence_refs": []
+      },
+      {
+        "code": "complete_source",
+        "authority": "missing_evidence",
+        "description": "The complete source/query and exact editable source file are unavailable for at least one target. A captured diff is not a complete query.",
+        "evidence_refs": []
+      }
+    ],
+    "validation_plan": [
+      {
+        "step_id": "preconditions",
+        "phase": "pre_change",
+        "observable": "Business eligibility and exact target preimage",
+        "component": null,
+        "population": "Proposed intervention targets and newly admitted event identities",
+        "baseline": null,
+        "current": null,
+        "acceptance_condition": "Responsible engineer confirms authoritative eligibility policy, complete source and recoverable pre-change artifact with a matched event sample.",
+        "threshold_basis": "engineering_suggestion",
+        "evidence_refs": [],
+        "failure_condition": "Policy, source, event eligibility or recoverability is unresolved.",
+        "executability": "requires_information",
+        "prerequisites": [
+          "Obtain the policy and complete source from the responsible owner."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "metric-1",
+        "phase": "post_change",
+        "observable": "completeness_ratio",
+        "component": "tracking_mart",
+        "population": "Current run 41c7854a-8ce3-55c7-af53-1814429cad53, 2026-12-22T16:05:30Z to 2026-12-22T16:06:00Z. Comparison run 4bfcb26b-a869-5726-ae35-a039c1f9b08b, 2026-12-22T16:05:00Z to 2026-12-22T16:05:30Z.",
+        "baseline": 1.0,
+        "current": 0.6666666666666666,
+        "acceptance_condition": "For a new matched-duration, policy-eligible population, compare completeness_ratio against the captured balanced comparison 1.0. This target is conditional on equivalent inputs, denominators and business eligibility.",
+        "threshold_basis": "observed_comparison",
+        "evidence_refs": [
+          "native:metric:48555b6b24a8a619a573ba5f2e18733fd39d3490d446fe0f9f45bf8cb224e9a7",
+          "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73"
+        ],
+        "failure_condition": "The matched comparison is missed, the denominator changes, or eligibility/quality checks fail.",
+        "executability": "requires_new_observation",
+        "prerequisites": [
+          "Confirm comparable population and unchanged metric definition.",
+          "Confirm authoritative policy before accepting the comparison as a target."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "metric-2",
+        "phase": "post_change",
+        "observable": "completeness_ratio",
+        "component": "tracking_mart",
+        "population": "Current run d60f7588-db8a-5e81-aa2b-d9d7a2b7d696, 2026-12-22T16:06:00Z to 2026-12-22T16:06:30Z. Comparison run 4bfcb26b-a869-5726-ae35-a039c1f9b08b, 2026-12-22T16:05:00Z to 2026-12-22T16:05:30Z.",
+        "baseline": 1.0,
+        "current": 0.6666666666666666,
+        "acceptance_condition": "For a new matched-duration, policy-eligible population, compare completeness_ratio against the captured balanced comparison 1.0. This target is conditional on equivalent inputs, denominators and business eligibility.",
+        "threshold_basis": "observed_comparison",
+        "evidence_refs": [
+          "native:metric:bb24cb14d24946ba8d6734414255aa0476ccae4fbe48a03bccb9beda787ac24a",
+          "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73"
+        ],
+        "failure_condition": "The matched comparison is missed, the denominator changes, or eligibility/quality checks fail.",
+        "executability": "requires_new_observation",
+        "prerequisites": [
+          "Confirm comparable population and unchanged metric definition.",
+          "Confirm authoritative policy before accepting the comparison as a target."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "population-3",
+        "phase": "post_change",
+        "observable": "Matched input/output event reconciliation",
+        "component": null,
+        "population": "41c7854a-8ce3-55c7-af53-1814429cad53",
+        "baseline": null,
+        "current": {
+          "basis": "accepted",
+          "input": 90,
+          "output": 60
+        },
+        "acceptance_condition": "Account for every eligible input as one unique output or an explicitly policy-authorized rejection. Reconcile event identities within the same stage and window.",
+        "threshold_basis": "engineering_suggestion",
+        "evidence_refs": [
+          "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3"
+        ],
+        "failure_condition": "Unexplained missing, duplicate or out-of-policy outputs remain.",
+        "executability": "requires_new_observation",
+        "prerequisites": [
+          "Obtain event-level eligibility and stable deduplication keys.",
+          "Bind missing stage/window information before comparison."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "population-4",
+        "phase": "post_change",
+        "observable": "Matched input/output event reconciliation",
+        "component": "normalize_transform",
+        "population": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696",
+        "baseline": null,
+        "current": {
+          "basis": "accepted",
+          "input": 90,
+          "output": 60
+        },
+        "acceptance_condition": "Account for every eligible input as one unique output or an explicitly policy-authorized rejection. Reconcile event identities within the same stage and window.",
+        "threshold_basis": "engineering_suggestion",
+        "evidence_refs": [
+          "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+          "native:operational:observed_populations/0"
+        ],
+        "failure_condition": "Unexplained missing, duplicate or out-of-policy outputs remain.",
+        "executability": "requires_new_observation",
+        "prerequisites": [
+          "Obtain event-level eligibility and stable deduplication keys.",
+          "Bind missing stage/window information before comparison."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "quality-5",
+        "phase": "regression",
+        "observable": "duplicate violations",
+        "component": "raw_ingest",
+        "population": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696",
+        "baseline": null,
+        "current": {
+          "total": 90,
+          "violations": 0
+        },
+        "acceptance_condition": "Repeat this quality rule on a matched eligible population, including newly admitted records. Confirm the owner-approved tolerance. Zero new violations is a suggested safety condition.",
+        "threshold_basis": "engineering_suggestion",
+        "evidence_refs": [
+          "native:quality:3ffdfa599144f541f0dbb3657ffb6722037c7f2968e02c3a5631f0e282f79a09"
+        ],
+        "failure_condition": "New violations occur, rule coverage changes or the quality sample excludes newly admitted records.",
+        "executability": "requires_new_observation",
+        "prerequisites": [
+          "Confirm rule definition and acceptable tolerance."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "quality-6",
+        "phase": "regression",
+        "observable": "contract violations",
+        "component": "contract_validate",
+        "population": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696",
+        "baseline": null,
+        "current": {
+          "total": 90,
+          "violations": 0
+        },
+        "acceptance_condition": "Repeat this quality rule on a matched eligible population, including newly admitted records. Confirm the owner-approved tolerance. Zero new violations is a suggested safety condition.",
+        "threshold_basis": "engineering_suggestion",
+        "evidence_refs": [
+          "native:quality:4bfa5ea052359d240c1cacdb56ec927ebee1dca5367197f97f8cd96ee9f2e133"
+        ],
+        "failure_condition": "New violations occur, rule coverage changes or the quality sample excludes newly admitted records.",
+        "executability": "requires_new_observation",
+        "prerequisites": [
+          "Confirm rule definition and acceptable tolerance."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "quality-7",
+        "phase": "regression",
+        "observable": "sequence violations",
+        "component": "tracking_mart",
+        "population": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696",
+        "baseline": null,
+        "current": {
+          "total": 30,
+          "violations": 0
+        },
+        "acceptance_condition": "Repeat this quality rule on a matched eligible population, including newly admitted records. Confirm the owner-approved tolerance. Zero new violations is a suggested safety condition.",
+        "threshold_basis": "engineering_suggestion",
+        "evidence_refs": [
+          "native:quality:a8edf4e9d973bb7477000a678043a7ca35b2b0c5de3e5f23e84565f1332af2d6"
+        ],
+        "failure_condition": "New violations occur, rule coverage changes or the quality sample excludes newly admitted records.",
+        "executability": "requires_new_observation",
+        "prerequisites": [
+          "Confirm rule definition and acceptable tolerance."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "consumer-safety",
+        "phase": "regression",
+        "observable": "Consumer contract, duplicate keys and event ordering",
+        "component": null,
+        "population": "Changed target and captured reachable consumers, with unaffected control windows",
+        "baseline": null,
+        "current": null,
+        "acceptance_condition": "Compare schema/type checks, unique event keys, ordering and resource headroom before/after on matched windows. Include newly admitted records and an unaffected control. Set explicit tolerances with the owner before implementation.",
+        "threshold_basis": "engineering_suggestion",
+        "evidence_refs": [
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "failure_condition": "Any agreed tolerance is exceeded or a reachable consumer is unobserved.",
+        "executability": "requires_information",
+        "prerequisites": [
+          "Obtain consumer contracts, resource limits and owner-approved tolerances."
+        ],
+        "result": "not_executed"
+      }
+    ],
+    "rollback": {
+      "disposition": "referenced_recoverability_unverified",
+      "artifacts": [
+        {
+          "component": "normalize_transform",
+          "identity": "4355f3f7-8f9c-5e87-8113-3b811e9738a7",
+          "sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6"
+          ],
+          "status": "referenced_recoverability_unverified"
+        }
+      ],
+      "prerequisites": [
+        "Confirm the exact pre-change contents are available and compatible with current consumers.",
+        "Identify backup/restoration and reconciliation requirements for any emitted or changed data.",
+        "Have the responsible engineer review a restoration procedure before implementation."
+      ],
+      "procedure": [
+        "If the responsible engineer authorizes restoration, restore only the reviewed pre-change artifact using their established procedure.",
+        "Separately reconcile data emitted during the change. Reverting selection does not remove duplicates or restore lost records."
+      ],
+      "trigger": "Any failed agreed validation, new quality violation or consumer regression requires engineer review of restoration.",
+      "post_rollback_verification": [
+        "Confirm restored artifact identity against the captured or independently recovered preimage.",
+        "Re-run matched-window input/output, contract, duplicate and ordering checks on all affected consumers."
+      ],
+      "residual_risks": [
+        "Artifact restoration is untested. Captured identity does not guarantee safe restoration.",
+        "Previously emitted data, duplicates, lost records and downstream side effects may be irreversible without additional artifacts."
+      ],
+      "model_proposed_procedure": [
+        "If restoring the prior behavior causes downstream errors or violates an undocumented business rule, re-apply version `v2` (`sha256`: `7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f`) and escalate to the component owner."
+      ]
+    },
+    "alternatives": [
+      {
+        "proposal": "If filtering `'delivered'` statuses is actually an intended business requirement, update the downstream contract and expectations for `completeness_ratio` at `tracking_mart` instead of reverting `normalize_transform`.",
+        "authority": "model_proposed",
+        "disposition": "requires_verification",
+        "potential_benefit": "The proposed benefit remains unverified and requires a matched comparison.",
+        "tradeoffs": [
+          "May leave the original cause unresolved or shift inconsistency downstream."
+        ],
+        "prerequisites": [
+          "Confirm business policy, consumer contracts and a recoverable pre-change state."
+        ],
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:count:43ffb1c8d78a1e53063ffe641a852b922a847d238423813bc04afcd5d28a64f4",
+          "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3",
+          "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+          "native:metric:48555b6b24a8a619a573ba5f2e18733fd39d3490d446fe0f9f45bf8cb224e9a7",
+          "native:metric:bb24cb14d24946ba8d6734414255aa0476ccae4fbe48a03bccb9beda787ac24a",
+          "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73"
+        ]
+      },
+      {
+        "proposal": "Defer the intervention while obtaining missing policy, source and recovery evidence.",
+        "authority": "conditional_advice",
+        "disposition": "conditional_option",
+        "potential_benefit": "Avoids changing populations under unresolved eligibility and restoration assumptions.",
+        "tradeoffs": [
+          "The observed incident may persist while evidence is obtained."
+        ],
+        "prerequisites": [
+          "Responsible owner decides whether the observed incident permits deferral."
+        ],
+        "evidence_refs": []
+      }
+    ],
+    "conditions": [
+      {
+        "condition_id": "boundary:not_applied",
+        "description": "Endorsement records a review decision. Every package and decision stays not_applied.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:model_assumption_0",
+        "description": "The previous behavior (`WHERE TRUE`) reflects the intended required contract for `normalize_transform`.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:model_assumption_1",
+        "description": "No unrelated predicates or permission guards in `normalize_transform` need to be altered alongside this filter condition.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:model_missing_0",
+        "description": "Full unredacted source code of `normalize_transform` (only a sanitized diff is available in R1).",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:model_missing_1",
+        "description": "Event-level samples verifying which specific records were excluded by the predicate.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:model_missing_2",
+        "description": "Business policy confirming whether `'delivered'` status records are required downstream.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:business_policy",
+        "description": "Authoritative business eligibility for the proposed population is unestablished. A count ratio or output minimum does not establish which records should be included.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:current_state",
+        "description": "Captured observations do not establish the current deployed state or artifact recoverability.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:complete_source",
+        "description": "The complete source/query and exact editable source file are unavailable for at least one target. A captured diff is not a complete query.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:compatibility",
+        "description": "A target change can alter a downstream consumer's assumptions. Required review. Review the reachable consumer contracts against the exact proposed change.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:disruption",
+        "description": "Changing the target may interrupt processing during transition. Required review. Identify the change boundary and verify handling of in-flight work before implementation.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:irreversibility",
+        "description": "Reverting code or configuration does not undo emitted data or side effects. Required review. Identify a recoverable preimage and data restoration prerequisites before any change.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:data_loss",
+        "description": "Changing row selection or transformation can omit eligible records. Required review. Compare eligible event identities and preserve all unrelated guards.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:unintended_inclusion",
+        "description": "Relaxing selection may admit records outside business policy. Required review. Confirm business eligibility and the complete source before relaxing selection.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:duplicates",
+        "description": "Changed selection or reprocessing may emit an existing event again. Required review. Prove event-key uniqueness and idempotency with matched input/output samples.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:contract",
+        "description": "Newly emitted or modified records may violate a consumer contract. Required review. Check required fields, types and consumer compatibility on the proposed population.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:ordering",
+        "description": "Late or newly admitted events may violate event ordering. Required review. Compare event and processing order for matched keys, including late-arrival cases.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:security",
+        "description": "Changing access boundaries can broaden the authorized data or actor scope. Required review. Review least-privilege grants and positive/negative authorization checks for each principal.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:resources",
+        "description": "Additional output or changed capacity settings may increase resource use. Required review. Measure the matched-window volume and available headroom before choosing an operating limit.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+          "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:preconditions",
+        "description": "Future validation is unexecuted. Responsible engineer confirms authoritative eligibility policy, complete source and recoverable pre-change artifact with a matched event sample.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:metric-1",
+        "description": "Future validation is unexecuted. For a new matched-duration, policy-eligible population, compare completeness_ratio against the captured balanced comparison 1.0. This target is conditional on equivalent inputs, denominators and business eligibility.",
+        "evidence_refs": [
+          "native:metric:48555b6b24a8a619a573ba5f2e18733fd39d3490d446fe0f9f45bf8cb224e9a7",
+          "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:metric-2",
+        "description": "Future validation is unexecuted. For a new matched-duration, policy-eligible population, compare completeness_ratio against the captured balanced comparison 1.0. This target is conditional on equivalent inputs, denominators and business eligibility.",
+        "evidence_refs": [
+          "native:metric:bb24cb14d24946ba8d6734414255aa0476ccae4fbe48a03bccb9beda787ac24a",
+          "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:population-3",
+        "description": "Future validation is unexecuted. Account for every eligible input as one unique output or an explicitly policy-authorized rejection. Reconcile event identities within the same stage and window.",
+        "evidence_refs": [
+          "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:population-4",
+        "description": "Future validation is unexecuted. Account for every eligible input as one unique output or an explicitly policy-authorized rejection. Reconcile event identities within the same stage and window.",
+        "evidence_refs": [
+          "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+          "native:operational:observed_populations/0"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:quality-5",
+        "description": "Future validation is unexecuted. Repeat this quality rule on a matched eligible population, including newly admitted records. Confirm the owner-approved tolerance. Zero new violations is a suggested safety condition.",
+        "evidence_refs": [
+          "native:quality:3ffdfa599144f541f0dbb3657ffb6722037c7f2968e02c3a5631f0e282f79a09"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:quality-6",
+        "description": "Future validation is unexecuted. Repeat this quality rule on a matched eligible population, including newly admitted records. Confirm the owner-approved tolerance. Zero new violations is a suggested safety condition.",
+        "evidence_refs": [
+          "native:quality:4bfa5ea052359d240c1cacdb56ec927ebee1dca5367197f97f8cd96ee9f2e133"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:quality-7",
+        "description": "Future validation is unexecuted. Repeat this quality rule on a matched eligible population, including newly admitted records. Confirm the owner-approved tolerance. Zero new violations is a suggested safety condition.",
+        "evidence_refs": [
+          "native:quality:a8edf4e9d973bb7477000a678043a7ca35b2b0c5de3e5f23e84565f1332af2d6"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:consumer-safety",
+        "description": "Future validation is unexecuted. Compare schema/type checks, unique event keys, ordering and resource headroom before/after on matched windows. Include newly admitted records and an unaffected control. Set explicit tolerances with the owner before implementation.",
+        "evidence_refs": [
+          "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "rollback:recoverability",
+        "description": "Rollback classification is referenced_recoverability_unverified. Confirm available contents, restoration prerequisites and residual data risks.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "readiness:conditional",
+        "description": "Conditional engineering readiness persists after endorsement. Acknowledgment leaves evidence and safety prerequisites unresolved.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      }
+    ],
+    "follow_up_questions": [
+      {
+        "question_id": "unknown:model_assumption_0",
+        "question": "The previous behavior (`WHERE TRUE`) reflects the intended required contract for `normalize_transform`.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:model_assumption_1",
+        "question": "No unrelated predicates or permission guards in `normalize_transform` need to be altered alongside this filter condition.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:model_missing_0",
+        "question": "Full unredacted source code of `normalize_transform` (only a sanitized diff is available in R1).",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:model_missing_1",
+        "question": "Event-level samples verifying which specific records were excluded by the predicate.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:model_missing_2",
+        "question": "Business policy confirming whether `'delivered'` status records are required downstream.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:business_policy",
+        "question": "Authoritative business eligibility for the proposed population is unestablished. A count ratio or output minimum does not establish which records should be included.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:current_state",
+        "question": "Captured observations do not establish the current deployed state or artifact recoverability.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:complete_source",
+        "question": "The complete source/query and exact editable source file are unavailable for at least one target. A captured diff is not a complete query.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "rollback:recoverability",
+        "question": "Which exact rollback contents are recoverable, and which emitted data requires reconciliation?",
+        "required_evidence": "Identified pre-change contents, verified availability, restoration prerequisites and a reviewed recovery procedure.",
+        "evidence_refs": [
+          "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+        "origin": "native",
+        "evidence_ids": [
+          "ef2b4fb8-9faa-400d-9e9d-1a471aae806b"
+        ],
+        "value": {
+          "kind": "change",
+          "sha256": "7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f",
+          "version": "v2",
+          "change_id": "06f7cd5e-f5c3-5dd7-bea1-082c9912629c",
+          "truncated": false,
+          "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+          "component_id": "normalize_transform",
+          "effective_at": "2026-12-22T16:05:30Z",
+          "sanitized_diff": "WHERE r.payload->>'status' <> 'delivered'",
+          "previous_sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+          "previous_manifest": "WHERE TRUE",
+          "previous_artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7"
+        }
+      },
+      {
+        "ref": "native:count:43ffb1c8d78a1e53063ffe641a852b922a847d238423813bc04afcd5d28a64f4",
+        "origin": "native",
+        "evidence_ids": [
+          "cad066b5-5ded-4a52-a1d9-f619c8a3b4b9"
+        ],
+        "value": {
+          "kind": "count",
+          "delta": 0,
+          "backlog_count": 0,
+          "accepted_count": 90,
+          "distinct_count": 90,
+          "rejected_count": 0,
+          "upstream_count": 90,
+          "duplicate_count": 0,
+          "pipeline_run_id": "4bfcb26b-a869-5726-ae35-a039c1f9b08b",
+          "downstream_count": 90,
+          "reported_window_output": 90,
+          "expected_reconciliation": true,
+          "filtered_or_unemitted_count": 0
+        }
+      },
+      {
+        "ref": "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3",
+        "origin": "native",
+        "evidence_ids": [
+          "cad066b5-5ded-4a52-a1d9-f619c8a3b4b9"
+        ],
+        "value": {
+          "kind": "count",
+          "delta": -30,
+          "backlog_count": 0,
+          "accepted_count": 90,
+          "distinct_count": 60,
+          "rejected_count": 0,
+          "upstream_count": 90,
+          "duplicate_count": 0,
+          "pipeline_run_id": "41c7854a-8ce3-55c7-af53-1814429cad53",
+          "downstream_count": 60,
+          "reported_window_output": 60,
+          "expected_reconciliation": true,
+          "filtered_or_unemitted_count": 30
+        }
+      },
+      {
+        "ref": "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+        "origin": "native",
+        "evidence_ids": [
+          "cad066b5-5ded-4a52-a1d9-f619c8a3b4b9"
+        ],
+        "value": {
+          "kind": "count",
+          "delta": -30,
+          "backlog_count": 0,
+          "accepted_count": 90,
+          "distinct_count": 60,
+          "rejected_count": 0,
+          "upstream_count": 90,
+          "duplicate_count": 0,
+          "pipeline_run_id": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696",
+          "downstream_count": 60,
+          "reported_window_output": 60,
+          "expected_reconciliation": true,
+          "filtered_or_unemitted_count": 30
+        }
+      },
+      {
+        "ref": "native:edge:08a3c941e9fc5e68c17a10ae4c2d2e4f8070460a63128e073dfa97eeed9de68f",
+        "origin": "native",
+        "evidence_ids": [
+          "176facb1-632c-4473-9617-c13509f8e049"
+        ],
+        "value": {
+          "kind": "edge",
+          "edge_id": "5dc20077-0e1e-5ede-beec-65de5232542d",
+          "relation": "feeds",
+          "valid_to": null,
+          "valid_from": "2020-01-01T00:00:00Z",
+          "upstream_id": "raw_ingest",
+          "downstream_id": "contract_validate"
+        }
+      },
+      {
+        "ref": "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+        "origin": "native",
+        "evidence_ids": [
+          "176facb1-632c-4473-9617-c13509f8e049"
+        ],
+        "value": {
+          "kind": "edge",
+          "edge_id": "020c0812-a9f1-53f8-a400-1654c49b6f84",
+          "relation": "feeds",
+          "valid_to": null,
+          "valid_from": "2020-01-01T00:00:00Z",
+          "upstream_id": "contract_validate",
+          "downstream_id": "normalize_transform"
+        }
+      },
+      {
+        "ref": "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5",
+        "origin": "native",
+        "evidence_ids": [
+          "176facb1-632c-4473-9617-c13509f8e049"
+        ],
+        "value": {
+          "kind": "edge",
+          "edge_id": "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+          "relation": "feeds",
+          "valid_to": null,
+          "valid_from": "2020-01-01T00:00:00Z",
+          "upstream_id": "normalize_transform",
+          "downstream_id": "tracking_mart"
+        }
+      },
+      {
+        "ref": "native:metric:48555b6b24a8a619a573ba5f2e18733fd39d3490d446fe0f9f45bf8cb224e9a7",
+        "origin": "native",
+        "evidence_ids": [
+          "4b84f4a2-5649-4fb8-9db4-de7f7a32fc23"
+        ],
+        "value": {
+          "end": "2026-12-22T16:06:00Z",
+          "kind": "metric",
+          "name": "completeness_ratio",
+          "unit": "ratio",
+          "start": "2026-12-22T16:05:30Z",
+          "value": 0.6666666666666666,
+          "missing": null,
+          "complete": true,
+          "component": "tracking_mart",
+          "metric_id": "0493d7c5-fd50-5492-b16f-6c7d101f71e6",
+          "numerator": 60.0,
+          "denominator": 90.0,
+          "pipeline_run_id": "41c7854a-8ce3-55c7-af53-1814429cad53"
+        }
+      },
+      {
+        "ref": "native:metric:bb24cb14d24946ba8d6734414255aa0476ccae4fbe48a03bccb9beda787ac24a",
+        "origin": "native",
+        "evidence_ids": [
+          "4b84f4a2-5649-4fb8-9db4-de7f7a32fc23"
+        ],
+        "value": {
+          "end": "2026-12-22T16:06:30Z",
+          "kind": "metric",
+          "name": "completeness_ratio",
+          "unit": "ratio",
+          "start": "2026-12-22T16:06:00Z",
+          "value": 0.6666666666666666,
+          "missing": null,
+          "complete": true,
+          "component": "tracking_mart",
+          "metric_id": "56d0b486-26ea-5f2c-9dda-5c0babd6e729",
+          "numerator": 60.0,
+          "denominator": 90.0,
+          "pipeline_run_id": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696"
+        }
+      },
+      {
+        "ref": "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73",
+        "origin": "native",
+        "evidence_ids": [
+          "4b84f4a2-5649-4fb8-9db4-de7f7a32fc23"
+        ],
+        "value": {
+          "end": "2026-12-22T16:05:30Z",
+          "kind": "metric",
+          "name": "completeness_ratio",
+          "unit": "ratio",
+          "start": "2026-12-22T16:05:00Z",
+          "value": 1.0,
+          "missing": null,
+          "complete": true,
+          "component": "tracking_mart",
+          "metric_id": "e32686f9-f57f-50b0-bdd4-b23b9ccd12aa",
+          "numerator": 90.0,
+          "denominator": 90.0,
+          "pipeline_run_id": "4bfcb26b-a869-5726-ae35-a039c1f9b08b"
+        }
+      },
+      {
+        "ref": "native:quality:3ffdfa599144f541f0dbb3657ffb6722037c7f2968e02c3a5631f0e282f79a09",
+        "origin": "native",
+        "evidence_ids": [
+          "d7c89bd2-8903-4136-a440-63f9008f8f62"
+        ],
+        "value": {
+          "kind": "quality",
+          "group": "duplicate",
+          "ratio": 0.0,
+          "total": 90,
+          "rule_code": "duplicate",
+          "sample_ids": [],
+          "violations": 0,
+          "component_id": "raw_ingest",
+          "detail_codes": [],
+          "pipeline_run_id": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696"
+        }
+      },
+      {
+        "ref": "native:quality:4bfa5ea052359d240c1cacdb56ec927ebee1dca5367197f97f8cd96ee9f2e133",
+        "origin": "native",
+        "evidence_ids": [
+          "d7c89bd2-8903-4136-a440-63f9008f8f62"
+        ],
+        "value": {
+          "kind": "quality",
+          "group": "contract",
+          "ratio": 0.0,
+          "total": 90,
+          "rule_code": "contract",
+          "sample_ids": [],
+          "violations": 0,
+          "component_id": "contract_validate",
+          "detail_codes": [],
+          "pipeline_run_id": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696"
+        }
+      },
+      {
+        "ref": "native:quality:a8edf4e9d973bb7477000a678043a7ca35b2b0c5de3e5f23e84565f1332af2d6",
+        "origin": "native",
+        "evidence_ids": [
+          "d7c89bd2-8903-4136-a440-63f9008f8f62"
+        ],
+        "value": {
+          "kind": "quality",
+          "group": "sequence",
+          "ratio": 0.0,
+          "total": 30,
+          "rule_code": "sequence",
+          "sample_ids": [],
+          "violations": 0,
+          "component_id": "tracking_mart",
+          "detail_codes": [],
+          "pipeline_run_id": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696"
+        }
+      },
+      {
+        "ref": "native:operational:dependencies/0",
+        "origin": "native",
+        "evidence_ids": [
+          "176facb1-632c-4473-9617-c13509f8e049"
+        ],
+        "value": {
+          "kind": "edge",
+          "edge_id": "5dc20077-0e1e-5ede-beec-65de5232542d",
+          "relation": "feeds",
+          "valid_to": null,
+          "valid_from": "2020-01-01T00:00:00Z",
+          "upstream_id": "raw_ingest",
+          "evidence_ids": [
+            "176facb1-632c-4473-9617-c13509f8e049"
+          ],
+          "downstream_id": "contract_validate"
+        }
+      },
+      {
+        "ref": "native:operational:dependencies/1",
+        "origin": "native",
+        "evidence_ids": [
+          "176facb1-632c-4473-9617-c13509f8e049"
+        ],
+        "value": {
+          "kind": "edge",
+          "edge_id": "020c0812-a9f1-53f8-a400-1654c49b6f84",
+          "relation": "feeds",
+          "valid_to": null,
+          "valid_from": "2020-01-01T00:00:00Z",
+          "upstream_id": "contract_validate",
+          "evidence_ids": [
+            "176facb1-632c-4473-9617-c13509f8e049"
+          ],
+          "downstream_id": "normalize_transform"
+        }
+      },
+      {
+        "ref": "native:operational:dependencies/2",
+        "origin": "native",
+        "evidence_ids": [
+          "176facb1-632c-4473-9617-c13509f8e049"
+        ],
+        "value": {
+          "kind": "edge",
+          "edge_id": "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+          "relation": "feeds",
+          "valid_to": null,
+          "valid_from": "2020-01-01T00:00:00Z",
+          "upstream_id": "normalize_transform",
+          "evidence_ids": [
+            "176facb1-632c-4473-9617-c13509f8e049"
+          ],
+          "downstream_id": "tracking_mart"
+        }
+      },
+      {
+        "ref": "native:operational:observed_populations/0",
+        "origin": "native",
+        "evidence_ids": [
+          "57132fac-b3cb-432b-8ad3-177197112c23"
+        ],
+        "value": {
+          "kind": "population",
+          "status": "partial",
+          "bucket_end": "2026-12-22T16:06:30+00:00",
+          "input_count": 90,
+          "bucket_start": "2026-12-22T16:06:00+00:00",
+          "component_id": "normalize_transform",
+          "evidence_ids": [
+            "57132fac-b3cb-432b-8ad3-177197112c23"
+          ],
+          "output_count": 60,
+          "backlog_count": 0,
+          "rejected_count": 0,
+          "duplicate_count": 0,
+          "pipeline_run_id": "d60f7588-db8a-5e81-aa2b-d9d7a2b7d696"
+        }
+      }
+    ],
+    "provider_attribution": [
+      {
+        "stage": "rca",
+        "status": "ok",
+        "purpose": "investigation",
+        "model_id": "gemini-helium",
+        "operation": "count_tokens",
+        "error_code": null,
+        "request_id": "7834e616-1c75-4b40-8763-b7317f0d31c5",
+        "usage_kind": "estimated",
+        "attribution": "investigation_scoped_provider_ledger",
+        "cost_source": "unknown",
+        "provider_id": "gemini",
+        "input_tokens": null,
+        "total_tokens": null,
+        "output_tokens": null,
+        "provider_mode": "live",
+        "input_reserved": 10000,
+        "output_reserved": 0,
+        "thinking_tokens": null,
+        "estimated_cost_usd": null
+      },
+      {
+        "stage": "rca",
+        "status": "ok",
+        "purpose": "investigation",
+        "model_id": "gemini-helium",
+        "operation": "generate",
+        "error_code": null,
+        "request_id": "5488d16c-e29e-4998-a8f7-47532e1de6f6",
+        "usage_kind": "measured",
+        "attribution": "investigation_scoped_provider_ledger",
+        "cost_source": "free_tier",
+        "provider_id": "gemini",
+        "input_tokens": 3953,
+        "total_tokens": 4460,
+        "output_tokens": 507,
+        "provider_mode": "live",
+        "input_reserved": 4861,
+        "output_reserved": 4096,
+        "thinking_tokens": null,
+        "estimated_cost_usd": "0.000000"
+      },
+      {
+        "stage": "recommendation",
+        "status": "ok",
+        "model_id": "gemini-helium",
+        "operation": "count_tokens",
+        "error_code": null,
+        "request_id": "3dc2a40d-3b5c-48dd-b716-036d757a5542",
+        "usage_kind": "estimated",
+        "attribution": "immutable_recommendation_usage",
+        "cost_source": "unknown",
+        "provider_id": "gemini",
+        "input_tokens": null,
+        "total_tokens": null,
+        "output_tokens": null,
+        "provider_mode": "live",
+        "input_reserved": 10000,
+        "output_reserved": 0,
+        "thinking_tokens": null,
+        "estimated_cost_usd": null
+      },
+      {
+        "stage": "recommendation",
+        "status": "ok",
+        "model_id": "gemini-helium",
+        "operation": "generate",
+        "error_code": null,
+        "request_id": "b1ae2105-fe49-4baa-a63e-de14786541ab",
+        "usage_kind": "measured",
+        "attribution": "immutable_recommendation_usage",
+        "cost_source": "free_tier",
+        "provider_id": "gemini",
+        "input_tokens": 2993,
+        "total_tokens": 4084,
+        "output_tokens": 1091,
+        "provider_mode": "live",
+        "input_reserved": 3805,
+        "output_reserved": 4096,
+        "thinking_tokens": null,
+        "estimated_cost_usd": "0.000000"
+      }
+    ],
+    "limitations": [
+      "Proposed model prose remains unverified. Causal explanation is inferred.",
+      "Captured hashes establish integrity of sanitized observations.",
+      "Unsupported mechanisms and ambiguous operands require abstention.",
+      "Incomplete negative controls require abstention.",
+      "Event-level exclusion membership is unverified without matched event samples.",
+      "Assessment uses immutable retained evidence. Current state, business consequences, monetary impact, SLA, cost and recovery time are unestablished.",
+      "Risk likelihood and severity are unknown. Incident severity and RCA confidence are separate.",
+      "Validation and rollback steps are advisory and unexecuted. Human-review readiness grants no execution authority.",
+      "Model prose is untrusted advice. Conditional scenarios are not verified future outcomes.",
+      "This policy conservatively requires human confirmation of business eligibility and current state for every proposed intervention.",
+      "Package generation uses retained evidence and zero external AI operations.",
+      "Actor identity reflects the authenticated shared capability or session. Individual engineer identity requires an individually authenticated identity provider.",
+      "Reasoning summaries are concise evidence/proposal attributions. Model rationale and predictions retain their original uncertainty.",
+      "Currentness and decision history are separate read-time projections over immutable package contents."
+    ]
+  },
+  "review": {
+    "package_id": "46c06773-3040-4996-9539-059b0e86ebf9",
+    "package_sha256": "334c44430f7a8db45c34ffaaa311b1ed01388793449fb3f74c7e6b2add7d0c55",
+    "current_package_id": "46c06773-3040-4996-9539-059b0e86ebf9",
+    "revision": 1,
+    "is_current": true,
+    "stale_reasons": [],
+    "engineering_readiness": "conditional",
+    "latest_decision": {
+      "schema_version": "approval-decision-1",
+      "decision_id": "582d7e82-bc53-41ac-a4f1-e4474ce8f950",
+      "package_id": "46c06773-3040-4996-9539-059b0e86ebf9",
+      "package_sha256": "334c44430f7a8db45c34ffaaa311b1ed01388793449fb3f74c7e6b2add7d0c55",
+      "sequence": 2,
+      "previous_decision_id": "60532152-c05d-4746-a947-3c9ee6fdc2fd",
+      "previous_decision_sha256": "c9a9ef510289f58c28e14beae63a4991bc73c642e85b3b1e3b2450b16c573d28",
+      "idempotency_key": "ee95e9fe-148f-452a-84c8-cbb574da6672",
+      "submitted_sha256": "72874342f0dc2d3d020ca63938a2ae7bb602f097e284f5b38405eb25aca9ac8f",
+      "actor": {
+        "kind": "shared_operator",
+        "subject": "operator",
+        "authentication": "operator_token",
+        "qualification": "runtime",
+        "individually_authenticated_engineer": false
+      },
+      "decided_at": "2026-12-26T17:22:34.591952Z",
+      "decision": "request_investigation",
+      "rationale": "The filtering diagnosis is supported by captured evidence. Further investigation is required to confirm business eligibility, complete SQL source, event-level reconciliation and rollback recoverability before endorsing the proposed correction.",
+      "reconsideration_reason": "Replacing the previous simulated test decision with a genuine human engineering review.",
+      "acknowledged_condition_ids": [],
+      "acknowledged_conditions": [],
+      "engineering_readiness": "conditional",
+      "endorsement": "not_endorsed",
+      "follow_up": {
+        "package_id": "46c06773-3040-4996-9539-059b0e86ebf9",
+        "recommendation_id": "6050125d-057d-4a3f-9e0c-08ac4cc489a7",
+        "assessment_id": "30bcec80-424b-41e7-8ec7-f79cf19fff47",
+        "investigation_id": "c7f455af-1d29-4775-94ec-9b5f99a39733",
+        "verification_id": "75e5245a-5e18-4d3a-9852-aee5b3ba6189",
+        "questions": [
+          {
+            "question_id": "reviewer:0",
+            "question": "Can the responsible engineer confirm delivered-event eligibility, provide the complete transformation SQL, reconcile missing event identities, and verify rollback recoverability before approving the proposed correction?",
+            "required_evidence": "Bind the requested evidence to a new recommendation and assessment before package supersession.",
+            "evidence_refs": []
+          }
+        ],
+        "requested_by": {
+          "kind": "shared_operator",
+          "subject": "operator",
+          "authentication": "operator_token",
+          "qualification": "runtime",
+          "individually_authenticated_engineer": false
+        },
+        "rationale": "The filtering diagnosis is supported by captured evidence. Further investigation is required to confirm business eligibility, complete SQL source, event-level reconciliation and rollback recoverability before endorsing the proposed correction.",
+        "dispatch": "manual_handoff_only",
+        "provider_operations": 0
+      },
+      "status": "not_applied"
+    },
+    "effective_review_status": "further_investigation_requested",
+    "status": "not_applied"
+  },
+  "decisions": [
+    {
+      "schema_version": "approval-decision-1",
+      "decision_id": "60532152-c05d-4746-a947-3c9ee6fdc2fd",
+      "package_id": "46c06773-3040-4996-9539-059b0e86ebf9",
+      "package_sha256": "334c44430f7a8db45c34ffaaa311b1ed01388793449fb3f74c7e6b2add7d0c55",
+      "sequence": 1,
+      "previous_decision_id": null,
+      "previous_decision_sha256": null,
+      "idempotency_key": "8ce6b878-9e1b-4923-8714-9048134b3208",
+      "submitted_sha256": "45a479014aa451a41ce3359700bf0778ef5c1d6c98d690290c04e1f25a719468",
+      "actor": {
+        "kind": "shared_operator",
+        "subject": "operator",
+        "authentication": "operator_token",
+        "qualification": "authenticated_test",
+        "individually_authenticated_engineer": false
+      },
+      "decided_at": "2026-12-26T10:25:36.204205Z",
+      "decision": "approve",
+      "rationale": "Automated Phase 05E authenticated qualification review. Simulated endorsement, no external human acceptance or execution.",
+      "reconsideration_reason": null,
+      "acknowledged_condition_ids": [
+        "boundary:not_applied",
+        "prerequisite:business_policy",
+        "prerequisite:complete_source",
+        "prerequisite:current_state",
+        "prerequisite:model_assumption_0",
+        "prerequisite:model_assumption_1",
+        "prerequisite:model_missing_0",
+        "prerequisite:model_missing_1",
+        "prerequisite:model_missing_2",
+        "readiness:conditional",
+        "risk:compatibility",
+        "risk:contract",
+        "risk:data_loss",
+        "risk:disruption",
+        "risk:duplicates",
+        "risk:irreversibility",
+        "risk:ordering",
+        "risk:resources",
+        "risk:security",
+        "risk:unintended_inclusion",
+        "rollback:recoverability",
+        "validation:consumer-safety",
+        "validation:metric-1",
+        "validation:metric-2",
+        "validation:population-3",
+        "validation:population-4",
+        "validation:preconditions",
+        "validation:quality-5",
+        "validation:quality-6",
+        "validation:quality-7"
+      ],
+      "acknowledged_conditions": [
+        {
+          "condition_id": "boundary:not_applied",
+          "description": "Endorsement records a review decision. Every package and decision stays not_applied.",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "prerequisite:business_policy",
+          "description": "Authoritative business eligibility for the proposed population is unestablished. A count ratio or output minimum does not establish which records should be included.",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "prerequisite:complete_source",
+          "description": "The complete source/query and exact editable source file are unavailable for at least one target. A captured diff is not a complete query.",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "prerequisite:current_state",
+          "description": "Captured observations do not establish the current deployed state or artifact recoverability.",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "prerequisite:model_assumption_0",
+          "description": "The previous behavior (`WHERE TRUE`) reflects the intended required contract for `normalize_transform`.",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "prerequisite:model_assumption_1",
+          "description": "No unrelated predicates or permission guards in `normalize_transform` need to be altered alongside this filter condition.",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "prerequisite:model_missing_0",
+          "description": "Full unredacted source code of `normalize_transform` (only a sanitized diff is available in R1).",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "prerequisite:model_missing_1",
+          "description": "Event-level samples verifying which specific records were excluded by the predicate.",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "prerequisite:model_missing_2",
+          "description": "Business policy confirming whether `'delivered'` status records are required downstream.",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "readiness:conditional",
+          "description": "Conditional engineering readiness persists after endorsement. Acknowledgment leaves evidence and safety prerequisites unresolved.",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "risk:compatibility",
+          "description": "A target change can alter a downstream consumer's assumptions. Required review. Review the reachable consumer contracts against the exact proposed change.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "risk:contract",
+          "description": "Newly emitted or modified records may violate a consumer contract. Required review. Check required fields, types and consumer compatibility on the proposed population.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "risk:data_loss",
+          "description": "Changing row selection or transformation can omit eligible records. Required review. Compare eligible event identities and preserve all unrelated guards.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "risk:disruption",
+          "description": "Changing the target may interrupt processing during transition. Required review. Identify the change boundary and verify handling of in-flight work before implementation.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "risk:duplicates",
+          "description": "Changed selection or reprocessing may emit an existing event again. Required review. Prove event-key uniqueness and idempotency with matched input/output samples.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "risk:irreversibility",
+          "description": "Reverting code or configuration does not undo emitted data or side effects. Required review. Identify a recoverable preimage and data restoration prerequisites before any change.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "risk:ordering",
+          "description": "Late or newly admitted events may violate event ordering. Required review. Compare event and processing order for matched keys, including late-arrival cases.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "risk:resources",
+          "description": "Additional output or changed capacity settings may increase resource use. Required review. Measure the matched-window volume and available headroom before choosing an operating limit.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "risk:security",
+          "description": "Changing access boundaries can broaden the authorized data or actor scope. Required review. Review least-privilege grants and positive/negative authorization checks for each principal.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "risk:unintended_inclusion",
+          "description": "Relaxing selection may admit records outside business policy. Required review. Confirm business eligibility and the complete source before relaxing selection.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6",
+            "native:edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb",
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "rollback:recoverability",
+          "description": "Rollback classification is referenced_recoverability_unverified. Confirm available contents, restoration prerequisites and residual data risks.",
+          "evidence_refs": [
+            "native:change:181244bcc0d1ae72bcf230d0a67d3246808d320d34d1444628fb3232776614c6"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "validation:consumer-safety",
+          "description": "Future validation is unexecuted. Compare schema/type checks, unique event keys, ordering and resource headroom before/after on matched windows. Include newly admitted records and an unaffected control. Set explicit tolerances with the owner before implementation.",
+          "evidence_refs": [
+            "native:edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "validation:metric-1",
+          "description": "Future validation is unexecuted. For a new matched-duration, policy-eligible population, compare completeness_ratio against the captured balanced comparison 1.0. This target is conditional on equivalent inputs, denominators and business eligibility.",
+          "evidence_refs": [
+            "native:metric:48555b6b24a8a619a573ba5f2e18733fd39d3490d446fe0f9f45bf8cb224e9a7",
+            "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "validation:metric-2",
+          "description": "Future validation is unexecuted. For a new matched-duration, policy-eligible population, compare completeness_ratio against the captured balanced comparison 1.0. This target is conditional on equivalent inputs, denominators and business eligibility.",
+          "evidence_refs": [
+            "native:metric:bb24cb14d24946ba8d6734414255aa0476ccae4fbe48a03bccb9beda787ac24a",
+            "native:metric:efb58b7a49ef3170651241d73771c56ff61aabac191a2d88c22f3b2baccefb73"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "validation:population-3",
+          "description": "Future validation is unexecuted. Account for every eligible input as one unique output or an explicitly policy-authorized rejection. Reconcile event identities within the same stage and window.",
+          "evidence_refs": [
+            "native:count:51ace5d3ef7d86b4fe02556f1d190930b7cc86bb1dfd0453bae75becad7b68c3"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "validation:population-4",
+          "description": "Future validation is unexecuted. Account for every eligible input as one unique output or an explicitly policy-authorized rejection. Reconcile event identities within the same stage and window.",
+          "evidence_refs": [
+            "native:count:8a2061971b06e7701311a22f9581f325af504ebd52935eac654059a0e23118c0",
+            "native:operational:observed_populations/0"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "validation:preconditions",
+          "description": "Future validation is unexecuted. Responsible engineer confirms authoritative eligibility policy, complete source and recoverable pre-change artifact with a matched event sample.",
+          "evidence_refs": [],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "validation:quality-5",
+          "description": "Future validation is unexecuted. Repeat this quality rule on a matched eligible population, including newly admitted records. Confirm the owner-approved tolerance. Zero new violations is a suggested safety condition.",
+          "evidence_refs": [
+            "native:quality:3ffdfa599144f541f0dbb3657ffb6722037c7f2968e02c3a5631f0e282f79a09"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "validation:quality-6",
+          "description": "Future validation is unexecuted. Repeat this quality rule on a matched eligible population, including newly admitted records. Confirm the owner-approved tolerance. Zero new violations is a suggested safety condition.",
+          "evidence_refs": [
+            "native:quality:4bfa5ea052359d240c1cacdb56ec927ebee1dca5367197f97f8cd96ee9f2e133"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        },
+        {
+          "condition_id": "validation:quality-7",
+          "description": "Future validation is unexecuted. Repeat this quality rule on a matched eligible population, including newly admitted records. Confirm the owner-approved tolerance. Zero new violations is a suggested safety condition.",
+          "evidence_refs": [
+            "native:quality:a8edf4e9d973bb7477000a678043a7ca35b2b0c5de3e5f23e84565f1332af2d6"
+          ],
+          "acknowledgment_meaning": "understood_not_resolved"
+        }
+      ],
+      "engineering_readiness": "conditional",
+      "endorsement": "conditional",
+      "follow_up": null,
+      "status": "not_applied"
+    },
+    {
+      "schema_version": "approval-decision-1",
+      "decision_id": "582d7e82-bc53-41ac-a4f1-e4474ce8f950",
+      "package_id": "46c06773-3040-4996-9539-059b0e86ebf9",
+      "package_sha256": "334c44430f7a8db45c34ffaaa311b1ed01388793449fb3f74c7e6b2add7d0c55",
+      "sequence": 2,
+      "previous_decision_id": "60532152-c05d-4746-a947-3c9ee6fdc2fd",
+      "previous_decision_sha256": "c9a9ef510289f58c28e14beae63a4991bc73c642e85b3b1e3b2450b16c573d28",
+      "idempotency_key": "ee95e9fe-148f-452a-84c8-cbb574da6672",
+      "submitted_sha256": "72874342f0dc2d3d020ca63938a2ae7bb602f097e284f5b38405eb25aca9ac8f",
+      "actor": {
+        "kind": "shared_operator",
+        "subject": "operator",
+        "authentication": "operator_token",
+        "qualification": "runtime",
+        "individually_authenticated_engineer": false
+      },
+      "decided_at": "2026-12-26T17:22:34.591952Z",
+      "decision": "request_investigation",
+      "rationale": "The filtering diagnosis is supported by captured evidence. Further investigation is required to confirm business eligibility, complete SQL source, event-level reconciliation and rollback recoverability before endorsing the proposed correction.",
+      "reconsideration_reason": "Replacing the previous simulated test decision with a genuine human engineering review.",
+      "acknowledged_condition_ids": [],
+      "acknowledged_conditions": [],
+      "engineering_readiness": "conditional",
+      "endorsement": "not_endorsed",
+      "follow_up": {
+        "package_id": "46c06773-3040-4996-9539-059b0e86ebf9",
+        "recommendation_id": "6050125d-057d-4a3f-9e0c-08ac4cc489a7",
+        "assessment_id": "30bcec80-424b-41e7-8ec7-f79cf19fff47",
+        "investigation_id": "c7f455af-1d29-4775-94ec-9b5f99a39733",
+        "verification_id": "75e5245a-5e18-4d3a-9852-aee5b3ba6189",
+        "questions": [
+          {
+            "question_id": "reviewer:0",
+            "question": "Can the responsible engineer confirm delivered-event eligibility, provide the complete transformation SQL, reconcile missing event identities, and verify rollback recoverability before approving the proposed correction?",
+            "required_evidence": "Bind the requested evidence to a new recommendation and assessment before package supersession.",
+            "evidence_refs": []
+          }
+        ],
+        "requested_by": {
+          "kind": "shared_operator",
+          "subject": "operator",
+          "authentication": "operator_token",
+          "qualification": "runtime",
+          "individually_authenticated_engineer": false
+        },
+        "rationale": "The filtering diagnosis is supported by captured evidence. Further investigation is required to confirm business eligibility, complete SQL source, event-level reconciliation and rollback recoverability before endorsing the proposed correction.",
+        "dispatch": "manual_handoff_only",
+        "provider_operations": 0
+      },
+      "status": "not_applied"
+    }
+  ]
+}

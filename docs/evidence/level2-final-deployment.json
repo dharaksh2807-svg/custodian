@@ -1,0 +1,749 @@
+{
+  "schema_version": "custodian-final-level2-deployment-1",
+  "checked_at": "2026-12-27T18:03:09.928378+00:00",
+  "runtime_commit": "653964ada49cad2fc589c3260839425455efa256",
+  "url": "https://custodian-production-aa92298d.up.railway.app",
+  "application_source_changed": false,
+  "runtime_ci": {
+    "id": 52122893300,
+    "head_sha": "653964ada49cad2fc589c3260839425455efa256",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "Backend lint, types, tests, contracts & secrets",
+        "conclusion": "success"
+      },
+      {
+        "name": "Docker Compose config validation",
+        "conclusion": "success"
+      },
+      {
+        "name": "PostgreSQL 18 quota and role security",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend typecheck, tests & production build",
+        "conclusion": "success"
+      },
+      {
+        "name": "PostgreSQL 18 investigations and role security",
+        "conclusion": "success"
+      },
+      {
+        "name": "PostgreSQL 18 platform and role security",
+        "conclusion": "success"
+      },
+      {
+        "name": "Minimal Playwright browser smoke test",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "deployment": {
+    "id": "c2b94c80-49c5-4e6a-b66a-5ffa5352d135",
+    "canRedeploy": true,
+    "canRollback": true,
+    "status": "SUCCESS"
+  },
+  "migration": {
+    "id": "2f086f81-5ad8-49ba-8f5f-711abcab2378"
+  },
+  "simulator": {
+    "id": "f32cb68e-e107-4cf5-a718-3e3d91387e3c"
+  },
+  "health": {
+    "status": "ok",
+    "version": "0.1.0",
+    "commit": "653964ada49cad2fc589c3260839425455efa256",
+    "phase": "phase-01"
+  },
+  "readiness": {
+    "status": "ready",
+    "checks": {
+      "metadata_db": "ok",
+      "source_db": "ok",
+      "source_freshness": "ok",
+      "provider_config": "ok",
+      "simulator": "ok"
+    },
+    "provider_mode": "live",
+    "provider_model": "gemini-helium",
+    "daily_request_cap": 18,
+    "implemented_features": [
+      "health_endpoint",
+      "readiness_endpoint",
+      "typed_configuration",
+      "api_v1_contracts",
+      "provider_interface_and_mock",
+      "structured_logging_and_errors",
+      "logiflow_database_migrations_phase_02",
+      "synthetic_event_simulator_phase_02",
+      "anomaly_detector_and_tools_phase_03",
+      "autonomous_investigation_agent_phase_04",
+      "evidence_verifier_and_confidence_phase_05",
+      "investigation_dashboard_phase_06",
+      "level2_remediation_recommendations",
+      "level2_engineering_assessment",
+      "level2_approval_packages_and_review",
+      "level2_dashboard_integration"
+    ],
+    "pending_features": [
+      "genuine_t02_integrated_acceptance",
+      "genuine_imported_review_qualification",
+      "individual_engineer_identity_provider",
+      "independent_level2_evaluation"
+    ],
+    "as_of": "2026-12-27T18:02:38.722800Z"
+  },
+  "platform": {
+    "synthetic": true,
+    "status": "healthy",
+    "pipeline_reconciled": true,
+    "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+    "run_first_bucket": "2026-12-23 07:51:00+00:00",
+    "total_windows": 4224,
+    "processed_row_count": 126720,
+    "row_ceiling": 2000000,
+    "latest_window": {
+      "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+      "bucket_start": "2026-12-26 06:14:00+00:00",
+      "bucket_end": "2026-12-26 06:15:00+00:00",
+      "finished_at": "2026-12-27 18:02:17.898900+00:00"
+    },
+    "freshness_seconds": 21.162376,
+    "event_freshness_seconds": 30.0,
+    "metrics": [
+      {
+        "pipeline_run_id": "e4751a2d-e36e-569c-8dc9-7988d6eec82a",
+        "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+        "component_id": "normalize_transform",
+        "artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7",
+        "bucket_start": "2026-12-26 06:14:00+00:00",
+        "bucket_end": "2026-12-26 06:15:00+00:00",
+        "started_at": "2026-12-27 18:02:17.294970+00:00",
+        "finished_at": "2026-12-27 18:02:17.898900+00:00",
+        "status": "succeeded",
+        "input_count": 30,
+        "output_count": 30,
+        "rejected_count": 0,
+        "duplicate_count": 0,
+        "backlog_count": 0,
+        "duration_ms": 604,
+        "raw_count": 30,
+        "raw_distinct": 30,
+        "rejected": 0,
+        "accepted": 30,
+        "eligible": 30,
+        "validation_count": 30,
+        "reject_ids": null,
+        "reject_details": null,
+        "emitted": 30,
+        "output_distinct": 30,
+        "shipments": 10,
+        "latest_event": "2026-12-26 06:14:30+00:00",
+        "inspected": 10,
+        "invalid_shipments": 0,
+        "attempted_runs": 1,
+        "failed_runs": 0,
+        "attempts": 2,
+        "successes": 2,
+        "throttled": 0,
+        "attempted_records": 30,
+        "returned_records": 30,
+        "latency": "149.0000000000000000",
+        "request_ids": [
+          "cd31c715-724a-50f6-bacf-e739239a3c5d",
+          "08f12229-d6df-590e-96e6-eb0f789b74aa"
+        ],
+        "source_backlog": 0,
+        "stat_id": "6178e70e-8880-5bb3-b19a-9f2b853504db",
+        "reported_window_output": 30,
+        "reported_eligible": 30
+      }
+    ],
+    "dependencies": [
+      {
+        "upstream_id": "contract_validate",
+        "downstream_id": "normalize_transform",
+        "relation": "feeds"
+      },
+      {
+        "upstream_id": "normalize_transform",
+        "downstream_id": "tracking_mart",
+        "relation": "feeds"
+      },
+      {
+        "upstream_id": "raw_ingest",
+        "downstream_id": "contract_validate",
+        "relation": "feeds"
+      },
+      {
+        "upstream_id": "source_api",
+        "downstream_id": "raw_ingest",
+        "relation": "feeds"
+      }
+    ],
+    "components": [
+      {
+        "component_id": "contract_validate",
+        "display_name": "contract_validate",
+        "domain": "contract",
+        "kind": "pipeline",
+        "status": "healthy",
+        "metrics": [
+          {
+            "label": "Accepted",
+            "value": "30",
+            "unit": "rows"
+          },
+          {
+            "label": "Rejected",
+            "value": "0",
+            "unit": "rows"
+          },
+          {
+            "label": "Reject rate",
+            "value": "0.0%",
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "component_id": "normalize_transform",
+        "display_name": "normalize_transform",
+        "domain": "transformation",
+        "kind": "pipeline",
+        "status": "healthy",
+        "metrics": [
+          {
+            "label": "Status",
+            "value": "succeeded",
+            "unit": "run"
+          },
+          {
+            "label": "Eligible \u2192 out",
+            "value": "30\u219230",
+            "unit": "rows"
+          },
+          {
+            "label": "Duration",
+            "value": "604",
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "component_id": "raw_ingest",
+        "display_name": "raw_ingest",
+        "domain": "ingestion",
+        "kind": "pipeline",
+        "status": "healthy",
+        "metrics": [
+          {
+            "label": "Raw events",
+            "value": "30",
+            "unit": "rows"
+          },
+          {
+            "label": "Duplicates",
+            "value": "0",
+            "unit": "rows"
+          },
+          {
+            "label": "Backlog",
+            "value": "0",
+            "unit": "rows"
+          }
+        ]
+      },
+      {
+        "component_id": "source_api",
+        "display_name": "source_api",
+        "domain": "source",
+        "kind": "source",
+        "status": "healthy",
+        "metrics": [
+          {
+            "label": "Requests",
+            "value": "2/2",
+            "unit": "ok/total"
+          },
+          {
+            "label": "429 throttled",
+            "value": "0",
+            "unit": "req"
+          },
+          {
+            "label": "Avg latency",
+            "value": "149.0",
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "component_id": "tracking_mart",
+        "display_name": "tracking_mart",
+        "domain": "data_quality",
+        "kind": "store",
+        "status": "healthy",
+        "metrics": [
+          {
+            "label": "Emitted",
+            "value": "30",
+            "unit": "rows"
+          },
+          {
+            "label": "Shipments",
+            "value": "10",
+            "unit": "rows"
+          },
+          {
+            "label": "Invalid seq",
+            "value": "0/10",
+            "unit": "shipments"
+          },
+          {
+            "label": "Event lag",
+            "value": "30.0",
+            "unit": "s"
+          }
+        ]
+      }
+    ],
+    "source_storage_bytes": 213571263,
+    "storage_ceiling_bytes": 4000000000,
+    "storage_reserve_bytes": 67108864,
+    "retention_hours_limit": 168,
+    "monitor": {
+      "active_run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+      "monitor_updated_at": "2026-12-27 18:02:37.219952+00:00",
+      "monitor_cursor_at": "2026-12-26 06:15:00+00:00",
+      "monitor_source_status": "live",
+      "active_jobs": 0,
+      "queued_jobs": 0,
+      "total_incidents": 10,
+      "total_signals": 19,
+      "total_investigations": 16,
+      "total_verifications": 8,
+      "total_portable_cases": 0
+    },
+    "as_of": "2026-12-27 18:02:39.096153+00:00"
+  },
+  "workflow": {
+    "investigation_id": "c7f455af-1d29-4775-94ec-9b5f99a39733",
+    "package_id": "46c06773-3040-4996-9539-059b0e86ebf9",
+    "package_sha256": "334c44430f7a8db45c34ffaaa311b1ed01388793449fb3f74c7e6b2add7d0c55",
+    "json_status": 200,
+    "markdown_status": 200,
+    "unauthorized_export": 403,
+    "source_outcome": "diagnosed",
+    "score": 100,
+    "recommendation_disposition": "recommend",
+    "validation_steps": 9,
+    "risk_categories": [
+      "compatibility",
+      "disruption",
+      "irreversibility",
+      "data_loss",
+      "unintended_inclusion",
+      "duplicates",
+      "contract",
+      "ordering",
+      "security",
+      "resources"
+    ],
+    "human_decision": "request_investigation",
+    "human_decision_id": "582d7e82-bc53-41ac-a4f1-e4474ce8f950",
+    "status": "not_applied",
+    "historical_copy": true,
+    "new_provider_calls": 0
+  },
+  "retained_copy": {
+    "origin": "retained genuine local synthetic LogiFlow execution",
+    "investigation_id": "c7f455af-1d29-4775-94ec-9b5f99a39733",
+    "original_execution_day": "2026-12-26 10:22:06.845525+00:00",
+    "metadata_sha256": "a33a656f392cfa44ced194728c76c2f1adf2559b6a65093b238c6886edb1473c",
+    "rows": {
+      "detector_windows": 12,
+      "signals": 1,
+      "incidents": 1,
+      "investigations": 1,
+      "tool_calls": 6,
+      "evidence": 6,
+      "investigation_drafts": 1,
+      "verification_results": 1,
+      "hypotheses": 0,
+      "claim_links": 0,
+      "diagnoses": 0,
+      "recommendation_attempts": 1,
+      "provider_requests": 4,
+      "provider_results": 4,
+      "recommendations": 1,
+      "remediation_assessments": 1,
+      "approval_packages": 1,
+      "approval_decisions": 2,
+      "investigation_events": 24
+    },
+    "package_sha256": "334c44430f7a8db45c34ffaaa311b1ed01388793449fb3f74c7e6b2add7d0c55",
+    "decision_ids": [
+      "60532152-c05d-4746-a947-3c9ee6fdc2fd",
+      "582d7e82-bc53-41ac-a4f1-e4474ce8f950"
+    ],
+    "source_snapshot_sha256": "78d9ceb806f4a520a373e39c3831ef5cdb2d6ba2fbad88dda4b1d90816ea374f",
+    "provider_calls_for_copy": 0,
+    "independent_credit": 0
+  },
+  "decisions": {
+    "unauthenticated_post": 403,
+    "authenticated_idempotent_original_human_submission": 200,
+    "same_original_decision_id": "582d7e82-bc53-41ac-a4f1-e4474ce8f950",
+    "conflicting_idempotency_post": 409,
+    "decision_count_before": 2,
+    "decision_count_after": 2,
+    "new_decisions_created": 0,
+    "status": "not_applied"
+  },
+  "access": {
+    "/": {
+      "status": 200
+    },
+    "/api/v1/health": {
+      "status": 200,
+      "body": {
+        "status": "ok",
+        "version": "0.1.0",
+        "commit": "653964ada49cad2fc589c3260839425455efa256",
+        "phase": "phase-01"
+      }
+    },
+    "/api/v1/ready": {
+      "status": 200,
+      "body": {
+        "status": "ready",
+        "checks": {
+          "metadata_db": "ok",
+          "source_db": "ok",
+          "source_freshness": "ok",
+          "provider_config": "ok",
+          "simulator": "ok"
+        },
+        "provider_mode": "live",
+        "provider_model": "gemini-helium",
+        "daily_request_cap": 18,
+        "implemented_features": [
+          "health_endpoint",
+          "readiness_endpoint",
+          "typed_configuration",
+          "api_v1_contracts",
+          "provider_interface_and_mock",
+          "structured_logging_and_errors",
+          "logiflow_database_migrations_phase_02",
+          "synthetic_event_simulator_phase_02",
+          "anomaly_detector_and_tools_phase_03",
+          "autonomous_investigation_agent_phase_04",
+          "evidence_verifier_and_confidence_phase_05",
+          "investigation_dashboard_phase_06",
+          "level2_remediation_recommendations",
+          "level2_engineering_assessment",
+          "level2_approval_packages_and_review",
+          "level2_dashboard_integration"
+        ],
+        "pending_features": [
+          "genuine_t02_integrated_acceptance",
+          "genuine_imported_review_qualification",
+          "individual_engineer_identity_provider",
+          "independent_level2_evaluation"
+        ],
+        "as_of": "2026-12-27T17:54:53.216031Z"
+      }
+    },
+    "public_sample_workspace": {
+      "samples": [
+        {
+          "id": "sample-01",
+          "description": "Recent processing windows produced no downstream output"
+        },
+        {
+          "id": "sample-02",
+          "description": "Cache misses increased during a recent observation window"
+        }
+      ],
+      "provider_mode": "live",
+      "session_limit": 2,
+      "session_established": true
+    },
+    "unauthorized_custom_validation": 403,
+    "authorized_custom_validation": {
+      "status": 200,
+      "provider_requests": 0,
+      "validated": true
+    }
+  },
+  "browser": {
+    "url": "https://custodian-production-aa92298d.up.railway.app",
+    "historical_execution": true,
+    "authenticated_native_workflow": true,
+    "sections": 5,
+    "exports": [
+      "custodian-package-46c06773-3040-4996-9539-059b0e86ebf9.json",
+      "custodian-package-46c06773-3040-4996-9539-059b0e86ebf9.md"
+    ],
+    "page_errors": [],
+    "provider_calls": 0
+  },
+  "rollback": {
+    "checkpoint_deployment": "31b32a29-5be7-474a-9381-ae7cd9f61694",
+    "exercise_deployment": "e7ac711c-396f-43f9-8fa6-cf133f3dd1de",
+    "rollback_mutation_accepted": true,
+    "rollback_completed_deployment": {
+      "id": "81292e3f-a1c6-4d83-9140-c5aecef64f34",
+      "status": "SUCCESS",
+      "canRollback": true,
+      "canRedeploy": true
+    },
+    "databases_restored_in_isolation": true,
+    "source_data_destructive_actions": 0
+  },
+  "backup_archives": [
+    {
+      "name": "roles.sql",
+      "bytes": 2830,
+      "sha256": "31e1cfb72fc7aaedb4bd52054e0ec03b037d1b39b8b4bbd64f79a5ca3bad2b50"
+    },
+    {
+      "name": "custodian.dump",
+      "bytes": 2959035,
+      "sha256": "b9cef8b169927b2703117bcce04574d2b4a28c79aa1fdc7572b3694a9768de27"
+    },
+    {
+      "name": "logiflow.dump",
+      "bytes": 30747395,
+      "sha256": "643de215a46a9840d6226bd378174a1358d86576e550d859a7288b5fe08b20e3"
+    }
+  ],
+  "restore_checks": {
+    "roles_and_two_databases": true,
+    "original_investigations": 15,
+    "copied_historical_rows": 67,
+    "copy_idempotency_replays": 2,
+    "production_database_restore": false
+  },
+  "configuration_changes": {
+    "source_operating_ceiling_bytes_before": 280000000,
+    "source_operating_ceiling_bytes_after": 300000000,
+    "source_reserve_bytes": 67108864,
+    "architectural_source_ceiling_bytes": 4000000000,
+    "volume_size_mb": 500,
+    "volume_observed_mb": 401.268736,
+    "gemini_daily_application_cap_before": 20,
+    "gemini_daily_application_cap_after": 18,
+    "native_auto_investigation": false,
+    "operator_credential": "existing local capability configured for deployed native review",
+    "launch_command": "sh -c 'GIT_COMMIT=${RAILWAY_GIT_COMMIT_SHA:-$GIT_COMMIT} exec uvicorn custodian.main:app --host 0.0.0.0 --port 8000 --workers 1'"
+  },
+  "provider": {
+    "same_authorized_default_gemini_credential": true,
+    "local_operations": [
+      {
+        "request_id": "bbbfecc8-4de8-40b1-bbd0-54933fbec7b9",
+        "provider_id": "gemini",
+        "model_id": "gemini-helium",
+        "operation": "model_lookup",
+        "requested_at": "2026-12-27 17:46:13.826498+00:00",
+        "input_reserved": 0,
+        "output_reserved": 0,
+        "execution_class": "production",
+        "credential_profile": "default",
+        "provider_scope": "google-project/263363791889",
+        "status": "ok",
+        "error_code": null,
+        "total_tokens": null
+      },
+      {
+        "request_id": "dcd11fe9-8eac-4bcf-89f6-5ae6dca4e1e9",
+        "provider_id": "gemini",
+        "model_id": "gemini-helium",
+        "operation": "generate",
+        "requested_at": "2026-12-27 17:46:14.401366+00:00",
+        "input_reserved": 10000,
+        "output_reserved": 2000,
+        "execution_class": "production",
+        "credential_profile": "default",
+        "provider_scope": "google-project/263363791889",
+        "status": "error",
+        "error_code": "ReadTimeout",
+        "total_tokens": null
+      }
+    ],
+    "hosted_operations": [
+      {
+        "request_id": "d5b6ddae-3221-4b49-a0a8-5d81251518a8",
+        "provider_id": "gemini",
+        "model_id": "gemini-helium",
+        "operation": "model_lookup",
+        "requested_at": "2026-12-27 17:49:27.995935+00:00",
+        "input_reserved": 0,
+        "output_reserved": 0,
+        "execution_class": "production",
+        "credential_profile": "default",
+        "provider_scope": "google-project/263363791889",
+        "status": "ok",
+        "error_code": null,
+        "total_tokens": null
+      },
+      {
+        "request_id": "b2b3f297-d4a5-4697-a08f-5bf5449f3f27",
+        "provider_id": "gemini",
+        "model_id": "gemini-helium",
+        "operation": "generate",
+        "requested_at": "2026-12-27 17:49:31.091131+00:00",
+        "input_reserved": 24000,
+        "output_reserved": 2000,
+        "execution_class": "production",
+        "credential_profile": "default",
+        "provider_scope": "google-project/263363791889",
+        "status": "error",
+        "error_code": "provider_http_503",
+        "total_tokens": null
+      },
+      {
+        "request_id": "9200b459-d042-4594-b27f-da244d4716ed",
+        "provider_id": "gemini",
+        "model_id": "gemini-helium",
+        "operation": "generate",
+        "requested_at": "2026-12-27 17:52:08.762766+00:00",
+        "input_reserved": 24000,
+        "output_reserved": 2000,
+        "execution_class": "production",
+        "credential_profile": "default",
+        "provider_scope": "google-project/263363791889",
+        "status": "error",
+        "error_code": "ReadTimeout",
+        "total_tokens": null
+      }
+    ],
+    "gemini_combined_operations": 5,
+    "successful_model_lookups": 2,
+    "successful_generations": 0,
+    "generation_failures": {
+      "ReadTimeout": 2,
+      "provider_http_503": 1
+    },
+    "conservative_tokens": 64000,
+    "measured_failed_generation_tokens": null,
+    "theoretical_requests_outside_demos": 12,
+    "verified_generation_available": false,
+    "protected_demo_operations_used": 0,
+    "protected_demo_requests": 3,
+    "hosted_probe_limit": 3,
+    "hosted_probes_used": 3,
+    "groq_new_operations": 0,
+    "grok_new_operations": 0,
+    "groq_retained_ledger": {
+      "spent": 24,
+      "quota_spent": 24,
+      "since_snapshot": 22,
+      "demo_spent": 0,
+      "generation_requests": 23,
+      "model_lookups": 1,
+      "legacy_shared_requests": 0,
+      "rpm": 0,
+      "tpd": 122355,
+      "rolling_retry_after_sec": null,
+      "tpm": 0,
+      "provider_id": "groq",
+      "model_id": "openai/gpt-oss-120b",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+      "daily_cap": 12,
+      "production_daily_cap": 12,
+      "owner_application_daily_cap": null,
+      "production_spent": 0,
+      "production_available": 9,
+      "provider_daily_cap": 100,
+      "provider_daily_used": 24,
+      "provider_available": 73,
+      "reserve": 3,
+      "available": 73,
+      "quota_verified": true,
+      "production_policy_confirmed": true,
+      "capacity_snapshot_current": true,
+      "machine_verification_current": false,
+      "machine_verification_remaining": 0,
+      "remote_remaining_known": true,
+      "quota_day": "America/Los_Angeles",
+      "rpm_cap": 5,
+      "tpm_cap": 8000,
+      "metadata_counts_toward_quota": true,
+      "paid_authorized": true,
+      "tpd_cap": 200000
+    },
+    "independent_used": 14,
+    "independent_limit": 14,
+    "new_independent_cases": 0,
+    "targets_not_dispatched": [
+      "concurrent filtering",
+      "concurrent duplication",
+      "mapping"
+    ]
+  },
+  "verification": {
+    "backend_unit_security": 661,
+    "frontend": 22,
+    "focused_postgres": 19,
+    "focused_postgres_deselected": 286,
+    "types": true,
+    "lint": true,
+    "build": true,
+    "contract_drift": false,
+    "secret_scan_passed": true,
+    "fixture_tests_are_deterministic": true,
+    "fresh_genuine_acceptance": 0
+  },
+  "continuation": {
+    "id": "ffc025b0-a0bd-48e4-bb83-5cea2e6c5553",
+    "name": "Resume Custodian Phase 04 after quota reset",
+    "status": "PAUSED",
+    "target_thread_id": "01a292c7-4446-7641-a575-5e501578eb8d",
+    "rrule": "RRULE:FREQ=DAILY;BYHOUR=13;BYMINUTE=45;BYSECOND=0;COUNT=1"
+  },
+  "temporary_ssh_key_removed": true,
+  "temporary_private_key_deleted": true,
+  "public_files": {
+    "trace.json": {
+      "bytes": 15162,
+      "sha256": "dd443a02363ab847a7e0fa20a1399900b87622e18cfaf7be188d8926ce48fabe"
+    },
+    "recording.json": {
+      "bytes": 352,
+      "sha256": "82b2cb0926bac31442df871cd917798360a1c7e6c85677664d7af37e5ce5bb3d"
+    },
+    "README.md": {
+      "bytes": 3214,
+      "sha256": "5b484be5b0ea6a82f0db3ab0696d6d8ee26d59fd4bf0d41ba2fa1c53fbd0269b"
+    },
+    "approval-package.json": {
+      "bytes": 126168,
+      "sha256": "95d3fa875bfd51036e4db94e6ae323cfdc0e335b19431b635912d416ef75fd2f"
+    },
+    "approval-package.md": {
+      "bytes": 46739,
+      "sha256": "8f899b80dfd409cd5e131cfef559dbb7cbabac6faa0523ee77066fa84ca83b6c"
+    },
+    "retained-genuine-workflow.webm": {
+      "bytes": 4793556,
+      "sha256": "d15a853abcc721d9ca5d89c9fd6f9aa7c3596ea3fc2aa21d0efb1f82cc8c85b5"
+    }
+  },
+  "limitations": [
+    "Current displayed complete native workflow is copied historical genuine execution.",
+    "Fresh Gemini generation failed availability qualification.",
+    "Concurrent filtering, duplication and mapping retain prior inconclusive results.",
+    "Native automatic investigations remain paused.",
+    "Actual human engineering prerequisites remain unresolved and the latest human decision requests further investigation.",
+    "Shared operator capability supplies no individual-engineer identity assurance.",
+    "Future validation and remediation rollback plans remain unexecuted.",
+    "Fresh sample/custom generation was not requalified after failed availability."
+  ]
+}
