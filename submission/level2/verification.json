@@ -1,0 +1,33 @@
+{
+  "baseline": "80a031f",
+  "runtime": "653964a",
+  "pdf_pages": 4,
+  "pdf_renderer": "ReportLab, Poppler visual review of all four pages",
+  "relative_links": "all new entry-point links resolve locally",
+  "archived_package_hashes": "native and imported verified",
+  "public_links": [
+    {
+      "url": "https://custodian-production-aa92298d.up.railway.app",
+      "status": 200
+    },
+    {
+      "url": "https://github.com/dharaksh2807-svg/custodian/actions/workflows/ci.yml",
+      "status": 200
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dharaksh2807-svg/custodian/main/submission/evidence/level2-release/README.md",
+      "status": 200
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dharaksh2807-svg/custodian/main/submission/evidence/level2-release/retained-genuine-workflow.webm",
+      "status": 200
+    }
+  ],
+  "secret_checks": "repository patterns and configured secret comparison passed",
+  "provider_calls": 0,
+  "evaluation_runs": 0,
+  "application_tests_rerun": 0,
+  "media_modified": false,
+  "usage_inventory_requests": 155,
+  "imported_archive_limit": "Package snapshot predates later human decision, supplied separately. Session expiry prevents a fresh authorized re-export."
+}

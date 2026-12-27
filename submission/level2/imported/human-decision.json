@@ -1,0 +1,154 @@
+{
+  "schema_version": "approval-decision-1",
+  "decision_id": "fae7ed3e-2bf9-4796-b6ef-fbbba982e5ab",
+  "package_id": "fab0c545-65b6-4739-ad08-c7bdae71fd4d",
+  "package_sha256": "52571bda4d0e801620b3e4959dc0943147d3b7fc8f35a31fcc289b30dfcf73af",
+  "sequence": 1,
+  "previous_decision_id": null,
+  "previous_decision_sha256": null,
+  "idempotency_key": "5af121a5-785b-42aa-ae71-eff0822cb556",
+  "submitted_sha256": "02f2830aee9403828215dff4b5bafb618c3ffef0f94781ec2b613c54dbe2bb65",
+  "actor": {
+    "kind": "judge_session",
+    "subject": "71c472e7-d43c-4a77-a1cb-0aae559c8abf",
+    "authentication": "judge_session_cookie",
+    "qualification": "runtime",
+    "individually_authenticated_engineer": false
+  },
+  "decided_at": "2026-12-26T17:58:36.377712Z",
+  "decision": "approve",
+  "rationale": "I conditionally endorse reducing concurrent_streams from 16 to 8 while preserving the authoritative ceiling and unrelated guards. All implementation, validation and rollback prerequisites remain unresolved.",
+  "reconsideration_reason": null,
+  "acknowledged_condition_ids": [
+    "boundary:not_applied",
+    "prerequisite:business_policy",
+    "prerequisite:complete_source",
+    "prerequisite:current_state",
+    "prerequisite:model_assumption_0",
+    "prerequisite:model_assumption_1",
+    "readiness:conditional",
+    "risk:compatibility",
+    "risk:disruption",
+    "risk:irreversibility",
+    "risk:resources",
+    "rollback:recoverability",
+    "validation:check-1",
+    "validation:check-2",
+    "validation:consumer-safety",
+    "validation:preconditions"
+  ],
+  "acknowledged_conditions": [
+    {
+      "condition_id": "boundary:not_applied",
+      "description": "Endorsement records a review decision. Every package and decision stays not_applied.",
+      "evidence_refs": [],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "prerequisite:business_policy",
+      "description": "Authoritative business eligibility for the proposed population is unestablished. A count ratio or output minimum does not establish which records should be included.",
+      "evidence_refs": [],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "prerequisite:complete_source",
+      "description": "The complete source/query and exact editable source file are unavailable for at least one target. A captured diff is not a complete query.",
+      "evidence_refs": [],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "prerequisite:current_state",
+      "description": "Captured observations do not establish the current deployed state or artifact recoverability.",
+      "evidence_refs": [],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "prerequisite:model_assumption_0",
+      "description": "The only violation affecting the observed failure is the `concurrent_streams` ceiling; other predicates remain satisfied (e.g., `keystore_authorized` is true).",
+      "evidence_refs": [],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "prerequisite:model_assumption_1",
+      "description": "No other hidden configuration overrides conflict with the proposed value.",
+      "evidence_refs": [],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "readiness:conditional",
+      "description": "Conditional engineering readiness persists after endorsement. Acknowledgment leaves evidence and safety prerequisites unresolved.",
+      "evidence_refs": [],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "risk:compatibility",
+      "description": "A target change can alter a downstream consumer's assumptions. Required review. Review the reachable consumer contracts against the exact proposed change.",
+      "evidence_refs": [
+        "observations.json#/facts/1"
+      ],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "risk:disruption",
+      "description": "Changing the target may interrupt processing during transition. Required review. Identify the change boundary and verify handling of in-flight work before implementation.",
+      "evidence_refs": [
+        "observations.json#/facts/1"
+      ],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "risk:irreversibility",
+      "description": "Reverting code or configuration does not undo emitted data or side effects. Required review. Identify a recoverable preimage and data restoration prerequisites before any change.",
+      "evidence_refs": [
+        "observations.json#/facts/1"
+      ],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "risk:resources",
+      "description": "Additional output or changed capacity settings may increase resource use. Required review. Measure the matched-window volume and available headroom before choosing an operating limit.",
+      "evidence_refs": [
+        "observations.json#/facts/1"
+      ],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "rollback:recoverability",
+      "description": "Rollback classification is conceptual_requires_information. Confirm available contents, restoration prerequisites and residual data risks.",
+      "evidence_refs": [],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "validation:check-1",
+      "description": "Future validation is unexecuted. Repeat the captured check with identical typed semantics. Expected value is True. Confirm its requirement remains authoritative and execution succeeds without bypassing the check.",
+      "evidence_refs": [
+        "telemetry.json#/checks/1"
+      ],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "validation:check-2",
+      "description": "Future validation is unexecuted. Repeat the captured check with identical typed semantics. Expected value is True. Confirm its requirement remains authoritative and execution succeeds without bypassing the check.",
+      "evidence_refs": [
+        "telemetry.json#/checks/2"
+      ],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "validation:consumer-safety",
+      "description": "Future validation is unexecuted. Compare schema/type checks, unique event keys, ordering and resource headroom before/after on matched windows. Include newly admitted records and an unaffected control. Set explicit tolerances with the owner before implementation.",
+      "evidence_refs": [],
+      "acknowledgment_meaning": "understood_not_resolved"
+    },
+    {
+      "condition_id": "validation:preconditions",
+      "description": "Future validation is unexecuted. Responsible engineer confirms authoritative eligibility policy, complete source and recoverable pre-change artifact with a matched event sample.",
+      "evidence_refs": [],
+      "acknowledgment_meaning": "understood_not_resolved"
+    }
+  ],
+  "engineering_readiness": "conditional",
+  "endorsement": "conditional",
+  "follow_up": null,
+  "status": "not_applied"
+}

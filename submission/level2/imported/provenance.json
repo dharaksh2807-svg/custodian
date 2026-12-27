@@ -1,0 +1,194 @@
+[
+  {
+    "target": "2d43294e-d0aa-4b88-90eb-eb544abcfd8b",
+    "action": "imported_model_output",
+    "details": {
+      "policy": {
+        "version": "imported-investigation-v2",
+        "causal_sha256": "571f18929ac616245f8a99e5c025a68f448fc719cfb1ebac1c794e0d7e00cdf9",
+        "source_sha256": "901550ea2f41387fe1925a03e0d1008dfe96360774e29850a8bb344d71df38bf",
+        "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+        "runtime_sha256": "188d1de77794c55f76a36e6a308d3683cc2ad6e2792cafbb7dc5085d7f00e993",
+        "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+        "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+        "admission_sha256": "f6b63e71212a634b7cffd08c0e6ba929024b6689a5322c7da2317c2f67ac5e90",
+        "mechanism_sha256": "71713dcc3ceb2903636d7b37d5427a2e60235fb5993258f3a811084ece884b98",
+        "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+        "diagnostic_sha256": "a65608e789940747c7382895d48e7270f4b7efc881a43ef36d5ddab0ffc8d7a1",
+        "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+        "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+      },
+      "sha256": "6f453cd92c5dccce331ad59e1b3cb3b4dad8eed5812d9f27a4953aa1a4a824aa",
+      "model_text": "{\n  \"outcome\": \"candidate\",\n  \"cause\": \"B2\",\n  \"alternatives\": [],\n  \"limitations\": [\n    \"none\"\n  ],\n  \"missing_evidence\": [],\n  \"summary\": \"The im_cur execution failed because the rate\u2011limit check (B2) observed 16 concurrent streams, exceeding the required maximum of 8. This over\u2011limit condition caused all imaging routing jobs to be rejected, matching the reported symptom. Competing mechanisms (B1 and B3) satisfied their checks and therefore do not explain the failure.\"\n}",
+      "public_output": {
+        "cause": "B2",
+        "outcome": "candidate",
+        "summary": "The im_cur execution failed because the rate\u2011limit check (B2) observed 16 concurrent streams, exceeding the required maximum of 8. This over\u2011limit condition caused all imaging routing jobs to be rejected, matching the reported symptom. Competing mechanisms (B1 and B3) satisfied their checks and therefore do not explain the failure.",
+        "limitations": [
+          "none"
+        ],
+        "alternatives": [],
+        "missing_evidence": []
+      },
+      "original_sha256": "50da3400efb8cc3162ea723b2e5126c99d5d42eabb4b09be6f4168966fe6792b"
+    }
+  },
+  {
+    "target": "2d43294e-d0aa-4b88-90eb-eb544abcfd8b",
+    "action": "imported_translation",
+    "details": {
+      "policy": {
+        "version": "imported-investigation-v2",
+        "causal_sha256": "571f18929ac616245f8a99e5c025a68f448fc719cfb1ebac1c794e0d7e00cdf9",
+        "source_sha256": "901550ea2f41387fe1925a03e0d1008dfe96360774e29850a8bb344d71df38bf",
+        "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+        "runtime_sha256": "188d1de77794c55f76a36e6a308d3683cc2ad6e2792cafbb7dc5085d7f00e993",
+        "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+        "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+        "admission_sha256": "f6b63e71212a634b7cffd08c0e6ba929024b6689a5322c7da2317c2f67ac5e90",
+        "mechanism_sha256": "71713dcc3ceb2903636d7b37d5427a2e60235fb5993258f3a811084ece884b98",
+        "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+        "diagnostic_sha256": "a65608e789940747c7382895d48e7270f4b7efc881a43ef36d5ddab0ffc8d7a1",
+        "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+        "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+      },
+      "sha256": "fe016d31da3a71ba9d3694cb99f5fc624a27d8d50663e76ea6f5e50996492e64",
+      "model_contract": "snapshot-decisions-2",
+      "original_sha256": "50da3400efb8cc3162ea723b2e5126c99d5d42eabb4b09be6f4168966fe6792b",
+      "translated_draft": {
+        "cause": "telemetry.json#/checks/1",
+        "claims": [
+          {
+            "field": "observed",
+            "record": "telemetry.json#/checks/1",
+            "relation": "supports"
+          }
+        ],
+        "outcome": "candidate",
+        "summary": "The im_cur execution failed because the rate\u2011limit check (B2) observed 16 concurrent streams, exceeding the required maximum of 8. This over\u2011limit condition caused all imaging routing jobs to be rejected, matching the reported symptom. Competing mechanisms (B1 and B3) satisfied their checks and therefore do not explain the failure.",
+        "mechanism": "rate_limit",
+        "comparisons": [
+          {
+            "check": "telemetry.json#/checks/1",
+            "actual": "observations.json#/facts/1",
+            "required": "requirements.json#/facts/1",
+            "predicate": "at_most"
+          }
+        ],
+        "limitations": [
+          "none"
+        ],
+        "alternatives": [],
+        "root_component": "queue/burst-dispatcher",
+        "missing_evidence": []
+      },
+      "translated_sha256": "fd64dd5a08ffdbcb2eb80b731cebfdb4dc2d3e73a1f89dcaa2995c51919f99f8",
+      "verification_state": "unverified_translation"
+    }
+  },
+  {
+    "target": "24ebc10d-ee9f-44c0-ba56-81d5f9d74c42",
+    "action": "imported_model_output",
+    "details": {
+      "policy": {
+        "version": "imported-investigation-v2",
+        "causal_sha256": "571f18929ac616245f8a99e5c025a68f448fc719cfb1ebac1c794e0d7e00cdf9",
+        "source_sha256": "901550ea2f41387fe1925a03e0d1008dfe96360774e29850a8bb344d71df38bf",
+        "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+        "runtime_sha256": "188d1de77794c55f76a36e6a308d3683cc2ad6e2792cafbb7dc5085d7f00e993",
+        "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+        "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+        "admission_sha256": "f6b63e71212a634b7cffd08c0e6ba929024b6689a5322c7da2317c2f67ac5e90",
+        "mechanism_sha256": "71713dcc3ceb2903636d7b37d5427a2e60235fb5993258f3a811084ece884b98",
+        "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+        "diagnostic_sha256": "a65608e789940747c7382895d48e7270f4b7efc881a43ef36d5ddab0ffc8d7a1",
+        "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+        "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+      },
+      "sha256": "e706e5e87b9b77e6bccc057ec79873363e7b70b27e06556c2cbcaf51c68ec2fd",
+      "model_text": "{\n  \"outcome\": \"candidate\",\n  \"cause\": \"B2\",\n  \"summary\": \"The routing job rejection aligns with the unsatisfied rate\u2011limit check B2 (actual 16\u202f>\u202frequired 8). B2\u2019s failure explains the symptom, while its rival B3 (permission check) is satisfied and thus does not account for the rejection.\",\n  \"alternatives\": [\n    {\n      \"option\": \"B3\",\n      \"assessment\": \"B3 passes (keystore authorized), showing permission is not the limiting factor and discriminating against the permission mechanism.\"\n    }\n  ],\n  \"limitations\": [\n    \"Evidence limited to recorded telemetry and requirements; no external logs consulted.\"\n  ],\n  \"missing_evidence\": []\n}",
+      "public_output": {
+        "cause": "B2",
+        "outcome": "candidate",
+        "summary": "The routing job rejection aligns with the unsatisfied rate\u2011limit check B2 (actual 16\u202f>\u202frequired 8). B2\u2019s failure explains the symptom, while its rival B3 (permission check) is satisfied and thus does not account for the rejection.",
+        "limitations": [
+          "Evidence limited to recorded telemetry and requirements; no external logs consulted."
+        ],
+        "alternatives": [
+          {
+            "option": "B3",
+            "assessment": "B3 passes (keystore authorized), showing permission is not the limiting factor and discriminating against the permission mechanism."
+          }
+        ],
+        "missing_evidence": []
+      },
+      "original_sha256": "e51548e3c5a036cc07df5c4c2914148a4070d58ce9c63d34e8c18c8df8cad6fb"
+    }
+  },
+  {
+    "target": "24ebc10d-ee9f-44c0-ba56-81d5f9d74c42",
+    "action": "imported_translation",
+    "details": {
+      "policy": {
+        "version": "imported-investigation-v2",
+        "causal_sha256": "571f18929ac616245f8a99e5c025a68f448fc719cfb1ebac1c794e0d7e00cdf9",
+        "source_sha256": "901550ea2f41387fe1925a03e0d1008dfe96360774e29850a8bb344d71df38bf",
+        "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+        "runtime_sha256": "188d1de77794c55f76a36e6a308d3683cc2ad6e2792cafbb7dc5085d7f00e993",
+        "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+        "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+        "admission_sha256": "f6b63e71212a634b7cffd08c0e6ba929024b6689a5322c7da2317c2f67ac5e90",
+        "mechanism_sha256": "71713dcc3ceb2903636d7b37d5427a2e60235fb5993258f3a811084ece884b98",
+        "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+        "diagnostic_sha256": "a65608e789940747c7382895d48e7270f4b7efc881a43ef36d5ddab0ffc8d7a1",
+        "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+        "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+      },
+      "sha256": "21e00fc1c59a5e23db5205fc959a0e6d4b8e36e3bd837bba18db094ff8a26b0b",
+      "model_contract": "snapshot-decisions-2",
+      "original_sha256": "e51548e3c5a036cc07df5c4c2914148a4070d58ce9c63d34e8c18c8df8cad6fb",
+      "translated_draft": {
+        "cause": "telemetry.json#/checks/1",
+        "claims": [
+          {
+            "field": "observed",
+            "record": "telemetry.json#/checks/1",
+            "relation": "supports"
+          },
+          {
+            "field": "observed",
+            "record": "telemetry.json#/checks/2",
+            "relation": "contradicts"
+          }
+        ],
+        "outcome": "candidate",
+        "summary": "The routing job rejection aligns with the unsatisfied rate\u2011limit check B2 (actual 16\u202f>\u202frequired 8). B2\u2019s failure explains the symptom, while its rival B3 (permission check) is satisfied and thus does not account for the rejection.",
+        "mechanism": "rate_limit",
+        "comparisons": [
+          {
+            "check": "telemetry.json#/checks/1",
+            "actual": "observations.json#/facts/1",
+            "required": "requirements.json#/facts/1",
+            "predicate": "at_most"
+          },
+          {
+            "check": "telemetry.json#/checks/2",
+            "actual": "observations.json#/facts/2",
+            "required": "requirements.json#/facts/2",
+            "predicate": "equal"
+          }
+        ],
+        "limitations": [
+          "Evidence limited to recorded telemetry and requirements; no external logs consulted."
+        ],
+        "alternatives": [
+          "telemetry.json#/checks/2"
+        ],
+        "root_component": "queue/burst-dispatcher",
+        "missing_evidence": []
+      },
+      "translated_sha256": "dd91b50b9e464861eacd6353a74cbd6c46abfe4c1741e2ccb7650d95cddb6b45",
+      "verification_state": "unverified_translation"
+    }
+  }
+]

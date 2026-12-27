@@ -1,0 +1,797 @@
+{
+  "investigation": {
+    "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+    "incident_id": null,
+    "attempt": 1,
+    "state": "diagnosed",
+    "queued_at": "2026-12-26 12:12:46.984576+00:00",
+    "start_at": "2026-12-26 12:12:47.019884+00:00",
+    "end_at": "2026-12-26 12:14:14.583120+00:00",
+    "cutoff_at": "2026-12-26 12:12:46.984576+00:00",
+    "model_id": "openai/gpt-oss-120b",
+    "prompt_version": "imported-investigation-v2",
+    "config_hash": "d5b466a91124a2002c4409bc9793330758d422ad1e3e242c7aab0c6e4991dbc1",
+    "termination_code": "evidence_verified",
+    "provider_mode": "live",
+    "request_count": 2,
+    "tool_count": 3,
+    "input_tokens": 3244,
+    "output_tokens": 564,
+    "total_tokens": 3808,
+    "wall_ms": 87563,
+    "context": {
+      "origin": "imported_snapshot",
+      "session_id": "71c472e7-d43c-4a77-a1cb-0aae559c8abf",
+      "input_sha256": "a885b6359cb3eb06b82b16ce080eabdfb27c72f7465dc34ce36272ff192d2173",
+      "imported_policy": {
+        "version": "imported-investigation-v2",
+        "causal_sha256": "571f18929ac616245f8a99e5c025a68f448fc719cfb1ebac1c794e0d7e00cdf9",
+        "source_sha256": "901550ea2f41387fe1925a03e0d1008dfe96360774e29850a8bb344d71df38bf",
+        "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+        "runtime_sha256": "188d1de77794c55f76a36e6a308d3683cc2ad6e2792cafbb7dc5085d7f00e993",
+        "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+        "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+        "admission_sha256": "f6b63e71212a634b7cffd08c0e6ba929024b6689a5322c7da2317c2f67ac5e90",
+        "mechanism_sha256": "71713dcc3ceb2903636d7b37d5427a2e60235fb5993258f3a811084ece884b98",
+        "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+        "diagnostic_sha256": "a65608e789940747c7382895d48e7270f4b7efc881a43ef36d5ddab0ffc8d7a1",
+        "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+        "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+      },
+      "qualification_checkpoint": "level1-independent-evaluation-1"
+    },
+    "deadline_at": "2026-12-26 12:17:47.019884+00:00",
+    "cancel_requested": false,
+    "request_limit": 8,
+    "tool_limit": 12,
+    "timeout_seconds": 300,
+    "idempotency_key": "365e6652-23c2-43ee-b9b3-672f86330b7e",
+    "execution_class": "owner_development",
+    "credential_profile": "default",
+    "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+    "credential_revision": "93bc60eee818b8ffcadf79a75fd5c7e4cba4687f7b4d9cffaa6826d50d6b069b",
+    "provider_timeout_seconds": 60.0,
+    "budget_policy_version": "investigation-budget-v2",
+    "requested_provider": "groq",
+    "actual_provider": "groq",
+    "actual_model_id": "openai/gpt-oss-120b",
+    "fallback_enabled": false,
+    "fallback_provider": null,
+    "provider_transitions": [],
+    "provider_policy_version": "dual-provider-v1"
+  },
+  "tools": [
+    {
+      "call_id": "ccffe275-4eb4-4647-8921-cc77e9992897",
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "seq": 1,
+      "arguments": {
+        "kind": null,
+        "path": null,
+        "offset": 0,
+        "component": null,
+        "operation": "list_snapshots"
+      },
+      "response": {
+        "origin": "imported_snapshot",
+        "status": "complete",
+        "matched": 4,
+        "records": [
+          {
+            "kind": "telemetry",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "security_flags": [],
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "kind": "configuration",
+            "path": "requirements.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "security_flags": [],
+            "original_sha256": "e7267e864eefe073ea1c8445df08a0fe93683d99ed5b0b895282941dac4805e9",
+            "sanitized_sha256": "62963e3f55a04e9d3c1c3473542a97dc30705c44a474a3949817281f58c9c9d8"
+          },
+          {
+            "kind": "telemetry",
+            "path": "observations.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "security_flags": [],
+            "original_sha256": "b07f61a9e2d6b806d9310c5fd6c0a1a9d09288a4eb47a534a42828ba7f163a95",
+            "sanitized_sha256": "fdd9a00df1d14010f1ecf0f68c6730b94baeacdd90b5a01fe60ff7a21fc0e43d"
+          },
+          {
+            "kind": "logs",
+            "path": "logs.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "security_flags": [],
+            "original_sha256": "bcc5bdf2f432186687c57d84a2f1f469aebb2ca1a63b7673edb4cf7bbc88b2cf",
+            "sanitized_sha256": "5ebfccdd11211de50e20fcf99056d103b1d5b9f6d881643054b41eb7f967d5c9"
+          }
+        ],
+        "returned": 4,
+        "authority": "read_only_snapshot",
+        "next_offset": null
+      },
+      "response_sha256": "1817bf1cc5ab194892529368124dfe4ae24dab5227bd98bffc887a36605cc872",
+      "retrieved_at": "2026-12-26 12:12:47.039088+00:00"
+    },
+    {
+      "call_id": "7bb67164-17f4-483c-8369-e0090ae8d665",
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "seq": 2,
+      "arguments": {
+        "kind": null,
+        "path": null,
+        "offset": 0,
+        "component": null,
+        "operation": "get_records"
+      },
+      "response": {
+        "origin": "imported_snapshot",
+        "status": "partial",
+        "matched": 16,
+        "records": [
+          {
+            "ref": "telemetry.json#/checks/0",
+            "data": {
+              "id": "rl_prev",
+              "kind": "rate_limit",
+              "failed": 0,
+              "expected": true,
+              "observed": true,
+              "observer": "validator",
+              "component": "imaging/dicom-router",
+              "inspected": 38,
+              "effective_at": "2026-12-26T10:20:00Z",
+              "execution_id": "im_prev"
+            },
+            "kind": "check",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "ref": "telemetry.json#/checks/1",
+            "data": {
+              "id": "rl_cur",
+              "kind": "rate_limit",
+              "failed": 38,
+              "expected": true,
+              "observed": false,
+              "observer": "validator",
+              "component": "imaging/dicom-router",
+              "inspected": 38,
+              "effective_at": "2026-12-26T10:50:00Z",
+              "execution_id": "im_cur"
+            },
+            "kind": "check",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "ref": "telemetry.json#/checks/2",
+            "data": {
+              "id": "pm_cur",
+              "kind": "permission",
+              "failed": 0,
+              "expected": true,
+              "observed": true,
+              "observer": "validator",
+              "component": "imaging/dicom-router",
+              "inspected": 38,
+              "effective_at": "2026-12-26T10:50:00Z",
+              "execution_id": "im_cur"
+            },
+            "kind": "check",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "ref": "telemetry.json#/executions/0",
+            "data": {
+              "id": "im_prev",
+              "end": "2026-12-26T10:30:00Z",
+              "input": 38,
+              "start": "2026-12-26T10:25:00Z",
+              "state": "succeeded",
+              "output": 38,
+              "observer": "executor",
+              "rejected": 0,
+              "check_ids": [
+                "rl_prev"
+              ],
+              "component": "imaging/dicom-router",
+              "blocked_by": null
+            },
+            "kind": "execution",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "ref": "telemetry.json#/executions/1",
+            "data": {
+              "id": "im_cur",
+              "end": "2026-12-26T10:52:00Z",
+              "input": 38,
+              "start": "2026-12-26T10:51:00Z",
+              "state": "failed",
+              "output": 0,
+              "observer": "executor",
+              "rejected": 38,
+              "check_ids": [
+                "rl_cur",
+                "pm_cur"
+              ],
+              "component": "imaging/dicom-router",
+              "blocked_by": null
+            },
+            "kind": "execution",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "ref": "telemetry.json#/executions/2",
+            "data": {
+              "id": "im_down",
+              "end": "2026-12-26T10:53:00Z",
+              "input": 38,
+              "start": "2026-12-26T10:52:00Z",
+              "state": "failed",
+              "output": 0,
+              "observer": "executor",
+              "rejected": 38,
+              "check_ids": [],
+              "component": "archive/study-index",
+              "blocked_by": "im_cur"
+            },
+            "kind": "execution",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "ref": "telemetry.json#/executions/3",
+            "data": {
+              "id": "im_ctrl",
+              "end": "2026-12-26T10:52:00Z",
+              "input": 38,
+              "start": "2026-12-26T10:51:00Z",
+              "state": "succeeded",
+              "output": 38,
+              "observer": "executor",
+              "rejected": 0,
+              "check_ids": [],
+              "component": "billing/claim-sync",
+              "blocked_by": null
+            },
+            "kind": "execution",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "ref": "telemetry.json#/dependencies/0",
+            "data": {
+              "upstream": "queue/burst-dispatcher",
+              "valid_to": null,
+              "downstream": "imaging/dicom-router",
+              "valid_from": "2026-12-26T00:00:00Z"
+            },
+            "kind": "dependency",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "ref": "telemetry.json#/dependencies/1",
+            "data": {
+              "upstream": "imaging/dicom-router",
+              "valid_to": null,
+              "downstream": "archive/study-index",
+              "valid_from": "2026-12-26T00:00:00Z"
+            },
+            "kind": "dependency",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "ref": "telemetry.json#/policies/0",
+            "data": {
+              "owner": "imaging-sre",
+              "valid_to": null,
+              "component": "imaging/dicom-router",
+              "valid_from": "2026-12-26T00:00:00Z",
+              "business_service": "Diagnostic study routing",
+              "minimum_window_output": 38
+            },
+            "kind": "policy",
+            "path": "telemetry.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "682deca17190f36373a8b094f0ab3a19857df448caa2a509a6e88493cf596f09",
+            "sanitized_sha256": "9b190036a5864598cd2d0b2a4823b525a7885a376822a2d12af39d2dd052611d"
+          },
+          {
+            "ref": "requirements.json#/facts/0",
+            "data": {
+              "id": "rq_rl_prev",
+              "role": "required",
+              "value": 8,
+              "check_id": "rl_prev",
+              "attribute": "concurrent_streams",
+              "component": "imaging/dicom-router",
+              "predicate": "at_most",
+              "effective_at": "2026-12-26T10:20:00Z",
+              "execution_id": "im_prev"
+            },
+            "kind": "fact",
+            "path": "requirements.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "configuration",
+            "original_sha256": "e7267e864eefe073ea1c8445df08a0fe93683d99ed5b0b895282941dac4805e9",
+            "sanitized_sha256": "62963e3f55a04e9d3c1c3473542a97dc30705c44a474a3949817281f58c9c9d8"
+          },
+          {
+            "ref": "requirements.json#/facts/1",
+            "data": {
+              "id": "rq_rl_cur",
+              "role": "required",
+              "value": 8,
+              "check_id": "rl_cur",
+              "attribute": "concurrent_streams",
+              "component": "imaging/dicom-router",
+              "predicate": "at_most",
+              "effective_at": "2026-12-26T10:49:00Z",
+              "execution_id": "im_cur"
+            },
+            "kind": "fact",
+            "path": "requirements.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "configuration",
+            "original_sha256": "e7267e864eefe073ea1c8445df08a0fe93683d99ed5b0b895282941dac4805e9",
+            "sanitized_sha256": "62963e3f55a04e9d3c1c3473542a97dc30705c44a474a3949817281f58c9c9d8"
+          },
+          {
+            "ref": "requirements.json#/facts/2",
+            "data": {
+              "id": "rq_pm_cur",
+              "role": "required",
+              "value": true,
+              "check_id": "pm_cur",
+              "attribute": "keystore_authorized",
+              "component": "imaging/dicom-router",
+              "predicate": "equal",
+              "effective_at": "2026-12-26T10:49:00Z",
+              "execution_id": "im_cur"
+            },
+            "kind": "fact",
+            "path": "requirements.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "configuration",
+            "original_sha256": "e7267e864eefe073ea1c8445df08a0fe93683d99ed5b0b895282941dac4805e9",
+            "sanitized_sha256": "62963e3f55a04e9d3c1c3473542a97dc30705c44a474a3949817281f58c9c9d8"
+          },
+          {
+            "ref": "observations.json#/facts/0",
+            "data": {
+              "id": "ob_rl_prev",
+              "role": "actual",
+              "value": 6,
+              "check_id": "rl_prev",
+              "attribute": "concurrent_streams",
+              "component": "queue/burst-dispatcher",
+              "predicate": "at_most",
+              "applies_to": "imaging/dicom-router",
+              "effective_at": "2026-12-26T10:20:00Z",
+              "execution_id": "im_prev"
+            },
+            "kind": "fact",
+            "path": "observations.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "b07f61a9e2d6b806d9310c5fd6c0a1a9d09288a4eb47a534a42828ba7f163a95",
+            "sanitized_sha256": "fdd9a00df1d14010f1ecf0f68c6730b94baeacdd90b5a01fe60ff7a21fc0e43d"
+          }
+        ],
+        "returned": 14,
+        "authority": "read_only_snapshot",
+        "next_offset": 14
+      },
+      "response_sha256": "17cfc9106cce19d94604d519036504500ae5ccdf1c2d778746da7157c76d9606",
+      "retrieved_at": "2026-12-26 12:12:47.062854+00:00"
+    },
+    {
+      "call_id": "bfd70f91-cccc-41cd-89c2-130749959417",
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "seq": 3,
+      "arguments": {
+        "kind": null,
+        "path": null,
+        "offset": 14,
+        "component": null,
+        "operation": "get_records"
+      },
+      "response": {
+        "origin": "imported_snapshot",
+        "status": "partial",
+        "matched": 16,
+        "records": [
+          {
+            "ref": "observations.json#/facts/1",
+            "data": {
+              "id": "ob_rl_cur",
+              "role": "actual",
+              "value": 16,
+              "check_id": "rl_cur",
+              "attribute": "concurrent_streams",
+              "component": "queue/burst-dispatcher",
+              "predicate": "at_most",
+              "applies_to": "imaging/dicom-router",
+              "effective_at": "2026-12-26T10:49:30Z",
+              "execution_id": "im_cur"
+            },
+            "kind": "fact",
+            "path": "observations.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "b07f61a9e2d6b806d9310c5fd6c0a1a9d09288a4eb47a534a42828ba7f163a95",
+            "sanitized_sha256": "fdd9a00df1d14010f1ecf0f68c6730b94baeacdd90b5a01fe60ff7a21fc0e43d"
+          },
+          {
+            "ref": "observations.json#/facts/2",
+            "data": {
+              "id": "ob_pm_cur",
+              "role": "actual",
+              "value": true,
+              "check_id": "pm_cur",
+              "attribute": "keystore_authorized",
+              "component": "imaging/dicom-router",
+              "predicate": "equal",
+              "effective_at": "2026-12-26T10:49:30Z",
+              "execution_id": "im_cur"
+            },
+            "kind": "fact",
+            "path": "observations.json",
+            "observed_at": "2026-12-26T10:54:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "b07f61a9e2d6b806d9310c5fd6c0a1a9d09288a4eb47a534a42828ba7f163a95",
+            "sanitized_sha256": "fdd9a00df1d14010f1ecf0f68c6730b94baeacdd90b5a01fe60ff7a21fc0e43d"
+          }
+        ],
+        "returned": 2,
+        "authority": "read_only_snapshot",
+        "next_offset": null
+      },
+      "response_sha256": "e2fc0098e9d63f48877eedd4522445628e84feb2123ae4ee3057b5e4e783a7ca",
+      "retrieved_at": "2026-12-26 12:12:47.070775+00:00"
+    }
+  ],
+  "trace": [
+    {
+      "event_id": 2158,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:12:46.998014+00:00",
+      "event_type": "queued",
+      "safe_payload": {
+        "origin": "imported_snapshot",
+        "model_id": "openai/gpt-oss-120b",
+        "provider_id": "groq",
+        "admission_kind": "custom"
+      },
+      "seq": 1
+    },
+    {
+      "event_id": 2159,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:12:47.022523+00:00",
+      "event_type": "started",
+      "safe_payload": {
+        "provider_mode": "live",
+        "prompt_version": "imported-investigation-v2"
+      },
+      "seq": 2
+    },
+    {
+      "event_id": 2160,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:12:47.041744+00:00",
+      "event_type": "imported_tool_result",
+      "safe_payload": {
+        "status": "complete",
+        "returned": 4,
+        "operation": "list_snapshots",
+        "response_sha256": "1817bf1cc5ab194892529368124dfe4ae24dab5227bd98bffc887a36605cc872"
+      },
+      "seq": 3
+    },
+    {
+      "event_id": 2161,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:12:47.065814+00:00",
+      "event_type": "imported_tool_result",
+      "safe_payload": {
+        "status": "partial",
+        "returned": 14,
+        "operation": "get_records",
+        "response_sha256": "17cfc9106cce19d94604d519036504500ae5ccdf1c2d778746da7157c76d9606"
+      },
+      "seq": 4
+    },
+    {
+      "event_id": 2162,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:12:47.072634+00:00",
+      "event_type": "imported_tool_result",
+      "safe_payload": {
+        "status": "partial",
+        "returned": 2,
+        "operation": "get_records",
+        "response_sha256": "e2fc0098e9d63f48877eedd4522445628e84feb2123ae4ee3057b5e4e783a7ca"
+      },
+      "seq": 5
+    },
+    {
+      "event_id": 2163,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:12:47.080047+00:00",
+      "event_type": "synthesis_readiness",
+      "safe_payload": {
+        "origin": "host",
+        "reason": "complete_verification_scope",
+        "source_authority": "read_only_snapshot"
+      },
+      "seq": 6
+    },
+    {
+      "event_id": 2164,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:12:47.096034+00:00",
+      "event_type": "provider_capacity_wait",
+      "safe_payload": {
+        "reason": "tpm_budget",
+        "wait_sec": 26.294508,
+        "operation": "generate",
+        "remaining_sec": 294.92736650000006
+      },
+      "seq": 7
+    },
+    {
+      "event_id": 2165,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:13:13.426423+00:00",
+      "event_type": "provider_requested",
+      "safe_payload": {
+        "model_id": "openai/gpt-oss-120b",
+        "request_id": "2d43294e-d0aa-4b88-90eb-eb544abcfd8b",
+        "usage_kind": "estimated",
+        "provider_id": "groq",
+        "input_estimate": 2230,
+        "input_reserved": 2230,
+        "output_minimum": 3072,
+        "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+        "execution_class": "owner_development",
+        "output_reserved": 4096,
+        "output_requested": 4096,
+        "credential_profile": "default",
+        "complete_request_counted": false
+      },
+      "seq": 8
+    },
+    {
+      "event_id": 2166,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:13:14.447485+00:00",
+      "event_type": "provider_result",
+      "safe_payload": {
+        "usage": {
+          "input_tokens": 1608,
+          "total_tokens": 1905,
+          "cached_tokens": null,
+          "output_tokens": 297,
+          "thinking_tokens": 166,
+          "reasoning_tokens": 166
+        },
+        "status": "ok",
+        "model_id": "openai/gpt-oss-120b",
+        "error_code": null,
+        "request_id": "2d43294e-d0aa-4b88-90eb-eb544abcfd8b",
+        "usage_kind": "measured",
+        "cost_source": "free_tier",
+        "provider_id": "groq",
+        "estimated_cost_usd": 0.0
+      },
+      "seq": 9
+    },
+    {
+      "event_id": 2167,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:13:14.478402+00:00",
+      "event_type": "imported_proposal_translated",
+      "safe_payload": {
+        "request_id": "2d43294e-d0aa-4b88-90eb-eb544abcfd8b",
+        "model_contract": "snapshot-decisions-2",
+        "original_sha256": "50da3400efb8cc3162ea723b2e5126c99d5d42eabb4b09be6f4168966fe6792b",
+        "translated_sha256": "fd64dd5a08ffdbcb2eb80b731cebfdb4dc2d3e73a1f89dcaa2995c51919f99f8",
+        "translation_sha256": "fe016d31da3a71ba9d3694cb99f5fc624a27d8d50663e76ea6f5e50996492e64",
+        "verification_state": "unverified_translation",
+        "translation_audit_id": 518
+      },
+      "seq": 10
+    },
+    {
+      "event_id": 2168,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:13:14.486971+00:00",
+      "event_type": "imported_draft_rejected",
+      "safe_payload": {
+        "errors": [
+          {
+            "code": "alternative_assessment_required"
+          },
+          {
+            "expected": "Select only retrieved refs of the declared type, or abstain with missing_evidence."
+          }
+        ]
+      },
+      "seq": 11
+    },
+    {
+      "event_id": 2169,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:13:14.521629+00:00",
+      "event_type": "provider_capacity_wait",
+      "safe_payload": {
+        "reason": "tpm_budget",
+        "wait_sec": 0.11220999999999999,
+        "operation": "generate",
+        "remaining_sec": 267.50167773799694
+      },
+      "seq": 12
+    },
+    {
+      "event_id": 2170,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:13:14.661661+00:00",
+      "event_type": "provider_capacity_wait",
+      "safe_payload": {
+        "reason": "tpm_budget",
+        "wait_sec": 58.776084,
+        "operation": "generate",
+        "remaining_sec": 267.3632609870001
+      },
+      "seq": 13
+    },
+    {
+      "event_id": 2171,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:14:13.489212+00:00",
+      "event_type": "provider_requested",
+      "safe_payload": {
+        "model_id": "openai/gpt-oss-120b",
+        "request_id": "24ebc10d-ee9f-44c0-ba56-81d5f9d74c42",
+        "usage_kind": "estimated",
+        "provider_id": "groq",
+        "input_estimate": 2277,
+        "input_reserved": 2277,
+        "output_minimum": 3072,
+        "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+        "execution_class": "owner_development",
+        "output_reserved": 4096,
+        "output_requested": 4096,
+        "credential_profile": "default",
+        "complete_request_counted": false
+      },
+      "seq": 14
+    },
+    {
+      "event_id": 2172,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:14:14.521499+00:00",
+      "event_type": "provider_result",
+      "safe_payload": {
+        "usage": {
+          "input_tokens": 1636,
+          "total_tokens": 1903,
+          "cached_tokens": null,
+          "output_tokens": 267,
+          "thinking_tokens": 98,
+          "reasoning_tokens": 98
+        },
+        "status": "ok",
+        "model_id": "openai/gpt-oss-120b",
+        "error_code": null,
+        "request_id": "24ebc10d-ee9f-44c0-ba56-81d5f9d74c42",
+        "usage_kind": "measured",
+        "cost_source": "free_tier",
+        "provider_id": "groq",
+        "estimated_cost_usd": 0.0
+      },
+      "seq": 15
+    },
+    {
+      "event_id": 2173,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:14:14.556343+00:00",
+      "event_type": "imported_proposal_translated",
+      "safe_payload": {
+        "request_id": "24ebc10d-ee9f-44c0-ba56-81d5f9d74c42",
+        "model_contract": "snapshot-decisions-2",
+        "original_sha256": "e51548e3c5a036cc07df5c4c2914148a4070d58ce9c63d34e8c18c8df8cad6fb",
+        "translated_sha256": "dd91b50b9e464861eacd6353a74cbd6c46abfe4c1741e2ccb7650d95cddb6b45",
+        "translation_sha256": "21e00fc1c59a5e23db5205fc959a0e6d4b8e36e3bd837bba18db094ff8a26b0b",
+        "verification_state": "unverified_translation",
+        "translation_audit_id": 520
+      },
+      "seq": 16
+    },
+    {
+      "event_id": 2174,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:14:14.584951+00:00",
+      "event_type": "hypothesis_assessed",
+      "safe_payload": {
+        "outcome": "diagnosed",
+        "authority": "host_verifier",
+        "root_cause": {
+          "key": "candidate_0",
+          "expected": 8,
+          "observed": 16,
+          "attribute": "concurrent_streams",
+          "component": "queue/burst-dispatcher",
+          "mechanism": "bound_precondition_failure",
+          "predicate": "at_most",
+          "check_kind": "rate_limit",
+          "effective_at": "2026-12-26T10:50:00+00:00",
+          "evidence_ref": "telemetry.json#/checks/1",
+          "check_expected": true,
+          "check_observed": false,
+          "source_authority": "read_only_snapshot",
+          "source_effective_at": "2026-12-26T10:49:30+00:00",
+          "observed_failure_component": "imaging/dicom-router"
+        },
+        "alternatives": [
+          "telemetry.json#/checks/2"
+        ],
+        "missing_evidence": []
+      },
+      "seq": 17
+    },
+    {
+      "event_id": 2175,
+      "investigation_id": "8a8e4317-7c8d-4906-bd89-df50c753f89a",
+      "occurred_at": "2026-12-26 12:14:14.585262+00:00",
+      "event_type": "terminal",
+      "safe_payload": {
+        "state": "diagnosed",
+        "origin": "imported_snapshot",
+        "technical_status": "evidence_verified"
+      },
+      "seq": 18
+    }
+  ]
+}
