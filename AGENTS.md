@@ -578,3 +578,44 @@ limits and the original PAUSED continuation. Development regressions receive zer
 independent evaluation credit. Existing submission artifacts and recording remain
 preserved. Remediation execution, new paid services and portal submission remain outside
 this authorization.
+
+
+## Final reliability sprint disposition
+
+28 December 2026 IST. Runtime 82652f83ebee6532f0b805ac3e8acc56d8ac86d2 is deployed
+after exact-commit CI 52165562597 passed all seven jobs. Local checks pass 676
+backend/security and 22 frontend tests. CI additionally passes 308 PostgreSQL and
+three Playwright tests. The compact native interface binds context-scoped observations
+and chronology, retains independent verification and bounds new claim roles to six.
+Groq nullable references use the provider-supported strict schema encoding. Legacy
+limitation lists preserve their original bounds. Original failures remain intact.
+
+Fresh hosted public 35153ff4-80b7-4fe3-9d28-57ee3b4295ff diagnoses the producer quorum
+mismatch at 100/100. Its genuine requirement-preserving 1-to-3 recommendation has a
+conditional assessment and immutable package 89217c46-5e13-4555-8abb-b9b5a6a9bc60.
+Fresh hosted native 5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f diagnoses isolated filtering
+at normalize_transform at 100/100 with one Gemini operation and six tools. Its
+recommendation abstains after two HTTP 503 responses. Its separate immutable package
+requests further investigation. Both new human reviews are pending and not_applied.
+Concurrent Groq filtering/duplication and authoritative mapping remain inconclusive.
+Independent evaluation stays 14/14 used with zero new cases or credit.
+
+The sprint uses eighteen external operations, 54,612 measured and 118,804 conservative
+tokens. Groq uses ten operations, six local and four hosted. Gemini uses eight hosted
+operations. Combined Groq daily usage is 34/100 operations and 167,449 conservative
+tokens, leaving 8,551 development tokens after the 24,000-token demo provision. Hosted
+Groq lifetime usage is 10/16, opt-in false, and local dispatch is stopped. Combined
+Gemini daily usage is 13/20, leaving four accounted operations outside three demos.
+Its latest two generations returned HTTP 503. Further sprint qualification stops.
+Native automatic dispatch stays paused. Custom validation passes with zero provider
+calls. Fresh custom generation is deferred to preserve remaining judge headroom.
+
+Production health, readiness, exact revision/module identity, authorized exports,
+review access and source/metadata role boundaries pass. All three hosted packages
+and both original decisions remain not_applied. Every original row across eleven
+local and hosted evidence/history tables is preserved. The rollback tag, private
+backups and successful isolated restore are recorded. Temporary SSH access and the
+restore container are cleaned up. Historical evaluations, original artifacts, three
+demonstrations and the original PAUSED continuation remain preserved. Overall
+technical disposition remains PARTIAL and Phase 06 remains NOT READY. See
+docs/FINAL_RELIABILITY_SPRINT_REPORT.md and docs/evidence/final-reliability-sprint.json.

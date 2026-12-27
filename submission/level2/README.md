@@ -2,8 +2,8 @@
 
 ## Judge walkthrough
 
-1. Read the [four-page design](../../output/pdf/LEVEL2_DESIGN.pdf), [evaluation summary](../../docs/LEVEL2_EVALUATION.md) and [usage declaration](../../docs/LEVEL2_USAGE.md).
-2. Open the [deployed dashboard](https://custodian-production-aa92298d.up.railway.app). Runtime 653964a is the validated application. The full native package view requires the owner's shared operator capability. Public samples can be discovered without that credential. Custom validation requires the dedicated import capability.
+1. Read the [updated design](../../docs/LEVEL2_DESIGN.md), the preserved [original four-page design baseline](../../output/pdf/LEVEL2_DESIGN.pdf), [evaluation summary](../../docs/LEVEL2_EVALUATION.md) and [usage declaration](../../docs/LEVEL2_USAGE.md).
+2. Open the [deployed dashboard](https://custodian-production-aa92298d.up.railway.app). Runtime 82652f8 is the validated application. The [fresh hosted public package](../evidence/reliability-sprint/public-approval-package.md) and [fresh native RCA](../evidence/reliability-sprint/native-investigation.json) accompany the retained workflow. The full native package view requires the owner's shared operator capability. Public samples can be discovered without that credential. Custom validation requires the dedicated import capability.
 3. Inspect the credential-free [native package and actual human send-back](../evidence/level2-release/approval-package.md). Follow the source-bound RCA, conditional recommendation, affected populations, ten risk dimensions, nine validation steps and rollback uncertainty. Compare its [JSON](../evidence/level2-release/approval-package.json) and [original sanitized trace](../evidence/level2-release/trace.json).
 4. Inspect the genuine [imported producer correction](imported/approval-package.md), [JSON package](imported/approval-package.json), [trace](imported/trace.json), [model/translation provenance](imported/provenance.json) and [usage](imported/usage.json). It corrects actual concurrent_streams from 16 toward the required at_most 8 ceiling, preserving the requirement.
 5. Read the separate original [imported actual human decision](imported/human-decision.json). The archived package export predates this decision and retains its original empty decision list. The later actual human conditionally approves with unresolved prerequisites. Imported session expiry prevents a fresh session-authorized re-export. Both archived records retain their original contents.
@@ -13,7 +13,7 @@ The native actual human requests further investigation. Every proposal, package 
 
 ## Current limitations
 
-Fresh generation is unavailable at the final qualification checkpoint. Native automatic investigations remain paused. Concurrent filtering, duplication and mapping remain unqualified. Conditional remediation still requires business-policy confirmation, complete source, event-level reconciliation and recoverable rollback evidence where applicable. Blinded failures and semantic recommendation failures remain in the evaluation summary. The public artifacts contain selected synthetic cases and establish no general reliability rate.
+Fresh Gemini public and native RCAs pass 100/100 in the reliability sprint. The public case has a genuine semantically checked recommendation, conditional assessment and immutable package. The native recommendation abstains after two HTTP 503 responses. Four accounted Gemini operations remain outside three protected demonstrations. Native automatic investigations remain paused. Concurrent filtering, duplication and mapping remain unqualified. Authorized custom validation passes, while fresh custom generation is deferred to preserve judge headroom. Conditional remediation still requires business-policy confirmation, complete source, event-level reconciliation and recoverable rollback evidence where applicable. Blinded failures and semantic recommendation failures remain in the evaluation summary. The public artifacts contain selected synthetic cases and establish no general reliability rate.
 
 ## Final owner checklist
 
@@ -22,8 +22,8 @@ Fresh generation is unavailable at the final qualification checkpoint. Native au
 - [ ] Supply the separate presentation and video deliverables. This preparation does not modify either.
 - [ ] Review public synthetic evidence and licensing/third-party notices for submission suitability.
 - [ ] Share an appropriate import-only capability privately if judges need custom validation. Share operator authority only with authorized reviewers.
-- [ ] Use the recorded fallback while fresh provider generation remains unavailable. No fresh-generation success should be promised.
+- [ ] Use the fresh public sample within guarded provider admission and retain the recorded fallback for service failures or closed admission. Current provider reliability remains intermittent.
 - [ ] Retain the conditional human-review prerequisites and not_applied boundary in the submission narrative.
 - [ ] Submit through the hackathon portal as the owner.
 
-[Release, rollback and deployed verification](../../docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md) records runtime 653964a, evidence baseline 80a031f and the protected rollback checkpoint. All historical evidence remains available through its original paths.
+[Latest reliability sprint, exact-runtime CI and measured limitations](../../docs/FINAL_RELIABILITY_SPRINT_REPORT.md) records runtime 82652f8 and its genuine hosted workflows. [Original deployment and rollback evidence](../../docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md) preserves the earlier runtime and evidence baseline. All historical evidence remains available through its original paths.

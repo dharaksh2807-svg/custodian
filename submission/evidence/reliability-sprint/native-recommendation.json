@@ -1,0 +1,540 @@
+{
+  "schema_version": "remediation-recommendation-1",
+  "recommendation_id": "4f5a62d3-8bbb-4258-9c27-ca92d73c0023",
+  "attempt_id": "f5d2a229-053e-49bc-9b6e-e56f7a7547af",
+  "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+  "created_at": "2026-12-27T20:32:01.908982Z",
+  "status": "not_applied",
+  "provenance": {
+    "origin": "native",
+    "verification_id": "a8644966-b529-4764-be36-1f048898bf59",
+    "verification_sha256": "0ed644b75bfac66663176c4f80f57201a2660b3e81a825db2eab2609aaacb62b",
+    "source_sha256": "da993ddc19a857fa9b1f4ebac1a6d573848d10199c8fbc5a0ef065e6e81a837a",
+    "source_version": "da993ddc19a857fa9b1f4ebac1a6d573848d10199c8fbc5a0ef065e6e81a837a",
+    "policy": {
+      "verification": {
+        "scoring": {
+          "margin": 15,
+          "version": "confidence-h2-v1",
+          "high_band": 80,
+          "threshold": 70,
+          "medium_band": 60,
+          "mechanism_cap": 49,
+          "incomplete_cap": 69,
+          "missing_penalty": 15,
+          "temporal_weight": 20,
+          "mechanism_weight": 30,
+          "dependency_weight": 15,
+          "alternative_weight": 15,
+          "corroboration_weight": 20,
+          "contradiction_penalty": 25
+        },
+        "version": "evidence-verifier-v1",
+        "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+        "integrity": "canonical-v1",
+        "mechanisms": {
+          "other": "unsupported mechanism",
+          "mapping": "owner-issued versioned expected mapping, matched observed status counts, applied producer artifact and positive independently recomputed violations",
+          "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched unique eligible/output loss with complete duplicate reconciliation",
+          "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+          "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+          "demand_change": "unsupported without an independently bound demand observation",
+          "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+          "dependency_failure": "failed upstream run with observed downstream impact"
+        },
+        "predicates": "typed-v2",
+        "maximum_hops": 3,
+        "maximum_calls": 12,
+        "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+        "confidence_kind": "uncalibrated_heuristic",
+        "partial_absence": "unverified",
+        "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+        "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+        "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+        "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+        "historical_ambiguity": "unverified",
+        "implementation_sha256": {
+          "causal": "b98f73a87f11c3428389a4ec6b6af4395260407f4a8be80bece233c2bd159b33",
+          "ledger": "bb30c0c2ae90b12e7e961a65000a36db583fc9e9fb18c56868b83ed30580a0b0",
+          "report": "26f366e0331daf0e084b64a416cf34740be3d8d276d02b0b63c6a379cf96ff95",
+          "mapping": "92ba8f1cf21d22652e50aa4c4dd2ec19fea16a4d0a9c181d12affd1336849c60",
+          "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+          "validator": "6727f691c5e5a2cef71f5cca5c0e55b82f0c8bfcde7079a2bcfe5471bbe99a37",
+          "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+        },
+        "maximum_capture_bytes": 8192,
+        "input_contracts_sha256": {
+          "tools": "b56a725a970f425a070fd440c8499d3a64b02211a8ef9d9d29a0663bff2fdb2c",
+          "contracts": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+          "tool_queries": "5a3154758aa22a19d609291dc9862ecd102323a2f25d62ce63dcf4ee28916248",
+          "tool_contracts": "66ce3469f7e0f1e4b54d6a8413d576b5d3f8e38e76d282057845c1385f5497ea"
+        },
+        "maximum_snapshot_bytes": 2000000
+      },
+      "original_snapshot_sha256": "2b972f2c034f2dcd820caf0bd9b74a6c1db7d79707a0bb33062c77dca8f28531"
+    },
+    "context_sha256": "d180290a312ed26c46ce544e45711a691ff78ec95dc974745f62014ae555fef3",
+    "prompt_version": "remediation-v10",
+    "semantic_validation": null
+  },
+  "verified_observations": [
+    {
+      "ref": "native:change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+      "origin": "native",
+      "evidence_ids": [
+        "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+      ],
+      "value": {
+        "kind": "change",
+        "sha256": "7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f",
+        "version": "v2",
+        "change_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+        "truncated": false,
+        "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+        "component_id": "normalize_transform",
+        "effective_at": "2026-12-24T13:54:00Z",
+        "sanitized_diff": "WHERE r.payload->>'status' <> 'delivered'",
+        "previous_sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+        "previous_manifest": "WHERE TRUE",
+        "previous_artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7"
+      }
+    },
+    {
+      "ref": "native:count:4a719b4e228fc17b2b0f9438b8433d0f3539127649b398012b65948372064818",
+      "origin": "native",
+      "evidence_ids": [
+        "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+      ],
+      "value": {
+        "kind": "count",
+        "delta": -10,
+        "backlog_count": 0,
+        "accepted_count": 30,
+        "distinct_count": 20,
+        "rejected_count": 0,
+        "upstream_count": 30,
+        "duplicate_count": 0,
+        "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+        "downstream_count": 20,
+        "reported_window_output": 20,
+        "expected_reconciliation": true,
+        "filtered_or_unemitted_count": 10
+      }
+    },
+    {
+      "ref": "native:count:82a83500b3b975b66aa413efe1156e7948a3f57e733196043ed10890dce5a2c8",
+      "origin": "native",
+      "evidence_ids": [
+        "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+      ],
+      "value": {
+        "kind": "count",
+        "delta": -10,
+        "backlog_count": 0,
+        "accepted_count": 30,
+        "distinct_count": 20,
+        "rejected_count": 0,
+        "upstream_count": 30,
+        "duplicate_count": 0,
+        "pipeline_run_id": "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea",
+        "downstream_count": 20,
+        "reported_window_output": 20,
+        "expected_reconciliation": true,
+        "filtered_or_unemitted_count": 10
+      }
+    },
+    {
+      "ref": "native:count:d899a0efe6962bbed78a1fa7d399b7073141aae93f77e90714eb088b940ff987",
+      "origin": "native",
+      "evidence_ids": [
+        "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+      ],
+      "value": {
+        "kind": "count",
+        "delta": 0,
+        "backlog_count": 0,
+        "accepted_count": 30,
+        "distinct_count": 30,
+        "rejected_count": 0,
+        "upstream_count": 30,
+        "duplicate_count": 0,
+        "pipeline_run_id": "1128e666-1704-5b9d-8a72-a0d714374f5b",
+        "downstream_count": 30,
+        "reported_window_output": 30,
+        "expected_reconciliation": true,
+        "filtered_or_unemitted_count": 0
+      }
+    },
+    {
+      "ref": "native:edge:2f296f88f5247692c27ad5cef68ebdfeb46251f28af2192cf549b7e229b35108",
+      "origin": "native",
+      "evidence_ids": [
+        "9233576b-97fa-401e-a445-2f4ce5da3c87"
+      ],
+      "value": {
+        "kind": "edge",
+        "edge_id": "020c0812-a9f1-53f8-a400-1654c49b6f84",
+        "relation": "feeds",
+        "valid_to": null,
+        "valid_from": "2020-01-01T00:00:00Z",
+        "upstream_id": "contract_validate",
+        "downstream_id": "normalize_transform"
+      }
+    },
+    {
+      "ref": "native:edge:916ebec028f1dae16b7485f22d67560ffad7666e378adb849a3d1f333e19c19d",
+      "origin": "native",
+      "evidence_ids": [
+        "9233576b-97fa-401e-a445-2f4ce5da3c87"
+      ],
+      "value": {
+        "kind": "edge",
+        "edge_id": "5dc20077-0e1e-5ede-beec-65de5232542d",
+        "relation": "feeds",
+        "valid_to": null,
+        "valid_from": "2020-01-01T00:00:00Z",
+        "upstream_id": "raw_ingest",
+        "downstream_id": "contract_validate"
+      }
+    },
+    {
+      "ref": "native:edge:c8cebcebcc536cfe4f0d0f56c53eb4cb7bda30dcad86502d47397d656cc8d39e",
+      "origin": "native",
+      "evidence_ids": [
+        "9233576b-97fa-401e-a445-2f4ce5da3c87"
+      ],
+      "value": {
+        "kind": "edge",
+        "edge_id": "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+        "relation": "feeds",
+        "valid_to": null,
+        "valid_from": "2020-01-01T00:00:00Z",
+        "upstream_id": "normalize_transform",
+        "downstream_id": "tracking_mart"
+      }
+    },
+    {
+      "ref": "native:metric:0dd3a770811cb7ecd17fb7788d0c3a0759d5123174d6d41c41b8bac7cb49db6d",
+      "origin": "native",
+      "evidence_ids": [
+        "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+      ],
+      "value": {
+        "end": "2026-12-24T13:55:00Z",
+        "kind": "metric",
+        "name": "completeness_ratio",
+        "unit": "ratio",
+        "start": "2026-12-24T13:54:00Z",
+        "value": 0.6666666666666666,
+        "missing": null,
+        "complete": true,
+        "component": "tracking_mart",
+        "metric_id": "67c4c462-3132-542f-bf90-ee9e57ca80db",
+        "numerator": 20.0,
+        "denominator": 30.0,
+        "pipeline_run_id": "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea"
+      }
+    },
+    {
+      "ref": "native:metric:12421a54b34d37aebea15fd222ee68c3617699df27b7568153cfa304cf45e67f",
+      "origin": "native",
+      "evidence_ids": [
+        "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+      ],
+      "value": {
+        "end": "2026-12-24T13:54:00Z",
+        "kind": "metric",
+        "name": "completeness_ratio",
+        "unit": "ratio",
+        "start": "2026-12-24T13:53:00Z",
+        "value": 1.0,
+        "missing": null,
+        "complete": true,
+        "component": "tracking_mart",
+        "metric_id": "0c92c0da-d924-5478-a76e-4e19d7e68354",
+        "numerator": 30.0,
+        "denominator": 30.0,
+        "pipeline_run_id": "1128e666-1704-5b9d-8a72-a0d714374f5b"
+      }
+    },
+    {
+      "ref": "native:metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de",
+      "origin": "native",
+      "evidence_ids": [
+        "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+      ],
+      "value": {
+        "end": "2026-12-24T13:56:00Z",
+        "kind": "metric",
+        "name": "completeness_ratio",
+        "unit": "ratio",
+        "start": "2026-12-24T13:55:00Z",
+        "value": 0.6666666666666666,
+        "missing": null,
+        "complete": true,
+        "component": "tracking_mart",
+        "metric_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+        "numerator": 20.0,
+        "denominator": 30.0,
+        "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+      }
+    },
+    {
+      "ref": "native:quality:06f972c51c93f23c328342a4e0f59d2cf6d50a31cb3a810e5916abb92fb3bbc4",
+      "origin": "native",
+      "evidence_ids": [
+        "7f6a24d5-affb-429b-99d7-df5f57a82553"
+      ],
+      "value": {
+        "kind": "quality",
+        "group": "contract",
+        "ratio": 0.0,
+        "total": 30,
+        "rule_code": "contract",
+        "sample_ids": [],
+        "violations": 0,
+        "component_id": "contract_validate",
+        "detail_codes": [],
+        "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+        "first_violation_at": null
+      }
+    },
+    {
+      "ref": "native:quality:5915280898b15f7ae6efc0258d3971b05032e05e875120c91e8326ca9457b6f2",
+      "origin": "native",
+      "evidence_ids": [
+        "7f6a24d5-affb-429b-99d7-df5f57a82553"
+      ],
+      "value": {
+        "kind": "quality",
+        "group": "sequence",
+        "ratio": 0.0,
+        "total": 10,
+        "rule_code": "sequence",
+        "sample_ids": [],
+        "violations": 0,
+        "component_id": "tracking_mart",
+        "detail_codes": [],
+        "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+        "first_violation_at": null
+      }
+    },
+    {
+      "ref": "native:quality:d9deb1852072def8838aacd15b22ff3d9d4c51b441e5dc2044bb4bfd74595797",
+      "origin": "native",
+      "evidence_ids": [
+        "7f6a24d5-affb-429b-99d7-df5f57a82553"
+      ],
+      "value": {
+        "kind": "quality",
+        "group": "duplicate",
+        "ratio": 0.0,
+        "total": 30,
+        "rule_code": "duplicate",
+        "sample_ids": [],
+        "violations": 0,
+        "component_id": "raw_ingest",
+        "detail_codes": [],
+        "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+        "first_violation_at": null
+      }
+    },
+    {
+      "ref": "native:run:1b81c8e4be3cd2144e19ab3c772346c6295d6ba85bca3d858c313994d44c05a2",
+      "origin": "native",
+      "evidence_ids": [
+        "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+      ],
+      "value": {
+        "kind": "run",
+        "status": "partial",
+        "bucket_end": "2026-12-24T13:56:00Z",
+        "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+        "duration_ms": 301,
+        "input_count": 30,
+        "bucket_start": "2026-12-24T13:55:00Z",
+        "component_id": "normalize_transform",
+        "output_count": 20,
+        "backlog_count": 0,
+        "rejected_count": 0,
+        "duplicate_count": 0,
+        "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+      }
+    },
+    {
+      "ref": "native:run:347787ba07d72285abeae3efddb10d63408071427ac05bb93e52d052a4d14221",
+      "origin": "native",
+      "evidence_ids": [
+        "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+      ],
+      "value": {
+        "kind": "run",
+        "status": "succeeded",
+        "bucket_end": "2026-12-24T13:54:00Z",
+        "artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7",
+        "duration_ms": 331,
+        "input_count": 30,
+        "bucket_start": "2026-12-24T13:53:00Z",
+        "component_id": "normalize_transform",
+        "output_count": 30,
+        "backlog_count": 0,
+        "rejected_count": 0,
+        "duplicate_count": 0,
+        "pipeline_run_id": "1128e666-1704-5b9d-8a72-a0d714374f5b"
+      }
+    },
+    {
+      "ref": "native:run:46e9ccc383b28c3711dcd05601df7efac9ce8ca94c8adcf07e0225fbc10f1f20",
+      "origin": "native",
+      "evidence_ids": [
+        "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+      ],
+      "value": {
+        "kind": "run",
+        "status": "partial",
+        "bucket_end": "2026-12-24T13:55:00Z",
+        "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+        "duration_ms": 218,
+        "input_count": 30,
+        "bucket_start": "2026-12-24T13:54:00Z",
+        "component_id": "normalize_transform",
+        "output_count": 20,
+        "backlog_count": 0,
+        "rejected_count": 0,
+        "duplicate_count": 0,
+        "pipeline_run_id": "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea"
+      }
+    }
+  ],
+  "targets": [],
+  "model_proposal": null,
+  "disposition": "abstain",
+  "reason": "service_unavailable",
+  "impact": {
+    "owner": null,
+    "window": {
+      "end": "2026-12-24T13:56:00+00:00",
+      "start": "2026-12-24T13:55:00+00:00"
+    },
+    "severity": "medium",
+    "sla_breach": null,
+    "limitations": [
+      "Potential downstream reachability does not prove actual impact.",
+      "No business policy or ownership record was retrieved.",
+      "Populations are distinct pipeline windows. Do not sum across stages."
+    ],
+    "dependencies": [
+      {
+        "kind": "edge",
+        "edge_id": "020c0812-a9f1-53f8-a400-1654c49b6f84",
+        "relation": "feeds",
+        "valid_to": null,
+        "valid_from": "2020-01-01T00:00:00Z",
+        "upstream_id": "contract_validate",
+        "evidence_ids": [
+          "9233576b-97fa-401e-a445-2f4ce5da3c87"
+        ],
+        "downstream_id": "normalize_transform"
+      },
+      {
+        "kind": "edge",
+        "edge_id": "5dc20077-0e1e-5ede-beec-65de5232542d",
+        "relation": "feeds",
+        "valid_to": null,
+        "valid_from": "2020-01-01T00:00:00Z",
+        "upstream_id": "raw_ingest",
+        "evidence_ids": [
+          "9233576b-97fa-401e-a445-2f4ce5da3c87"
+        ],
+        "downstream_id": "contract_validate"
+      },
+      {
+        "kind": "edge",
+        "edge_id": "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+        "relation": "feeds",
+        "valid_to": null,
+        "valid_from": "2020-01-01T00:00:00Z",
+        "upstream_id": "normalize_transform",
+        "evidence_ids": [
+          "9233576b-97fa-401e-a445-2f4ce5da3c87"
+        ],
+        "downstream_id": "tracking_mart"
+      }
+    ],
+    "schema_version": "operational-context-1",
+    "severity_basis": "persistent",
+    "business_impact": null,
+    "snapshot_sha256": "da993ddc19a857fa9b1f4ebac1a6d573848d10199c8fbc5a0ef065e6e81a837a",
+    "symptom_component": "tracking_mart",
+    "observation_cutoff": "2026-12-27T20:29:10.856607Z",
+    "observed_populations": [
+      {
+        "status": "partial",
+        "input_count": 30,
+        "component_id": "normalize_transform",
+        "evidence_ids": [
+          "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+        ],
+        "output_count": 20,
+        "backlog_count": 0,
+        "rejected_count": 0,
+        "duplicate_count": 0,
+        "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+      }
+    ],
+    "potential_downstream": [],
+    "severity_limitations": "Detector severity. Business criticality and SLA are unknown.",
+    "first_affected_component": null,
+    "first_affected_limitation": "Earliest causal failure across all components is unestablished.",
+    "earliest_observed_failure_candidates": []
+  },
+  "usage": [
+    {
+      "request_id": "594d70b3-66fc-4c89-9969-9c0041f107aa",
+      "provider_id": "gemini",
+      "model_id": "gemini-helium",
+      "operation": "generate",
+      "provider_mode": "live",
+      "input_reserved": 24000,
+      "output_reserved": 4096,
+      "status": "error",
+      "error_code": "service_unavailable",
+      "input_tokens": null,
+      "output_tokens": null,
+      "thinking_tokens": null,
+      "total_tokens": null,
+      "usage_kind": "unknown",
+      "estimated_cost_usd": null,
+      "cost_source": "unknown"
+    },
+    {
+      "request_id": "a7b86b23-27ae-423f-9a6c-a95e603396c0",
+      "provider_id": "gemini",
+      "model_id": "gemini-helium",
+      "operation": "generate",
+      "provider_mode": "live",
+      "input_reserved": 24000,
+      "output_reserved": 4096,
+      "status": "error",
+      "error_code": "service_unavailable",
+      "input_tokens": null,
+      "output_tokens": null,
+      "thinking_tokens": null,
+      "total_tokens": null,
+      "usage_kind": "unknown",
+      "estimated_cost_usd": null,
+      "cost_source": "unknown"
+    }
+  ],
+  "host_validation": "not_generated",
+  "limitations": [
+    "Proposed model prose remains unverified. Causal explanation is inferred.",
+    "Captured hashes establish integrity of sanitized observations.",
+    "Unsupported mechanisms and ambiguous operands require abstention.",
+    "Incomplete negative controls require abstention.",
+    "Event-level exclusion membership is unverified without matched event samples.",
+    "Intervention, rationale, predictions and initial risks are model advice.",
+    "Grounding checks establish neither efficacy nor operational safety.",
+    "Human review and independent risk verification precede a change decision."
+  ]
+}

@@ -1,5 +1,7 @@
 # Final Level 2 deployment and submission checkpoint
 
+The subsequent [final reliability sprint](FINAL_RELIABILITY_SPRINT_REPORT.md) records restored genuine hosted generation and runtime `82652f8`. The dated deployment record below remains preserved.
+
 27 December 2026 UTC. Continued directly on `main` from validated commit `653964ada49cad2fc589c3260839425455efa256` under the owner's final qualification and existing-environment deployment authorization.
 
 ## Disposition

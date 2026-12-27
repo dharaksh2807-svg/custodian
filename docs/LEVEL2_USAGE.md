@@ -1,6 +1,6 @@
 # Level 2 consolidated usage declaration
 
-This publication uses zero new provider operations, zero new evaluation cases and zero model-generated evidence. Codex assisted implementation, analysis and documentation. Coding-assistant tokens and subscription costs are unavailable from Custodian's ledgers and are excluded.
+The original submission publication used zero new provider operations, evaluation cases or model-generated evidence. The subsequent final reliability sprint is declared separately below. Codex assisted implementation, analysis and documentation. Coding-assistant tokens and subscription costs are unavailable from Custodian's ledgers and are excluded.
 
 ## Inventory scope and accounting
 
@@ -31,3 +31,13 @@ Groq's retained current-day checkpoint was 24/100 operations and 122,355/200,000
 Selected genuine packages establish only their captured synthetic cases. The native deployed workflow is a historical copy, with zero new qualification credit. Phase 05C's 0/6 blinded results remain preserved. Phase 05F's later 5/5 outcomes and 3/3 exact RCAs accompany only 1/3 semantically correct actionable recommendations. Revealed-case corrections, deterministic tests and historical replays supply no independent acceptance. Independent slots remain exhausted at 14/14. External human teammate evaluation remains unexecuted.
 
 [Evaluation summary](LEVEL2_EVALUATION.md) and [deployment report](LEVEL2_FINAL_DEPLOYMENT_REPORT.md) retain cohort details, unknown usage and conditional remediation prerequisites. [Historical Level 1 declaration](LEVEL1_USAGE.md) covers earlier windows and overlapping dated snapshots that must not be added blindly to this inventory.
+
+## Final reliability sprint appendix
+
+28 December 2026 IST. Eighteen new external operations comprise eight hosted Gemini generations and ten Groq operations, split between six local generations, three hosted generations and one hosted model lookup. Reported totals are 54,612 tokens and conservative totals are 118,804. Three generation operations have unknown token usage, reserving 64,192 tokens. Groq contributes 37,094 measured / 45,094 conservative tokens. Gemini contributes 17,518 measured / 73,710 conservative tokens. Twelve operations have recorded USD 0.00 estimates and six have unknown or absent cost attribution. These new IDs are separate from the historical 155-request inventory.
+
+The fresh public investigation and actionable recommendation use two Gemini operations and 6,070 reported tokens. Fresh native filtering RCA uses one Gemini operation and 3,652 tokens. Its recommendation abstains after two HTTP 503 responses, reserving 56,192 tokens. New concurrent filtering, duplication and mapping Groq regressions remain inconclusive. No new independent evaluation is performed.
+
+Combined daily Groq usage is 34/100 operations and 167,449/200,000 conservative tokens. After three protected requests and the 24,000-token demo provision, 63 requests and 8,551 development tokens remain. Hosted lifetime usage is 10/16 and opt-in is false. Combined daily Gemini usage is 13/20, leaving four accounted operations outside demonstrations. The latest two generations returned HTTP 503. Native automatic dispatch stays paused, and further sprint calls stop at this checkpoint. Three demonstrations remain protected and unspent.
+
+[New request inventory and exact reservations](../submission/evidence/reliability-sprint/usage-ledger.json) and [sprint outcomes, scope and limits](FINAL_RELIABILITY_SPRINT_REPORT.md)

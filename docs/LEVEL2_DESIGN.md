@@ -4,7 +4,7 @@
 
 Custodian converts observed pipeline anomalies into independently checked diagnoses and inert engineering proposals. LogiFlow is a synthetic monitored platform. Its simulator performs actual intake, validation, transformation, deduplication and downstream writes. Custodian observes the resulting data through bounded SELECT queries. Level 2 adds evidence-grounded remediation, engineering assessment and authenticated human review.
 
-The deployed runtime is 653964a. Submission evidence baseline is 80a031f. React, TypeScript and Vite provide the dashboard. FastAPI and Pydantic define typed backend contracts. PostgreSQL 18 stores source observations separately from Custodian metadata. Official Google Gen AI SDK and a bounded Groq adapter provide recorded model interactions. There is no agent orchestration framework.
+The deployed runtime is 82652f8. The original submission evidence baseline is 80a031f. The dated reliability-sprint report records the newer genuine hosted workflows. React, TypeScript and Vite provide the dashboard. FastAPI and Pydantic define typed backend contracts. PostgreSQL 18 stores source observations separately from Custodian metadata. Official Google Gen AI SDK and a bounded Groq adapter provide recorded model interactions. There is no agent orchestration framework.
 
 Data flows from simulator and pipeline to curated observe views, deterministic detector, bounded investigation coordinator, evidence verifier, recommendation generator, deterministic assessment, immutable approval package and human decision history. The API serves the dashboard and exports. Provider credentials stay server-side.
 
@@ -28,7 +28,7 @@ Causal support requires a compatible mechanism, observed downstream effect, appr
 
 Unsupported hypotheses retain missing-evidence explanations and safe abstention. A report distinguishes the original terminal execution from a separately selected host verification. Corrections append history and preserve original failures. Ground truth for blinded evaluation stays outside source databases, metadata, model packets and runtime images.
 
-The final filtering, duplication and mapping development cases remain unqualified. Offline mechanical witnesses establish representability and verifier behavior but supply no genuine autonomous-model acceptance.
+The compact native interface presents typed captured observation and chronology references, compatible populations and at most one reference per claim role. Deterministic translation supplies structural metadata while independent verification retains its original causal, control, chronology and confidence requirements. Fresh hosted native Gemini filtering now passes 100/100 in one generation. Concurrent Groq filtering/duplication and authoritative mapping remain unqualified. Offline mechanical witnesses supply verifier coverage only.
 
 <!-- page -->
 
@@ -60,6 +60,6 @@ A retained genuine native filtering execution demonstrates the full deployed rev
 
 Evaluation remains mixed. Phase 05C's six blinded imported cases scored 0/6. A later five-case isolated agent-generated blinded cohort scored 5/5 outcomes and 3/3 exact RCAs, but only 1/3 semantically correct actionable recommendations. Subsequent revealed-case repairs are development regressions. External human teammate evaluation remains unexecuted. Fourteen independent slots are exhausted.
 
-Final Gemini preflights used five operations, including two successful lookups and three failed generations. Fresh generation availability remains unverified and native automatic investigation remains paused. Historical replay and deterministic tests receive zero new genuine or independent credit. The submission preparation consumes zero new provider operations.
+The earlier deployment checkpoint used five Gemini operations, including two successful lookups and three failed generations. A subsequent successful probe and fresh hosted public/native investigations establish genuine execution within the remaining guarded allowance. The public case has a genuine grounded recommendation, conditional assessment and immutable package. The fresh native recommendation abstains after two provider HTTP 503 responses. Gemini availability remains intermittent and native automatic dispatch stays paused to retain judge headroom. Historical replay and deterministic tests receive zero new genuine or independent credit. The reliability sprint has a separate usage declaration.
 
-Supporting records are docs/LEVEL2_EVALUATION.md, docs/LEVEL2_USAGE.md and docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md. Public packages, original traces and the existing recording are indexed at submission/level2/README.md.
+Supporting records are docs/LEVEL2_EVALUATION.md, docs/LEVEL2_USAGE.md, docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md and docs/FINAL_RELIABILITY_SPRINT_REPORT.md. Public packages, original traces and the existing recording are indexed at submission/level2/README.md.

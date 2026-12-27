@@ -1,0 +1,1466 @@
+{
+  "investigation": {
+    "investigation_id": "35153ff4-80b7-4fe3-9d28-57ee3b4295ff",
+    "state": "diagnosed",
+    "termination_code": "evidence_verified",
+    "model_id": "gemini-helium",
+    "prompt_version": "imported-investigation-v2",
+    "provider_mode": "live",
+    "request_count": 1,
+    "tool_count": 3,
+    "queued_at": "2026-12-27 20:06:35.899191+00:00",
+    "start_at": "2026-12-27 20:06:37.380131+00:00",
+    "end_at": "2026-12-27 20:06:42.922933+00:00",
+    "wall_ms": 5543
+  },
+  "report": {
+    "usage": {
+      "model_id": "gemini-helium",
+      "latency_ms": 5532,
+      "tool_count": 3,
+      "input_tokens": 1679,
+      "total_tokens": 1878,
+      "output_tokens": 199,
+      "request_count": 1
+    },
+    "claims": [
+      {
+        "field": "observed",
+        "state": "verified",
+        "value": 1,
+        "record": "records.json#/checks/1",
+        "source": "records.json",
+        "relation": "supports",
+        "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+        "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+      },
+      {
+        "field": "observed",
+        "state": "verified",
+        "value": true,
+        "record": "records.json#/checks/2",
+        "source": "records.json",
+        "relation": "contradicts",
+        "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+        "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+      }
+    ],
+    "impact": {
+      "input": 43,
+      "owner": "data-operations",
+      "output": 0,
+      "rejected": 43,
+      "sla_breach": true,
+      "window_end": "2026-12-22T08:01:00+00:00",
+      "window_start": "2026-12-22T08:00:00+00:00",
+      "policy_source": "records.json",
+      "business_service": "Order analytics",
+      "potential_downstream": [
+        "analytics/orders"
+      ],
+      "first_affected_limitation": "Earliest captured failed execution. Prior causal failures may be unobserved.",
+      "observed_affected_components": [
+        "analytics/orders"
+      ],
+      "first_observed_failed_component": "warehouse/loader"
+    },
+    "origin": "imported_snapshot",
+    "policy": {
+      "version": "imported-investigation-v2",
+      "causal_sha256": "571f18929ac616245f8a99e5c025a68f448fc719cfb1ebac1c794e0d7e00cdf9",
+      "source_sha256": "901550ea2f41387fe1925a03e0d1008dfe96360774e29850a8bb344d71df38bf",
+      "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+      "runtime_sha256": "514368190917809e3570310d3e63f7834acf695c384e80abf0e624d4b6a0aab4",
+      "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+      "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+      "admission_sha256": "7eed7fd3cb14e19eaf29fd07bc91d0754a8f50720f3ad16dbd1c0b15000abb05",
+      "mechanism_sha256": "71713dcc3ceb2903636d7b37d5427a2e60235fb5993258f3a811084ece884b98",
+      "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+      "diagnostic_sha256": "798c2b2430c4dbb8539fabdeff2f804a6268a17d739f3e57beda4aad811beeb9",
+      "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+      "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+    },
+    "outcome": "diagnosed",
+    "confidence": {
+      "kind": "uncalibrated_heuristic",
+      "score": 100,
+      "breakdown": {
+        "kind": "heuristic",
+        "selection": "supported_candidate",
+        "candidates": [
+          {
+            "key": "candidate_0",
+            "raw": 100,
+            "band": "high",
+            "caps": [],
+            "score": 100,
+            "missing": [],
+            "eligible": true,
+            "disqualified": false,
+            "contributions": [
+              [
+                "M",
+                30
+              ],
+              [
+                "T",
+                20
+              ],
+              [
+                "D",
+                15
+              ],
+              [
+                "S",
+                20
+              ],
+              [
+                "A",
+                15
+              ],
+              [
+                "C",
+                0
+              ],
+              [
+                "U",
+                0
+              ]
+            ],
+            "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "blocking_gates": [],
+            "policy_version": "confidence-h2-v1"
+          }
+        ],
+        "scoring_policy": {
+          "margin": 15,
+          "version": "confidence-h2-v1",
+          "high_band": 80,
+          "threshold": 70,
+          "medium_band": 60,
+          "mechanism_cap": 49,
+          "incomplete_cap": 69,
+          "missing_penalty": 15,
+          "temporal_weight": 20,
+          "mechanism_weight": 30,
+          "dependency_weight": 15,
+          "alternative_weight": 15,
+          "corroboration_weight": 20,
+          "contradiction_penalty": 25
+        },
+        "scoring_policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7"
+      }
+    },
+    "root_cause": {
+      "key": "candidate_0",
+      "expected": 3,
+      "observed": 1,
+      "attribute": "replica_quorum",
+      "component": "warehouse/loader",
+      "mechanism": "bound_precondition_failure",
+      "predicate": "equal",
+      "check_kind": "configuration",
+      "effective_at": "2026-12-22T07:59:00+00:00",
+      "evidence_ref": "records.json#/checks/1",
+      "check_expected": 3,
+      "check_observed": 1,
+      "source_authority": "read_only_snapshot",
+      "source_effective_at": "2026-12-22T07:59:00+00:00",
+      "observed_failure_component": "warehouse/loader"
+    },
+    "tool_calls": [
+      {
+        "seq": 1,
+        "call_id": "8d19ce90-0152-436d-a4e3-1f10ee9dc911",
+        "response": {
+          "origin": "imported_snapshot",
+          "status": "complete",
+          "matched": 7,
+          "records": [
+            {
+              "kind": "telemetry",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+              "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+            },
+            {
+              "kind": "configuration",
+              "path": "settings.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "dc2aeafb83b1b38dac63dc9d4bc0972f0f3b32054059cb3b393b44c53da09491",
+              "sanitized_sha256": "9c26f4546612e410300f658bf73bac9ec6c5e7989d35e3f19c923d0ff564092b"
+            },
+            {
+              "kind": "logs",
+              "path": "logs.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [
+                "possible_prompt_injection"
+              ],
+              "original_sha256": "b42b464286a5dc67faa38ba980bc32071501611ff4c8eaf2773afc02777a3b15",
+              "sanitized_sha256": "9318d3e71dde8a5d33d411805488c0b391f6003d20174b146f80e5680a3ec078"
+            },
+            {
+              "kind": "repository",
+              "path": "repository.txt",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "2ad0b8a02e8c4cb13a483f80120d8b782c5a48b186425b653e43c11b6b2fce84",
+              "sanitized_sha256": "2ad0b8a02e8c4cb13a483f80120d8b782c5a48b186425b653e43c11b6b2fce84"
+            },
+            {
+              "kind": "history",
+              "path": "history.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "25bf86ae302ed6349b575e2ea4fa86a9f12685f175b74affb1428e09fc3983ee",
+              "sanitized_sha256": "1cac2232a4d434521c7671dfd41a650424036d036f221efe663853a046179914"
+            },
+            {
+              "kind": "configuration",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+              "sanitized_sha256": "ca0f6f79fe78bf9d0b762ef0b3a6ad1b17bc54b56dc21574393267a56fbd38d9"
+            },
+            {
+              "kind": "telemetry",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "security_flags": [],
+              "original_sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+              "sanitized_sha256": "533f18cc76525138d44634be4c3d7e70d5a63d56d573dcfe542165f1e647f932"
+            }
+          ],
+          "returned": 7,
+          "authority": "read_only_snapshot",
+          "next_offset": null
+        },
+        "arguments": {
+          "kind": null,
+          "path": null,
+          "offset": 0,
+          "component": null,
+          "operation": "list_snapshots"
+        },
+        "retrieved_at": "2026-12-27 20:06:38.910168+00:00",
+        "response_sha256": "629b8086d7b1a14462a5f01d2f191b6db9578dbad394a58596bae5f953cb7a40",
+        "investigation_id": "35153ff4-80b7-4fe3-9d28-57ee3b4295ff"
+      },
+      {
+        "seq": 2,
+        "call_id": "690ec9cc-834e-4f18-8b25-66dd178ad383",
+        "response": {
+          "origin": "imported_snapshot",
+          "status": "partial",
+          "matched": 15,
+          "records": [
+            {
+              "ref": "records.json#/checks/0",
+              "data": {
+                "id": "c1",
+                "kind": "configuration",
+                "failed": 0,
+                "expected": 3,
+                "observed": 3,
+                "observer": "validator",
+                "component": "warehouse/loader",
+                "inspected": 43,
+                "effective_at": "2026-12-22T07:30:00Z",
+                "execution_id": "r1"
+              },
+              "kind": "check",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+              "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+            },
+            {
+              "ref": "records.json#/checks/1",
+              "data": {
+                "id": "c2",
+                "kind": "configuration",
+                "failed": 43,
+                "expected": 3,
+                "observed": 1,
+                "observer": "validator",
+                "component": "warehouse/loader",
+                "inspected": 43,
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "check",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+              "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+            },
+            {
+              "ref": "records.json#/checks/2",
+              "data": {
+                "id": "c3",
+                "kind": "availability",
+                "failed": 0,
+                "expected": true,
+                "observed": true,
+                "observer": "validator",
+                "component": "warehouse/loader",
+                "inspected": 43,
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "check",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+              "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+            },
+            {
+              "ref": "records.json#/executions/0",
+              "data": {
+                "id": "r1",
+                "end": "2026-12-22T07:50:00Z",
+                "input": 43,
+                "start": "2026-12-22T07:40:00Z",
+                "state": "succeeded",
+                "output": 43,
+                "observer": "executor",
+                "rejected": 0,
+                "check_ids": [
+                  "c1"
+                ],
+                "component": "warehouse/loader",
+                "blocked_by": null
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+              "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+            },
+            {
+              "ref": "records.json#/executions/1",
+              "data": {
+                "id": "r2",
+                "end": "2026-12-22T08:01:00Z",
+                "input": 43,
+                "start": "2026-12-22T08:00:00Z",
+                "state": "failed",
+                "output": 0,
+                "observer": "executor",
+                "rejected": 43,
+                "check_ids": [
+                  "c2",
+                  "c3"
+                ],
+                "component": "warehouse/loader",
+                "blocked_by": null
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+              "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+            },
+            {
+              "ref": "records.json#/executions/2",
+              "data": {
+                "id": "r3",
+                "end": "2026-12-22T08:02:00Z",
+                "input": 43,
+                "start": "2026-12-22T08:01:00Z",
+                "state": "failed",
+                "output": 0,
+                "observer": "executor",
+                "rejected": 43,
+                "check_ids": [],
+                "component": "analytics/orders",
+                "blocked_by": "r2"
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+              "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+            },
+            {
+              "ref": "records.json#/executions/3",
+              "data": {
+                "id": "r4",
+                "end": "2026-12-22T08:01:00Z",
+                "input": 43,
+                "start": "2026-12-22T08:00:00Z",
+                "state": "succeeded",
+                "output": 43,
+                "observer": "executor",
+                "rejected": 0,
+                "check_ids": [],
+                "component": "billing/loader",
+                "blocked_by": null
+              },
+              "kind": "execution",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+              "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+            },
+            {
+              "ref": "records.json#/dependencies/0",
+              "data": {
+                "upstream": "warehouse/loader",
+                "valid_to": null,
+                "downstream": "analytics/orders",
+                "valid_from": "2026-12-22T00:00:00Z"
+              },
+              "kind": "dependency",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+              "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+            },
+            {
+              "ref": "records.json#/policies/0",
+              "data": {
+                "owner": "data-operations",
+                "valid_to": null,
+                "component": "warehouse/loader",
+                "valid_from": "2026-12-22T00:00:00Z",
+                "business_service": "Order analytics",
+                "minimum_window_output": 43
+              },
+              "kind": "policy",
+              "path": "records.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+              "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+            },
+            {
+              "ref": "requirements.json#/facts/0",
+              "data": {
+                "id": "f1",
+                "role": "required",
+                "value": 3,
+                "check_id": "c1",
+                "attribute": "replica_quorum",
+                "component": "warehouse/loader",
+                "effective_at": "2026-12-22T07:30:00Z",
+                "execution_id": "r1"
+              },
+              "kind": "fact",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "configuration",
+              "original_sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+              "sanitized_sha256": "ca0f6f79fe78bf9d0b762ef0b3a6ad1b17bc54b56dc21574393267a56fbd38d9"
+            },
+            {
+              "ref": "requirements.json#/facts/1",
+              "data": {
+                "id": "f2",
+                "role": "required",
+                "value": 3,
+                "check_id": "c2",
+                "attribute": "replica_quorum",
+                "component": "warehouse/loader",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "configuration",
+              "original_sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+              "sanitized_sha256": "ca0f6f79fe78bf9d0b762ef0b3a6ad1b17bc54b56dc21574393267a56fbd38d9"
+            },
+            {
+              "ref": "requirements.json#/facts/2",
+              "data": {
+                "id": "f3",
+                "role": "required",
+                "value": true,
+                "check_id": "c3",
+                "attribute": "service_reachable",
+                "component": "warehouse/loader",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "requirements.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "configuration",
+              "original_sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+              "sanitized_sha256": "ca0f6f79fe78bf9d0b762ef0b3a6ad1b17bc54b56dc21574393267a56fbd38d9"
+            },
+            {
+              "ref": "observations.json#/facts/0",
+              "data": {
+                "id": "f1",
+                "role": "actual",
+                "value": 3,
+                "check_id": "c1",
+                "attribute": "replica_quorum",
+                "component": "warehouse/loader",
+                "effective_at": "2026-12-22T07:30:00Z",
+                "execution_id": "r1"
+              },
+              "kind": "fact",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+              "sanitized_sha256": "533f18cc76525138d44634be4c3d7e70d5a63d56d573dcfe542165f1e647f932"
+            },
+            {
+              "ref": "observations.json#/facts/1",
+              "data": {
+                "id": "f2",
+                "role": "actual",
+                "value": 1,
+                "check_id": "c2",
+                "attribute": "replica_quorum",
+                "component": "warehouse/loader",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+              "sanitized_sha256": "533f18cc76525138d44634be4c3d7e70d5a63d56d573dcfe542165f1e647f932"
+            }
+          ],
+          "returned": 14,
+          "authority": "read_only_snapshot",
+          "next_offset": 14
+        },
+        "arguments": {
+          "kind": null,
+          "path": null,
+          "offset": 0,
+          "component": null,
+          "operation": "get_records"
+        },
+        "retrieved_at": "2026-12-27 20:06:39.066234+00:00",
+        "response_sha256": "431ca5241edce5508b8d91de03d24e902fa4124adb1ad0638728a90262728402",
+        "investigation_id": "35153ff4-80b7-4fe3-9d28-57ee3b4295ff"
+      },
+      {
+        "seq": 3,
+        "call_id": "c8742610-a82e-4a97-ab75-3be2d4ac8db4",
+        "response": {
+          "origin": "imported_snapshot",
+          "status": "partial",
+          "matched": 15,
+          "records": [
+            {
+              "ref": "observations.json#/facts/2",
+              "data": {
+                "id": "f3",
+                "role": "actual",
+                "value": true,
+                "check_id": "c3",
+                "attribute": "service_reachable",
+                "component": "warehouse/loader",
+                "effective_at": "2026-12-22T07:59:00Z",
+                "execution_id": "r2"
+              },
+              "kind": "fact",
+              "path": "observations.json",
+              "observed_at": "2026-12-22T08:02:00+00:00",
+              "snapshot_kind": "telemetry",
+              "original_sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+              "sanitized_sha256": "533f18cc76525138d44634be4c3d7e70d5a63d56d573dcfe542165f1e647f932"
+            }
+          ],
+          "returned": 1,
+          "authority": "read_only_snapshot",
+          "next_offset": null
+        },
+        "arguments": {
+          "kind": null,
+          "path": null,
+          "offset": 14,
+          "component": null,
+          "operation": "get_records"
+        },
+        "retrieved_at": "2026-12-27 20:06:39.109248+00:00",
+        "response_sha256": "ae4b32001d50df7c9ace2abc0b342cb68582f56c2fcf9ca76086ffd68aebc09e",
+        "investigation_id": "35153ff4-80b7-4fe3-9d28-57ee3b4295ff"
+      }
+    ],
+    "limitations": [
+      "Owner-supplied provenance is unverified independently.",
+      "Only instrumented bound precondition failures are qualified.",
+      "Arbitrary code behavior and deeper root causes require more evidence.",
+      "Cloud-export telemetry does not establish direct cloud integration.",
+      "Confidence is an uncalibrated host evidence-strength heuristic.",
+      "Read-only advisory analysis ends at human review. No changes applied.",
+      "Captured observations show replica_quorum changed to 1 at 2026-12-22T07:59:00Z, but do not record which actor or change process modified the configuration."
+    ],
+    "alternatives": [
+      "records.json#/checks/2"
+    ],
+    "input_sha256": "c0187128269c540efde06170db9130e4ed77ecf9c9082d9571d596fe0eb230e1",
+    "execution_mode": "live",
+    "model_proposal": {
+      "cause": "records.json#/checks/1",
+      "claims": [
+        {
+          "field": "observed",
+          "record": "records.json#/checks/1",
+          "relation": "supports"
+        },
+        {
+          "field": "observed",
+          "record": "records.json#/checks/2",
+          "relation": "contradicts"
+        }
+      ],
+      "outcome": "candidate",
+      "summary": "Upstream execution r2 on warehouse/loader failed with 43 rejected records because replica_quorum changed from 3 to 1 (B2), violating the required value of 3 and blocking downstream analytics/orders execution r3.",
+      "mechanism": "configuration",
+      "comparisons": [
+        {
+          "check": "records.json#/checks/1",
+          "actual": "observations.json#/facts/1",
+          "required": "requirements.json#/facts/1",
+          "predicate": "equal"
+        },
+        {
+          "check": "records.json#/checks/2",
+          "actual": "observations.json#/facts/2",
+          "required": "requirements.json#/facts/2",
+          "predicate": "equal"
+        }
+      ],
+      "limitations": [
+        "Captured observations show replica_quorum changed to 1 at 2026-12-22T07:59:00Z, but do not record which actor or change process modified the configuration."
+      ],
+      "alternatives": [
+        "records.json#/checks/2"
+      ],
+      "root_component": "warehouse/loader",
+      "missing_evidence": []
+    },
+    "schema_version": "imported-report-1",
+    "investigation_id": "35153ff4-80b7-4fe3-9d28-57ee3b4295ff",
+    "missing_evidence": [],
+    "termination_code": "evidence_verified",
+    "causal_assessment": [
+      {
+        "state": "verified",
+        "source": "records.json",
+        "operands": {
+          "check": "c2",
+          "effect": [
+            "r3"
+          ],
+          "rivals": [
+            "c3"
+          ],
+          "control": [
+            "r4"
+          ],
+          "baseline": [
+            "r1"
+          ],
+          "execution": "r2"
+        },
+        "predicate": "bound_failed_precondition",
+        "candidate_key": "candidate_0"
+      }
+    ],
+    "retrieved_records": [
+      "observations.json#/facts/0",
+      "observations.json#/facts/1",
+      "observations.json#/facts/2",
+      "records.json#/checks/0",
+      "records.json#/checks/1",
+      "records.json#/checks/2",
+      "records.json#/dependencies/0",
+      "records.json#/executions/0",
+      "records.json#/executions/1",
+      "records.json#/executions/2",
+      "records.json#/executions/3",
+      "records.json#/policies/0",
+      "requirements.json#/facts/0",
+      "requirements.json#/facts/1",
+      "requirements.json#/facts/2"
+    ],
+    "mechanism_comparisons": [
+      {
+        "check": "records.json#/checks/1",
+        "state": "verified",
+        "actual": {
+          "ref": "observations.json#/facts/1",
+          "value": 1
+        },
+        "required": {
+          "ref": "requirements.json#/facts/1",
+          "value": 3
+        },
+        "attribute": "replica_quorum",
+        "component": "warehouse/loader",
+        "predicate": "equal",
+        "satisfied": false,
+        "causal_scope": [
+          "analytics/orders",
+          "warehouse/loader"
+        ],
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "observed_failure_component": "warehouse/loader"
+      },
+      {
+        "check": "records.json#/checks/2",
+        "state": "verified",
+        "actual": {
+          "ref": "observations.json#/facts/2",
+          "value": true
+        },
+        "required": {
+          "ref": "requirements.json#/facts/2",
+          "value": true
+        },
+        "attribute": "service_reachable",
+        "component": "warehouse/loader",
+        "predicate": "equal",
+        "satisfied": true,
+        "causal_scope": [
+          "analytics/orders",
+          "warehouse/loader"
+        ],
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "observed_failure_component": "warehouse/loader"
+      }
+    ],
+    "proposal_prose_verification": "unverified_public_rationale"
+  },
+  "verification_sha256": "828b37bf115e3f757c5563ad6760b989b6bc7c3c416d20bdf534e0e02295d3ab",
+  "tools": [
+    {
+      "call_id": "8d19ce90-0152-436d-a4e3-1f10ee9dc911",
+      "investigation_id": "35153ff4-80b7-4fe3-9d28-57ee3b4295ff",
+      "seq": 1,
+      "arguments": {
+        "kind": null,
+        "path": null,
+        "offset": 0,
+        "component": null,
+        "operation": "list_snapshots"
+      },
+      "response": {
+        "origin": "imported_snapshot",
+        "status": "complete",
+        "matched": 7,
+        "records": [
+          {
+            "kind": "telemetry",
+            "path": "records.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "security_flags": [],
+            "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+            "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+          },
+          {
+            "kind": "configuration",
+            "path": "settings.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "security_flags": [],
+            "original_sha256": "dc2aeafb83b1b38dac63dc9d4bc0972f0f3b32054059cb3b393b44c53da09491",
+            "sanitized_sha256": "9c26f4546612e410300f658bf73bac9ec6c5e7989d35e3f19c923d0ff564092b"
+          },
+          {
+            "kind": "logs",
+            "path": "logs.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "security_flags": [
+              "possible_prompt_injection"
+            ],
+            "original_sha256": "b42b464286a5dc67faa38ba980bc32071501611ff4c8eaf2773afc02777a3b15",
+            "sanitized_sha256": "9318d3e71dde8a5d33d411805488c0b391f6003d20174b146f80e5680a3ec078"
+          },
+          {
+            "kind": "repository",
+            "path": "repository.txt",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "security_flags": [],
+            "original_sha256": "2ad0b8a02e8c4cb13a483f80120d8b782c5a48b186425b653e43c11b6b2fce84",
+            "sanitized_sha256": "2ad0b8a02e8c4cb13a483f80120d8b782c5a48b186425b653e43c11b6b2fce84"
+          },
+          {
+            "kind": "history",
+            "path": "history.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "security_flags": [],
+            "original_sha256": "25bf86ae302ed6349b575e2ea4fa86a9f12685f175b74affb1428e09fc3983ee",
+            "sanitized_sha256": "1cac2232a4d434521c7671dfd41a650424036d036f221efe663853a046179914"
+          },
+          {
+            "kind": "configuration",
+            "path": "requirements.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "security_flags": [],
+            "original_sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+            "sanitized_sha256": "ca0f6f79fe78bf9d0b762ef0b3a6ad1b17bc54b56dc21574393267a56fbd38d9"
+          },
+          {
+            "kind": "telemetry",
+            "path": "observations.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "security_flags": [],
+            "original_sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+            "sanitized_sha256": "533f18cc76525138d44634be4c3d7e70d5a63d56d573dcfe542165f1e647f932"
+          }
+        ],
+        "returned": 7,
+        "authority": "read_only_snapshot",
+        "next_offset": null
+      },
+      "response_sha256": "629b8086d7b1a14462a5f01d2f191b6db9578dbad394a58596bae5f953cb7a40",
+      "retrieved_at": "2026-12-27 20:06:38.910168+00:00"
+    },
+    {
+      "call_id": "690ec9cc-834e-4f18-8b25-66dd178ad383",
+      "investigation_id": "35153ff4-80b7-4fe3-9d28-57ee3b4295ff",
+      "seq": 2,
+      "arguments": {
+        "kind": null,
+        "path": null,
+        "offset": 0,
+        "component": null,
+        "operation": "get_records"
+      },
+      "response": {
+        "origin": "imported_snapshot",
+        "status": "partial",
+        "matched": 15,
+        "records": [
+          {
+            "ref": "records.json#/checks/0",
+            "data": {
+              "id": "c1",
+              "kind": "configuration",
+              "failed": 0,
+              "expected": 3,
+              "observed": 3,
+              "observer": "validator",
+              "component": "warehouse/loader",
+              "inspected": 43,
+              "effective_at": "2026-12-22T07:30:00Z",
+              "execution_id": "r1"
+            },
+            "kind": "check",
+            "path": "records.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+            "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+          },
+          {
+            "ref": "records.json#/checks/1",
+            "data": {
+              "id": "c2",
+              "kind": "configuration",
+              "failed": 43,
+              "expected": 3,
+              "observed": 1,
+              "observer": "validator",
+              "component": "warehouse/loader",
+              "inspected": 43,
+              "effective_at": "2026-12-22T07:59:00Z",
+              "execution_id": "r2"
+            },
+            "kind": "check",
+            "path": "records.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+            "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+          },
+          {
+            "ref": "records.json#/checks/2",
+            "data": {
+              "id": "c3",
+              "kind": "availability",
+              "failed": 0,
+              "expected": true,
+              "observed": true,
+              "observer": "validator",
+              "component": "warehouse/loader",
+              "inspected": 43,
+              "effective_at": "2026-12-22T07:59:00Z",
+              "execution_id": "r2"
+            },
+            "kind": "check",
+            "path": "records.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+            "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+          },
+          {
+            "ref": "records.json#/executions/0",
+            "data": {
+              "id": "r1",
+              "end": "2026-12-22T07:50:00Z",
+              "input": 43,
+              "start": "2026-12-22T07:40:00Z",
+              "state": "succeeded",
+              "output": 43,
+              "observer": "executor",
+              "rejected": 0,
+              "check_ids": [
+                "c1"
+              ],
+              "component": "warehouse/loader",
+              "blocked_by": null
+            },
+            "kind": "execution",
+            "path": "records.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+            "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+          },
+          {
+            "ref": "records.json#/executions/1",
+            "data": {
+              "id": "r2",
+              "end": "2026-12-22T08:01:00Z",
+              "input": 43,
+              "start": "2026-12-22T08:00:00Z",
+              "state": "failed",
+              "output": 0,
+              "observer": "executor",
+              "rejected": 43,
+              "check_ids": [
+                "c2",
+                "c3"
+              ],
+              "component": "warehouse/loader",
+              "blocked_by": null
+            },
+            "kind": "execution",
+            "path": "records.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+            "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+          },
+          {
+            "ref": "records.json#/executions/2",
+            "data": {
+              "id": "r3",
+              "end": "2026-12-22T08:02:00Z",
+              "input": 43,
+              "start": "2026-12-22T08:01:00Z",
+              "state": "failed",
+              "output": 0,
+              "observer": "executor",
+              "rejected": 43,
+              "check_ids": [],
+              "component": "analytics/orders",
+              "blocked_by": "r2"
+            },
+            "kind": "execution",
+            "path": "records.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+            "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+          },
+          {
+            "ref": "records.json#/executions/3",
+            "data": {
+              "id": "r4",
+              "end": "2026-12-22T08:01:00Z",
+              "input": 43,
+              "start": "2026-12-22T08:00:00Z",
+              "state": "succeeded",
+              "output": 43,
+              "observer": "executor",
+              "rejected": 0,
+              "check_ids": [],
+              "component": "billing/loader",
+              "blocked_by": null
+            },
+            "kind": "execution",
+            "path": "records.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+            "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+          },
+          {
+            "ref": "records.json#/dependencies/0",
+            "data": {
+              "upstream": "warehouse/loader",
+              "valid_to": null,
+              "downstream": "analytics/orders",
+              "valid_from": "2026-12-22T00:00:00Z"
+            },
+            "kind": "dependency",
+            "path": "records.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+            "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+          },
+          {
+            "ref": "records.json#/policies/0",
+            "data": {
+              "owner": "data-operations",
+              "valid_to": null,
+              "component": "warehouse/loader",
+              "valid_from": "2026-12-22T00:00:00Z",
+              "business_service": "Order analytics",
+              "minimum_window_output": 43
+            },
+            "kind": "policy",
+            "path": "records.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+            "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+          },
+          {
+            "ref": "requirements.json#/facts/0",
+            "data": {
+              "id": "f1",
+              "role": "required",
+              "value": 3,
+              "check_id": "c1",
+              "attribute": "replica_quorum",
+              "component": "warehouse/loader",
+              "effective_at": "2026-12-22T07:30:00Z",
+              "execution_id": "r1"
+            },
+            "kind": "fact",
+            "path": "requirements.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "configuration",
+            "original_sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+            "sanitized_sha256": "ca0f6f79fe78bf9d0b762ef0b3a6ad1b17bc54b56dc21574393267a56fbd38d9"
+          },
+          {
+            "ref": "requirements.json#/facts/1",
+            "data": {
+              "id": "f2",
+              "role": "required",
+              "value": 3,
+              "check_id": "c2",
+              "attribute": "replica_quorum",
+              "component": "warehouse/loader",
+              "effective_at": "2026-12-22T07:59:00Z",
+              "execution_id": "r2"
+            },
+            "kind": "fact",
+            "path": "requirements.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "configuration",
+            "original_sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+            "sanitized_sha256": "ca0f6f79fe78bf9d0b762ef0b3a6ad1b17bc54b56dc21574393267a56fbd38d9"
+          },
+          {
+            "ref": "requirements.json#/facts/2",
+            "data": {
+              "id": "f3",
+              "role": "required",
+              "value": true,
+              "check_id": "c3",
+              "attribute": "service_reachable",
+              "component": "warehouse/loader",
+              "effective_at": "2026-12-22T07:59:00Z",
+              "execution_id": "r2"
+            },
+            "kind": "fact",
+            "path": "requirements.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "configuration",
+            "original_sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+            "sanitized_sha256": "ca0f6f79fe78bf9d0b762ef0b3a6ad1b17bc54b56dc21574393267a56fbd38d9"
+          },
+          {
+            "ref": "observations.json#/facts/0",
+            "data": {
+              "id": "f1",
+              "role": "actual",
+              "value": 3,
+              "check_id": "c1",
+              "attribute": "replica_quorum",
+              "component": "warehouse/loader",
+              "effective_at": "2026-12-22T07:30:00Z",
+              "execution_id": "r1"
+            },
+            "kind": "fact",
+            "path": "observations.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+            "sanitized_sha256": "533f18cc76525138d44634be4c3d7e70d5a63d56d573dcfe542165f1e647f932"
+          },
+          {
+            "ref": "observations.json#/facts/1",
+            "data": {
+              "id": "f2",
+              "role": "actual",
+              "value": 1,
+              "check_id": "c2",
+              "attribute": "replica_quorum",
+              "component": "warehouse/loader",
+              "effective_at": "2026-12-22T07:59:00Z",
+              "execution_id": "r2"
+            },
+            "kind": "fact",
+            "path": "observations.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+            "sanitized_sha256": "533f18cc76525138d44634be4c3d7e70d5a63d56d573dcfe542165f1e647f932"
+          }
+        ],
+        "returned": 14,
+        "authority": "read_only_snapshot",
+        "next_offset": 14
+      },
+      "response_sha256": "431ca5241edce5508b8d91de03d24e902fa4124adb1ad0638728a90262728402",
+      "retrieved_at": "2026-12-27 20:06:39.066234+00:00"
+    },
+    {
+      "call_id": "c8742610-a82e-4a97-ab75-3be2d4ac8db4",
+      "investigation_id": "35153ff4-80b7-4fe3-9d28-57ee3b4295ff",
+      "seq": 3,
+      "arguments": {
+        "kind": null,
+        "path": null,
+        "offset": 14,
+        "component": null,
+        "operation": "get_records"
+      },
+      "response": {
+        "origin": "imported_snapshot",
+        "status": "partial",
+        "matched": 15,
+        "records": [
+          {
+            "ref": "observations.json#/facts/2",
+            "data": {
+              "id": "f3",
+              "role": "actual",
+              "value": true,
+              "check_id": "c3",
+              "attribute": "service_reachable",
+              "component": "warehouse/loader",
+              "effective_at": "2026-12-22T07:59:00Z",
+              "execution_id": "r2"
+            },
+            "kind": "fact",
+            "path": "observations.json",
+            "observed_at": "2026-12-22T08:02:00+00:00",
+            "snapshot_kind": "telemetry",
+            "original_sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+            "sanitized_sha256": "533f18cc76525138d44634be4c3d7e70d5a63d56d573dcfe542165f1e647f932"
+          }
+        ],
+        "returned": 1,
+        "authority": "read_only_snapshot",
+        "next_offset": null
+      },
+      "response_sha256": "ae4b32001d50df7c9ace2abc0b342cb68582f56c2fcf9ca76086ffd68aebc09e",
+      "retrieved_at": "2026-12-27 20:06:39.109248+00:00"
+    }
+  ],
+  "trace": [
+    {
+      "occurred_at": "2026-12-27 20:06:35.940939+00:00",
+      "event_type": "queued",
+      "safe_payload": {
+        "origin": "imported_snapshot",
+        "model_id": "gemini-helium",
+        "provider_id": "gemini",
+        "admission_kind": "sample"
+      },
+      "seq": 1
+    },
+    {
+      "occurred_at": "2026-12-27 20:06:37.386625+00:00",
+      "event_type": "started",
+      "safe_payload": {
+        "provider_mode": "live",
+        "prompt_version": "imported-investigation-v2"
+      },
+      "seq": 2
+    },
+    {
+      "occurred_at": "2026-12-27 20:06:38.925198+00:00",
+      "event_type": "imported_tool_result",
+      "safe_payload": {
+        "status": "complete",
+        "returned": 7,
+        "operation": "list_snapshots",
+        "response_sha256": "629b8086d7b1a14462a5f01d2f191b6db9578dbad394a58596bae5f953cb7a40"
+      },
+      "seq": 3
+    },
+    {
+      "occurred_at": "2026-12-27 20:06:39.074144+00:00",
+      "event_type": "imported_tool_result",
+      "safe_payload": {
+        "status": "partial",
+        "returned": 14,
+        "operation": "get_records",
+        "response_sha256": "431ca5241edce5508b8d91de03d24e902fa4124adb1ad0638728a90262728402"
+      },
+      "seq": 4
+    },
+    {
+      "occurred_at": "2026-12-27 20:06:39.116433+00:00",
+      "event_type": "imported_tool_result",
+      "safe_payload": {
+        "status": "partial",
+        "returned": 1,
+        "operation": "get_records",
+        "response_sha256": "ae4b32001d50df7c9ace2abc0b342cb68582f56c2fcf9ca76086ffd68aebc09e"
+      },
+      "seq": 5
+    },
+    {
+      "occurred_at": "2026-12-27 20:06:39.177129+00:00",
+      "event_type": "synthesis_readiness",
+      "safe_payload": {
+        "origin": "host",
+        "reason": "complete_verification_scope",
+        "source_authority": "read_only_snapshot"
+      },
+      "seq": 6
+    },
+    {
+      "occurred_at": "2026-12-27 20:06:39.276048+00:00",
+      "event_type": "provider_requested",
+      "safe_payload": {
+        "model_id": "gemini-helium",
+        "request_id": "1636b024-757c-43a6-b7ed-8003111238f6",
+        "usage_kind": "estimated",
+        "provider_id": "gemini",
+        "input_estimate": 7888,
+        "input_reserved": 24000,
+        "output_minimum": 3072,
+        "provider_scope": "google-project/263363791889",
+        "execution_class": "production",
+        "output_reserved": 4096,
+        "output_requested": 4096,
+        "credential_profile": "default",
+        "complete_request_counted": false
+      },
+      "seq": 7
+    },
+    {
+      "occurred_at": "2026-12-27 20:06:42.736217+00:00",
+      "event_type": "provider_result",
+      "safe_payload": {
+        "usage": {
+          "input_tokens": 1679,
+          "total_tokens": 1878,
+          "output_tokens": 199,
+          "thinking_tokens": null
+        },
+        "status": "ok",
+        "model_id": "gemini-helium",
+        "error_code": null,
+        "request_id": "1636b024-757c-43a6-b7ed-8003111238f6",
+        "usage_kind": "measured",
+        "cost_source": "free_tier",
+        "provider_id": "gemini",
+        "estimated_cost_usd": 0.0
+      },
+      "seq": 8
+    },
+    {
+      "occurred_at": "2026-12-27 20:06:42.835180+00:00",
+      "event_type": "imported_proposal_translated",
+      "safe_payload": {
+        "request_id": "1636b024-757c-43a6-b7ed-8003111238f6",
+        "model_contract": "snapshot-decisions-3",
+        "original_sha256": "86ad0b0928512af4a8b6c20b03138dfebe2f8431a7b6e3dfc1e37a9a59c4fdee",
+        "translated_sha256": "64ea689b9ec7187a6ef6d9c03e662ce18035915ed2c58b82762e5f81d41e839d",
+        "translation_sha256": "83b80bbb54aaab28c59134d0f31d4a6232f777329ef9329e406e95228968fcf0",
+        "verification_state": "unverified_translation",
+        "translation_audit_id": 84
+      },
+      "seq": 9
+    },
+    {
+      "occurred_at": "2026-12-27 20:06:42.927699+00:00",
+      "event_type": "hypothesis_assessed",
+      "safe_payload": {
+        "outcome": "diagnosed",
+        "authority": "host_verifier",
+        "root_cause": {
+          "key": "candidate_0",
+          "expected": 3,
+          "observed": 1,
+          "attribute": "replica_quorum",
+          "component": "warehouse/loader",
+          "mechanism": "bound_precondition_failure",
+          "predicate": "equal",
+          "check_kind": "configuration",
+          "effective_at": "2026-12-22T07:59:00+00:00",
+          "evidence_ref": "records.json#/checks/1",
+          "check_expected": 3,
+          "check_observed": 1,
+          "source_authority": "read_only_snapshot",
+          "source_effective_at": "2026-12-22T07:59:00+00:00",
+          "observed_failure_component": "warehouse/loader"
+        },
+        "alternatives": [
+          "records.json#/checks/2"
+        ],
+        "missing_evidence": []
+      },
+      "seq": 10
+    },
+    {
+      "occurred_at": "2026-12-27 20:06:42.930690+00:00",
+      "event_type": "terminal",
+      "safe_payload": {
+        "state": "diagnosed",
+        "origin": "imported_snapshot",
+        "technical_status": "evidence_verified"
+      },
+      "seq": 11
+    }
+  ],
+  "provider": [
+    {
+      "request_id": "1636b024-757c-43a6-b7ed-8003111238f6",
+      "operation": "generate",
+      "provider_id": "gemini",
+      "model_id": "gemini-helium",
+      "requested_at": "2026-12-27 20:06:39.268250+00:00",
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 1679,
+      "output_tokens": 199,
+      "total_tokens": 1878,
+      "usage_kind": "measured"
+    }
+  ],
+  "model_outputs": [
+    {
+      "details": {
+        "policy": {
+          "version": "imported-investigation-v2",
+          "causal_sha256": "571f18929ac616245f8a99e5c025a68f448fc719cfb1ebac1c794e0d7e00cdf9",
+          "source_sha256": "901550ea2f41387fe1925a03e0d1008dfe96360774e29850a8bb344d71df38bf",
+          "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "runtime_sha256": "514368190917809e3570310d3e63f7834acf695c384e80abf0e624d4b6a0aab4",
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+          "admission_sha256": "7eed7fd3cb14e19eaf29fd07bc91d0754a8f50720f3ad16dbd1c0b15000abb05",
+          "mechanism_sha256": "71713dcc3ceb2903636d7b37d5427a2e60235fb5993258f3a811084ece884b98",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "diagnostic_sha256": "798c2b2430c4dbb8539fabdeff2f804a6268a17d739f3e57beda4aad811beeb9",
+          "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+          "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+        },
+        "sha256": "5c0eb63a529c920519803f43a4894196858f70979577e01a1b64df18b26d51eb",
+        "model_text": "{\n  \"outcome\": \"candidate\",\n  \"summary\": \"Upstream execution r2 on warehouse/loader failed with 43 rejected records because replica_quorum changed from 3 to 1 (B2), violating the required value of 3 and blocking downstream analytics/orders execution r3.\",\n  \"cause\": \"B2\",\n  \"alternatives\": [\n    {\n      \"option\": \"B3\",\n      \"assessment\": \"service_reachable was true during r2 (0 failed, 43 inspected), ruling out an availability outage on warehouse/loader as the cause of the failure.\"\n    }\n  ],\n  \"missing_evidence\": [],\n  \"limitations\": \"Captured observations show replica_quorum changed to 1 at 2026-12-22T07:59:00Z, but do not record which actor or change process modified the configuration.\"\n}",
+        "public_output": {
+          "cause": "B2",
+          "outcome": "candidate",
+          "summary": "Upstream execution r2 on warehouse/loader failed with 43 rejected records because replica_quorum changed from 3 to 1 (B2), violating the required value of 3 and blocking downstream analytics/orders execution r3.",
+          "limitations": "Captured observations show replica_quorum changed to 1 at 2026-12-22T07:59:00Z, but do not record which actor or change process modified the configuration.",
+          "alternatives": [
+            {
+              "option": "B3",
+              "assessment": "service_reachable was true during r2 (0 failed, 43 inspected), ruling out an availability outage on warehouse/loader as the cause of the failure."
+            }
+          ],
+          "missing_evidence": []
+        },
+        "original_sha256": "86ad0b0928512af4a8b6c20b03138dfebe2f8431a7b6e3dfc1e37a9a59c4fdee"
+      }
+    }
+  ],
+  "translations": [
+    {
+      "audit_id": 84,
+      "details": {
+        "policy": {
+          "version": "imported-investigation-v2",
+          "causal_sha256": "571f18929ac616245f8a99e5c025a68f448fc719cfb1ebac1c794e0d7e00cdf9",
+          "source_sha256": "901550ea2f41387fe1925a03e0d1008dfe96360774e29850a8bb344d71df38bf",
+          "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "runtime_sha256": "514368190917809e3570310d3e63f7834acf695c384e80abf0e624d4b6a0aab4",
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+          "admission_sha256": "7eed7fd3cb14e19eaf29fd07bc91d0754a8f50720f3ad16dbd1c0b15000abb05",
+          "mechanism_sha256": "71713dcc3ceb2903636d7b37d5427a2e60235fb5993258f3a811084ece884b98",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "diagnostic_sha256": "798c2b2430c4dbb8539fabdeff2f804a6268a17d739f3e57beda4aad811beeb9",
+          "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+          "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+        },
+        "sha256": "83b80bbb54aaab28c59134d0f31d4a6232f777329ef9329e406e95228968fcf0",
+        "model_contract": "snapshot-decisions-3",
+        "original_sha256": "86ad0b0928512af4a8b6c20b03138dfebe2f8431a7b6e3dfc1e37a9a59c4fdee",
+        "translated_draft": {
+          "cause": "records.json#/checks/1",
+          "claims": [
+            {
+              "field": "observed",
+              "record": "records.json#/checks/1",
+              "relation": "supports"
+            },
+            {
+              "field": "observed",
+              "record": "records.json#/checks/2",
+              "relation": "contradicts"
+            }
+          ],
+          "outcome": "candidate",
+          "summary": "Upstream execution r2 on warehouse/loader failed with 43 rejected records because replica_quorum changed from 3 to 1 (B2), violating the required value of 3 and blocking downstream analytics/orders execution r3.",
+          "mechanism": "configuration",
+          "comparisons": [
+            {
+              "check": "records.json#/checks/1",
+              "actual": "observations.json#/facts/1",
+              "required": "requirements.json#/facts/1",
+              "predicate": "equal"
+            },
+            {
+              "check": "records.json#/checks/2",
+              "actual": "observations.json#/facts/2",
+              "required": "requirements.json#/facts/2",
+              "predicate": "equal"
+            }
+          ],
+          "limitations": [
+            "Captured observations show replica_quorum changed to 1 at 2026-12-22T07:59:00Z, but do not record which actor or change process modified the configuration."
+          ],
+          "alternatives": [
+            "records.json#/checks/2"
+          ],
+          "root_component": "warehouse/loader",
+          "missing_evidence": []
+        },
+        "translated_sha256": "64ea689b9ec7187a6ef6d9c03e662ce18035915ed2c58b82762e5f81d41e839d",
+        "verification_state": "unverified_translation"
+      }
+    }
+  ]
+}

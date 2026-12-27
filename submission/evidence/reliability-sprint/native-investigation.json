@@ -1,0 +1,4135 @@
+{
+  "investigation": {
+    "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+    "incident_id": "6759e9fe-a88f-41a4-b12d-c093b5439142",
+    "attempt": 3,
+    "state": "diagnosed",
+    "queued_at": "2026-12-27 20:29:10.856607+00:00",
+    "start_at": "2026-12-27 20:29:11.049187+00:00",
+    "end_at": "2026-12-27 20:29:41.039914+00:00",
+    "cutoff_at": "2026-12-27 20:29:10.856607+00:00",
+    "model_id": "gemini-helium",
+    "prompt_version": "investigation-v35",
+    "config_hash": "aa2c528fe31ce5d128de6db35b3f7b98a557f3ba71bb51361de7af912f7ae689",
+    "termination_code": "evidence_verified",
+    "provider_mode": "live",
+    "request_count": 1,
+    "tool_count": 6,
+    "input_tokens": 3202,
+    "output_tokens": 450,
+    "total_tokens": 3652,
+    "wall_ms": 29991,
+    "context": {
+      "signal": {
+        "baseline": "1",
+        "observed": "0.666666666666667",
+        "severity": "medium",
+        "signal_id": "d79cd139-3f1d-434e-a063-83d760917aad",
+        "window_end": "2026-12-24T13:56:00+00:00",
+        "metric_name": "completeness_ratio",
+        "component_id": "tracking_mart",
+        "window_start": "2026-12-24T13:55:00+00:00",
+        "metric_source_ids": {
+          "stat_id": "71556add-f646-5ed3-ba0b-c3f98f342269",
+          "metric_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+          "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+        }
+      },
+      "cutoff_at": "2026-12-27T20:29:10.856607+00:00",
+      "synthetic": true,
+      "components": [
+        {
+          "domain": "contract",
+          "component_id": "contract_validate",
+          "display_name": "contract_validate"
+        },
+        {
+          "domain": "transformation",
+          "component_id": "normalize_transform",
+          "display_name": "normalize_transform"
+        },
+        {
+          "domain": "ingestion",
+          "component_id": "raw_ingest",
+          "display_name": "raw_ingest"
+        },
+        {
+          "domain": "source",
+          "component_id": "source_api",
+          "display_name": "source_api"
+        },
+        {
+          "domain": "data_quality",
+          "component_id": "tracking_mart",
+          "display_name": "tracking_mart"
+        }
+      ],
+      "allowed_end": "2026-12-24T13:56:00+00:00",
+      "allowed_start": "2026-12-24T13:49:00+00:00",
+      "metric_catalog": {
+        "latency_ms": [
+          "source_api",
+          "ms"
+        ],
+        "output_count": [
+          "tracking_mart",
+          "events"
+        ],
+        "backlog_count": [
+          "raw_ingest",
+          "events"
+        ],
+        "duplicate_rate": [
+          "raw_ingest",
+          "ratio"
+        ],
+        "rejection_rate": [
+          "contract_validate",
+          "ratio"
+        ],
+        "freshness_lag_s": [
+          "tracking_mart",
+          "seconds"
+        ],
+        "ingestion_count": [
+          "raw_ingest",
+          "events"
+        ],
+        "source_429_rate": [
+          "source_api",
+          "ratio"
+        ],
+        "completeness_ratio": [
+          "tracking_mart",
+          "ratio"
+        ],
+        "distinct_shipments": [
+          "tracking_mart",
+          "shipments"
+        ],
+        "pipeline_error_rate": [
+          "normalize_transform",
+          "ratio"
+        ],
+        "source_attempt_count": [
+          "source_api",
+          "requests"
+        ],
+        "source_success_count": [
+          "source_api",
+          "requests"
+        ],
+        "invalid_sequence_rate": [
+          "tracking_mart",
+          "ratio"
+        ]
+      },
+      "diagnostic_policy": {
+        "version": "diagnostic-references-v18",
+        "prompt_sha256": "83341668225d54555919bf4cc8f5fcb9f59b1ee469e06e7e6f4b7337f7fe91a4",
+        "schema_sha256": "50fa538f00cca2c706b149cec2426ee1aad5bea2198d3f84e5ab5651e471b3c2",
+        "contracts_sha256": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+        "implementation_sha256": "33f7c6832664e11dbbcc5075a0af9ac5616dc9faef5ba5e6df8f057f414430f1"
+      },
+      "diagnostic_baseline": 1.0,
+      "verification_policy": {
+        "sha256": "cf9ca2bc16e36e01521c6d7b39a6b43039621bb825a50410dbf849befd6fc345",
+        "configuration": {
+          "scoring": {
+            "margin": 15,
+            "version": "confidence-h2-v1",
+            "high_band": 80,
+            "threshold": 70,
+            "medium_band": 60,
+            "mechanism_cap": 49,
+            "incomplete_cap": 69,
+            "missing_penalty": 15,
+            "temporal_weight": 20,
+            "mechanism_weight": 30,
+            "dependency_weight": 15,
+            "alternative_weight": 15,
+            "corroboration_weight": 20,
+            "contradiction_penalty": 25
+          },
+          "version": "evidence-verifier-v1",
+          "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+          "integrity": "canonical-v1",
+          "mechanisms": {
+            "other": "unsupported mechanism",
+            "mapping": "owner-issued versioned expected mapping, matched observed status counts, applied producer artifact and positive independently recomputed violations",
+            "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched unique eligible/output loss with complete duplicate reconciliation",
+            "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+            "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+            "demand_change": "unsupported without an independently bound demand observation",
+            "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+            "dependency_failure": "failed upstream run with observed downstream impact"
+          },
+          "predicates": "typed-v2",
+          "maximum_hops": 3,
+          "maximum_calls": 12,
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "confidence_kind": "uncalibrated_heuristic",
+          "partial_absence": "unverified",
+          "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+          "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+          "historical_ambiguity": "unverified",
+          "implementation_sha256": {
+            "causal": "b98f73a87f11c3428389a4ec6b6af4395260407f4a8be80bece233c2bd159b33",
+            "ledger": "bb30c0c2ae90b12e7e961a65000a36db583fc9e9fb18c56868b83ed30580a0b0",
+            "report": "26f366e0331daf0e084b64a416cf34740be3d8d276d02b0b63c6a379cf96ff95",
+            "mapping": "92ba8f1cf21d22652e50aa4c4dd2ec19fea16a4d0a9c181d12affd1336849c60",
+            "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+            "validator": "6727f691c5e5a2cef71f5cca5c0e55b82f0c8bfcde7079a2bcfe5471bbe99a37",
+            "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+          },
+          "maximum_capture_bytes": 8192,
+          "input_contracts_sha256": {
+            "tools": "b56a725a970f425a070fd440c8499d3a64b02211a8ef9d9d29a0663bff2fdb2c",
+            "contracts": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+            "tool_queries": "5a3154758aa22a19d609291dc9862ecd102323a2f25d62ce63dcf4ee28916248",
+            "tool_contracts": "66ce3469f7e0f1e4b54d6a8413d576b5d3f8e38e76d282057845c1385f5497ea"
+          },
+          "maximum_snapshot_bytes": 2000000
+        }
+      },
+      "investigation_policy": {
+        "digest": "aac63830cbf82f90c76db32ca9626fb02382c26f240073654b53f7bb6e8d5aad",
+        "version": "hybrid-v7",
+        "playbooks": {
+          "access": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_logs",
+            "get_source_requests"
+          ],
+          "generic": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_quality",
+            "get_logs"
+          ],
+          "contract": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_quality",
+            "get_changes"
+          ],
+          "pipeline": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_quality",
+            "get_logs"
+          ],
+          "application": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_logs",
+            "get_changes"
+          ],
+          "gcp_service": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_logs",
+            "get_changes"
+          ],
+          "data_quality": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_quality",
+            "get_changes"
+          ],
+          "configuration": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_changes",
+            "get_logs"
+          ],
+          "dependency_api": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_source_requests",
+            "get_quality"
+          ],
+          "transformation": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_quality",
+            "get_changes"
+          ]
+        },
+        "count_reuse": "same_investigation_exact_complete_request_sha256",
+        "domain_aliases": {
+          "source": "dependency_api",
+          "ingestion": "pipeline"
+        },
+        "readiness_policy": "observed-categories-v4",
+        "initial_call_limit": 6,
+        "targeted_call_limit": 2,
+        "contract_revision_domains": [
+          "contract",
+          "source"
+        ]
+      },
+      "diagnostic_thresholds": {
+        "z": 4.0,
+        "rate": 0.1,
+        "rearm": 2,
+        "version": "g2-v1",
+        "windows": 12,
+        "rate_delta": 0.05,
+        "rate_scale": 0.02,
+        "count_scale": 3,
+        "freshness_s": 60,
+        "persistence": 2,
+        "completeness": 0.9,
+        "count_fraction": 0.1,
+        "latency_scale_ms": 5000,
+        "freshness_scale_s": 5,
+        "minimum_denominator": 20,
+        "invalid_sequence_rate": 0.05
+      },
+      "recorded_pipeline_components": [
+        {
+          "component_id": "normalize_transform"
+        }
+      ]
+    },
+    "deadline_at": "2026-12-27 20:34:11.049187+00:00",
+    "cancel_requested": false,
+    "request_limit": 3,
+    "tool_limit": 12,
+    "timeout_seconds": 300,
+    "idempotency_key": "ce91080b-a4d0-4a5e-8629-12486537cf8f",
+    "execution_class": "production",
+    "credential_profile": "default",
+    "provider_scope": "google-project/263363791889",
+    "provider_timeout_seconds": 60.0,
+    "budget_policy_version": "investigation-budget-v2",
+    "requested_provider": "gemini",
+    "actual_provider": "gemini",
+    "actual_model_id": "gemini-helium",
+    "fallback_enabled": false,
+    "fallback_provider": null,
+    "provider_transitions": [],
+    "provider_policy_version": "dual-provider-v1"
+  },
+  "draft": [
+    {
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "created_at": "2026-12-27 20:29:40.216874+00:00",
+      "schema_version": "draft-2",
+      "technical_status": "draft_validated",
+      "draft": {
+        "outcome": "candidate",
+        "summary": "Completeness ratio dropped to 0.6667 below the 0.9 threshold in tracking_mart following a v2 filter change in normalize_transform that excluded records with status <> 'delivered', reducing unique eligible output from 30 to 20 with zero dupl",
+        "candidates": [
+          {
+            "claims": [
+              {
+                "kind": "symptom",
+                "object": {
+                  "field": "value",
+                  "value": 0.6666666666666666,
+                  "operands": [
+                    {
+                      "field": "numerator",
+                      "value": 20.0,
+                      "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                      "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                    },
+                    {
+                      "field": "denominator",
+                      "value": 30.0,
+                      "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                      "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                    }
+                  ],
+                  "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                  "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de",
+                  "comparison_value": 1.0
+                },
+                "subject": "tracking_mart",
+                "relation": "supports",
+                "predicate": "metric_lt",
+                "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                "evidence_ids": [
+                  "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+                ]
+              },
+              {
+                "kind": "mechanism",
+                "object": {
+                  "field": "sanitized_diff",
+                  "value": "WHERE r.payload->>'status' <> 'delivered'",
+                  "operands": null,
+                  "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                  "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+                  "comparison_value": null
+                },
+                "subject": "normalize_transform",
+                "relation": "supports",
+                "predicate": "artifact_change_observed",
+                "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                "evidence_ids": [
+                  "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+                ]
+              },
+              {
+                "kind": "change",
+                "object": {
+                  "field": "artifact_id",
+                  "value": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+                  "operands": null,
+                  "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                  "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+                  "comparison_value": null
+                },
+                "subject": "normalize_transform",
+                "relation": "supports",
+                "predicate": "artifact_change_observed",
+                "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                "evidence_ids": [
+                  "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+                ]
+              },
+              {
+                "kind": "impact",
+                "object": {
+                  "field": "filtered_or_unemitted_count",
+                  "value": 10.0,
+                  "operands": null,
+                  "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+                  "observation_key": "count:4a719b4e228fc17b2b0f9438b8433d0f3539127649b398012b65948372064818",
+                  "comparison_value": null
+                },
+                "subject": "normalize_transform",
+                "relation": "supports",
+                "predicate": "count_equal",
+                "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                "evidence_ids": [
+                  "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+                ]
+              },
+              {
+                "kind": "temporal",
+                "object": {
+                  "field": "effective_at",
+                  "value": "2026-12-24T13:54:00Z",
+                  "operands": [
+                    {
+                      "field": "effective_at",
+                      "value": "2026-12-24T13:54:00Z",
+                      "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                      "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b"
+                    },
+                    {
+                      "field": "bucket_end",
+                      "value": "2026-12-24T13:56:00Z",
+                      "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+                      "observation_key": "run:1b81c8e4be3cd2144e19ab3c772346c6295d6ba85bca3d858c313994d44c05a2"
+                    }
+                  ],
+                  "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                  "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+                  "comparison_value": "2026-12-24T13:56:00Z"
+                },
+                "subject": "normalize_transform",
+                "relation": "supports",
+                "predicate": "precedes",
+                "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                "evidence_ids": [
+                  "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d",
+                  "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+                ]
+              }
+            ],
+            "status": "candidate",
+            "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+            "component_id": "normalize_transform",
+            "candidate_key": "h1",
+            "missing_items": [],
+            "mechanism_code": "filtering"
+          },
+          {
+            "claims": [
+              {
+                "kind": "symptom",
+                "object": {
+                  "field": "value",
+                  "value": 0.6666666666666666,
+                  "operands": [
+                    {
+                      "field": "numerator",
+                      "value": 20.0,
+                      "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                      "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                    },
+                    {
+                      "field": "denominator",
+                      "value": 30.0,
+                      "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                      "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                    }
+                  ],
+                  "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                  "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de",
+                  "comparison_value": 1.0
+                },
+                "subject": "tracking_mart",
+                "relation": "contradicts",
+                "predicate": "metric_lt",
+                "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+                "evidence_ids": [
+                  "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+                ]
+              },
+              {
+                "kind": "alternative",
+                "object": {
+                  "field": "violations",
+                  "value": 0.0,
+                  "operands": null,
+                  "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+                  "observation_key": "quality:06f972c51c93f23c328342a4e0f59d2cf6d50a31cb3a810e5916abb92fb3bbc4",
+                  "comparison_value": null
+                },
+                "subject": "contract_validate",
+                "relation": "contradicts",
+                "predicate": "rule_violation_observed",
+                "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+                "evidence_ids": [
+                  "7f6a24d5-affb-429b-99d7-df5f57a82553"
+                ]
+              }
+            ],
+            "status": "contradicted",
+            "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+            "component_id": "contract_validate",
+            "candidate_key": "h2",
+            "missing_items": [],
+            "mechanism_code": "contract_mismatch"
+          }
+        ],
+        "limitations": [
+          "Only aggregated window counts and sanitized diffs are captured; individual excluded payload records are not present."
+        ],
+        "causal_edges": [
+          {
+            "status": "inferred",
+            "relation": "depends_on",
+            "evidence_ids": [
+              "9233576b-97fa-401e-a445-2f4ce5da3c87"
+            ],
+            "to_component": "tracking_mart",
+            "from_component": "normalize_transform"
+          },
+          {
+            "status": "inferred",
+            "relation": "depends_on",
+            "evidence_ids": [
+              "9233576b-97fa-401e-a445-2f4ce5da3c87"
+            ],
+            "to_component": "normalize_transform",
+            "from_component": "contract_validate"
+          },
+          {
+            "status": "inferred",
+            "relation": "depends_on",
+            "evidence_ids": [
+              "9233576b-97fa-401e-a445-2f4ce5da3c87"
+            ],
+            "to_component": "contract_validate",
+            "from_component": "raw_ingest"
+          }
+        ],
+        "schema_version": "draft-2",
+        "missing_evidence": []
+      },
+      "claim_refs": [
+        {
+          "claim": {
+            "kind": "symptom",
+            "object": {
+              "field": "value",
+              "value": 0.6666666666666666,
+              "operands": [
+                {
+                  "field": "numerator",
+                  "value": 20.0,
+                  "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                  "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                },
+                {
+                  "field": "denominator",
+                  "value": 30.0,
+                  "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                  "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                }
+              ],
+              "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+              "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de",
+              "comparison_value": 1.0
+            },
+            "subject": "tracking_mart",
+            "relation": "supports",
+            "predicate": "metric_lt",
+            "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+            "evidence_ids": [
+              "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+            ]
+          },
+          "claim_id": "0e3d4e06-306c-431b-b9ac-efe48264eea1",
+          "candidate_key": "h1",
+          "hypothesis_id": "8bf22aa2-99e8-4917-9f1d-21b8a27c2b19",
+          "validation_state": "unverified"
+        },
+        {
+          "claim": {
+            "kind": "mechanism",
+            "object": {
+              "field": "sanitized_diff",
+              "value": "WHERE r.payload->>'status' <> 'delivered'",
+              "operands": null,
+              "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+              "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+              "comparison_value": null
+            },
+            "subject": "normalize_transform",
+            "relation": "supports",
+            "predicate": "artifact_change_observed",
+            "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+            "evidence_ids": [
+              "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+            ]
+          },
+          "claim_id": "c41b1ddf-b09a-45f8-880b-7f9df01f9200",
+          "candidate_key": "h1",
+          "hypothesis_id": "8bf22aa2-99e8-4917-9f1d-21b8a27c2b19",
+          "validation_state": "unverified"
+        },
+        {
+          "claim": {
+            "kind": "change",
+            "object": {
+              "field": "artifact_id",
+              "value": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+              "operands": null,
+              "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+              "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+              "comparison_value": null
+            },
+            "subject": "normalize_transform",
+            "relation": "supports",
+            "predicate": "artifact_change_observed",
+            "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+            "evidence_ids": [
+              "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+            ]
+          },
+          "claim_id": "3d9ebe3c-e803-4cb9-85f3-68880a310f8f",
+          "candidate_key": "h1",
+          "hypothesis_id": "8bf22aa2-99e8-4917-9f1d-21b8a27c2b19",
+          "validation_state": "unverified"
+        },
+        {
+          "claim": {
+            "kind": "impact",
+            "object": {
+              "field": "filtered_or_unemitted_count",
+              "value": 10.0,
+              "operands": null,
+              "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+              "observation_key": "count:4a719b4e228fc17b2b0f9438b8433d0f3539127649b398012b65948372064818",
+              "comparison_value": null
+            },
+            "subject": "normalize_transform",
+            "relation": "supports",
+            "predicate": "count_equal",
+            "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+            "evidence_ids": [
+              "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+            ]
+          },
+          "claim_id": "b1e4cb8d-34ac-4b5d-88cd-ff21e59d2c12",
+          "candidate_key": "h1",
+          "hypothesis_id": "8bf22aa2-99e8-4917-9f1d-21b8a27c2b19",
+          "validation_state": "unverified"
+        },
+        {
+          "claim": {
+            "kind": "temporal",
+            "object": {
+              "field": "effective_at",
+              "value": "2026-12-24T13:54:00Z",
+              "operands": [
+                {
+                  "field": "effective_at",
+                  "value": "2026-12-24T13:54:00Z",
+                  "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                  "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b"
+                },
+                {
+                  "field": "bucket_end",
+                  "value": "2026-12-24T13:56:00Z",
+                  "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+                  "observation_key": "run:1b81c8e4be3cd2144e19ab3c772346c6295d6ba85bca3d858c313994d44c05a2"
+                }
+              ],
+              "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+              "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+              "comparison_value": "2026-12-24T13:56:00Z"
+            },
+            "subject": "normalize_transform",
+            "relation": "supports",
+            "predicate": "precedes",
+            "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+            "evidence_ids": [
+              "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d",
+              "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+            ]
+          },
+          "claim_id": "d9cedc1c-e56f-4b9e-b8a8-ea6e6783dacc",
+          "candidate_key": "h1",
+          "hypothesis_id": "8bf22aa2-99e8-4917-9f1d-21b8a27c2b19",
+          "validation_state": "unverified"
+        },
+        {
+          "claim": {
+            "kind": "symptom",
+            "object": {
+              "field": "value",
+              "value": 0.6666666666666666,
+              "operands": [
+                {
+                  "field": "numerator",
+                  "value": 20.0,
+                  "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                  "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                },
+                {
+                  "field": "denominator",
+                  "value": 30.0,
+                  "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                  "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                }
+              ],
+              "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+              "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de",
+              "comparison_value": 1.0
+            },
+            "subject": "tracking_mart",
+            "relation": "contradicts",
+            "predicate": "metric_lt",
+            "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+            "evidence_ids": [
+              "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+            ]
+          },
+          "claim_id": "614ecb8c-fc7e-46e4-b722-d3eb3212efbc",
+          "candidate_key": "h2",
+          "hypothesis_id": "78ee2638-2cca-45a4-ab00-4727458d8d08",
+          "validation_state": "unverified"
+        },
+        {
+          "claim": {
+            "kind": "alternative",
+            "object": {
+              "field": "violations",
+              "value": 0.0,
+              "operands": null,
+              "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+              "observation_key": "quality:06f972c51c93f23c328342a4e0f59d2cf6d50a31cb3a810e5916abb92fb3bbc4",
+              "comparison_value": null
+            },
+            "subject": "contract_validate",
+            "relation": "contradicts",
+            "predicate": "rule_violation_observed",
+            "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+            "evidence_ids": [
+              "7f6a24d5-affb-429b-99d7-df5f57a82553"
+            ]
+          },
+          "claim_id": "9aa39aaf-279a-4bf0-993e-eb8880e01071",
+          "candidate_key": "h2",
+          "hypothesis_id": "78ee2638-2cca-45a4-ab00-4727458d8d08",
+          "validation_state": "unverified"
+        }
+      ],
+      "verification_state": "unverified"
+    }
+  ],
+  "verification": [
+    {
+      "verification_id": "a8644966-b529-4764-be36-1f048898bf59",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "schema_version": "verification-1",
+      "policy_version": "evidence-verifier-v1",
+      "policy_sha256": "cf9ca2bc16e36e01521c6d7b39a6b43039621bb825a50410dbf849befd6fc345",
+      "snapshot_sha256": "2b972f2c034f2dcd820caf0bd9b74a6c1db7d79707a0bb33062c77dca8f28531",
+      "result_sha256": "0ed644b75bfac66663176c4f80f57201a2660b3e81a825db2eab2609aaacb62b",
+      "result": {
+        "claims": [
+          {
+            "state": "verified",
+            "reason": "metric_comparison",
+            "claim_id": "0e3d4e06-306c-431b-b9ac-efe48264eea1",
+            "statement": "tracking_mart metric value = 0.6666666666666666.",
+            "evidence_ids": [
+              "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+            ],
+            "candidate_key": "h1",
+            "observation_keys": [
+              "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+            ]
+          },
+          {
+            "state": "verified",
+            "reason": "exact_structured_observation",
+            "claim_id": "c41b1ddf-b09a-45f8-880b-7f9df01f9200",
+            "statement": "normalize_transform has a captured sanitized_diff value matching the predicate.",
+            "evidence_ids": [
+              "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+            ],
+            "candidate_key": "h1",
+            "observation_keys": [
+              "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b"
+            ]
+          },
+          {
+            "state": "verified",
+            "reason": "exact_structured_observation",
+            "claim_id": "3d9ebe3c-e803-4cb9-85f3-68880a310f8f",
+            "statement": "normalize_transform change artifact_id = f369e911-db9b-50ce-8cc4-55bdd4776695.",
+            "evidence_ids": [
+              "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+            ],
+            "candidate_key": "h1",
+            "observation_keys": [
+              "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b"
+            ]
+          },
+          {
+            "state": "verified",
+            "reason": "count_equal",
+            "claim_id": "b1e4cb8d-34ac-4b5d-88cd-ff21e59d2c12",
+            "statement": "normalize_transform count filtered_or_unemitted_count = 10.",
+            "evidence_ids": [
+              "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+            ],
+            "candidate_key": "h1",
+            "observation_keys": [
+              "count:4a719b4e228fc17b2b0f9438b8433d0f3539127649b398012b65948372064818"
+            ]
+          },
+          {
+            "state": "verified",
+            "reason": "strict_precedence",
+            "claim_id": "d9cedc1c-e56f-4b9e-b8a8-ea6e6783dacc",
+            "statement": "normalize_transform change effective_at = 2026-12-24T13:54:00Z.",
+            "evidence_ids": [
+              "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d",
+              "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+            ],
+            "candidate_key": "h1",
+            "observation_keys": [
+              "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b"
+            ]
+          },
+          {
+            "state": "verified",
+            "reason": "metric_comparison",
+            "claim_id": "614ecb8c-fc7e-46e4-b722-d3eb3212efbc",
+            "statement": "tracking_mart metric value = 0.6666666666666666.",
+            "evidence_ids": [
+              "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+            ],
+            "candidate_key": "h2",
+            "observation_keys": [
+              "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+            ]
+          },
+          {
+            "state": "verified",
+            "reason": "exact_structured_observation",
+            "claim_id": "9aa39aaf-279a-4bf0-993e-eb8880e01071",
+            "statement": "contract_validate quality violations = 0.",
+            "evidence_ids": [
+              "7f6a24d5-affb-429b-99d7-df5f57a82553"
+            ],
+            "candidate_key": "h2",
+            "observation_keys": [
+              "quality:06f972c51c93f23c328342a4e0f59d2cf6d50a31cb3a810e5916abb92fb3bbc4"
+            ]
+          },
+          {
+            "state": "verified",
+            "reason": "mechanism_counterevidence",
+            "claim_id": "d484005d-b883-5799-9447-08dec562594b",
+            "statement": "Complete matched mechanism control.",
+            "evidence_ids": [
+              "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+            ],
+            "candidate_key": "h2",
+            "observation_keys": [
+              "count:4a719b4e228fc17b2b0f9438b8433d0f3539127649b398012b65948372064818"
+            ]
+          },
+          {
+            "state": "verified",
+            "reason": "mechanism_counterevidence",
+            "claim_id": "8325eb03-db3f-5565-8002-0ec1e5868dd3",
+            "statement": "Complete matched mechanism control.",
+            "evidence_ids": [
+              "7f6a24d5-affb-429b-99d7-df5f57a82553"
+            ],
+            "candidate_key": "h2",
+            "observation_keys": [
+              "quality:06f972c51c93f23c328342a4e0f59d2cf6d50a31cb3a810e5916abb92fb3bbc4"
+            ]
+          },
+          {
+            "state": "verified",
+            "reason": "time_valid_directed_edge",
+            "claim_id": "ada56d9c-97d6-5d43-8282-1dc4f8b1631e",
+            "statement": "Observed directed dependency.",
+            "evidence_ids": [
+              "9233576b-97fa-401e-a445-2f4ce5da3c87"
+            ],
+            "candidate_key": "h1",
+            "observation_keys": [
+              "edge:c8cebcebcc536cfe4f0d0f56c53eb4cb7bda30dcad86502d47397d656cc8d39e"
+            ]
+          }
+        ],
+        "policy": {
+          "scoring": {
+            "margin": 15,
+            "version": "confidence-h2-v1",
+            "high_band": 80,
+            "threshold": 70,
+            "medium_band": 60,
+            "mechanism_cap": 49,
+            "incomplete_cap": 69,
+            "missing_penalty": 15,
+            "temporal_weight": 20,
+            "mechanism_weight": 30,
+            "dependency_weight": 15,
+            "alternative_weight": 15,
+            "corroboration_weight": 20,
+            "contradiction_penalty": 25
+          },
+          "version": "evidence-verifier-v1",
+          "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+          "integrity": "canonical-v1",
+          "mechanisms": {
+            "other": "unsupported mechanism",
+            "mapping": "owner-issued versioned expected mapping, matched observed status counts, applied producer artifact and positive independently recomputed violations",
+            "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched unique eligible/output loss with complete duplicate reconciliation",
+            "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+            "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+            "demand_change": "unsupported without an independently bound demand observation",
+            "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+            "dependency_failure": "failed upstream run with observed downstream impact"
+          },
+          "predicates": "typed-v2",
+          "maximum_hops": 3,
+          "maximum_calls": 12,
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "confidence_kind": "uncalibrated_heuristic",
+          "partial_absence": "unverified",
+          "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+          "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+          "historical_ambiguity": "unverified",
+          "implementation_sha256": {
+            "causal": "b98f73a87f11c3428389a4ec6b6af4395260407f4a8be80bece233c2bd159b33",
+            "ledger": "bb30c0c2ae90b12e7e961a65000a36db583fc9e9fb18c56868b83ed30580a0b0",
+            "report": "26f366e0331daf0e084b64a416cf34740be3d8d276d02b0b63c6a379cf96ff95",
+            "mapping": "92ba8f1cf21d22652e50aa4c4dd2ec19fea16a4d0a9c181d12affd1336849c60",
+            "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+            "validator": "6727f691c5e5a2cef71f5cca5c0e55b82f0c8bfcde7079a2bcfe5471bbe99a37",
+            "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+          },
+          "maximum_capture_bytes": 8192,
+          "input_contracts_sha256": {
+            "tools": "b56a725a970f425a070fd440c8499d3a64b02211a8ef9d9d29a0663bff2fdb2c",
+            "contracts": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+            "tool_queries": "5a3154758aa22a19d609291dc9862ecd102323a2f25d62ce63dcf4ee28916248",
+            "tool_contracts": "66ce3469f7e0f1e4b54d6a8413d576b5d3f8e38e76d282057845c1385f5497ea"
+          },
+          "maximum_snapshot_bytes": 2000000
+        },
+        "report": {
+          "usage": {
+            "time_ms": 29941,
+            "model_id": "gemini-helium",
+            "requests": 1,
+            "tool_calls": 6,
+            "input_tokens": 3202,
+            "output_tokens": 450,
+            "provider_mode": "live",
+            "prompt_version": "investigation-v35"
+          },
+          "domain": "data_quality",
+          "outcome": "diagnosed",
+          "severity": "medium",
+          "signal_id": "d79cd139-3f1d-434e-a063-83d760917aad",
+          "confidence": {
+            "band": "high",
+            "kind": "heuristic",
+            "score": 100,
+            "breakdown": {
+              "selection": "supported_candidate",
+              "candidates": [
+                {
+                  "key": "h1",
+                  "raw": 100,
+                  "band": "high",
+                  "caps": [],
+                  "score": 100,
+                  "missing": [],
+                  "eligible": true,
+                  "disqualified": false,
+                  "contributions": [
+                    [
+                      "M",
+                      30
+                    ],
+                    [
+                      "T",
+                      20
+                    ],
+                    [
+                      "D",
+                      15
+                    ],
+                    [
+                      "S",
+                      20
+                    ],
+                    [
+                      "A",
+                      15
+                    ],
+                    [
+                      "C",
+                      0
+                    ],
+                    [
+                      "U",
+                      0
+                    ]
+                  ],
+                  "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+                  "blocking_gates": [],
+                  "policy_version": "confidence-h2-v1"
+                },
+                {
+                  "key": "h2",
+                  "raw": 20,
+                  "band": "low",
+                  "caps": [
+                    {
+                      "reason": "mechanism_missing",
+                      "maximum": 49
+                    },
+                    {
+                      "reason": "incomplete_coverage",
+                      "maximum": 69
+                    },
+                    {
+                      "reason": "decisive_contradiction",
+                      "maximum": 0
+                    }
+                  ],
+                  "score": 0,
+                  "missing": [
+                    "mechanism",
+                    "time"
+                  ],
+                  "eligible": false,
+                  "disqualified": true,
+                  "contributions": [
+                    [
+                      "M",
+                      0
+                    ],
+                    [
+                      "T",
+                      0
+                    ],
+                    [
+                      "D",
+                      15
+                    ],
+                    [
+                      "S",
+                      20
+                    ],
+                    [
+                      "A",
+                      15
+                    ],
+                    [
+                      "C",
+                      0
+                    ],
+                    [
+                      "U",
+                      -30
+                    ]
+                  ],
+                  "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+                  "blocking_gates": [
+                    "below_threshold",
+                    "decisive_contradiction",
+                    "incomplete_coverage",
+                    "mechanism_missing",
+                    "time_missing"
+                  ],
+                  "policy_version": "confidence-h2-v1"
+                }
+              ]
+            },
+            "explanation": "Host-qualified evidence-strength heuristic. Statistical calibration is unestablished."
+          },
+          "root_cause": {
+            "claim_ids": [
+              "0e3d4e06-306c-431b-b9ac-efe48264eea1",
+              "c41b1ddf-b09a-45f8-880b-7f9df01f9200",
+              "3d9ebe3c-e803-4cb9-85f3-68880a310f8f",
+              "b1e4cb8d-34ac-4b5d-88cd-ff21e59d2c12",
+              "d9cedc1c-e56f-4b9e-b8a8-ea6e6783dacc"
+            ],
+            "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+            "component_id": "normalize_transform",
+            "mechanism_code": "filtering"
+          },
+          "limitations": [
+            "Proposed model prose remains unverified. Causal explanation is inferred.",
+            "Captured hashes establish integrity of sanitized observations.",
+            "Unsupported mechanisms and ambiguous operands require abstention.",
+            "Incomplete negative controls require abstention.",
+            "Event-level exclusion membership is unverified without matched event samples."
+          ],
+          "alternatives": [
+            {
+              "status": "contradicted",
+              "statement": "Complete matched controls contradict contract_mismatch at contract_validate.",
+              "support_ids": [],
+              "hypothesis_id": "bcf659b3-aadf-5c46-8ef2-caed6f6b9dab",
+              "contradiction_ids": [
+                "d484005d-b883-5799-9447-08dec562594b",
+                "8325eb03-db3f-5565-8002-0ec1e5868dd3"
+              ]
+            }
+          ],
+          "causal_chain": [
+            {
+              "status": "inferred",
+              "relation": "observed_effect",
+              "claim_ids": [
+                "ada56d9c-97d6-5d43-8282-1dc4f8b1631e"
+              ],
+              "to_component": "tracking_mart",
+              "from_component": "normalize_transform"
+            }
+          ],
+          "observed_facts": [
+            {
+              "claim_id": "0e3d4e06-306c-431b-b9ac-efe48264eea1",
+              "evidence_ids": [
+                "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+              ]
+            },
+            {
+              "claim_id": "c41b1ddf-b09a-45f8-880b-7f9df01f9200",
+              "evidence_ids": [
+                "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+              ]
+            },
+            {
+              "claim_id": "3d9ebe3c-e803-4cb9-85f3-68880a310f8f",
+              "evidence_ids": [
+                "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+              ]
+            },
+            {
+              "claim_id": "b1e4cb8d-34ac-4b5d-88cd-ff21e59d2c12",
+              "evidence_ids": [
+                "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+              ]
+            },
+            {
+              "claim_id": "d9cedc1c-e56f-4b9e-b8a8-ea6e6783dacc",
+              "evidence_ids": [
+                "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d",
+                "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+              ]
+            },
+            {
+              "claim_id": "614ecb8c-fc7e-46e4-b722-d3eb3212efbc",
+              "evidence_ids": [
+                "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+              ]
+            },
+            {
+              "claim_id": "9aa39aaf-279a-4bf0-993e-eb8880e01071",
+              "evidence_ids": [
+                "7f6a24d5-affb-429b-99d7-df5f57a82553"
+              ]
+            },
+            {
+              "claim_id": "d484005d-b883-5799-9447-08dec562594b",
+              "evidence_ids": [
+                "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+              ]
+            },
+            {
+              "claim_id": "8325eb03-db3f-5565-8002-0ec1e5868dd3",
+              "evidence_ids": [
+                "7f6a24d5-affb-429b-99d7-df5f57a82553"
+              ]
+            },
+            {
+              "claim_id": "ada56d9c-97d6-5d43-8282-1dc4f8b1631e",
+              "evidence_ids": [
+                "9233576b-97fa-401e-a445-2f4ce5da3c87"
+              ]
+            }
+          ],
+          "schema_version": "1",
+          "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+          "missing_evidence": []
+        },
+        "provider": {
+          "actual_model_id": "gemini-helium",
+          "actual_provider": "gemini",
+          "fallback_enabled": false,
+          "fallback_provider": null,
+          "requested_provider": "gemini",
+          "provider_transitions": [],
+          "provider_policy_version": "dual-provider-v1"
+        },
+        "conflicts": [],
+        "cutoff_at": "2026-12-27 20:29:10.856607+00:00",
+        "integrity": {
+          "05bbfb2a-4476-4b88-91ea-b25bc21d44a7": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          },
+          "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          },
+          "7f6a24d5-affb-429b-99d7-df5f57a82553": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          },
+          "9233576b-97fa-401e-a445-2f4ce5da3c87": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          },
+          "a9971e92-0dc1-4750-a1de-5ecf05b68adc": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          },
+          "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          }
+        },
+        "selection": "supported_candidate",
+        "candidates": [
+          {
+            "key": "h1",
+            "status": "supported",
+            "assessment": {
+              "key": "h1",
+              "symptom": true,
+              "temporal": true,
+              "mechanism": true,
+              "dependency": true,
+              "source_groups": [
+                "changes",
+                "dependency",
+                "downstream",
+                "run_quality"
+              ],
+              "contradictions": [],
+              "affected_output": true,
+              "missing_coverage": [],
+              "alternative_checked": true,
+              "decisive_contradiction": false,
+              "invalid_necessary_edge": false,
+              "negative_control_checked": true,
+              "essential_claims_verified": true,
+              "critical_integrity_failure": false
+            },
+            "proof_keys": [
+              "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+              "count:4a719b4e228fc17b2b0f9438b8433d0f3539127649b398012b65948372064818",
+              "run:1b81c8e4be3cd2144e19ab3c772346c6295d6ba85bca3d858c313994d44c05a2",
+              "run:347787ba07d72285abeae3efddb10d63408071427ac05bb93e52d052a4d14221"
+            ],
+            "contradiction_keys": []
+          },
+          {
+            "key": "h2",
+            "status": "contradicted",
+            "assessment": {
+              "key": "h2",
+              "symptom": true,
+              "temporal": false,
+              "mechanism": false,
+              "dependency": true,
+              "source_groups": [
+                "dependency",
+                "downstream",
+                "run_quality"
+              ],
+              "contradictions": [],
+              "affected_output": true,
+              "missing_coverage": [],
+              "alternative_checked": true,
+              "decisive_contradiction": true,
+              "invalid_necessary_edge": false,
+              "negative_control_checked": true,
+              "essential_claims_verified": true,
+              "critical_integrity_failure": false
+            },
+            "proof_keys": [],
+            "contradiction_keys": [
+              "count:4a719b4e228fc17b2b0f9438b8433d0f3539127649b398012b65948372064818",
+              "quality:06f972c51c93f23c328342a4e0f59d2cf6d50a31cb3a810e5916abb92fb3bbc4"
+            ]
+          }
+        ],
+        "verified_at": "2026-12-27 20:29:40.991565+00:00",
+        "policy_sha256": "cf9ca2bc16e36e01521c6d7b39a6b43039621bb825a50410dbf849befd6fc345",
+        "retrospective": false,
+        "proposed_draft": {
+          "outcome": "candidate",
+          "summary": "Completeness ratio dropped to 0.6667 below the 0.9 threshold in tracking_mart following a v2 filter change in normalize_transform that excluded records with status <> 'delivered', reducing unique eligible output from 30 to 20 with zero dupl",
+          "candidates": [
+            {
+              "claims": [
+                {
+                  "kind": "symptom",
+                  "object": {
+                    "field": "value",
+                    "value": 0.6666666666666666,
+                    "operands": [
+                      {
+                        "field": "numerator",
+                        "value": 20.0,
+                        "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                        "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                      },
+                      {
+                        "field": "denominator",
+                        "value": 30.0,
+                        "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                        "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                      }
+                    ],
+                    "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                    "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de",
+                    "comparison_value": 1.0
+                  },
+                  "subject": "tracking_mart",
+                  "relation": "supports",
+                  "predicate": "metric_lt",
+                  "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                  "evidence_ids": [
+                    "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+                  ]
+                },
+                {
+                  "kind": "mechanism",
+                  "object": {
+                    "field": "sanitized_diff",
+                    "value": "WHERE r.payload->>'status' <> 'delivered'",
+                    "operands": null,
+                    "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                    "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+                    "comparison_value": null
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "artifact_change_observed",
+                  "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                  "evidence_ids": [
+                    "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+                  ]
+                },
+                {
+                  "kind": "change",
+                  "object": {
+                    "field": "artifact_id",
+                    "value": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+                    "operands": null,
+                    "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                    "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+                    "comparison_value": null
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "artifact_change_observed",
+                  "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                  "evidence_ids": [
+                    "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+                  ]
+                },
+                {
+                  "kind": "impact",
+                  "object": {
+                    "field": "filtered_or_unemitted_count",
+                    "value": 10.0,
+                    "operands": null,
+                    "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+                    "observation_key": "count:4a719b4e228fc17b2b0f9438b8433d0f3539127649b398012b65948372064818",
+                    "comparison_value": null
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "count_equal",
+                  "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                  "evidence_ids": [
+                    "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+                  ]
+                },
+                {
+                  "kind": "temporal",
+                  "object": {
+                    "field": "effective_at",
+                    "value": "2026-12-24T13:54:00Z",
+                    "operands": [
+                      {
+                        "field": "effective_at",
+                        "value": "2026-12-24T13:54:00Z",
+                        "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                        "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b"
+                      },
+                      {
+                        "field": "bucket_end",
+                        "value": "2026-12-24T13:56:00Z",
+                        "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+                        "observation_key": "run:1b81c8e4be3cd2144e19ab3c772346c6295d6ba85bca3d858c313994d44c05a2"
+                      }
+                    ],
+                    "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                    "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+                    "comparison_value": "2026-12-24T13:56:00Z"
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "precedes",
+                  "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                  "evidence_ids": [
+                    "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d",
+                    "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+                  ]
+                }
+              ],
+              "status": "candidate",
+              "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+              "component_id": "normalize_transform",
+              "candidate_key": "h1",
+              "missing_items": [],
+              "mechanism_code": "filtering"
+            },
+            {
+              "claims": [
+                {
+                  "kind": "symptom",
+                  "object": {
+                    "field": "value",
+                    "value": 0.6666666666666666,
+                    "operands": [
+                      {
+                        "field": "numerator",
+                        "value": 20.0,
+                        "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                        "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                      },
+                      {
+                        "field": "denominator",
+                        "value": 30.0,
+                        "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                        "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                      }
+                    ],
+                    "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                    "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de",
+                    "comparison_value": 1.0
+                  },
+                  "subject": "tracking_mart",
+                  "relation": "contradicts",
+                  "predicate": "metric_lt",
+                  "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+                  "evidence_ids": [
+                    "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+                  ]
+                },
+                {
+                  "kind": "alternative",
+                  "object": {
+                    "field": "violations",
+                    "value": 0.0,
+                    "operands": null,
+                    "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+                    "observation_key": "quality:06f972c51c93f23c328342a4e0f59d2cf6d50a31cb3a810e5916abb92fb3bbc4",
+                    "comparison_value": null
+                  },
+                  "subject": "contract_validate",
+                  "relation": "contradicts",
+                  "predicate": "rule_violation_observed",
+                  "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+                  "evidence_ids": [
+                    "7f6a24d5-affb-429b-99d7-df5f57a82553"
+                  ]
+                }
+              ],
+              "status": "contradicted",
+              "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+              "component_id": "contract_validate",
+              "candidate_key": "h2",
+              "missing_items": [],
+              "mechanism_code": "contract_mismatch"
+            }
+          ],
+          "limitations": [
+            "Only aggregated window counts and sanitized diffs are captured; individual excluded payload records are not present."
+          ],
+          "causal_edges": [
+            {
+              "status": "inferred",
+              "relation": "depends_on",
+              "evidence_ids": [
+                "9233576b-97fa-401e-a445-2f4ce5da3c87"
+              ],
+              "to_component": "tracking_mart",
+              "from_component": "normalize_transform"
+            },
+            {
+              "status": "inferred",
+              "relation": "depends_on",
+              "evidence_ids": [
+                "9233576b-97fa-401e-a445-2f4ce5da3c87"
+              ],
+              "to_component": "normalize_transform",
+              "from_component": "contract_validate"
+            },
+            {
+              "status": "inferred",
+              "relation": "depends_on",
+              "evidence_ids": [
+                "9233576b-97fa-401e-a445-2f4ce5da3c87"
+              ],
+              "to_component": "contract_validate",
+              "from_component": "raw_ingest"
+            }
+          ],
+          "schema_version": "draft-2",
+          "missing_evidence": []
+        },
+        "schema_version": "verification-1",
+        "snapshot_sha256": "2b972f2c034f2dcd820caf0bd9b74a6c1db7d79707a0bb33062c77dca8f28531",
+        "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+        "original_verification_policy": {
+          "sha256": "cf9ca2bc16e36e01521c6d7b39a6b43039621bb825a50410dbf849befd6fc345",
+          "configuration": {
+            "scoring": {
+              "margin": 15,
+              "version": "confidence-h2-v1",
+              "high_band": 80,
+              "threshold": 70,
+              "medium_band": 60,
+              "mechanism_cap": 49,
+              "incomplete_cap": 69,
+              "missing_penalty": 15,
+              "temporal_weight": 20,
+              "mechanism_weight": 30,
+              "dependency_weight": 15,
+              "alternative_weight": 15,
+              "corroboration_weight": 20,
+              "contradiction_penalty": 25
+            },
+            "version": "evidence-verifier-v1",
+            "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+            "integrity": "canonical-v1",
+            "mechanisms": {
+              "other": "unsupported mechanism",
+              "mapping": "owner-issued versioned expected mapping, matched observed status counts, applied producer artifact and positive independently recomputed violations",
+              "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched unique eligible/output loss with complete duplicate reconciliation",
+              "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+              "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+              "demand_change": "unsupported without an independently bound demand observation",
+              "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+              "dependency_failure": "failed upstream run with observed downstream impact"
+            },
+            "predicates": "typed-v2",
+            "maximum_hops": 3,
+            "maximum_calls": 12,
+            "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "confidence_kind": "uncalibrated_heuristic",
+            "partial_absence": "unverified",
+            "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+            "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+            "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+            "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+            "historical_ambiguity": "unverified",
+            "implementation_sha256": {
+              "causal": "b98f73a87f11c3428389a4ec6b6af4395260407f4a8be80bece233c2bd159b33",
+              "ledger": "bb30c0c2ae90b12e7e961a65000a36db583fc9e9fb18c56868b83ed30580a0b0",
+              "report": "26f366e0331daf0e084b64a416cf34740be3d8d276d02b0b63c6a379cf96ff95",
+              "mapping": "92ba8f1cf21d22652e50aa4c4dd2ec19fea16a4d0a9c181d12affd1336849c60",
+              "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+              "validator": "6727f691c5e5a2cef71f5cca5c0e55b82f0c8bfcde7079a2bcfe5471bbe99a37",
+              "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+            },
+            "maximum_capture_bytes": 8192,
+            "input_contracts_sha256": {
+              "tools": "b56a725a970f425a070fd440c8499d3a64b02211a8ef9d9d29a0663bff2fdb2c",
+              "contracts": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+              "tool_queries": "5a3154758aa22a19d609291dc9862ecd102323a2f25d62ce63dcf4ee28916248",
+              "tool_contracts": "66ce3469f7e0f1e4b54d6a8413d576b5d3f8e38e76d282057845c1385f5497ea"
+            },
+            "maximum_snapshot_bytes": 2000000
+          }
+        }
+      },
+      "created_at": "2026-12-27 20:29:41.033673+00:00"
+    }
+  ],
+  "trace": [
+    {
+      "event_id": 2181,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:10.945106+00:00",
+      "event_type": "queued",
+      "safe_payload": {
+        "model_id": "gemini-helium",
+        "incident_id": "6759e9fe-a88f-41a4-b12d-c093b5439142",
+        "provider_scope": "google-project/263363791889",
+        "execution_class": "production",
+        "fallback_enabled": false,
+        "fallback_provider": null,
+        "credential_profile": "default",
+        "requested_provider": "gemini",
+        "provider_policy_version": "dual-provider-v1"
+      },
+      "seq": 1
+    },
+    {
+      "event_id": 2182,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:11.061079+00:00",
+      "event_type": "started",
+      "safe_payload": {
+        "provider_mode": "live",
+        "prompt_version": "investigation-v35"
+      },
+      "seq": 2
+    },
+    {
+      "event_id": 2183,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:12.911536+00:00",
+      "event_type": "framework_selected",
+      "safe_payload": {
+        "digest": "aac63830cbf82f90c76db32ca9626fb02382c26f240073654b53f7bb6e8d5aad",
+        "version": "hybrid-v7",
+        "playbook": "data_quality"
+      },
+      "seq": 3
+    },
+    {
+      "event_id": 2184,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:12.965249+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "get_metrics",
+        "origin": "host",
+        "arguments": {
+          "limit": 8,
+          "end_at": "2026-12-24T13:56:00+00:00",
+          "start_at": "2026-12-24T13:53:00+00:00",
+          "component_id": "tracking_mart",
+          "metric_names": [
+            "completeness_ratio"
+          ]
+        },
+        "provider_call_id": null
+      },
+      "seq": 4
+    },
+    {
+      "event_id": 2185,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:13.155015+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "3975f460-ec2e-4ad3-8050-39142a9024fc",
+        "error_code": null,
+        "evidence_ids": [
+          "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 5
+    },
+    {
+      "event_id": 2186,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:13.207530+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "get_dependencies",
+        "origin": "host",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-24T13:56:00+00:00",
+          "start_at": "2026-12-24T13:53:00+00:00",
+          "direction": "both",
+          "max_depth": 3,
+          "component_id": "tracking_mart"
+        },
+        "provider_call_id": null
+      },
+      "seq": 6
+    },
+    {
+      "event_id": 2187,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:13.314538+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "12bed628-b419-4544-b931-52213494bcf8",
+        "error_code": null,
+        "evidence_ids": [
+          "9233576b-97fa-401e-a445-2f4ce5da3c87"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 7
+    },
+    {
+      "event_id": 2188,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:13.379436+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "get_pipeline_runs",
+        "origin": "host",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-24T13:56:00+00:00",
+          "start_at": "2026-12-24T13:53:00+00:00",
+          "component_id": "normalize_transform"
+        },
+        "provider_call_id": null
+      },
+      "seq": 8
+    },
+    {
+      "event_id": 2189,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:13.547098+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "ba3d5c27-fc40-4038-be18-c4b84c568ed4",
+        "error_code": null,
+        "evidence_ids": [
+          "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 9
+    },
+    {
+      "event_id": 2190,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:13.600992+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "compare_counts",
+        "origin": "host",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-24T13:56:00+00:00",
+          "stage_a": "eligible",
+          "stage_b": "normalized",
+          "start_at": "2026-12-24T13:53:00+00:00",
+          "component_id": "normalize_transform"
+        },
+        "provider_call_id": null
+      },
+      "seq": 10
+    },
+    {
+      "event_id": 2191,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:13.793431+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "f80e2155-8257-47a4-9856-7143abeb65ee",
+        "error_code": null,
+        "evidence_ids": [
+          "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 11
+    },
+    {
+      "event_id": 2192,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:13.853841+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "get_quality",
+        "origin": "host",
+        "arguments": {
+          "limit": 6,
+          "end_at": "2026-12-24T13:56:00+00:00",
+          "start_at": "2026-12-24T13:55:00+00:00",
+          "rule_codes": [
+            "contract",
+            "duplicate",
+            "sequence"
+          ],
+          "component_id": "normalize_transform"
+        },
+        "provider_call_id": null
+      },
+      "seq": 12
+    },
+    {
+      "event_id": 2193,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:13.963836+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "bff83823-a7bf-4402-921b-e0cae34b240d",
+        "error_code": null,
+        "evidence_ids": [
+          "7f6a24d5-affb-429b-99d7-df5f57a82553"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 13
+    },
+    {
+      "event_id": 2194,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:14.033816+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "get_changes",
+        "origin": "host",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-24T13:56:00+00:00",
+          "start_at": "2026-12-24T13:49:00+00:00",
+          "component_id": "normalize_transform"
+        },
+        "provider_call_id": null
+      },
+      "seq": 14
+    },
+    {
+      "event_id": 2195,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:14.160480+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "59a44e08-3ebb-43ab-bbd3-fe02f541c1c6",
+        "error_code": null,
+        "evidence_ids": [
+          "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 15
+    },
+    {
+      "event_id": 2196,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:14.193390+00:00",
+      "event_type": "framework_readiness",
+      "safe_payload": {
+        "ready": true,
+        "missing": [],
+        "playbook": "data_quality",
+        "limitations": [],
+        "host_queries": 6
+      },
+      "seq": 16
+    },
+    {
+      "event_id": 2197,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:14.343129+00:00",
+      "event_type": "gathering_context_restarted",
+      "safe_payload": {
+        "reason": "serialized_context_expansion",
+        "evidence_ids": [
+          "05bbfb2a-4476-4b88-91ea-b25bc21d44a7",
+          "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d",
+          "7f6a24d5-affb-429b-99d7-df5f57a82553",
+          "9233576b-97fa-401e-a445-2f4ce5da3c87",
+          "a9971e92-0dc1-4750-a1de-5ecf05b68adc",
+          "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+        ],
+        "omitted_evidence_ids": [],
+        "completed_protocol_messages": 1
+      },
+      "seq": 17
+    },
+    {
+      "event_id": 2198,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:14.434966+00:00",
+      "event_type": "framework_readiness",
+      "safe_payload": {
+        "ready": true,
+        "missing": [],
+        "playbook": "data_quality",
+        "limitations": []
+      },
+      "seq": 18
+    },
+    {
+      "event_id": 2199,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:14.473136+00:00",
+      "event_type": "stage_selected",
+      "safe_payload": {
+        "stage": "synthesis",
+        "reason": "host_coverage_ready",
+        "remaining_requests": 3,
+        "final_repair_reserve": 4
+      },
+      "seq": 19
+    },
+    {
+      "event_id": 2200,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:14.526219+00:00",
+      "event_type": "context_prepared",
+      "safe_payload": {
+        "stage": "synthesis",
+        "method": "serialized_utf8_bytes_plus_1024",
+        "model_id": "gemini-helium",
+        "provider_id": "gemini",
+        "evidence_ids": [
+          "05bbfb2a-4476-4b88-91ea-b25bc21d44a7",
+          "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d",
+          "7f6a24d5-affb-429b-99d7-df5f57a82553",
+          "9233576b-97fa-401e-a445-2f4ce5da3c87",
+          "a9971e92-0dc1-4750-a1de-5ecf05b68adc",
+          "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+        ],
+        "estimated_tokens": 12679,
+        "history_selection": "fresh_synthesis",
+        "evidence_selection": "all_captures_lossless_tables",
+        "omitted_evidence_ids": []
+      },
+      "seq": 20
+    },
+    {
+      "event_id": 2201,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:14.593126+00:00",
+      "event_type": "provider_requested",
+      "safe_payload": {
+        "model_id": "gemini-helium",
+        "request_id": "f51e8145-7b04-43f1-90aa-cb81804c980a",
+        "usage_kind": "estimated",
+        "provider_id": "gemini",
+        "input_estimate": 12679,
+        "input_reserved": 24000,
+        "output_minimum": 3072,
+        "provider_scope": "google-project/263363791889",
+        "execution_class": "production",
+        "output_reserved": 4096,
+        "output_requested": 4096,
+        "credential_profile": "default",
+        "complete_request_counted": false
+      },
+      "seq": 21
+    },
+    {
+      "event_id": 2202,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:40.017989+00:00",
+      "event_type": "provider_result",
+      "safe_payload": {
+        "usage": {
+          "input_tokens": 3202,
+          "total_tokens": 3652,
+          "output_tokens": 450,
+          "thinking_tokens": null
+        },
+        "status": "ok",
+        "model_id": "gemini-helium",
+        "error_code": null,
+        "request_id": "f51e8145-7b04-43f1-90aa-cb81804c980a",
+        "usage_kind": "measured",
+        "cost_source": "free_tier",
+        "provider_id": "gemini",
+        "estimated_cost_usd": 0.0
+      },
+      "seq": 22
+    },
+    {
+      "event_id": 2203,
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "occurred_at": "2026-12-27 20:29:41.047201+00:00",
+      "event_type": "terminal",
+      "safe_payload": {
+        "state": "diagnosed",
+        "technical_status": "evidence_verified",
+        "verification_state": "evaluated"
+      },
+      "seq": 23
+    }
+  ],
+  "tools": [
+    {
+      "call_id": "3975f460-ec2e-4ad3-8050-39142a9024fc",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "seq": 1,
+      "tool_name": "get_metrics",
+      "arguments": {
+        "limit": 8,
+        "end_at": "2026-12-24T13:56:00Z",
+        "start_at": "2026-12-24T13:53:00Z",
+        "bucket_size": 30,
+        "component_id": "tracking_mart",
+        "metric_names": [
+          "completeness_ratio"
+        ]
+      },
+      "started_at": "2026-12-27 20:29:12.973498+00:00",
+      "finished_at": "2026-12-27 20:29:13.112222+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 138,
+      "query_template_id": "get_metrics/v3",
+      "response_sha256": "304334ae8d1afd21df8b7d5e1b06b19b7a3d5ae6c8c3f88c3a0ebaf009944487"
+    },
+    {
+      "call_id": "12bed628-b419-4544-b931-52213494bcf8",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "seq": 2,
+      "tool_name": "get_dependencies",
+      "arguments": {
+        "limit": 4,
+        "end_at": "2026-12-24T13:56:00Z",
+        "start_at": "2026-12-24T13:53:00Z",
+        "direction": "both",
+        "max_depth": 3,
+        "component_id": "tracking_mart"
+      },
+      "started_at": "2026-12-27 20:29:13.213454+00:00",
+      "finished_at": "2026-12-27 20:29:13.272650+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 1,
+      "duration_ms": 59,
+      "query_template_id": "get_dependencies/v2",
+      "response_sha256": "356b609d5b26bf419899fc7c3395f185cfb6ff11299564e28ecbafd8ec7e4c6a"
+    },
+    {
+      "call_id": "ba3d5c27-fc40-4038-be18-c4b84c568ed4",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "seq": 3,
+      "tool_name": "get_pipeline_runs",
+      "arguments": {
+        "limit": 4,
+        "end_at": "2026-12-24T13:56:00Z",
+        "status": null,
+        "start_at": "2026-12-24T13:53:00Z",
+        "component_id": "normalize_transform"
+      },
+      "started_at": "2026-12-27 20:29:13.385290+00:00",
+      "finished_at": "2026-12-27 20:29:13.452139+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 66,
+      "query_template_id": "get_pipeline_runs/v2",
+      "response_sha256": "8503d2d47bf47311a78bd8559b3f754f340bb5e46e0e0ac98dfd6926e3a41eb6"
+    },
+    {
+      "call_id": "f80e2155-8257-47a4-9856-7143abeb65ee",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "seq": 4,
+      "tool_name": "compare_counts",
+      "arguments": {
+        "limit": 4,
+        "end_at": "2026-12-24T13:56:00Z",
+        "stage_a": "eligible",
+        "stage_b": "normalized",
+        "start_at": "2026-12-24T13:53:00Z",
+        "component_id": "normalize_transform"
+      },
+      "started_at": "2026-12-27 20:29:13.605575+00:00",
+      "finished_at": "2026-12-27 20:29:13.734952+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 129,
+      "query_template_id": "compare_counts/v2",
+      "response_sha256": "19b515cafad9cd491608b37b8fb4ab95196ea299faaa1fb6034149d3fabfb01c"
+    },
+    {
+      "call_id": "bff83823-a7bf-4402-921b-e0cae34b240d",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "seq": 5,
+      "tool_name": "get_quality",
+      "arguments": {
+        "limit": 6,
+        "end_at": "2026-12-24T13:56:00Z",
+        "group_by": "rule",
+        "start_at": "2026-12-24T13:55:00Z",
+        "rule_codes": [
+          "contract",
+          "duplicate",
+          "sequence"
+        ],
+        "component_id": "normalize_transform"
+      },
+      "started_at": "2026-12-27 20:29:13.857830+00:00",
+      "finished_at": "2026-12-27 20:29:13.924723+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 66,
+      "query_template_id": "get_quality/v3",
+      "response_sha256": "ef9a28692810afa6cf19609cf9df5516ab54f44c867d25f379af131241a6dedc"
+    },
+    {
+      "call_id": "59a44e08-3ebb-43ab-bbd3-fe02f541c1c6",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "seq": 6,
+      "tool_name": "get_changes",
+      "arguments": {
+        "limit": 4,
+        "end_at": "2026-12-24T13:56:00Z",
+        "start_at": "2026-12-24T13:49:00Z",
+        "component_id": "normalize_transform",
+        "artifact_kind": null
+      },
+      "started_at": "2026-12-27 20:29:14.046243+00:00",
+      "finished_at": "2026-12-27 20:29:14.118705+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 1,
+      "duration_ms": 72,
+      "query_template_id": "get_changes/v2",
+      "response_sha256": "9f7eb187c63784228579605aec6af2359d66a6f7aec18d7b2ba79ae8b471fefd"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "a9971e92-0dc1-4750-a1de-5ecf05b68adc",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "call_id": "3975f460-ec2e-4ad3-8050-39142a9024fc",
+      "fact_kind": "get_metrics",
+      "source_system": "LogiFlow",
+      "source_run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+      "component_id": "tracking_mart",
+      "window_start": "2026-12-24 13:53:00+00:00",
+      "window_end": "2026-12-24 13:56:00+00:00",
+      "retrieved_at": "2026-12-27 20:29:13.114180+00:00",
+      "as_of": "2026-12-27 20:29:10.856607+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.pipeline_runs",
+            "observe.source_events",
+            "observe.validation_results",
+            "observe.normalized_events",
+            "observe.source_requests",
+            "observe.window_stats"
+          ],
+          "end_at": "2026-12-24T13:56:00Z",
+          "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+          "start_at": "2026-12-24T13:53:00Z",
+          "cutoff_at": "2026-12-27T20:29:10.856607Z",
+          "predicates": {
+            "limit": 8,
+            "end_at": "2026-12-24T13:56:00Z",
+            "start_at": "2026-12-24T13:53:00Z",
+            "bucket_size": 30,
+            "component_id": "tracking_mart",
+            "metric_names": [
+              "completeness_ratio"
+            ]
+          },
+          "record_ids": [
+            "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+            "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea",
+            "1128e666-1704-5b9d-8a72-a0d714374f5b"
+          ],
+          "component_id": "tracking_mart",
+          "query_template_id": "get_metrics/v3"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:29:10.856607Z",
+        "error": null,
+        "facts": [
+          {
+            "end": "2026-12-24T13:56:00Z",
+            "kind": "metric",
+            "name": "completeness_ratio",
+            "unit": "ratio",
+            "start": "2026-12-24T13:55:00Z",
+            "value": 0.6666666666666666,
+            "missing": null,
+            "complete": true,
+            "component": "tracking_mart",
+            "metric_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+            "numerator": 20.0,
+            "denominator": 30.0,
+            "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+          },
+          {
+            "end": "2026-12-24T13:55:00Z",
+            "kind": "metric",
+            "name": "completeness_ratio",
+            "unit": "ratio",
+            "start": "2026-12-24T13:54:00Z",
+            "value": 0.6666666666666666,
+            "missing": null,
+            "complete": true,
+            "component": "tracking_mart",
+            "metric_id": "67c4c462-3132-542f-bf90-ee9e57ca80db",
+            "numerator": 20.0,
+            "denominator": 30.0,
+            "pipeline_run_id": "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea"
+          },
+          {
+            "end": "2026-12-24T13:54:00Z",
+            "kind": "metric",
+            "name": "completeness_ratio",
+            "unit": "ratio",
+            "start": "2026-12-24T13:53:00Z",
+            "value": 1.0,
+            "missing": null,
+            "complete": true,
+            "component": "tracking_mart",
+            "metric_id": "0c92c0da-d924-5478-a76e-4e19d7e68354",
+            "numerator": 30.0,
+            "denominator": 30.0,
+            "pipeline_run_id": "1128e666-1704-5b9d-8a72-a0d714374f5b"
+          }
+        ],
+        "status": "ok",
+        "call_id": "3975f460-ec2e-4ad3-8050-39142a9024fc",
+        "coverage": {
+          "recovery": "narrow_time_and_metric_names",
+          "strategy": "affected_preceding_spread_v1",
+          "matched_facts": 3,
+          "omitted_facts": 0,
+          "affected_complete": true,
+          "preceding_complete": true
+        },
+        "row_count": 3,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.pipeline_runs",
+              "observe.source_events",
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.source_requests",
+              "observe.window_stats"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+            "start_at": "2026-12-24T13:53:00Z",
+            "cutoff_at": "2026-12-27T20:29:10.856607Z",
+            "predicates": {
+              "limit": 8,
+              "end_at": "2026-12-24T13:56:00Z",
+              "start_at": "2026-12-24T13:53:00Z",
+              "bucket_size": 30,
+              "component_id": "tracking_mart",
+              "metric_names": [
+                "completeness_ratio"
+              ]
+            },
+            "record_ids": [
+              "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+              "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea",
+              "1128e666-1704-5b9d-8a72-a0d714374f5b"
+            ],
+            "component_id": "tracking_mart",
+            "query_template_id": "get_metrics/v3"
+          }
+        ],
+        "evidence_ids": [
+          "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "304334ae8d1afd21df8b7d5e1b06b19b7a3d5ae6c8c3f88c3a0ebaf009944487",
+      "source_group": "downstream",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    },
+    {
+      "evidence_id": "9233576b-97fa-401e-a445-2f4ce5da3c87",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "call_id": "12bed628-b419-4544-b931-52213494bcf8",
+      "fact_kind": "get_dependencies",
+      "source_system": "LogiFlow",
+      "source_run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+      "component_id": "tracking_mart",
+      "window_start": "2026-12-24 13:53:00+00:00",
+      "window_end": "2026-12-24 13:56:00+00:00",
+      "retrieved_at": "2026-12-27 20:29:13.276689+00:00",
+      "as_of": "2026-12-27 20:29:10.856607+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.edges"
+          ],
+          "end_at": "2026-12-24T13:56:00Z",
+          "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+          "start_at": "2026-12-24T13:53:00Z",
+          "cutoff_at": "2026-12-27T20:29:10.856607Z",
+          "predicates": {
+            "limit": 4,
+            "end_at": "2026-12-24T13:56:00Z",
+            "start_at": "2026-12-24T13:53:00Z",
+            "direction": "both",
+            "max_depth": 3,
+            "component_id": "tracking_mart"
+          },
+          "record_ids": [
+            "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+            "020c0812-a9f1-53f8-a400-1654c49b6f84",
+            "5dc20077-0e1e-5ede-beec-65de5232542d"
+          ],
+          "component_id": "tracking_mart",
+          "query_template_id": "get_dependencies/v2"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:29:10.856607Z",
+        "error": null,
+        "facts": [
+          {
+            "kind": "dependency",
+            "edges": [
+              {
+                "edge_id": "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+                "relation": "feeds",
+                "valid_to": null,
+                "valid_from": "2020-01-01T00:00:00Z",
+                "upstream_id": "normalize_transform",
+                "downstream_id": "tracking_mart"
+              },
+              {
+                "edge_id": "020c0812-a9f1-53f8-a400-1654c49b6f84",
+                "relation": "feeds",
+                "valid_to": null,
+                "valid_from": "2020-01-01T00:00:00Z",
+                "upstream_id": "contract_validate",
+                "downstream_id": "normalize_transform"
+              },
+              {
+                "edge_id": "5dc20077-0e1e-5ede-beec-65de5232542d",
+                "relation": "feeds",
+                "valid_to": null,
+                "valid_from": "2020-01-01T00:00:00Z",
+                "upstream_id": "raw_ingest",
+                "downstream_id": "contract_validate"
+              }
+            ],
+            "nodes": [
+              "contract_validate",
+              "normalize_transform",
+              "raw_ingest",
+              "tracking_mart"
+            ],
+            "path_candidates": [
+              [
+                "tracking_mart"
+              ],
+              [
+                "tracking_mart",
+                "normalize_transform"
+              ],
+              [
+                "tracking_mart",
+                "normalize_transform",
+                "contract_validate"
+              ],
+              [
+                "tracking_mart",
+                "normalize_transform",
+                "contract_validate",
+                "raw_ingest"
+              ]
+            ]
+          }
+        ],
+        "status": "ok",
+        "call_id": "12bed628-b419-4544-b931-52213494bcf8",
+        "coverage": null,
+        "row_count": 1,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.edges"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+            "start_at": "2026-12-24T13:53:00Z",
+            "cutoff_at": "2026-12-27T20:29:10.856607Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-24T13:56:00Z",
+              "start_at": "2026-12-24T13:53:00Z",
+              "direction": "both",
+              "max_depth": 3,
+              "component_id": "tracking_mart"
+            },
+            "record_ids": [
+              "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+              "020c0812-a9f1-53f8-a400-1654c49b6f84",
+              "5dc20077-0e1e-5ede-beec-65de5232542d"
+            ],
+            "component_id": "tracking_mart",
+            "query_template_id": "get_dependencies/v2"
+          }
+        ],
+        "evidence_ids": [
+          "9233576b-97fa-401e-a445-2f4ce5da3c87"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "356b609d5b26bf419899fc7c3395f185cfb6ff11299564e28ecbafd8ec7e4c6a",
+      "source_group": "dependency",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    },
+    {
+      "evidence_id": "05bbfb2a-4476-4b88-91ea-b25bc21d44a7",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "call_id": "ba3d5c27-fc40-4038-be18-c4b84c568ed4",
+      "fact_kind": "get_pipeline_runs",
+      "source_system": "LogiFlow",
+      "source_run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+      "component_id": "normalize_transform",
+      "window_start": "2026-12-24 13:53:00+00:00",
+      "window_end": "2026-12-24 13:56:00+00:00",
+      "retrieved_at": "2026-12-27 20:29:13.455248+00:00",
+      "as_of": "2026-12-27 20:29:10.856607+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.pipeline_runs"
+          ],
+          "end_at": "2026-12-24T13:56:00Z",
+          "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+          "start_at": "2026-12-24T13:53:00Z",
+          "cutoff_at": "2026-12-27T20:29:10.856607Z",
+          "predicates": {
+            "limit": 4,
+            "end_at": "2026-12-24T13:56:00Z",
+            "status": null,
+            "start_at": "2026-12-24T13:53:00Z",
+            "component_id": "normalize_transform"
+          },
+          "record_ids": [
+            "1128e666-1704-5b9d-8a72-a0d714374f5b",
+            "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea",
+            "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+          ],
+          "component_id": "normalize_transform",
+          "query_template_id": "get_pipeline_runs/v2"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:29:10.856607Z",
+        "error": null,
+        "facts": [
+          {
+            "kind": "run",
+            "status": "succeeded",
+            "bucket_end": "2026-12-24T13:54:00Z",
+            "artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7",
+            "duration_ms": 331,
+            "input_count": 30,
+            "bucket_start": "2026-12-24T13:53:00Z",
+            "component_id": "normalize_transform",
+            "output_count": 30,
+            "backlog_count": 0,
+            "rejected_count": 0,
+            "duplicate_count": 0,
+            "pipeline_run_id": "1128e666-1704-5b9d-8a72-a0d714374f5b"
+          },
+          {
+            "kind": "run",
+            "status": "partial",
+            "bucket_end": "2026-12-24T13:55:00Z",
+            "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+            "duration_ms": 218,
+            "input_count": 30,
+            "bucket_start": "2026-12-24T13:54:00Z",
+            "component_id": "normalize_transform",
+            "output_count": 20,
+            "backlog_count": 0,
+            "rejected_count": 0,
+            "duplicate_count": 0,
+            "pipeline_run_id": "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea"
+          },
+          {
+            "kind": "run",
+            "status": "partial",
+            "bucket_end": "2026-12-24T13:56:00Z",
+            "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+            "duration_ms": 301,
+            "input_count": 30,
+            "bucket_start": "2026-12-24T13:55:00Z",
+            "component_id": "normalize_transform",
+            "output_count": 20,
+            "backlog_count": 0,
+            "rejected_count": 0,
+            "duplicate_count": 0,
+            "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+          }
+        ],
+        "status": "ok",
+        "call_id": "ba3d5c27-fc40-4038-be18-c4b84c568ed4",
+        "coverage": null,
+        "row_count": 3,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+            "start_at": "2026-12-24T13:53:00Z",
+            "cutoff_at": "2026-12-27T20:29:10.856607Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-24T13:56:00Z",
+              "status": null,
+              "start_at": "2026-12-24T13:53:00Z",
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "1128e666-1704-5b9d-8a72-a0d714374f5b",
+              "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea",
+              "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_pipeline_runs/v2"
+          }
+        ],
+        "evidence_ids": [
+          "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "8503d2d47bf47311a78bd8559b3f754f340bb5e46e0e0ac98dfd6926e3a41eb6",
+      "source_group": "run_quality",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    },
+    {
+      "evidence_id": "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "call_id": "f80e2155-8257-47a4-9856-7143abeb65ee",
+      "fact_kind": "compare_counts",
+      "source_system": "LogiFlow",
+      "source_run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+      "component_id": "normalize_transform",
+      "window_start": "2026-12-24 13:53:00+00:00",
+      "window_end": "2026-12-24 13:56:00+00:00",
+      "retrieved_at": "2026-12-27 20:29:13.737287+00:00",
+      "as_of": "2026-12-27 20:29:10.856607+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.source_events",
+            "observe.validation_results",
+            "observe.normalized_events",
+            "observe.window_stats",
+            "observe.pipeline_runs"
+          ],
+          "end_at": "2026-12-24T13:56:00Z",
+          "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+          "start_at": "2026-12-24T13:53:00Z",
+          "cutoff_at": "2026-12-27T20:29:10.856607Z",
+          "predicates": {
+            "limit": 4,
+            "end_at": "2026-12-24T13:56:00Z",
+            "stage_a": "eligible",
+            "stage_b": "normalized",
+            "start_at": "2026-12-24T13:53:00Z",
+            "component_id": "normalize_transform"
+          },
+          "record_ids": [
+            "1128e666-1704-5b9d-8a72-a0d714374f5b",
+            "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea",
+            "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+          ],
+          "component_id": "normalize_transform",
+          "query_template_id": "compare_counts/v2"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:29:10.856607Z",
+        "error": null,
+        "facts": [
+          {
+            "kind": "count",
+            "delta": 0,
+            "backlog_count": 0,
+            "accepted_count": 30,
+            "distinct_count": 30,
+            "rejected_count": 0,
+            "upstream_count": 30,
+            "duplicate_count": 0,
+            "pipeline_run_id": "1128e666-1704-5b9d-8a72-a0d714374f5b",
+            "downstream_count": 30,
+            "reported_window_output": 30,
+            "expected_reconciliation": true,
+            "filtered_or_unemitted_count": 0
+          },
+          {
+            "kind": "count",
+            "delta": -10,
+            "backlog_count": 0,
+            "accepted_count": 30,
+            "distinct_count": 20,
+            "rejected_count": 0,
+            "upstream_count": 30,
+            "duplicate_count": 0,
+            "pipeline_run_id": "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea",
+            "downstream_count": 20,
+            "reported_window_output": 20,
+            "expected_reconciliation": true,
+            "filtered_or_unemitted_count": 10
+          },
+          {
+            "kind": "count",
+            "delta": -10,
+            "backlog_count": 0,
+            "accepted_count": 30,
+            "distinct_count": 20,
+            "rejected_count": 0,
+            "upstream_count": 30,
+            "duplicate_count": 0,
+            "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+            "downstream_count": 20,
+            "reported_window_output": 20,
+            "expected_reconciliation": true,
+            "filtered_or_unemitted_count": 10
+          }
+        ],
+        "status": "ok",
+        "call_id": "f80e2155-8257-47a4-9856-7143abeb65ee",
+        "coverage": null,
+        "row_count": 3,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.source_events",
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.window_stats",
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+            "start_at": "2026-12-24T13:53:00Z",
+            "cutoff_at": "2026-12-27T20:29:10.856607Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-24T13:56:00Z",
+              "stage_a": "eligible",
+              "stage_b": "normalized",
+              "start_at": "2026-12-24T13:53:00Z",
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "1128e666-1704-5b9d-8a72-a0d714374f5b",
+              "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea",
+              "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "compare_counts/v2"
+          }
+        ],
+        "evidence_ids": [
+          "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "19b515cafad9cd491608b37b8fb4ab95196ea299faaa1fb6034149d3fabfb01c",
+      "source_group": "count_reconciliation",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    },
+    {
+      "evidence_id": "7f6a24d5-affb-429b-99d7-df5f57a82553",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "call_id": "bff83823-a7bf-4402-921b-e0cae34b240d",
+      "fact_kind": "get_quality",
+      "source_system": "LogiFlow",
+      "source_run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+      "component_id": "normalize_transform",
+      "window_start": "2026-12-24 13:55:00+00:00",
+      "window_end": "2026-12-24 13:56:00+00:00",
+      "retrieved_at": "2026-12-27 20:29:13.927333+00:00",
+      "as_of": "2026-12-27 20:29:10.856607+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.validation_results",
+            "observe.normalized_events",
+            "observe.source_events",
+            "observe.pipeline_runs"
+          ],
+          "end_at": "2026-12-24T13:56:00Z",
+          "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+          "start_at": "2026-12-24T13:55:00Z",
+          "cutoff_at": "2026-12-27T20:29:10.856607Z",
+          "predicates": {
+            "limit": 6,
+            "end_at": "2026-12-24T13:56:00Z",
+            "group_by": "rule",
+            "start_at": "2026-12-24T13:55:00Z",
+            "rule_codes": [
+              "contract",
+              "duplicate",
+              "sequence"
+            ],
+            "component_id": "normalize_transform"
+          },
+          "record_ids": [
+            "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+          ],
+          "component_id": "normalize_transform",
+          "query_template_id": "get_quality/v3"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:29:10.856607Z",
+        "error": null,
+        "facts": [
+          {
+            "kind": "quality",
+            "group": "contract",
+            "ratio": 0.0,
+            "total": 30,
+            "rule_code": "contract",
+            "sample_ids": [],
+            "violations": 0,
+            "component_id": "contract_validate",
+            "detail_codes": [],
+            "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+            "first_violation_at": null
+          },
+          {
+            "kind": "quality",
+            "group": "duplicate",
+            "ratio": 0.0,
+            "total": 30,
+            "rule_code": "duplicate",
+            "sample_ids": [],
+            "violations": 0,
+            "component_id": "raw_ingest",
+            "detail_codes": [],
+            "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+            "first_violation_at": null
+          },
+          {
+            "kind": "quality",
+            "group": "sequence",
+            "ratio": 0.0,
+            "total": 10,
+            "rule_code": "sequence",
+            "sample_ids": [],
+            "violations": 0,
+            "component_id": "tracking_mart",
+            "detail_codes": [],
+            "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+            "first_violation_at": null
+          }
+        ],
+        "status": "ok",
+        "call_id": "bff83823-a7bf-4402-921b-e0cae34b240d",
+        "coverage": null,
+        "row_count": 3,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.source_events",
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+            "start_at": "2026-12-24T13:55:00Z",
+            "cutoff_at": "2026-12-27T20:29:10.856607Z",
+            "predicates": {
+              "limit": 6,
+              "end_at": "2026-12-24T13:56:00Z",
+              "group_by": "rule",
+              "start_at": "2026-12-24T13:55:00Z",
+              "rule_codes": [
+                "contract",
+                "duplicate",
+                "sequence"
+              ],
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_quality/v3"
+          }
+        ],
+        "evidence_ids": [
+          "7f6a24d5-affb-429b-99d7-df5f57a82553"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "ef9a28692810afa6cf19609cf9df5516ab54f44c867d25f379af131241a6dedc",
+      "source_group": "run_quality",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    },
+    {
+      "evidence_id": "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "call_id": "59a44e08-3ebb-43ab-bbd3-fe02f541c1c6",
+      "fact_kind": "get_changes",
+      "source_system": "LogiFlow",
+      "source_run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+      "component_id": "normalize_transform",
+      "window_start": "2026-12-24 13:49:00+00:00",
+      "window_end": "2026-12-24 13:56:00+00:00",
+      "retrieved_at": "2026-12-27 20:29:14.120929+00:00",
+      "as_of": "2026-12-27 20:29:10.856607+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.changes",
+            "observe.artifacts"
+          ],
+          "end_at": "2026-12-24T13:56:00Z",
+          "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+          "start_at": "2026-12-24T13:49:00Z",
+          "cutoff_at": "2026-12-27T20:29:10.856607Z",
+          "predicates": {
+            "limit": 4,
+            "end_at": "2026-12-24T13:56:00Z",
+            "start_at": "2026-12-24T13:49:00Z",
+            "component_id": "normalize_transform",
+            "artifact_kind": null
+          },
+          "record_ids": [
+            "3e01e93f-5a41-5642-ba12-5b6bf185039e"
+          ],
+          "component_id": "normalize_transform",
+          "query_template_id": "get_changes/v2"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:29:10.856607Z",
+        "error": null,
+        "facts": [
+          {
+            "kind": "change",
+            "sha256": "7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f",
+            "version": "v2",
+            "change_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+            "truncated": false,
+            "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+            "component_id": "normalize_transform",
+            "effective_at": "2026-12-24T13:54:00Z",
+            "sanitized_diff": "WHERE r.payload->>'status' <> 'delivered'",
+            "previous_sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+            "previous_manifest": "WHERE TRUE",
+            "previous_artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7"
+          }
+        ],
+        "status": "ok",
+        "call_id": "59a44e08-3ebb-43ab-bbd3-fe02f541c1c6",
+        "coverage": null,
+        "row_count": 1,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.changes",
+              "observe.artifacts"
+            ],
+            "end_at": "2026-12-24T13:56:00Z",
+            "run_id": "8389f308-a0f6-53f4-8a57-c9c47f2fc0a0",
+            "start_at": "2026-12-24T13:49:00Z",
+            "cutoff_at": "2026-12-27T20:29:10.856607Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-24T13:56:00Z",
+              "start_at": "2026-12-24T13:49:00Z",
+              "component_id": "normalize_transform",
+              "artifact_kind": null
+            },
+            "record_ids": [
+              "3e01e93f-5a41-5642-ba12-5b6bf185039e"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_changes/v2"
+          }
+        ],
+        "evidence_ids": [
+          "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "9f7eb187c63784228579605aec6af2359d66a6f7aec18d7b2ba79ae8b471fefd",
+      "source_group": "changes",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    }
+  ],
+  "provider": [
+    {
+      "request_id": "f51e8145-7b04-43f1-90aa-cb81804c980a",
+      "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+      "requested_at": "2026-12-27 20:29:14.585466+00:00",
+      "model_id": "gemini-helium",
+      "operation": "generate",
+      "input_reserved": 24000,
+      "output_reserved": 4096,
+      "purpose": "investigation",
+      "provider_mode": "live",
+      "execution_class": "production",
+      "credential_profile": "default",
+      "provider_scope": "google-project/263363791889",
+      "provider_id": "gemini",
+      "usage_kind": "measured",
+      "recommendation_attempt": null,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 3202,
+      "output_tokens": 450,
+      "thinking_tokens": null,
+      "cached_tokens": null,
+      "total_tokens": 3652,
+      "cost_in_usd_ticks": null,
+      "estimated_cost_usd": "0.000000",
+      "cost_source": "free_tier",
+      "safe_response": {
+        "stage": "synthesis",
+        "finish_reason": "FinishReason.STOP",
+        "text_received": true,
+        "function_calls": []
+      }
+    }
+  ],
+  "provider_accounting": {
+    "requested_provider": "gemini",
+    "actual_provider": "gemini",
+    "actual_model_id": "gemini-helium",
+    "fallback_enabled": false,
+    "fallback_provider": null,
+    "provider_transitions": [],
+    "provider_policy_version": "dual-provider-v1",
+    "usage_by_provider": {
+      "gemini": {
+        "provider_id": "gemini",
+        "models": [
+          "gemini-helium"
+        ],
+        "requests": 1,
+        "ok_requests": 1,
+        "error_requests": 0,
+        "measured_requests": 1,
+        "estimated_requests": 0,
+        "unknown_requests": 0,
+        "input_tokens": 3202,
+        "output_tokens": 450,
+        "reasoning_tokens": null,
+        "cached_tokens": null,
+        "total_tokens": 3652,
+        "cost_in_usd_ticks": null,
+        "estimated_cost_usd": 0.0,
+        "cost_sources": [
+          "free_tier"
+        ]
+      }
+    }
+  },
+  "model_diagnostics": [
+    {
+      "audit_id": 95,
+      "occurred_at": "2026-12-27 20:29:40.151464+00:00",
+      "target": "f51e8145-7b04-43f1-90aa-cb81804c980a",
+      "outcome": "translated",
+      "details": {
+        "errors": [],
+        "policy": {
+          "version": "diagnostic-references-v18",
+          "prompt_sha256": "83341668225d54555919bf4cc8f5fcb9f59b1ee469e06e7e6f4b7337f7fe91a4",
+          "schema_sha256": "50fa538f00cca2c706b149cec2426ee1aad5bea2198d3f84e5ab5651e471b3c2",
+          "contracts_sha256": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+          "implementation_sha256": "33f7c6832664e11dbbcc5075a0af9ac5616dc9faef5ba5e6df8f057f414430f1"
+        },
+        "catalog": [
+          {
+            "ref": 0,
+            "fact": {
+              "end": "2026-12-24T13:56:00Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-24T13:55:00Z",
+              "value": 0.6666666666666666,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+              "numerator": 20.0,
+              "denominator": 30.0,
+              "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+            },
+            "owner": "tracking_mart",
+            "capture": "3975f460-ec2e-4ad3-8050-39142a9024fc",
+            "complete": true,
+            "evidence_id": "a9971e92-0dc1-4750-a1de-5ecf05b68adc",
+            "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+          },
+          {
+            "ref": 1,
+            "fact": {
+              "end": "2026-12-24T13:55:00Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-24T13:54:00Z",
+              "value": 0.6666666666666666,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "67c4c462-3132-542f-bf90-ee9e57ca80db",
+              "numerator": 20.0,
+              "denominator": 30.0,
+              "pipeline_run_id": "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea"
+            },
+            "owner": "tracking_mart",
+            "capture": "3975f460-ec2e-4ad3-8050-39142a9024fc",
+            "complete": true,
+            "evidence_id": "a9971e92-0dc1-4750-a1de-5ecf05b68adc",
+            "observation_key": "metric:0dd3a770811cb7ecd17fb7788d0c3a0759d5123174d6d41c41b8bac7cb49db6d"
+          },
+          {
+            "ref": 2,
+            "fact": {
+              "end": "2026-12-24T13:54:00Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-24T13:53:00Z",
+              "value": 1.0,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "0c92c0da-d924-5478-a76e-4e19d7e68354",
+              "numerator": 30.0,
+              "denominator": 30.0,
+              "pipeline_run_id": "1128e666-1704-5b9d-8a72-a0d714374f5b"
+            },
+            "owner": "tracking_mart",
+            "capture": "3975f460-ec2e-4ad3-8050-39142a9024fc",
+            "complete": true,
+            "evidence_id": "a9971e92-0dc1-4750-a1de-5ecf05b68adc",
+            "observation_key": "metric:12421a54b34d37aebea15fd222ee68c3617699df27b7568153cfa304cf45e67f"
+          },
+          {
+            "ref": 3,
+            "fact": {
+              "kind": "edge",
+              "edge_id": "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+              "relation": "feeds",
+              "valid_to": null,
+              "valid_from": "2020-01-01T00:00:00Z",
+              "upstream_id": "normalize_transform",
+              "downstream_id": "tracking_mart"
+            },
+            "owner": null,
+            "capture": "12bed628-b419-4544-b931-52213494bcf8",
+            "complete": true,
+            "evidence_id": "9233576b-97fa-401e-a445-2f4ce5da3c87",
+            "observation_key": "edge:c8cebcebcc536cfe4f0d0f56c53eb4cb7bda30dcad86502d47397d656cc8d39e"
+          },
+          {
+            "ref": 4,
+            "fact": {
+              "kind": "edge",
+              "edge_id": "020c0812-a9f1-53f8-a400-1654c49b6f84",
+              "relation": "feeds",
+              "valid_to": null,
+              "valid_from": "2020-01-01T00:00:00Z",
+              "upstream_id": "contract_validate",
+              "downstream_id": "normalize_transform"
+            },
+            "owner": null,
+            "capture": "12bed628-b419-4544-b931-52213494bcf8",
+            "complete": true,
+            "evidence_id": "9233576b-97fa-401e-a445-2f4ce5da3c87",
+            "observation_key": "edge:2f296f88f5247692c27ad5cef68ebdfeb46251f28af2192cf549b7e229b35108"
+          },
+          {
+            "ref": 5,
+            "fact": {
+              "kind": "edge",
+              "edge_id": "5dc20077-0e1e-5ede-beec-65de5232542d",
+              "relation": "feeds",
+              "valid_to": null,
+              "valid_from": "2020-01-01T00:00:00Z",
+              "upstream_id": "raw_ingest",
+              "downstream_id": "contract_validate"
+            },
+            "owner": null,
+            "capture": "12bed628-b419-4544-b931-52213494bcf8",
+            "complete": true,
+            "evidence_id": "9233576b-97fa-401e-a445-2f4ce5da3c87",
+            "observation_key": "edge:916ebec028f1dae16b7485f22d67560ffad7666e378adb849a3d1f333e19c19d"
+          },
+          {
+            "ref": 6,
+            "fact": {
+              "kind": "run",
+              "status": "succeeded",
+              "bucket_end": "2026-12-24T13:54:00Z",
+              "artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7",
+              "duration_ms": 331,
+              "input_count": 30,
+              "bucket_start": "2026-12-24T13:53:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 30,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 0,
+              "pipeline_run_id": "1128e666-1704-5b9d-8a72-a0d714374f5b"
+            },
+            "owner": "normalize_transform",
+            "capture": "ba3d5c27-fc40-4038-be18-c4b84c568ed4",
+            "complete": true,
+            "evidence_id": "05bbfb2a-4476-4b88-91ea-b25bc21d44a7",
+            "observation_key": "run:347787ba07d72285abeae3efddb10d63408071427ac05bb93e52d052a4d14221"
+          },
+          {
+            "ref": 7,
+            "fact": {
+              "kind": "run",
+              "status": "partial",
+              "bucket_end": "2026-12-24T13:55:00Z",
+              "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+              "duration_ms": 218,
+              "input_count": 30,
+              "bucket_start": "2026-12-24T13:54:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 20,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 0,
+              "pipeline_run_id": "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea"
+            },
+            "owner": "normalize_transform",
+            "capture": "ba3d5c27-fc40-4038-be18-c4b84c568ed4",
+            "complete": true,
+            "evidence_id": "05bbfb2a-4476-4b88-91ea-b25bc21d44a7",
+            "observation_key": "run:46e9ccc383b28c3711dcd05601df7efac9ce8ca94c8adcf07e0225fbc10f1f20"
+          },
+          {
+            "ref": 8,
+            "fact": {
+              "kind": "run",
+              "status": "partial",
+              "bucket_end": "2026-12-24T13:56:00Z",
+              "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+              "duration_ms": 301,
+              "input_count": 30,
+              "bucket_start": "2026-12-24T13:55:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 20,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 0,
+              "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+            },
+            "owner": "normalize_transform",
+            "capture": "ba3d5c27-fc40-4038-be18-c4b84c568ed4",
+            "complete": true,
+            "evidence_id": "05bbfb2a-4476-4b88-91ea-b25bc21d44a7",
+            "observation_key": "run:1b81c8e4be3cd2144e19ab3c772346c6295d6ba85bca3d858c313994d44c05a2"
+          },
+          {
+            "ref": 9,
+            "fact": {
+              "kind": "count",
+              "delta": 0,
+              "backlog_count": 0,
+              "accepted_count": 30,
+              "distinct_count": 30,
+              "rejected_count": 0,
+              "upstream_count": 30,
+              "duplicate_count": 0,
+              "pipeline_run_id": "1128e666-1704-5b9d-8a72-a0d714374f5b",
+              "downstream_count": 30,
+              "reported_window_output": 30,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 0
+            },
+            "owner": "normalize_transform",
+            "capture": "f80e2155-8257-47a4-9856-7143abeb65ee",
+            "complete": true,
+            "evidence_id": "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3",
+            "observation_key": "count:d899a0efe6962bbed78a1fa7d399b7073141aae93f77e90714eb088b940ff987"
+          },
+          {
+            "ref": 10,
+            "fact": {
+              "kind": "count",
+              "delta": -10,
+              "backlog_count": 0,
+              "accepted_count": 30,
+              "distinct_count": 20,
+              "rejected_count": 0,
+              "upstream_count": 30,
+              "duplicate_count": 0,
+              "pipeline_run_id": "2211271f-a5ea-5f6b-9414-6ce7c7ee27ea",
+              "downstream_count": 20,
+              "reported_window_output": 20,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 10
+            },
+            "owner": "normalize_transform",
+            "capture": "f80e2155-8257-47a4-9856-7143abeb65ee",
+            "complete": true,
+            "evidence_id": "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3",
+            "observation_key": "count:82a83500b3b975b66aa413efe1156e7948a3f57e733196043ed10890dce5a2c8"
+          },
+          {
+            "ref": 11,
+            "fact": {
+              "kind": "count",
+              "delta": -10,
+              "backlog_count": 0,
+              "accepted_count": 30,
+              "distinct_count": 20,
+              "rejected_count": 0,
+              "upstream_count": 30,
+              "duplicate_count": 0,
+              "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+              "downstream_count": 20,
+              "reported_window_output": 20,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 10
+            },
+            "owner": "normalize_transform",
+            "capture": "f80e2155-8257-47a4-9856-7143abeb65ee",
+            "complete": true,
+            "evidence_id": "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3",
+            "observation_key": "count:4a719b4e228fc17b2b0f9438b8433d0f3539127649b398012b65948372064818"
+          },
+          {
+            "ref": 12,
+            "fact": {
+              "kind": "quality",
+              "group": "contract",
+              "ratio": 0.0,
+              "total": 30,
+              "rule_code": "contract",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "contract_validate",
+              "detail_codes": [],
+              "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+              "first_violation_at": null
+            },
+            "owner": "contract_validate",
+            "capture": "bff83823-a7bf-4402-921b-e0cae34b240d",
+            "complete": true,
+            "evidence_id": "7f6a24d5-affb-429b-99d7-df5f57a82553",
+            "observation_key": "quality:06f972c51c93f23c328342a4e0f59d2cf6d50a31cb3a810e5916abb92fb3bbc4"
+          },
+          {
+            "ref": 13,
+            "fact": {
+              "kind": "quality",
+              "group": "duplicate",
+              "ratio": 0.0,
+              "total": 30,
+              "rule_code": "duplicate",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "raw_ingest",
+              "detail_codes": [],
+              "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+              "first_violation_at": null
+            },
+            "owner": "raw_ingest",
+            "capture": "bff83823-a7bf-4402-921b-e0cae34b240d",
+            "complete": true,
+            "evidence_id": "7f6a24d5-affb-429b-99d7-df5f57a82553",
+            "observation_key": "quality:d9deb1852072def8838aacd15b22ff3d9d4c51b441e5dc2044bb4bfd74595797"
+          },
+          {
+            "ref": 14,
+            "fact": {
+              "kind": "quality",
+              "group": "sequence",
+              "ratio": 0.0,
+              "total": 10,
+              "rule_code": "sequence",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "tracking_mart",
+              "detail_codes": [],
+              "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+              "first_violation_at": null
+            },
+            "owner": "tracking_mart",
+            "capture": "bff83823-a7bf-4402-921b-e0cae34b240d",
+            "complete": true,
+            "evidence_id": "7f6a24d5-affb-429b-99d7-df5f57a82553",
+            "observation_key": "quality:5915280898b15f7ae6efc0258d3971b05032e05e875120c91e8326ca9457b6f2"
+          },
+          {
+            "ref": 15,
+            "fact": {
+              "kind": "change",
+              "sha256": "7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f",
+              "version": "v2",
+              "change_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+              "truncated": false,
+              "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+              "component_id": "normalize_transform",
+              "effective_at": "2026-12-24T13:54:00Z",
+              "sanitized_diff": "WHERE r.payload->>'status' <> 'delivered'",
+              "previous_sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+              "previous_manifest": "WHERE TRUE",
+              "previous_artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7"
+            },
+            "owner": "normalize_transform",
+            "capture": "59a44e08-3ebb-43ab-bbd3-fe02f541c1c6",
+            "complete": true,
+            "evidence_id": "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d",
+            "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b"
+          }
+        ],
+        "model_text": "{\n  \"outcome\": \"candidate\",\n  \"summary\": \"Completeness ratio dropped to 0.6667 below the 0.9 threshold in tracking_mart following a v2 filter change in normalize_transform that excluded records with status <> 'delivered', reducing unique eligible output from 30 to 20 with zero duplicates.\",\n  \"hypotheses\": {\n    \"leading\": {\n      \"mechanism\": \"filtering\",\n      \"status\": \"candidate\",\n      \"reason\": \"normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.\",\n      \"claims\": {\n        \"symptom\": \"o2\",\n        \"mechanism\": \"o89\",\n        \"change\": \"o86\",\n        \"impact\": \"o68\",\n        \"temporal\": \"p10\",\n        \"alternative\": null\n      },\n      \"missing\": [],\n      \"component\": \"normalize_transform\"\n    },\n    \"rival\": {\n      \"mechanism\": \"contract_mismatch\",\n      \"status\": \"contradicted\",\n      \"reason\": \"contract_validate recorded 0 violations out of 30 total checks in the signal window.\",\n      \"claims\": {\n        \"symptom\": \"o2\",\n        \"mechanism\": null,\n        \"change\": null,\n        \"impact\": null,\n        \"temporal\": null,\n        \"alternative\": \"o75\"\n      },\n      \"missing\": [],\n      \"component\": \"contract_validate\"\n    }\n  },\n  \"depends_on_edges\": [\n    3,\n    4,\n    5\n  ],\n  \"missing_evidence\": [],\n  \"limitations\": \"Only aggregated window counts and sanitized diffs are captured; individual excluded payload records are not present.\"\n}",
+        "request_id": "f51e8145-7b04-43f1-90aa-cb81804c980a",
+        "model_output": {
+          "outcome": "candidate",
+          "summary": "Completeness ratio dropped to 0.6667 below the 0.9 threshold in tracking_mart following a v2 filter change in normalize_transform that excluded records with status <> 'delivered', reducing unique eligible output from 30 to 20 with zero duplicates.",
+          "hypotheses": {
+            "rival": {
+              "claims": {
+                "change": null,
+                "impact": null,
+                "symptom": "o2",
+                "temporal": null,
+                "mechanism": null,
+                "alternative": "o75"
+              },
+              "reason": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+              "status": "contradicted",
+              "missing": [],
+              "component": "contract_validate",
+              "mechanism": "contract_mismatch"
+            },
+            "leading": {
+              "claims": {
+                "change": "o86",
+                "impact": "o68",
+                "symptom": "o2",
+                "temporal": "p10",
+                "mechanism": "o89",
+                "alternative": null
+              },
+              "reason": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+              "status": "candidate",
+              "missing": [],
+              "component": "normalize_transform",
+              "mechanism": "filtering"
+            }
+          },
+          "limitations": "Only aggregated window counts and sanitized diffs are captured; individual excluded payload records are not present.",
+          "depends_on_edges": [
+            3,
+            4,
+            5
+          ],
+          "missing_evidence": []
+        },
+        "sanitization": "recursive_secret_and_pii_mask_v1",
+        "investigation_id": "5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f",
+        "translated_draft": {
+          "outcome": "candidate",
+          "summary": "Completeness ratio dropped to 0.6667 below the 0.9 threshold in tracking_mart following a v2 filter change in normalize_transform that excluded records with status <> 'delivered', reducing unique eligible output from 30 to 20 with zero dupl",
+          "candidates": [
+            {
+              "claims": [
+                {
+                  "kind": "symptom",
+                  "object": {
+                    "field": "value",
+                    "value": 0.6666666666666666,
+                    "operands": [
+                      {
+                        "field": "numerator",
+                        "value": 20.0,
+                        "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                        "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                      },
+                      {
+                        "field": "denominator",
+                        "value": 30.0,
+                        "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                        "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                      }
+                    ],
+                    "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                    "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de",
+                    "comparison_value": 1.0
+                  },
+                  "subject": "tracking_mart",
+                  "relation": "supports",
+                  "predicate": "metric_lt",
+                  "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                  "evidence_ids": [
+                    "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+                  ]
+                },
+                {
+                  "kind": "mechanism",
+                  "object": {
+                    "field": "sanitized_diff",
+                    "value": "WHERE r.payload->>'status' <> 'delivered'",
+                    "operands": null,
+                    "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                    "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+                    "comparison_value": null
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "artifact_change_observed",
+                  "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                  "evidence_ids": [
+                    "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+                  ]
+                },
+                {
+                  "kind": "change",
+                  "object": {
+                    "field": "artifact_id",
+                    "value": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+                    "operands": null,
+                    "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                    "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+                    "comparison_value": null
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "artifact_change_observed",
+                  "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                  "evidence_ids": [
+                    "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d"
+                  ]
+                },
+                {
+                  "kind": "impact",
+                  "object": {
+                    "field": "filtered_or_unemitted_count",
+                    "value": 10.0,
+                    "operands": null,
+                    "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+                    "observation_key": "count:4a719b4e228fc17b2b0f9438b8433d0f3539127649b398012b65948372064818",
+                    "comparison_value": null
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "count_equal",
+                  "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                  "evidence_ids": [
+                    "c00a7ee0-8acb-4280-a908-e6ccd73f4cd3"
+                  ]
+                },
+                {
+                  "kind": "temporal",
+                  "object": {
+                    "field": "effective_at",
+                    "value": "2026-12-24T13:54:00Z",
+                    "operands": [
+                      {
+                        "field": "effective_at",
+                        "value": "2026-12-24T13:54:00Z",
+                        "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                        "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b"
+                      },
+                      {
+                        "field": "bucket_end",
+                        "value": "2026-12-24T13:56:00Z",
+                        "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+                        "observation_key": "run:1b81c8e4be3cd2144e19ab3c772346c6295d6ba85bca3d858c313994d44c05a2"
+                      }
+                    ],
+                    "record_id": "3e01e93f-5a41-5642-ba12-5b6bf185039e",
+                    "observation_key": "change:3927966c7dcf638eb612fc951fc4c15ca4456dd8e780c593177be2ad197a854b",
+                    "comparison_value": "2026-12-24T13:56:00Z"
+                  },
+                  "subject": "normalize_transform",
+                  "relation": "supports",
+                  "predicate": "precedes",
+                  "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+                  "evidence_ids": [
+                    "0beb477c-c76a-4cf5-a92e-42c0e4c3dc8d",
+                    "05bbfb2a-4476-4b88-91ea-b25bc21d44a7"
+                  ]
+                }
+              ],
+              "status": "candidate",
+              "statement": "normalize_transform applied artifact ~id10 (v2) at 2026-12-24T13:54:00Z with diff WHERE r.payload->>'status' <> 'delivered', matching the 10 filtered/unemitted records and output drop from 30 to 20.",
+              "component_id": "normalize_transform",
+              "candidate_key": "h1",
+              "missing_items": [],
+              "mechanism_code": "filtering"
+            },
+            {
+              "claims": [
+                {
+                  "kind": "symptom",
+                  "object": {
+                    "field": "value",
+                    "value": 0.6666666666666666,
+                    "operands": [
+                      {
+                        "field": "numerator",
+                        "value": 20.0,
+                        "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                        "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                      },
+                      {
+                        "field": "denominator",
+                        "value": 30.0,
+                        "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                        "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de"
+                      }
+                    ],
+                    "record_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+                    "observation_key": "metric:1b48f14cef4861ce901c82402047038c3dca6162d44acd7b2abde2a3bc5928de",
+                    "comparison_value": 1.0
+                  },
+                  "subject": "tracking_mart",
+                  "relation": "contradicts",
+                  "predicate": "metric_lt",
+                  "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+                  "evidence_ids": [
+                    "a9971e92-0dc1-4750-a1de-5ecf05b68adc"
+                  ]
+                },
+                {
+                  "kind": "alternative",
+                  "object": {
+                    "field": "violations",
+                    "value": 0.0,
+                    "operands": null,
+                    "record_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08",
+                    "observation_key": "quality:06f972c51c93f23c328342a4e0f59d2cf6d50a31cb3a810e5916abb92fb3bbc4",
+                    "comparison_value": null
+                  },
+                  "subject": "contract_validate",
+                  "relation": "contradicts",
+                  "predicate": "rule_violation_observed",
+                  "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+                  "evidence_ids": [
+                    "7f6a24d5-affb-429b-99d7-df5f57a82553"
+                  ]
+                }
+              ],
+              "status": "contradicted",
+              "statement": "contract_validate recorded 0 violations out of 30 total checks in the signal window.",
+              "component_id": "contract_validate",
+              "candidate_key": "h2",
+              "missing_items": [],
+              "mechanism_code": "contract_mismatch"
+            }
+          ],
+          "limitations": [
+            "Only aggregated window counts and sanitized diffs are captured; individual excluded payload records are not present."
+          ],
+          "causal_edges": [
+            {
+              "status": "inferred",
+              "relation": "depends_on",
+              "evidence_ids": [
+                "9233576b-97fa-401e-a445-2f4ce5da3c87"
+              ],
+              "to_component": "tracking_mart",
+              "from_component": "normalize_transform"
+            },
+            {
+              "status": "inferred",
+              "relation": "depends_on",
+              "evidence_ids": [
+                "9233576b-97fa-401e-a445-2f4ce5da3c87"
+              ],
+              "to_component": "normalize_transform",
+              "from_component": "contract_validate"
+            },
+            {
+              "status": "inferred",
+              "relation": "depends_on",
+              "evidence_ids": [
+                "9233576b-97fa-401e-a445-2f4ce5da3c87"
+              ],
+              "to_component": "contract_validate",
+              "from_component": "raw_ingest"
+            }
+          ],
+          "schema_version": "draft-2",
+          "missing_evidence": []
+        },
+        "provenance_sha256": "6f2d2194010637327ddc150a5e8067f50807998b6c52b4c4c602c96540af194b",
+        "observation_bindings": {
+          "o0": {
+            "fact": 0,
+            "test": "observed",
+            "field": "value"
+          },
+          "o1": {
+            "fact": 0,
+            "test": "above_baseline",
+            "field": "value"
+          },
+          "o2": {
+            "fact": 0,
+            "test": "below_baseline",
+            "field": "value"
+          },
+          "o3": {
+            "fact": 0,
+            "test": "above_threshold",
+            "field": "value"
+          },
+          "o4": {
+            "fact": 0,
+            "test": "below_threshold",
+            "field": "value"
+          },
+          "o7": {
+            "fact": 1,
+            "test": "observed",
+            "field": "value"
+          },
+          "o8": {
+            "fact": 1,
+            "test": "above_threshold",
+            "field": "value"
+          },
+          "o9": {
+            "fact": 1,
+            "test": "below_threshold",
+            "field": "value"
+          },
+          "t0": {
+            "fact": 0,
+            "test": "time",
+            "field": "start"
+          },
+          "t1": {
+            "fact": 0,
+            "test": "time",
+            "field": "end"
+          },
+          "t2": {
+            "fact": 1,
+            "test": "time",
+            "field": "start"
+          },
+          "t3": {
+            "fact": 1,
+            "test": "time",
+            "field": "end"
+          },
+          "t4": {
+            "fact": 2,
+            "test": "time",
+            "field": "start"
+          },
+          "t5": {
+            "fact": 2,
+            "test": "time",
+            "field": "end"
+          },
+          "t6": {
+            "fact": 6,
+            "test": "time",
+            "field": "bucket_start"
+          },
+          "t7": {
+            "fact": 6,
+            "test": "time",
+            "field": "bucket_end"
+          },
+          "t8": {
+            "fact": 7,
+            "test": "time",
+            "field": "bucket_start"
+          },
+          "t9": {
+            "fact": 7,
+            "test": "time",
+            "field": "bucket_end"
+          },
+          "o12": {
+            "fact": 2,
+            "test": "observed",
+            "field": "value"
+          },
+          "o13": {
+            "fact": 2,
+            "test": "above_threshold",
+            "field": "value"
+          },
+          "o14": {
+            "fact": 2,
+            "test": "below_threshold",
+            "field": "value"
+          },
+          "o17": {
+            "fact": 6,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o18": {
+            "fact": 6,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o19": {
+            "fact": 6,
+            "test": "observed",
+            "field": "input_count"
+          },
+          "o20": {
+            "fact": 6,
+            "test": "observed",
+            "field": "output_count"
+          },
+          "o21": {
+            "fact": 6,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o22": {
+            "fact": 6,
+            "test": "observed",
+            "field": "status"
+          },
+          "o25": {
+            "fact": 7,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o26": {
+            "fact": 7,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o27": {
+            "fact": 7,
+            "test": "observed",
+            "field": "input_count"
+          },
+          "o28": {
+            "fact": 7,
+            "test": "observed",
+            "field": "output_count"
+          },
+          "o29": {
+            "fact": 7,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o30": {
+            "fact": 7,
+            "test": "observed",
+            "field": "status"
+          },
+          "o33": {
+            "fact": 8,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o34": {
+            "fact": 8,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o35": {
+            "fact": 8,
+            "test": "observed",
+            "field": "input_count"
+          },
+          "o36": {
+            "fact": 8,
+            "test": "observed",
+            "field": "output_count"
+          },
+          "o37": {
+            "fact": 8,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o38": {
+            "fact": 8,
+            "test": "observed",
+            "field": "status"
+          },
+          "o41": {
+            "fact": 9,
+            "test": "observed",
+            "field": "accepted_count"
+          },
+          "o42": {
+            "fact": 9,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o43": {
+            "fact": 9,
+            "test": "observed",
+            "field": "distinct_count"
+          },
+          "o44": {
+            "fact": 9,
+            "test": "observed",
+            "field": "downstream_count"
+          },
+          "o45": {
+            "fact": 9,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o46": {
+            "fact": 9,
+            "test": "observed",
+            "field": "filtered_or_unemitted_count"
+          },
+          "o47": {
+            "fact": 9,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o48": {
+            "fact": 9,
+            "test": "observed",
+            "field": "reported_window_output"
+          },
+          "o49": {
+            "fact": 9,
+            "test": "observed",
+            "field": "upstream_count"
+          },
+          "o50": {
+            "fact": 9,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o51": {
+            "fact": 9,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o52": {
+            "fact": 10,
+            "test": "observed",
+            "field": "accepted_count"
+          },
+          "o53": {
+            "fact": 10,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o54": {
+            "fact": 10,
+            "test": "observed",
+            "field": "distinct_count"
+          },
+          "o55": {
+            "fact": 10,
+            "test": "observed",
+            "field": "downstream_count"
+          },
+          "o56": {
+            "fact": 10,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o57": {
+            "fact": 10,
+            "test": "observed",
+            "field": "filtered_or_unemitted_count"
+          },
+          "o58": {
+            "fact": 10,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o59": {
+            "fact": 10,
+            "test": "observed",
+            "field": "reported_window_output"
+          },
+          "o60": {
+            "fact": 10,
+            "test": "observed",
+            "field": "upstream_count"
+          },
+          "o61": {
+            "fact": 10,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o62": {
+            "fact": 10,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o63": {
+            "fact": 11,
+            "test": "observed",
+            "field": "accepted_count"
+          },
+          "o64": {
+            "fact": 11,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o65": {
+            "fact": 11,
+            "test": "observed",
+            "field": "distinct_count"
+          },
+          "o66": {
+            "fact": 11,
+            "test": "observed",
+            "field": "downstream_count"
+          },
+          "o67": {
+            "fact": 11,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o68": {
+            "fact": 11,
+            "test": "observed",
+            "field": "filtered_or_unemitted_count"
+          },
+          "o69": {
+            "fact": 11,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o70": {
+            "fact": 11,
+            "test": "observed",
+            "field": "reported_window_output"
+          },
+          "o71": {
+            "fact": 11,
+            "test": "observed",
+            "field": "upstream_count"
+          },
+          "o72": {
+            "fact": 11,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o73": {
+            "fact": 11,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o74": {
+            "fact": 12,
+            "test": "observed",
+            "field": "total"
+          },
+          "o75": {
+            "fact": 12,
+            "test": "observed",
+            "field": "violations"
+          },
+          "o76": {
+            "fact": 12,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o77": {
+            "fact": 12,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o78": {
+            "fact": 13,
+            "test": "observed",
+            "field": "total"
+          },
+          "o79": {
+            "fact": 13,
+            "test": "observed",
+            "field": "violations"
+          },
+          "o80": {
+            "fact": 13,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o81": {
+            "fact": 13,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o82": {
+            "fact": 14,
+            "test": "observed",
+            "field": "total"
+          },
+          "o83": {
+            "fact": 14,
+            "test": "observed",
+            "field": "violations"
+          },
+          "o84": {
+            "fact": 14,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o85": {
+            "fact": 14,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o86": {
+            "fact": 15,
+            "test": "observed",
+            "field": "artifact_id"
+          },
+          "o87": {
+            "fact": 15,
+            "test": "observed",
+            "field": "effective_at"
+          },
+          "o88": {
+            "fact": 15,
+            "test": "observed",
+            "field": "previous_artifact_id"
+          },
+          "o89": {
+            "fact": 15,
+            "test": "observed",
+            "field": "sanitized_diff"
+          },
+          "o90": {
+            "fact": 15,
+            "test": "observed",
+            "field": "sha256"
+          },
+          "o91": {
+            "fact": 15,
+            "test": "observed",
+            "field": "version"
+          },
+          "t10": {
+            "fact": 8,
+            "test": "time",
+            "field": "bucket_start"
+          },
+          "t11": {
+            "fact": 8,
+            "test": "time",
+            "field": "bucket_end"
+          },
+          "t12": {
+            "fact": 15,
+            "test": "time",
+            "field": "effective_at"
+          }
+        },
+        "original_text_sha256": "a0dca7906a4a7dbaa5ea00f6e5e88df20ee50ba2b4311fbab401220511978449",
+        "model_text_is_verbatim": true,
+        "translated_draft_sha256": "e69a36689b32e0583b3d87b2de37694d86eb3a5fb0a897056acf9657c481ab93"
+      }
+    }
+  ]
+}

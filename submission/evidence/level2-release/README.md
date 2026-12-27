@@ -1,5 +1,7 @@
 # Deployed Level 2 workflow and recorded fallback
 
+The subsequent [fresh reliability-sprint evidence](../reliability-sprint/README.md) records recovered hosted generation and runtime `82652f8`. This original recording and its historical exports remain preserved.
+
 27 December 2026 UTC. The application release is `653964ada49cad2fc589c3260839425455efa256`.
 
 [Open the deployed native case](https://custodian-production-aa92298d.up.railway.app/?investigation=c7f455af-1d29-4775-94ec-9b5f99a39733&tab=remediation). The recommendation, package and human decision require the shared operator credential. Public incident and investigation inspection remains available without that credential. The files below provide credential-free review of this separately published synthetic history.

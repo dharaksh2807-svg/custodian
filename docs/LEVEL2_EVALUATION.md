@@ -18,7 +18,7 @@ The Phase 05C and Phase 05F cohorts are not a single clean experiment. Essential
 
 Human review is also separate from automated qualification. The retained native actual runtime human requests further investigation. The retained imported actual runtime human conditionally approves with unresolved prerequisites. Shared capabilities provide no individual-engineer identity assurance. Simulated authenticated-test decisions remain labeled. External human teammate-authored evaluation remains unexecuted.
 
-The submission preparation reuses these records and performs no evaluation, provider call or application test rerun.
+The original submission preparation reused these records without new evaluation or provider execution. The subsequent reliability sprint below has its own measured development results.
 
 ## Original supporting records
 
@@ -27,3 +27,11 @@ The submission preparation reuses these records and performs no evaluation, prov
 - [Phase 05F frozen results](LEVEL2_PHASE05F_FINAL_QUALIFICATION_REPORT.md)
 - [Phase 05G corrections](LEVEL2_PHASE05G_TARGETED_CORRECTIONS_REPORT.md)
 - [Final deployment evidence](LEVEL2_FINAL_DEPLOYMENT_REPORT.md)
+
+## Final reliability sprint development cohort
+
+Fresh hosted public `35153ff4-80b7-4fe3-9d28-57ee3b4295ff` passes evidence-backed quorum RCA at 100/100, followed by a genuine semantically checked 1-to-3 producer correction, conditional assessment and immutable package. Fresh hosted native `5ea1c9e3-ee60-453a-af5e-0ec9b2eeb90f` diagnoses filtering in normalize_transform at 100/100 using one Gemini generation and six tools after the compact scalar-role correction. These are revealed synthetic development cases.
+
+The new Groq native filtering, duplication and mapping regressions remain inconclusive. Their new interface reduces structural joins but supplies no concurrent-fault or mapping acceptance. Original failed hosted drafts remain preserved. Native/public confidence values are uncalibrated evidence-strength heuristics. The original Phase 05C 0/6, Phase 05F 5/5 outcome and 1/3 semantic recommendation results above remain distinct and unchanged. Independent slots remain 14/14 used.
+
+[Full results, usage, semantic review and preserved failures](FINAL_RELIABILITY_SPRINT_REPORT.md)

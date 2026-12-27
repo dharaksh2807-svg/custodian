@@ -1,0 +1,1089 @@
+{
+  "schema_version": "approval-export-1",
+  "package_sha256": "b6223169edb83d7c1a3d35595fbcd43dcc5e08868dba2b051114380776bd8635",
+  "package": {
+    "schema_version": "approval-package-1",
+    "package_id": "89217c46-5e13-4555-8abb-b9b5a6a9bc60",
+    "revision": 1,
+    "supersedes_package_id": null,
+    "created_at": "2026-12-27T20:09:14.291946Z",
+    "status": "not_applied",
+    "source": {
+      "origin": "imported",
+      "investigation_id": "35153ff4-80b7-4fe3-9d28-57ee3b4295ff",
+      "verification_id": "35153ff4-80b7-4fe3-9d28-57ee3b4295ff",
+      "verification_sha256": "828b37bf115e3f757c5563ad6760b989b6bc7c3c416d20bdf534e0e02295d3ab",
+      "source_sha256": "c0187128269c540efde06170db9130e4ed77ecf9c9082d9571d596fe0eb230e1",
+      "source_version": "c0187128269c540efde06170db9130e4ed77ecf9c9082d9571d596fe0eb230e1",
+      "context_sha256": "54da48952aace281e1d8fb7e91507a438c7c13cd81b59ed84af645642d3de0cc",
+      "source_policy": {
+        "version": "imported-investigation-v2",
+        "causal_sha256": "571f18929ac616245f8a99e5c025a68f448fc719cfb1ebac1c794e0d7e00cdf9",
+        "source_sha256": "901550ea2f41387fe1925a03e0d1008dfe96360774e29850a8bb344d71df38bf",
+        "masking_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+        "runtime_sha256": "514368190917809e3570310d3e63f7834acf695c384e80abf0e624d4b6a0aab4",
+        "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+        "verifier_sha256": "c05464d295ca2c5202a50817b55619aff91f3007732912b2050c3f396edb5895",
+        "admission_sha256": "7eed7fd3cb14e19eaf29fd07bc91d0754a8f50720f3ad16dbd1c0b15000abb05",
+        "mechanism_sha256": "71713dcc3ceb2903636d7b37d5427a2e60235fb5993258f3a811084ece884b98",
+        "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+        "diagnostic_sha256": "798c2b2430c4dbb8539fabdeff2f804a6268a17d739f3e57beda4aad811beeb9",
+        "inspection_sha256": "467d4bbe436edd866ad804b3ad11c521f2204ea0c8d144180d0ada4646164bba",
+        "api_admission_sha256": "6ba825ad1f08f1a07fa2506e74a0f0b462632eb136bf219931a1613a6e23074e"
+      },
+      "policy_version": "engineering-approval-package-1",
+      "recommendation_id": "453b658d-46bb-4a6e-990d-d6af29f1433e",
+      "recommendation_sha256": "d9cec4dc82eb6219d9085fab8d4a85c9fbe2074327a5a55c184937ba4a3dca96",
+      "assessment_id": "fea08c59-0778-47a9-85af-18a65669177a",
+      "assessment_sha256": "2b60db818f99fd186caec9a884e8e84217851935e3996e54ff0c0995802b7107",
+      "assessment_policy_version": "engineering-assessment-1",
+      "capture_sha256": "c0187128269c540efde06170db9130e4ed77ecf9c9082d9571d596fe0eb230e1",
+      "attribution_sha256": "22733fc010684f7d9b221d483bb4ac57024a8198927c965448274250316f89d8"
+    },
+    "incident": {
+      "incident_id": null,
+      "signal_id": null,
+      "title": "Recent processing windows produced no downstream output",
+      "signal": {
+        "cutoff_at": "2026-12-22T08:03:00+00:00",
+        "description": "Recent processing windows produced no downstream output"
+      },
+      "components": [
+        "warehouse/loader"
+      ],
+      "original_investigation_state": "diagnosed",
+      "selected_outcome": "diagnosed"
+    },
+    "rca": {
+      "authority": "selected_host_verification",
+      "root_cause": {
+        "key": "candidate_0",
+        "expected": 3,
+        "observed": 1,
+        "attribute": "replica_quorum",
+        "component": "warehouse/loader",
+        "mechanism": "bound_precondition_failure",
+        "predicate": "equal",
+        "check_kind": "configuration",
+        "effective_at": "2026-12-22T07:59:00+00:00",
+        "evidence_ref": "records.json#/checks/1",
+        "check_expected": 3,
+        "check_observed": 1,
+        "source_authority": "read_only_snapshot",
+        "source_effective_at": "2026-12-22T07:59:00+00:00",
+        "observed_failure_component": "warehouse/loader"
+      },
+      "confidence": {
+        "kind": "uncalibrated_heuristic",
+        "score": 100,
+        "breakdown": {
+          "kind": "heuristic",
+          "selection": "supported_candidate",
+          "candidates": [
+            {
+              "key": "candidate_0",
+              "raw": 100,
+              "band": "high",
+              "caps": [],
+              "score": 100,
+              "missing": [],
+              "eligible": true,
+              "disqualified": false,
+              "contributions": [
+                [
+                  "M",
+                  30
+                ],
+                [
+                  "T",
+                  20
+                ],
+                [
+                  "D",
+                  15
+                ],
+                [
+                  "S",
+                  20
+                ],
+                [
+                  "A",
+                  15
+                ],
+                [
+                  "C",
+                  0
+                ],
+                [
+                  "U",
+                  0
+                ]
+              ],
+              "policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+              "blocking_gates": [],
+              "policy_version": "confidence-h2-v1"
+            }
+          ],
+          "scoring_policy": {
+            "margin": 15,
+            "version": "confidence-h2-v1",
+            "high_band": 80,
+            "threshold": 70,
+            "medium_band": 60,
+            "mechanism_cap": 49,
+            "incomplete_cap": 69,
+            "missing_penalty": 15,
+            "temporal_weight": 20,
+            "mechanism_weight": 30,
+            "dependency_weight": 15,
+            "alternative_weight": 15,
+            "corroboration_weight": 20,
+            "contradiction_penalty": 25
+          },
+          "scoring_policy_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7"
+        }
+      },
+      "causal_chain": [],
+      "competing_hypotheses": [
+        {
+          "status": "unverified_model_alternative_reference",
+          "reference": "records.json#/checks/2"
+        }
+      ],
+      "competing_hypotheses_authority": "historical_or_model_proposed",
+      "evidence_refs": [
+        "observations.json#/facts/1",
+        "observations.json#/facts/2",
+        "records.json#/checks/1",
+        "records.json#/checks/2",
+        "requirements.json#/facts/1",
+        "requirements.json#/facts/2"
+      ],
+      "limitations": [
+        "Owner-supplied provenance is unverified independently.",
+        "Only instrumented bound precondition failures are qualified.",
+        "Arbitrary code behavior and deeper root causes require more evidence.",
+        "Cloud-export telemetry does not establish direct cloud integration.",
+        "Confidence is an uncalibrated host evidence-strength heuristic.",
+        "Read-only advisory analysis ends at human review. No changes applied.",
+        "Captured observations show replica_quorum changed to 1 at 2026-12-22T07:59:00Z, but do not record which actor or change process modified the configuration.",
+        "evidence_verified",
+        "Snapshot paths identify captured inputs, not live repository paths."
+      ]
+    },
+    "engineering_readiness": "conditional",
+    "decision_summary": "Human review requires resolution of the listed policy, source, current-state and recovery prerequisites.",
+    "reasoning_summary": [
+      {
+        "code": "selected_rca",
+        "authority": "evidence_supported",
+        "description": "Selected host verification outcome is diagnosed.",
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ]
+      },
+      {
+        "code": "population_boundary",
+        "authority": "host_calculation",
+        "description": "Counts and ratios are per captured population. Stages and windows are never summed. An input/output gap does not identify event membership or recoverable records. Accepted inputs can include previously emitted or duplicate records. Native output arithmetic uses captured distinct emitted event counts, never an unlabelled downstream count that may have shipment grain.",
+        "evidence_refs": []
+      },
+      {
+        "code": "topology_boundary",
+        "authority": "evidence_supported",
+        "description": "Reachability uses captured dated edges at observed boundaries only. Missing edges and current topology remain unknown. Reachability does not establish actual impact.",
+        "evidence_refs": []
+      },
+      {
+        "code": "conditional_recovery",
+        "authority": "conditional_advice",
+        "description": "Closing the observed count shortfall is a conditional scenario. No recovered record count or future completeness is verified.",
+        "evidence_refs": []
+      },
+      {
+        "code": "historical_quality",
+        "authority": "evidence_supported",
+        "description": "Zero observed quality violations describe only the captured rules and populations. They establish neither future quality nor coverage of newly admitted records.",
+        "evidence_refs": []
+      }
+    ],
+    "intervention": {
+      "authority": "model_proposed",
+      "proposal": {
+        "disposition": "recommend",
+        "category": "configuration",
+        "target_ids": [
+          "component:warehouse/loader"
+        ],
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ],
+        "causal_explanation": "At `warehouse/loader`, the captured `configuration` check `c2` failed (43 of 43 inspected rejected) because the actual `replica_quorum` value is 1 (R1), which does not equal the authoritative required value of 3 (R5, R3). The `service_reachable` availability check `c3` passed with actual value true matching required value true (R2, R4, R6).",
+        "intervention": "Set the actual producer value to the required value for replica_quorum at warehouse/loader. Predicate equal, authoritative requirement 3, observed violating value 1. The proposed actual value is 3. Preserve the authoritative requirement and unrelated guards. Review the current full source before implementation. This proposal is not_applied.",
+        "rationale": "Intervention `I1` targets `component:warehouse/loader` to correct `replica_quorum` from the observed violating value 1 to the authoritative required value 3 while preserving the requirement and unrelated guards. Full source text is unavailable, so source review is required before implementation. This proposal is advisory and not_applied.",
+        "expected_effects": [
+          "If `replica_quorum` at `warehouse/loader` is updated to 3 and no other uncaptured constraints fail, the `c2` bound precondition check may pass for subsequent executions.",
+          "Downstream processing for `analytics/orders` may resume with reduced or eliminated rejections from this precondition failure, subject to verification."
+        ],
+        "assumptions": [
+          "The authoritative requirement that `replica_quorum` equal 3 (R5) remains unchanged and applicable.",
+          "The captured observations for `warehouse/loader` reflect the relevant failure condition during the incident window."
+        ],
+        "alternatives": [
+          "Review the full producer source for a minimal edit that satisfies every unchanged authoritative requirement and preserves unrelated guards. No specific replacement code is established by this proposal.",
+          "Review an independently verified compliant producer release against every unchanged authoritative requirement. Availability and recoverability remain unverified. Human review is required before any change.",
+          "Defer the intervention and request the missing source or recovery evidence. Preserve all authoritative requirements and current human approval controls."
+        ],
+        "missing_information": [
+          "Full live source text or configuration definition for `warehouse/loader`.",
+          "Actor or change process that modified `replica_quorum` to 1 at 2026-12-22T07:59:00Z.",
+          "Verification of whether a compliant previous revision exists for rollback."
+        ],
+        "risks": [
+          "Without inspecting the full source for `warehouse/loader`, updating `replica_quorum` could interact with uncaptured configuration or validation logic.",
+          "Unverified external changes or concurrent actors could re-introduce the violating value if the change source is not identified."
+        ],
+        "validation": [
+          "After human review and authorized update of `replica_quorum` to 3 at `warehouse/loader`, re-run the configuration check corresponding to R3 and verify observed value equals 3 (R1, R5) with zero failures.",
+          "Verify that `service_reachable` remains true (R2, R4, R6) and that downstream `analytics/orders` processes inputs without `c2` rejections.",
+          "Captured validation reference R1. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R2. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R3. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R4. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R5. Compare this observation in a matched post-change scope against the preserved required contract.",
+          "Captured validation reference R6. Compare this observation in a matched post-change scope against the preserved required contract."
+        ],
+        "rollback": [
+          "A rollback must preserve the authoritative contract. replica_quorum must satisfy equal against the unchanged requirement 3.",
+          "Use only an independently verified compliant preimage after human review. Its availability and recoverability are unverified. If unavailable, stop and request a recovery plan. Never restore a captured violating state. No change is applied."
+        ],
+        "patch": null
+      },
+      "targets": [
+        {
+          "id": "component:warehouse/loader",
+          "kind": "component",
+          "identity": "warehouse/loader",
+          "source_version": "c0187128269c540efde06170db9130e4ed77ecf9c9082d9571d596fe0eb230e1",
+          "evidence_refs": [
+            "observations.json#/facts/1",
+            "observations.json#/facts/2",
+            "records.json#/checks/1",
+            "records.json#/checks/2",
+            "requirements.json#/facts/1",
+            "requirements.json#/facts/2"
+          ],
+          "captured_content": null
+        }
+      ]
+    },
+    "impact": {
+      "operational_context": {
+        "input": 43,
+        "owner": "data-operations",
+        "output": 0,
+        "rejected": 43,
+        "sla_breach": true,
+        "window_end": "2026-12-22T08:01:00+00:00",
+        "window_start": "2026-12-22T08:00:00+00:00",
+        "policy_source": "records.json",
+        "business_service": "Order analytics",
+        "potential_downstream": [
+          "analytics/orders"
+        ],
+        "first_affected_limitation": "Earliest captured failed execution. Prior causal failures may be unobserved.",
+        "observed_affected_components": [
+          "analytics/orders"
+        ],
+        "first_observed_failed_component": "warehouse/loader"
+      },
+      "populations": [],
+      "metrics": [],
+      "metric_deviations": [],
+      "potential_change_reach": [],
+      "conditional_predictions": [],
+      "findings": [
+        {
+          "code": "population_boundary",
+          "authority": "host_calculation",
+          "description": "Counts and ratios are per captured population. Stages and windows are never summed. An input/output gap does not identify event membership or recoverable records. Accepted inputs can include previously emitted or duplicate records. Native output arithmetic uses captured distinct emitted event counts, never an unlabelled downstream count that may have shipment grain.",
+          "evidence_refs": []
+        },
+        {
+          "code": "topology_boundary",
+          "authority": "evidence_supported",
+          "description": "Reachability uses captured dated edges at observed boundaries only. Missing edges and current topology remain unknown. Reachability does not establish actual impact.",
+          "evidence_refs": []
+        }
+      ],
+      "aggregation": "per_population_only_no_sum",
+      "business_impact": null,
+      "sla_breach": null,
+      "recovery_duration": null,
+      "infrastructure_cost": null
+    },
+    "risks": [
+      {
+        "dimension": "compatibility",
+        "description": "A target change can alter a downstream consumer's assumptions.",
+        "consequence": "Dependent outputs may become incompatible or inconsistent.",
+        "component": "warehouse/loader",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Review the reachable consumer contracts against the exact proposed change.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "disruption",
+        "description": "Changing the target may interrupt processing during transition.",
+        "consequence": "In-flight windows may fail or remain partially processed.",
+        "component": "warehouse/loader",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Identify the change boundary and verify handling of in-flight work before implementation.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "irreversibility",
+        "description": "Reverting code or configuration does not undo emitted data or side effects.",
+        "consequence": "Previously emitted records may require a separate restoration plan.",
+        "component": "warehouse/loader",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Identify a recoverable preimage and data restoration prerequisites before any change.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      },
+      {
+        "dimension": "resources",
+        "description": "Additional output or changed capacity settings may increase resource use.",
+        "consequence": "Processing, memory or storage headroom may be exhausted.",
+        "component": "warehouse/loader",
+        "authority": "conditional_advice",
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ],
+        "uncertainty": "Change-specific likelihood and severity have not been measured. Incident confidence and severity do not determine remediation risk.",
+        "prerequisite": "Measure the matched-window volume and available headroom before choosing an operating limit.",
+        "verification_status": "requires_verification",
+        "severity": "unknown",
+        "likelihood": "unknown"
+      }
+    ],
+    "prerequisites": [
+      {
+        "code": "model_assumption_0",
+        "authority": "unverified_assumption",
+        "description": "The authoritative requirement that `replica_quorum` equal 3 (R5) remains unchanged and applicable.",
+        "evidence_refs": []
+      },
+      {
+        "code": "model_assumption_1",
+        "authority": "unverified_assumption",
+        "description": "The captured observations for `warehouse/loader` reflect the relevant failure condition during the incident window.",
+        "evidence_refs": []
+      },
+      {
+        "code": "model_missing_0",
+        "authority": "missing_evidence",
+        "description": "Full live source text or configuration definition for `warehouse/loader`.",
+        "evidence_refs": []
+      },
+      {
+        "code": "model_missing_1",
+        "authority": "missing_evidence",
+        "description": "Actor or change process that modified `replica_quorum` to 1 at 2026-12-22T07:59:00Z.",
+        "evidence_refs": []
+      },
+      {
+        "code": "model_missing_2",
+        "authority": "missing_evidence",
+        "description": "Verification of whether a compliant previous revision exists for rollback.",
+        "evidence_refs": []
+      },
+      {
+        "code": "business_policy",
+        "authority": "missing_evidence",
+        "description": "Authoritative business eligibility for the proposed population is unestablished. A count ratio or output minimum does not establish which records should be included.",
+        "evidence_refs": []
+      },
+      {
+        "code": "current_state",
+        "authority": "missing_evidence",
+        "description": "Captured observations do not establish the current deployed state or artifact recoverability.",
+        "evidence_refs": []
+      },
+      {
+        "code": "complete_source",
+        "authority": "missing_evidence",
+        "description": "The complete source/query and exact editable source file are unavailable for at least one target. A captured diff is not a complete query.",
+        "evidence_refs": []
+      }
+    ],
+    "validation_plan": [
+      {
+        "step_id": "preconditions",
+        "phase": "pre_change",
+        "observable": "Business eligibility and exact target preimage",
+        "component": null,
+        "population": "Proposed intervention targets and newly admitted event identities",
+        "baseline": null,
+        "current": null,
+        "acceptance_condition": "Responsible engineer confirms authoritative eligibility policy, complete source and recoverable pre-change artifact with a matched event sample.",
+        "threshold_basis": "engineering_suggestion",
+        "evidence_refs": [],
+        "failure_condition": "Policy, source, event eligibility or recoverability is unresolved.",
+        "executability": "requires_information",
+        "prerequisites": [
+          "Obtain the policy and complete source from the responsible owner."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "check-1",
+        "phase": "post_change",
+        "observable": "Captured configuration precondition c2",
+        "component": "warehouse/loader",
+        "population": "r2",
+        "baseline": 3,
+        "current": 1,
+        "acceptance_condition": "Repeat the captured check with identical typed semantics. Expected value is 3. Confirm its requirement remains authoritative and execution succeeds without bypassing the check.",
+        "threshold_basis": "captured_requirement",
+        "evidence_refs": [
+          "records.json#/checks/1"
+        ],
+        "failure_condition": "Typed observed value differs from the requirement or processing still fails.",
+        "executability": "requires_new_observation",
+        "prerequisites": [
+          "Confirm the captured requirement is still valid."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "check-2",
+        "phase": "post_change",
+        "observable": "Captured availability precondition c3",
+        "component": "warehouse/loader",
+        "population": "r2",
+        "baseline": true,
+        "current": true,
+        "acceptance_condition": "Repeat the captured check with identical typed semantics. Expected value is True. Confirm its requirement remains authoritative and execution succeeds without bypassing the check.",
+        "threshold_basis": "captured_requirement",
+        "evidence_refs": [
+          "records.json#/checks/2"
+        ],
+        "failure_condition": "Typed observed value differs from the requirement or processing still fails.",
+        "executability": "requires_new_observation",
+        "prerequisites": [
+          "Confirm the captured requirement is still valid."
+        ],
+        "result": "not_executed"
+      },
+      {
+        "step_id": "consumer-safety",
+        "phase": "regression",
+        "observable": "Consumer contract, duplicate keys and event ordering",
+        "component": null,
+        "population": "Changed target and captured reachable consumers, with unaffected control windows",
+        "baseline": null,
+        "current": null,
+        "acceptance_condition": "Compare schema/type checks, unique event keys, ordering and resource headroom before/after on matched windows. Include newly admitted records and an unaffected control. Set explicit tolerances with the owner before implementation.",
+        "threshold_basis": "engineering_suggestion",
+        "evidence_refs": [],
+        "failure_condition": "Any agreed tolerance is exceeded or a reachable consumer is unobserved.",
+        "executability": "requires_information",
+        "prerequisites": [
+          "Obtain consumer contracts, resource limits and owner-approved tolerances."
+        ],
+        "result": "not_executed"
+      }
+    ],
+    "rollback": {
+      "disposition": "conceptual_requires_information",
+      "artifacts": [],
+      "prerequisites": [
+        "Confirm the exact pre-change contents are available and compatible with current consumers.",
+        "Identify backup/restoration and reconciliation requirements for any emitted or changed data.",
+        "Have the responsible engineer review a restoration procedure before implementation."
+      ],
+      "procedure": [
+        "If the responsible engineer authorizes restoration, restore only the reviewed pre-change artifact using their established procedure.",
+        "Separately reconcile data emitted during the change. Reverting selection does not remove duplicates or restore lost records."
+      ],
+      "trigger": "Any failed agreed validation, new quality violation or consumer regression requires engineer review of restoration.",
+      "post_rollback_verification": [
+        "Confirm restored artifact identity against the captured or independently recovered preimage.",
+        "Re-run matched-window input/output, contract, duplicate and ordering checks on all affected consumers."
+      ],
+      "residual_risks": [
+        "Artifact restoration is untested. Captured identity does not guarantee safe restoration.",
+        "Previously emitted data, duplicates, lost records and downstream side effects may be irreversible without additional artifacts."
+      ],
+      "model_proposed_procedure": [
+        "A rollback must preserve the authoritative contract. replica_quorum must satisfy equal against the unchanged requirement 3.",
+        "Use only an independently verified compliant preimage after human review. Its availability and recoverability are unverified. If unavailable, stop and request a recovery plan. Never restore a captured violating state. No change is applied."
+      ]
+    },
+    "alternatives": [
+      {
+        "proposal": "Review the full producer source for a minimal edit that satisfies every unchanged authoritative requirement and preserves unrelated guards. No specific replacement code is established by this proposal.",
+        "authority": "model_proposed",
+        "disposition": "requires_verification",
+        "potential_benefit": "The proposed benefit remains unverified and requires a matched comparison.",
+        "tradeoffs": [
+          "May leave the original cause unresolved or shift inconsistency downstream."
+        ],
+        "prerequisites": [
+          "Confirm business policy, consumer contracts and a recoverable pre-change state."
+        ],
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ]
+      },
+      {
+        "proposal": "Review an independently verified compliant producer release against every unchanged authoritative requirement. Availability and recoverability remain unverified. Human review is required before any change.",
+        "authority": "model_proposed",
+        "disposition": "requires_verification",
+        "potential_benefit": "The proposed benefit remains unverified and requires a matched comparison.",
+        "tradeoffs": [
+          "May leave the original cause unresolved or shift inconsistency downstream."
+        ],
+        "prerequisites": [
+          "Confirm business policy, consumer contracts and a recoverable pre-change state."
+        ],
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ]
+      },
+      {
+        "proposal": "Defer the intervention and request the missing source or recovery evidence. Preserve all authoritative requirements and current human approval controls.",
+        "authority": "model_proposed",
+        "disposition": "requires_verification",
+        "potential_benefit": "The proposed benefit remains unverified and requires a matched comparison.",
+        "tradeoffs": [
+          "May leave the original cause unresolved or shift inconsistency downstream."
+        ],
+        "prerequisites": [
+          "Confirm business policy, consumer contracts and a recoverable pre-change state."
+        ],
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ]
+      },
+      {
+        "proposal": "Defer the intervention while obtaining missing policy, source and recovery evidence.",
+        "authority": "conditional_advice",
+        "disposition": "conditional_option",
+        "potential_benefit": "Avoids changing populations under unresolved eligibility and restoration assumptions.",
+        "tradeoffs": [
+          "The observed incident may persist while evidence is obtained."
+        ],
+        "prerequisites": [
+          "Responsible owner decides whether the observed incident permits deferral."
+        ],
+        "evidence_refs": []
+      }
+    ],
+    "conditions": [
+      {
+        "condition_id": "boundary:not_applied",
+        "description": "Endorsement records a review decision. Every package and decision stays not_applied.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:model_assumption_0",
+        "description": "The authoritative requirement that `replica_quorum` equal 3 (R5) remains unchanged and applicable.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:model_assumption_1",
+        "description": "The captured observations for `warehouse/loader` reflect the relevant failure condition during the incident window.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:model_missing_0",
+        "description": "Full live source text or configuration definition for `warehouse/loader`.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:model_missing_1",
+        "description": "Actor or change process that modified `replica_quorum` to 1 at 2026-12-22T07:59:00Z.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:model_missing_2",
+        "description": "Verification of whether a compliant previous revision exists for rollback.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:business_policy",
+        "description": "Authoritative business eligibility for the proposed population is unestablished. A count ratio or output minimum does not establish which records should be included.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:current_state",
+        "description": "Captured observations do not establish the current deployed state or artifact recoverability.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "prerequisite:complete_source",
+        "description": "The complete source/query and exact editable source file are unavailable for at least one target. A captured diff is not a complete query.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:compatibility",
+        "description": "A target change can alter a downstream consumer's assumptions. Required review. Review the reachable consumer contracts against the exact proposed change.",
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:disruption",
+        "description": "Changing the target may interrupt processing during transition. Required review. Identify the change boundary and verify handling of in-flight work before implementation.",
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:irreversibility",
+        "description": "Reverting code or configuration does not undo emitted data or side effects. Required review. Identify a recoverable preimage and data restoration prerequisites before any change.",
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "risk:resources",
+        "description": "Additional output or changed capacity settings may increase resource use. Required review. Measure the matched-window volume and available headroom before choosing an operating limit.",
+        "evidence_refs": [
+          "observations.json#/facts/1",
+          "observations.json#/facts/2",
+          "records.json#/checks/1",
+          "records.json#/checks/2",
+          "requirements.json#/facts/1",
+          "requirements.json#/facts/2"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:preconditions",
+        "description": "Future validation is unexecuted. Responsible engineer confirms authoritative eligibility policy, complete source and recoverable pre-change artifact with a matched event sample.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:check-1",
+        "description": "Future validation is unexecuted. Repeat the captured check with identical typed semantics. Expected value is 3. Confirm its requirement remains authoritative and execution succeeds without bypassing the check.",
+        "evidence_refs": [
+          "records.json#/checks/1"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:check-2",
+        "description": "Future validation is unexecuted. Repeat the captured check with identical typed semantics. Expected value is True. Confirm its requirement remains authoritative and execution succeeds without bypassing the check.",
+        "evidence_refs": [
+          "records.json#/checks/2"
+        ],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "validation:consumer-safety",
+        "description": "Future validation is unexecuted. Compare schema/type checks, unique event keys, ordering and resource headroom before/after on matched windows. Include newly admitted records and an unaffected control. Set explicit tolerances with the owner before implementation.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "rollback:recoverability",
+        "description": "Rollback classification is conceptual_requires_information. Confirm available contents, restoration prerequisites and residual data risks.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      },
+      {
+        "condition_id": "readiness:conditional",
+        "description": "Conditional engineering readiness persists after endorsement. Acknowledgment leaves evidence and safety prerequisites unresolved.",
+        "evidence_refs": [],
+        "acknowledgment_meaning": "understood_not_resolved"
+      }
+    ],
+    "follow_up_questions": [
+      {
+        "question_id": "unknown:model_assumption_0",
+        "question": "The authoritative requirement that `replica_quorum` equal 3 (R5) remains unchanged and applicable.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:model_assumption_1",
+        "question": "The captured observations for `warehouse/loader` reflect the relevant failure condition during the incident window.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:model_missing_0",
+        "question": "Full live source text or configuration definition for `warehouse/loader`.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:model_missing_1",
+        "question": "Actor or change process that modified `replica_quorum` to 1 at 2026-12-22T07:59:00Z.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:model_missing_2",
+        "question": "Verification of whether a compliant previous revision exists for rollback.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:business_policy",
+        "question": "Authoritative business eligibility for the proposed population is unestablished. A count ratio or output minimum does not establish which records should be included.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:current_state",
+        "question": "Captured observations do not establish the current deployed state or artifact recoverability.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "unknown:complete_source",
+        "question": "The complete source/query and exact editable source file are unavailable for at least one target. A captured diff is not a complete query.",
+        "required_evidence": "Obtain the missing artifact or authoritative requirement from its responsible owner and bind it to a new assessed revision.",
+        "evidence_refs": []
+      },
+      {
+        "question_id": "rollback:recoverability",
+        "question": "Which exact rollback contents are recoverable, and which emitted data requires reconciliation?",
+        "required_evidence": "Identified pre-change contents, verified availability, restoration prerequisites and a reviewed recovery procedure.",
+        "evidence_refs": []
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "observations.json#/facts/1",
+        "origin": "imported",
+        "evidence_ids": [
+          "observations.json#/facts/1"
+        ],
+        "value": {
+          "ref": "observations.json#/facts/1",
+          "data": {
+            "id": "f2",
+            "role": "actual",
+            "value": 1,
+            "check_id": "c2",
+            "attribute": "replica_quorum",
+            "component": "warehouse/loader",
+            "effective_at": "2026-12-22T07:59:00Z",
+            "execution_id": "r2"
+          },
+          "kind": "fact",
+          "path": "observations.json",
+          "observed_at": "2026-12-22T08:02:00+00:00",
+          "snapshot_kind": "telemetry",
+          "original_sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+          "sanitized_sha256": "533f18cc76525138d44634be4c3d7e70d5a63d56d573dcfe542165f1e647f932"
+        }
+      },
+      {
+        "ref": "observations.json#/facts/2",
+        "origin": "imported",
+        "evidence_ids": [
+          "observations.json#/facts/2"
+        ],
+        "value": {
+          "ref": "observations.json#/facts/2",
+          "data": {
+            "id": "f3",
+            "role": "actual",
+            "value": true,
+            "check_id": "c3",
+            "attribute": "service_reachable",
+            "component": "warehouse/loader",
+            "effective_at": "2026-12-22T07:59:00Z",
+            "execution_id": "r2"
+          },
+          "kind": "fact",
+          "path": "observations.json",
+          "observed_at": "2026-12-22T08:02:00+00:00",
+          "snapshot_kind": "telemetry",
+          "original_sha256": "db22a559550cb6dca76f1d76c21bd75638e0208c3800d50b69bcc7560e78e25e",
+          "sanitized_sha256": "533f18cc76525138d44634be4c3d7e70d5a63d56d573dcfe542165f1e647f932"
+        }
+      },
+      {
+        "ref": "records.json#/checks/1",
+        "origin": "imported",
+        "evidence_ids": [
+          "records.json#/checks/1"
+        ],
+        "value": {
+          "ref": "records.json#/checks/1",
+          "data": {
+            "id": "c2",
+            "kind": "configuration",
+            "failed": 43,
+            "expected": 3,
+            "observed": 1,
+            "observer": "validator",
+            "component": "warehouse/loader",
+            "inspected": 43,
+            "effective_at": "2026-12-22T07:59:00Z",
+            "execution_id": "r2"
+          },
+          "kind": "check",
+          "path": "records.json",
+          "observed_at": "2026-12-22T08:02:00+00:00",
+          "snapshot_kind": "telemetry",
+          "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+          "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+        }
+      },
+      {
+        "ref": "records.json#/checks/2",
+        "origin": "imported",
+        "evidence_ids": [
+          "records.json#/checks/2"
+        ],
+        "value": {
+          "ref": "records.json#/checks/2",
+          "data": {
+            "id": "c3",
+            "kind": "availability",
+            "failed": 0,
+            "expected": true,
+            "observed": true,
+            "observer": "validator",
+            "component": "warehouse/loader",
+            "inspected": 43,
+            "effective_at": "2026-12-22T07:59:00Z",
+            "execution_id": "r2"
+          },
+          "kind": "check",
+          "path": "records.json",
+          "observed_at": "2026-12-22T08:02:00+00:00",
+          "snapshot_kind": "telemetry",
+          "original_sha256": "947fcbe45878bfffc1c18987a89c3351c0c0ddf59b3fdc12fc56165e3dc18b97",
+          "sanitized_sha256": "57b1f1cf35393b5835414ff1d6afb669896c481b685320649c84f91d2f1a034b"
+        }
+      },
+      {
+        "ref": "requirements.json#/facts/1",
+        "origin": "imported",
+        "evidence_ids": [
+          "requirements.json#/facts/1"
+        ],
+        "value": {
+          "ref": "requirements.json#/facts/1",
+          "data": {
+            "id": "f2",
+            "role": "required",
+            "value": 3,
+            "check_id": "c2",
+            "attribute": "replica_quorum",
+            "component": "warehouse/loader",
+            "effective_at": "2026-12-22T07:59:00Z",
+            "execution_id": "r2"
+          },
+          "kind": "fact",
+          "path": "requirements.json",
+          "observed_at": "2026-12-22T08:02:00+00:00",
+          "snapshot_kind": "configuration",
+          "original_sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+          "sanitized_sha256": "ca0f6f79fe78bf9d0b762ef0b3a6ad1b17bc54b56dc21574393267a56fbd38d9"
+        }
+      },
+      {
+        "ref": "requirements.json#/facts/2",
+        "origin": "imported",
+        "evidence_ids": [
+          "requirements.json#/facts/2"
+        ],
+        "value": {
+          "ref": "requirements.json#/facts/2",
+          "data": {
+            "id": "f3",
+            "role": "required",
+            "value": true,
+            "check_id": "c3",
+            "attribute": "service_reachable",
+            "component": "warehouse/loader",
+            "effective_at": "2026-12-22T07:59:00Z",
+            "execution_id": "r2"
+          },
+          "kind": "fact",
+          "path": "requirements.json",
+          "observed_at": "2026-12-22T08:02:00+00:00",
+          "snapshot_kind": "configuration",
+          "original_sha256": "70dcae826f6f82688f4ac90beddd0046e55027bf1b744c465f3ee528942d3719",
+          "sanitized_sha256": "ca0f6f79fe78bf9d0b762ef0b3a6ad1b17bc54b56dc21574393267a56fbd38d9"
+        }
+      }
+    ],
+    "provider_attribution": [
+      {
+        "stage": "rca",
+        "status": "ok",
+        "purpose": "investigation",
+        "model_id": "gemini-helium",
+        "operation": "generate",
+        "error_code": null,
+        "request_id": "1636b024-757c-43a6-b7ed-8003111238f6",
+        "usage_kind": "measured",
+        "attribution": "investigation_scoped_provider_ledger",
+        "cost_source": "free_tier",
+        "provider_id": "gemini",
+        "input_tokens": 1679,
+        "total_tokens": 1878,
+        "output_tokens": 199,
+        "provider_mode": "live",
+        "input_reserved": 24000,
+        "output_reserved": 4096,
+        "thinking_tokens": null,
+        "estimated_cost_usd": "0.000000"
+      },
+      {
+        "stage": "recommendation",
+        "status": "ok",
+        "model_id": "gemini-helium",
+        "operation": "generate",
+        "error_code": null,
+        "request_id": "59625e49-2f87-4d3b-af88-500aa6b0942d",
+        "usage_kind": "measured",
+        "attribution": "immutable_recommendation_usage",
+        "cost_source": "free_tier",
+        "provider_id": "gemini",
+        "input_tokens": 3453,
+        "total_tokens": 4192,
+        "output_tokens": 739,
+        "provider_mode": "live",
+        "input_reserved": 24000,
+        "output_reserved": 4096,
+        "thinking_tokens": null,
+        "estimated_cost_usd": "0.000000"
+      }
+    ],
+    "limitations": [
+      "Owner-supplied provenance is unverified independently.",
+      "Only instrumented bound precondition failures are qualified.",
+      "Arbitrary code behavior and deeper root causes require more evidence.",
+      "Cloud-export telemetry does not establish direct cloud integration.",
+      "Confidence is an uncalibrated host evidence-strength heuristic.",
+      "Read-only advisory analysis ends at human review. No changes applied.",
+      "Captured observations show replica_quorum changed to 1 at 2026-12-22T07:59:00Z, but do not record which actor or change process modified the configuration.",
+      "evidence_verified",
+      "Snapshot paths identify captured inputs, not live repository paths.",
+      "Assessment uses immutable retained evidence. Current state, business consequences, monetary impact, SLA, cost and recovery time are unestablished.",
+      "Risk likelihood and severity are unknown. Incident severity and RCA confidence are separate.",
+      "Validation and rollback steps are advisory and unexecuted. Human-review readiness grants no execution authority.",
+      "Model prose is untrusted advice. Conditional scenarios are not verified future outcomes.",
+      "This policy conservatively requires human confirmation of business eligibility and current state for every proposed intervention.",
+      "Package generation uses retained evidence and zero external AI operations.",
+      "Actor identity reflects the authenticated shared capability or session. Individual engineer identity requires an individually authenticated identity provider.",
+      "Reasoning summaries are concise evidence/proposal attributions. Model rationale and predictions retain their original uncertainty.",
+      "Currentness and decision history are separate read-time projections over immutable package contents."
+    ]
+  },
+  "review": {
+    "package_id": "89217c46-5e13-4555-8abb-b9b5a6a9bc60",
+    "package_sha256": "b6223169edb83d7c1a3d35595fbcd43dcc5e08868dba2b051114380776bd8635",
+    "current_package_id": "89217c46-5e13-4555-8abb-b9b5a6a9bc60",
+    "revision": 1,
+    "is_current": true,
+    "stale_reasons": [],
+    "engineering_readiness": "conditional",
+    "latest_decision": null,
+    "effective_review_status": "pending",
+    "status": "not_applied"
+  },
+  "decisions": []
+}

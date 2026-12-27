@@ -1,0 +1,3989 @@
+{
+  "investigation": {
+    "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+    "incident_id": "099421f1-960b-42ff-beda-12a7fcf83a2a",
+    "attempt": 12,
+    "state": "inconclusive",
+    "queued_at": "2026-12-27 20:16:58.108854+00:00",
+    "start_at": "2026-12-27 20:16:58.149618+00:00",
+    "end_at": "2026-12-27 20:18:04.092313+00:00",
+    "cutoff_at": "2026-12-27 20:16:58.108854+00:00",
+    "model_id": "openai/gpt-oss-120b",
+    "prompt_version": "investigation-v35",
+    "config_hash": "bdfb396bacdc68da2ac1250f544a15e4522aeaff628cda1773ba7eaa58f8626b",
+    "termination_code": "invalid_draft",
+    "provider_mode": "live",
+    "request_count": 2,
+    "tool_count": 6,
+    "input_tokens": 8984,
+    "output_tokens": 4220,
+    "total_tokens": 13204,
+    "wall_ms": 65943,
+    "context": {
+      "signal": {
+        "baseline": "1",
+        "observed": "0.666666666666667",
+        "severity": "medium",
+        "signal_id": "a4afe016-21be-461c-b461-f6c1cfe59e08",
+        "window_end": "2026-12-22T18:44:30+00:00",
+        "metric_name": "completeness_ratio",
+        "component_id": "tracking_mart",
+        "window_start": "2026-12-22T18:44:00+00:00",
+        "metric_source_ids": {
+          "stat_id": "0518a95e-15a4-5c21-9dfd-653f1b793934",
+          "metric_id": "6455e551-904f-5b7a-b40a-e8b298accb37",
+          "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+        }
+      },
+      "cutoff_at": "2026-12-27T20:16:58.108854+00:00",
+      "synthetic": true,
+      "components": [
+        {
+          "domain": "contract",
+          "component_id": "contract_validate",
+          "display_name": "contract_validate"
+        },
+        {
+          "domain": "transformation",
+          "component_id": "normalize_transform",
+          "display_name": "normalize_transform"
+        },
+        {
+          "domain": "ingestion",
+          "component_id": "raw_ingest",
+          "display_name": "raw_ingest"
+        },
+        {
+          "domain": "source",
+          "component_id": "source_api",
+          "display_name": "source_api"
+        },
+        {
+          "domain": "data_quality",
+          "component_id": "tracking_mart",
+          "display_name": "tracking_mart"
+        }
+      ],
+      "allowed_end": "2026-12-22T18:44:30+00:00",
+      "allowed_start": "2026-12-22T18:38:00+00:00",
+      "metric_catalog": {
+        "latency_ms": [
+          "source_api",
+          "ms"
+        ],
+        "output_count": [
+          "tracking_mart",
+          "events"
+        ],
+        "backlog_count": [
+          "raw_ingest",
+          "events"
+        ],
+        "duplicate_rate": [
+          "raw_ingest",
+          "ratio"
+        ],
+        "rejection_rate": [
+          "contract_validate",
+          "ratio"
+        ],
+        "freshness_lag_s": [
+          "tracking_mart",
+          "seconds"
+        ],
+        "ingestion_count": [
+          "raw_ingest",
+          "events"
+        ],
+        "source_429_rate": [
+          "source_api",
+          "ratio"
+        ],
+        "completeness_ratio": [
+          "tracking_mart",
+          "ratio"
+        ],
+        "distinct_shipments": [
+          "tracking_mart",
+          "shipments"
+        ],
+        "pipeline_error_rate": [
+          "normalize_transform",
+          "ratio"
+        ],
+        "source_attempt_count": [
+          "source_api",
+          "requests"
+        ],
+        "source_success_count": [
+          "source_api",
+          "requests"
+        ],
+        "invalid_sequence_rate": [
+          "tracking_mart",
+          "ratio"
+        ]
+      },
+      "diagnostic_policy": {
+        "version": "diagnostic-references-v18",
+        "prompt_sha256": "83341668225d54555919bf4cc8f5fcb9f59b1ee469e06e7e6f4b7337f7fe91a4",
+        "schema_sha256": "50fa538f00cca2c706b149cec2426ee1aad5bea2198d3f84e5ab5651e471b3c2",
+        "contracts_sha256": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+        "implementation_sha256": "33f7c6832664e11dbbcc5075a0af9ac5616dc9faef5ba5e6df8f057f414430f1"
+      },
+      "diagnostic_baseline": 1.0,
+      "verification_policy": {
+        "sha256": "cf9ca2bc16e36e01521c6d7b39a6b43039621bb825a50410dbf849befd6fc345",
+        "configuration": {
+          "scoring": {
+            "margin": 15,
+            "version": "confidence-h2-v1",
+            "high_band": 80,
+            "threshold": 70,
+            "medium_band": 60,
+            "mechanism_cap": 49,
+            "incomplete_cap": 69,
+            "missing_penalty": 15,
+            "temporal_weight": 20,
+            "mechanism_weight": 30,
+            "dependency_weight": 15,
+            "alternative_weight": 15,
+            "corroboration_weight": 20,
+            "contradiction_penalty": 25
+          },
+          "version": "evidence-verifier-v1",
+          "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+          "integrity": "canonical-v1",
+          "mechanisms": {
+            "other": "unsupported mechanism",
+            "mapping": "owner-issued versioned expected mapping, matched observed status counts, applied producer artifact and positive independently recomputed violations",
+            "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched unique eligible/output loss with complete duplicate reconciliation",
+            "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+            "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+            "demand_change": "unsupported without an independently bound demand observation",
+            "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+            "dependency_failure": "failed upstream run with observed downstream impact"
+          },
+          "predicates": "typed-v2",
+          "maximum_hops": 3,
+          "maximum_calls": 12,
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "confidence_kind": "uncalibrated_heuristic",
+          "partial_absence": "unverified",
+          "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+          "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+          "historical_ambiguity": "unverified",
+          "implementation_sha256": {
+            "causal": "b98f73a87f11c3428389a4ec6b6af4395260407f4a8be80bece233c2bd159b33",
+            "ledger": "bb30c0c2ae90b12e7e961a65000a36db583fc9e9fb18c56868b83ed30580a0b0",
+            "report": "26f366e0331daf0e084b64a416cf34740be3d8d276d02b0b63c6a379cf96ff95",
+            "mapping": "92ba8f1cf21d22652e50aa4c4dd2ec19fea16a4d0a9c181d12affd1336849c60",
+            "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+            "validator": "6727f691c5e5a2cef71f5cca5c0e55b82f0c8bfcde7079a2bcfe5471bbe99a37",
+            "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+          },
+          "maximum_capture_bytes": 8192,
+          "input_contracts_sha256": {
+            "tools": "b56a725a970f425a070fd440c8499d3a64b02211a8ef9d9d29a0663bff2fdb2c",
+            "contracts": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+            "tool_queries": "5a3154758aa22a19d609291dc9862ecd102323a2f25d62ce63dcf4ee28916248",
+            "tool_contracts": "66ce3469f7e0f1e4b54d6a8413d576b5d3f8e38e76d282057845c1385f5497ea"
+          },
+          "maximum_snapshot_bytes": 2000000
+        }
+      },
+      "investigation_policy": {
+        "digest": "aac63830cbf82f90c76db32ca9626fb02382c26f240073654b53f7bb6e8d5aad",
+        "version": "hybrid-v7",
+        "playbooks": {
+          "access": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_logs",
+            "get_source_requests"
+          ],
+          "generic": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_quality",
+            "get_logs"
+          ],
+          "contract": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_quality",
+            "get_changes"
+          ],
+          "pipeline": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_quality",
+            "get_logs"
+          ],
+          "application": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_logs",
+            "get_changes"
+          ],
+          "gcp_service": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_logs",
+            "get_changes"
+          ],
+          "data_quality": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_quality",
+            "get_changes"
+          ],
+          "configuration": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_changes",
+            "get_logs"
+          ],
+          "dependency_api": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_source_requests",
+            "get_quality"
+          ],
+          "transformation": [
+            "get_pipeline_runs",
+            "compare_counts",
+            "get_quality",
+            "get_changes"
+          ]
+        },
+        "count_reuse": "same_investigation_exact_complete_request_sha256",
+        "domain_aliases": {
+          "source": "dependency_api",
+          "ingestion": "pipeline"
+        },
+        "readiness_policy": "observed-categories-v4",
+        "initial_call_limit": 6,
+        "targeted_call_limit": 2,
+        "contract_revision_domains": [
+          "contract",
+          "source"
+        ]
+      },
+      "diagnostic_thresholds": {
+        "z": 4.0,
+        "rate": 0.1,
+        "rearm": 2,
+        "version": "g2-v2",
+        "windows": 12,
+        "rate_delta": 0.05,
+        "rate_scale": 0.02,
+        "count_scale": 3,
+        "freshness_s": 60,
+        "persistence": 2,
+        "completeness": 0.9,
+        "count_fraction": 0.1,
+        "latency_scale_ms": 5000,
+        "freshness_scale_s": 5,
+        "minimum_denominator": 20,
+        "invalid_sequence_rate": 0.05,
+        "minimum_sequence_violations": 3
+      },
+      "recorded_pipeline_components": [
+        {
+          "component_id": "normalize_transform"
+        }
+      ]
+    },
+    "deadline_at": "2026-12-27 20:21:58.149618+00:00",
+    "cancel_requested": false,
+    "request_limit": 3,
+    "tool_limit": 12,
+    "timeout_seconds": 300,
+    "idempotency_key": "f4456bd5-7954-4ecf-a2b0-ffbda77183ba",
+    "execution_class": "owner_development",
+    "credential_profile": "default",
+    "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+    "provider_timeout_seconds": 60.0,
+    "budget_policy_version": "investigation-budget-v2",
+    "requested_provider": "groq",
+    "actual_provider": "groq",
+    "actual_model_id": "openai/gpt-oss-120b",
+    "fallback_enabled": false,
+    "fallback_provider": null,
+    "provider_transitions": [],
+    "provider_policy_version": "dual-provider-v1"
+  },
+  "draft": [
+    {
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "created_at": "2026-12-27 20:18:02.995290+00:00",
+      "schema_version": "draft-2",
+      "technical_status": "invalid_draft",
+      "draft": {
+        "outcome": "inconclusive",
+        "summary": "Investigation could not establish a supported candidate.",
+        "candidates": [],
+        "limitations": [
+          "Phase 04 draft only; semantic verification and confidence remain deferred."
+        ],
+        "causal_edges": [],
+        "schema_version": "draft-2",
+        "missing_evidence": [
+          "invalid_draft"
+        ]
+      },
+      "claim_refs": [],
+      "verification_state": "unverified"
+    }
+  ],
+  "verification": [
+    {
+      "verification_id": "d7680284-2f51-4c23-b3a2-2315c7d8d72c",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "schema_version": "verification-1",
+      "policy_version": "evidence-verifier-v1",
+      "policy_sha256": "cf9ca2bc16e36e01521c6d7b39a6b43039621bb825a50410dbf849befd6fc345",
+      "snapshot_sha256": "b0564ff78cef276fe6b58da3a3e9c8ec6ade01713a3863e71b39a25433f54f3a",
+      "result_sha256": "8051ae33f834429c2c8605068c032ebc054002e23537521d496f2ba92bacd418",
+      "result": {
+        "claims": [],
+        "policy": {
+          "scoring": {
+            "margin": 15,
+            "version": "confidence-h2-v1",
+            "high_band": 80,
+            "threshold": 70,
+            "medium_band": 60,
+            "mechanism_cap": 49,
+            "incomplete_cap": 69,
+            "missing_penalty": 15,
+            "temporal_weight": 20,
+            "mechanism_weight": 30,
+            "dependency_weight": 15,
+            "alternative_weight": 15,
+            "corroboration_weight": 20,
+            "contradiction_penalty": 25
+          },
+          "version": "evidence-verifier-v1",
+          "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+          "integrity": "canonical-v1",
+          "mechanisms": {
+            "other": "unsupported mechanism",
+            "mapping": "owner-issued versioned expected mapping, matched observed status counts, applied producer artifact and positive independently recomputed violations",
+            "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched unique eligible/output loss with complete duplicate reconciliation",
+            "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+            "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+            "demand_change": "unsupported without an independently bound demand observation",
+            "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+            "dependency_failure": "failed upstream run with observed downstream impact"
+          },
+          "predicates": "typed-v2",
+          "maximum_hops": 3,
+          "maximum_calls": 12,
+          "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+          "confidence_kind": "uncalibrated_heuristic",
+          "partial_absence": "unverified",
+          "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+          "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+          "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+          "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+          "historical_ambiguity": "unverified",
+          "implementation_sha256": {
+            "causal": "b98f73a87f11c3428389a4ec6b6af4395260407f4a8be80bece233c2bd159b33",
+            "ledger": "bb30c0c2ae90b12e7e961a65000a36db583fc9e9fb18c56868b83ed30580a0b0",
+            "report": "26f366e0331daf0e084b64a416cf34740be3d8d276d02b0b63c6a379cf96ff95",
+            "mapping": "92ba8f1cf21d22652e50aa4c4dd2ec19fea16a4d0a9c181d12affd1336849c60",
+            "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+            "validator": "6727f691c5e5a2cef71f5cca5c0e55b82f0c8bfcde7079a2bcfe5471bbe99a37",
+            "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+          },
+          "maximum_capture_bytes": 8192,
+          "input_contracts_sha256": {
+            "tools": "b56a725a970f425a070fd440c8499d3a64b02211a8ef9d9d29a0663bff2fdb2c",
+            "contracts": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+            "tool_queries": "5a3154758aa22a19d609291dc9862ecd102323a2f25d62ce63dcf4ee28916248",
+            "tool_contracts": "66ce3469f7e0f1e4b54d6a8413d576b5d3f8e38e76d282057845c1385f5497ea"
+          },
+          "maximum_snapshot_bytes": 2000000
+        },
+        "report": {
+          "usage": {
+            "time_ms": 65931,
+            "model_id": "openai/gpt-oss-120b",
+            "requests": 2,
+            "tool_calls": 6,
+            "input_tokens": 8984,
+            "output_tokens": 4220,
+            "provider_mode": "live",
+            "prompt_version": "investigation-v35"
+          },
+          "domain": "data_quality",
+          "outcome": "inconclusive",
+          "severity": "medium",
+          "signal_id": "a4afe016-21be-461c-b461-f6c1cfe59e08",
+          "confidence": {
+            "band": "low",
+            "kind": "heuristic",
+            "score": 0,
+            "breakdown": {
+              "selection": "no_eligible_candidate",
+              "candidates": []
+            },
+            "explanation": "Host-qualified evidence-strength heuristic. Statistical calibration is unestablished."
+          },
+          "root_cause": null,
+          "limitations": [
+            "Proposed model prose remains unverified. Causal explanation is inferred.",
+            "Captured hashes establish integrity of sanitized observations.",
+            "Unsupported mechanisms and ambiguous operands require abstention.",
+            "Incomplete negative controls require abstention.",
+            "Event-level exclusion membership is unverified without matched event samples."
+          ],
+          "alternatives": [],
+          "causal_chain": [],
+          "observed_facts": [],
+          "schema_version": "1",
+          "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+          "missing_evidence": [
+            "no_eligible_candidate"
+          ]
+        },
+        "provider": {
+          "actual_model_id": "openai/gpt-oss-120b",
+          "actual_provider": "groq",
+          "fallback_enabled": false,
+          "fallback_provider": null,
+          "requested_provider": "groq",
+          "provider_transitions": [],
+          "provider_policy_version": "dual-provider-v1"
+        },
+        "conflicts": [],
+        "cutoff_at": "2026-12-27 20:16:58.108854+00:00",
+        "integrity": {
+          "0acc250a-f946-40b6-a7a5-8a5a8196b3f4": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          },
+          "597ddac7-9aee-465b-85a0-a84768798dc0": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          },
+          "6aa05f54-27fd-46a8-9e0f-181818aba0df": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          },
+          "8e44a56f-beaa-4de3-ba6a-8107ef384158": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          },
+          "d2239c29-e680-4014-b72f-79693f003a42": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          },
+          "e0907c0f-6380-4af0-9f05-d18e1692965a": {
+            "issues": [],
+            "complete": true,
+            "critical": false,
+            "eligible": true
+          }
+        },
+        "selection": "no_eligible_candidate",
+        "candidates": [],
+        "verified_at": "2026-12-27 20:18:04.081930+00:00",
+        "policy_sha256": "cf9ca2bc16e36e01521c6d7b39a6b43039621bb825a50410dbf849befd6fc345",
+        "retrospective": false,
+        "proposed_draft": {
+          "outcome": "inconclusive",
+          "summary": "Investigation could not establish a supported candidate.",
+          "candidates": [],
+          "limitations": [
+            "Phase 04 draft only; semantic verification and confidence remain deferred."
+          ],
+          "causal_edges": [],
+          "schema_version": "draft-2",
+          "missing_evidence": [
+            "invalid_draft"
+          ]
+        },
+        "schema_version": "verification-1",
+        "snapshot_sha256": "b0564ff78cef276fe6b58da3a3e9c8ec6ade01713a3863e71b39a25433f54f3a",
+        "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+        "original_verification_policy": {
+          "sha256": "cf9ca2bc16e36e01521c6d7b39a6b43039621bb825a50410dbf849befd6fc345",
+          "configuration": {
+            "scoring": {
+              "margin": 15,
+              "version": "confidence-h2-v1",
+              "high_band": 80,
+              "threshold": 70,
+              "medium_band": 60,
+              "mechanism_cap": 49,
+              "incomplete_cap": 69,
+              "missing_penalty": 15,
+              "temporal_weight": 20,
+              "mechanism_weight": 30,
+              "dependency_weight": 15,
+              "alternative_weight": 15,
+              "corroboration_weight": 20,
+              "contradiction_penalty": 25
+            },
+            "version": "evidence-verifier-v1",
+            "required": "mechanism,time,directed_path,effect,symptom,essential_claims,negative_controls,rival",
+            "integrity": "canonical-v1",
+            "mechanisms": {
+              "other": "unsupported mechanism",
+              "mapping": "owner-issued versioned expected mapping, matched observed status counts, applied producer artifact and positive independently recomputed violations",
+              "filtering": "applied bounded exclusion predicate, preceding applied artifact, matched unique eligible/output loss with complete duplicate reconciliation",
+              "throttling": "unfiltered source request 429 count with a separately captured rate breach",
+              "duplication": "positive matched duplicate rule and duplicate input count at the rule owner",
+              "demand_change": "unsupported without an independently bound demand observation",
+              "contract_mismatch": "positive matched violations at rule owner or typed source revision, stable expected contract, compatible prior population and observed incompatible rejected population",
+              "dependency_failure": "failed upstream run with observed downstream impact"
+            },
+            "predicates": "typed-v2",
+            "maximum_hops": 3,
+            "maximum_calls": 12,
+            "scoring_sha256": "4cb3bcc7cb7ff11dac0d74c932d5e2d5f66976af09e3baeebfe087e1f3fc70b7",
+            "confidence_kind": "uncalibrated_heuristic",
+            "partial_absence": "unverified",
+            "security_sha256": "c14523dead5646b8012256c871d92354aed9e7039db5da53dde982dbbddd42c1",
+            "redaction_sha256": "5526e3244474c9bd9cb61fc3319ee0646440483fa4865e5066ecd2f6fd93bf20",
+            "exclusion_pattern": "WHERE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\.payload\\s*->>\\s*'[a-zA-Z_][a-zA-Z0-9_]*'\\s*(?:<>|!=)\\s*'[^'\\n]{1,80}'",
+            "signal_arithmetic": "detector_json_with_postgres_numeric_projection",
+            "historical_ambiguity": "unverified",
+            "implementation_sha256": {
+              "causal": "b98f73a87f11c3428389a4ec6b6af4395260407f4a8be80bece233c2bd159b33",
+              "ledger": "bb30c0c2ae90b12e7e961a65000a36db583fc9e9fb18c56868b83ed30580a0b0",
+              "report": "26f366e0331daf0e084b64a416cf34740be3d8d276d02b0b63c6a379cf96ff95",
+              "mapping": "92ba8f1cf21d22652e50aa4c4dd2ec19fea16a4d0a9c181d12affd1336849c60",
+              "contracts": "5bcfae08cb42d78fff20a1f2e5ecc110c438286c51ca72a5e89e964ea4404f6d",
+              "validator": "6727f691c5e5a2cef71f5cca5c0e55b82f0c8bfcde7079a2bcfe5471bbe99a37",
+              "confidence": "8bec35947952aa158f778104ffe7f335253a634942072e979dc37479063117eb"
+            },
+            "maximum_capture_bytes": 8192,
+            "input_contracts_sha256": {
+              "tools": "b56a725a970f425a070fd440c8499d3a64b02211a8ef9d9d29a0663bff2fdb2c",
+              "contracts": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+              "tool_queries": "5a3154758aa22a19d609291dc9862ecd102323a2f25d62ce63dcf4ee28916248",
+              "tool_contracts": "66ce3469f7e0f1e4b54d6a8413d576b5d3f8e38e76d282057845c1385f5497ea"
+            },
+            "maximum_snapshot_bytes": 2000000
+          }
+        }
+      },
+      "created_at": "2026-12-27 20:18:04.089780+00:00"
+    }
+  ],
+  "trace": [
+    {
+      "event_id": 3054,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.128171+00:00",
+      "event_type": "queued",
+      "safe_payload": {
+        "model_id": "openai/gpt-oss-120b",
+        "incident_id": "099421f1-960b-42ff-beda-12a7fcf83a2a",
+        "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+        "execution_class": "owner_development",
+        "fallback_enabled": false,
+        "fallback_provider": null,
+        "credential_profile": "default",
+        "requested_provider": "groq",
+        "provider_policy_version": "dual-provider-v1"
+      },
+      "seq": 1
+    },
+    {
+      "event_id": 3055,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.151861+00:00",
+      "event_type": "started",
+      "safe_payload": {
+        "provider_mode": "live",
+        "prompt_version": "investigation-v35"
+      },
+      "seq": 2
+    },
+    {
+      "event_id": 3056,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.158822+00:00",
+      "event_type": "framework_selected",
+      "safe_payload": {
+        "digest": "aac63830cbf82f90c76db32ca9626fb02382c26f240073654b53f7bb6e8d5aad",
+        "version": "hybrid-v7",
+        "playbook": "data_quality"
+      },
+      "seq": 3
+    },
+    {
+      "event_id": 3057,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.166698+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "get_metrics",
+        "origin": "host",
+        "arguments": {
+          "limit": 8,
+          "end_at": "2026-12-22T18:44:30+00:00",
+          "start_at": "2026-12-22T18:43:00+00:00",
+          "component_id": "tracking_mart",
+          "metric_names": [
+            "completeness_ratio"
+          ]
+        },
+        "provider_call_id": null
+      },
+      "seq": 4
+    },
+    {
+      "event_id": 3058,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.532358+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "ce6ff345-ae79-44c7-8a58-b23a319ca446",
+        "error_code": null,
+        "evidence_ids": [
+          "0acc250a-f946-40b6-a7a5-8a5a8196b3f4"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 5
+    },
+    {
+      "event_id": 3059,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.540387+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "get_dependencies",
+        "origin": "host",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-22T18:44:30+00:00",
+          "start_at": "2026-12-22T18:43:00+00:00",
+          "direction": "both",
+          "max_depth": 3,
+          "component_id": "tracking_mart"
+        },
+        "provider_call_id": null
+      },
+      "seq": 6
+    },
+    {
+      "event_id": 3060,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.560050+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "13cce221-a1ac-4b8d-ba71-ba65599d96b8",
+        "error_code": null,
+        "evidence_ids": [
+          "597ddac7-9aee-465b-85a0-a84768798dc0"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 7
+    },
+    {
+      "event_id": 3061,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.568049+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "get_pipeline_runs",
+        "origin": "host",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-22T18:44:30+00:00",
+          "start_at": "2026-12-22T18:43:00+00:00",
+          "component_id": "normalize_transform"
+        },
+        "provider_call_id": null
+      },
+      "seq": 8
+    },
+    {
+      "event_id": 3062,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.586680+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "daa5f390-b615-4375-86b7-46c7a2b1c1a0",
+        "error_code": null,
+        "evidence_ids": [
+          "d2239c29-e680-4014-b72f-79693f003a42"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 9
+    },
+    {
+      "event_id": 3063,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.594510+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "compare_counts",
+        "origin": "host",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-22T18:44:30+00:00",
+          "stage_a": "eligible",
+          "stage_b": "normalized",
+          "start_at": "2026-12-22T18:43:00+00:00",
+          "component_id": "normalize_transform"
+        },
+        "provider_call_id": null
+      },
+      "seq": 10
+    },
+    {
+      "event_id": 3064,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.850003+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "c002f554-e016-47f9-9f32-c49040d1f985",
+        "error_code": null,
+        "evidence_ids": [
+          "e0907c0f-6380-4af0-9f05-d18e1692965a"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 11
+    },
+    {
+      "event_id": 3065,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.859461+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "get_quality",
+        "origin": "host",
+        "arguments": {
+          "limit": 6,
+          "end_at": "2026-12-22T18:44:30+00:00",
+          "start_at": "2026-12-22T18:44:00+00:00",
+          "rule_codes": [
+            "contract",
+            "duplicate",
+            "sequence"
+          ],
+          "component_id": "normalize_transform"
+        },
+        "provider_call_id": null
+      },
+      "seq": 12
+    },
+    {
+      "event_id": 3066,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.884801+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "e0f2092f-f14e-491b-a0e5-b1a455c6dcf8",
+        "error_code": null,
+        "evidence_ids": [
+          "6aa05f54-27fd-46a8-9e0f-181818aba0df"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 13
+    },
+    {
+      "event_id": 3067,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.894285+00:00",
+      "event_type": "tool_requested",
+      "safe_payload": {
+        "name": "get_changes",
+        "origin": "host",
+        "arguments": {
+          "limit": 4,
+          "end_at": "2026-12-22T18:44:30+00:00",
+          "start_at": "2026-12-22T18:38:00+00:00",
+          "component_id": "normalize_transform"
+        },
+        "provider_call_id": null
+      },
+      "seq": 14
+    },
+    {
+      "event_id": 3068,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.916571+00:00",
+      "event_type": "tool_result",
+      "safe_payload": {
+        "status": "ok",
+        "call_id": "c6e3f51b-b95a-4904-878a-c063403ca882",
+        "error_code": null,
+        "evidence_ids": [
+          "8e44a56f-beaa-4de3-ba6a-8107ef384158"
+        ],
+        "provider_call_id": null
+      },
+      "seq": 15
+    },
+    {
+      "event_id": 3069,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.921697+00:00",
+      "event_type": "framework_readiness",
+      "safe_payload": {
+        "ready": true,
+        "missing": [],
+        "playbook": "data_quality",
+        "limitations": [],
+        "host_queries": 6
+      },
+      "seq": 16
+    },
+    {
+      "event_id": 3070,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.956755+00:00",
+      "event_type": "framework_readiness",
+      "safe_payload": {
+        "ready": true,
+        "missing": [],
+        "playbook": "data_quality",
+        "limitations": []
+      },
+      "seq": 17
+    },
+    {
+      "event_id": 3071,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.961849+00:00",
+      "event_type": "stage_selected",
+      "safe_payload": {
+        "stage": "synthesis",
+        "reason": "host_coverage_ready",
+        "remaining_requests": 3,
+        "final_repair_reserve": 2
+      },
+      "seq": 18
+    },
+    {
+      "event_id": 3072,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:58.967758+00:00",
+      "event_type": "context_prepared",
+      "safe_payload": {
+        "stage": "synthesis",
+        "method": "groq_unescaped_bytes_margin_v1",
+        "model_id": "openai/gpt-oss-120b",
+        "provider_id": "groq",
+        "evidence_ids": [
+          "0acc250a-f946-40b6-a7a5-8a5a8196b3f4",
+          "597ddac7-9aee-465b-85a0-a84768798dc0",
+          "6aa05f54-27fd-46a8-9e0f-181818aba0df",
+          "8e44a56f-beaa-4de3-ba6a-8107ef384158",
+          "d2239c29-e680-4014-b72f-79693f003a42",
+          "e0907c0f-6380-4af0-9f05-d18e1692965a"
+        ],
+        "estimated_tokens": 4393,
+        "history_selection": "fresh_synthesis",
+        "evidence_selection": "all_captures_lossless_tables",
+        "omitted_evidence_ids": []
+      },
+      "seq": 19
+    },
+    {
+      "event_id": 3073,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:16:59.151501+00:00",
+      "event_type": "provider_requested",
+      "safe_payload": {
+        "model_id": "openai/gpt-oss-120b",
+        "request_id": "24b2a873-5394-4723-a7d6-6213c14ab2cc",
+        "usage_kind": "estimated",
+        "provider_id": "groq",
+        "input_estimate": 4393,
+        "input_reserved": 4393,
+        "output_minimum": 3072,
+        "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+        "execution_class": "owner_development",
+        "output_reserved": 3607,
+        "output_requested": 4096,
+        "credential_profile": "default",
+        "complete_request_counted": false
+      },
+      "seq": 20
+    },
+    {
+      "event_id": 3074,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:17:02.489342+00:00",
+      "event_type": "provider_result",
+      "safe_payload": {
+        "usage": {
+          "input_tokens": 4395,
+          "total_tokens": 6382,
+          "cached_tokens": null,
+          "output_tokens": 1987,
+          "thinking_tokens": 1761,
+          "reasoning_tokens": 1761
+        },
+        "status": "ok",
+        "model_id": "openai/gpt-oss-120b",
+        "error_code": null,
+        "request_id": "24b2a873-5394-4723-a7d6-6213c14ab2cc",
+        "usage_kind": "measured",
+        "cost_source": "free_tier",
+        "provider_id": "groq",
+        "estimated_cost_usd": 0.0
+      },
+      "seq": 21
+    },
+    {
+      "event_id": 3075,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:17:02.520978+00:00",
+      "event_type": "draft_rejected",
+      "safe_payload": {
+        "errors": [
+          {
+            "code": "unbound_causal_origin",
+            "path": [
+              "hypotheses",
+              "leading",
+              "component"
+            ],
+            "category": "diagnostic_reference",
+            "expected": "Correct this selection using the same fact's choices/times. Graph edges supply no run status or diagnostic time. A binding error does not establish missing evidence. Preserve supported claims. Abstain only when the required observation is g"
+          }
+        ],
+        "request_id": "24b2a873-5394-4723-a7d6-6213c14ab2cc",
+        "repair_attempt": false
+      },
+      "seq": 22
+    },
+    {
+      "event_id": 3076,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:17:02.551688+00:00",
+      "event_type": "framework_readiness",
+      "safe_payload": {
+        "ready": true,
+        "missing": [],
+        "playbook": "data_quality",
+        "limitations": []
+      },
+      "seq": 23
+    },
+    {
+      "event_id": 3077,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:17:02.556421+00:00",
+      "event_type": "stage_selected",
+      "safe_payload": {
+        "stage": "synthesis",
+        "reason": "host_coverage_ready",
+        "remaining_requests": 2,
+        "final_repair_reserve": 2
+      },
+      "seq": 24
+    },
+    {
+      "event_id": 3078,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:17:02.562644+00:00",
+      "event_type": "context_prepared",
+      "safe_payload": {
+        "stage": "synthesis",
+        "method": "groq_unescaped_bytes_margin_v1",
+        "model_id": "openai/gpt-oss-120b",
+        "provider_id": "groq",
+        "evidence_ids": [
+          "0acc250a-f946-40b6-a7a5-8a5a8196b3f4",
+          "597ddac7-9aee-465b-85a0-a84768798dc0",
+          "6aa05f54-27fd-46a8-9e0f-181818aba0df",
+          "8e44a56f-beaa-4de3-ba6a-8107ef384158",
+          "d2239c29-e680-4014-b72f-79693f003a42",
+          "e0907c0f-6380-4af0-9f05-d18e1692965a"
+        ],
+        "estimated_tokens": 4674,
+        "history_selection": "fresh_synthesis",
+        "evidence_selection": "all_captures_lossless_tables",
+        "omitted_evidence_ids": []
+      },
+      "seq": 25
+    },
+    {
+      "event_id": 3079,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:17:02.577795+00:00",
+      "event_type": "provider_capacity_wait",
+      "safe_payload": {
+        "reason": "tpm_budget",
+        "wait_sec": 56.585502999999996,
+        "operation": "generate",
+        "remaining_sec": 290.5744445399978
+      },
+      "seq": 26
+    },
+    {
+      "event_id": 3080,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:17:59.218457+00:00",
+      "event_type": "provider_requested",
+      "safe_payload": {
+        "model_id": "openai/gpt-oss-120b",
+        "request_id": "a184d239-d07c-4d1e-bdfe-a9046e7421d6",
+        "usage_kind": "estimated",
+        "provider_id": "groq",
+        "input_estimate": 4674,
+        "input_reserved": 4674,
+        "output_minimum": 3072,
+        "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+        "execution_class": "owner_development",
+        "output_reserved": 3326,
+        "output_requested": 4096,
+        "credential_profile": "default",
+        "complete_request_counted": false
+      },
+      "seq": 27
+    },
+    {
+      "event_id": 3081,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:18:02.948413+00:00",
+      "event_type": "provider_result",
+      "safe_payload": {
+        "usage": {
+          "input_tokens": 4589,
+          "total_tokens": 6822,
+          "cached_tokens": 4096,
+          "output_tokens": 2233,
+          "thinking_tokens": 1879,
+          "reasoning_tokens": 1879
+        },
+        "status": "ok",
+        "model_id": "openai/gpt-oss-120b",
+        "error_code": null,
+        "request_id": "a184d239-d07c-4d1e-bdfe-a9046e7421d6",
+        "usage_kind": "measured",
+        "cost_source": "free_tier",
+        "provider_id": "groq",
+        "estimated_cost_usd": 0.0
+      },
+      "seq": 28
+    },
+    {
+      "event_id": 3082,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:18:02.981339+00:00",
+      "event_type": "draft_rejected",
+      "safe_payload": {
+        "errors": [
+          {
+            "code": "unbound_causal_origin",
+            "path": [
+              "hypotheses",
+              "rival",
+              "component"
+            ],
+            "category": "diagnostic_reference",
+            "expected": "Correct this selection using the same fact's choices/times. Graph edges supply no run status or diagnostic time. A binding error does not establish missing evidence. Preserve supported claims. Abstain only when the required observation is g"
+          }
+        ],
+        "request_id": "a184d239-d07c-4d1e-bdfe-a9046e7421d6",
+        "repair_attempt": true
+      },
+      "seq": 29
+    },
+    {
+      "event_id": 3083,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:18:02.986664+00:00",
+      "event_type": "budget_or_provider_stop",
+      "safe_payload": {
+        "code": "invalid_draft"
+      },
+      "seq": 30
+    },
+    {
+      "event_id": 3084,
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "occurred_at": "2026-12-27 20:18:04.094329+00:00",
+      "event_type": "terminal",
+      "safe_payload": {
+        "state": "inconclusive",
+        "technical_status": "invalid_draft",
+        "verification_state": "evaluated"
+      },
+      "seq": 31
+    }
+  ],
+  "tools": [
+    {
+      "call_id": "ce6ff345-ae79-44c7-8a58-b23a319ca446",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "seq": 1,
+      "tool_name": "get_metrics",
+      "arguments": {
+        "limit": 8,
+        "end_at": "2026-12-22T18:44:30Z",
+        "start_at": "2026-12-22T18:43:00Z",
+        "bucket_size": 30,
+        "component_id": "tracking_mart",
+        "metric_names": [
+          "completeness_ratio"
+        ]
+      },
+      "started_at": "2026-12-27 20:16:58.168040+00:00",
+      "finished_at": "2026-12-27 20:16:58.520161+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 352,
+      "query_template_id": "get_metrics/v3",
+      "response_sha256": "86f34858a558e311e6adb735eb88d000a6ed57477f2eb060c216f4abfd29975e"
+    },
+    {
+      "call_id": "13cce221-a1ac-4b8d-ba71-ba65599d96b8",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "seq": 2,
+      "tool_name": "get_dependencies",
+      "arguments": {
+        "limit": 4,
+        "end_at": "2026-12-22T18:44:30Z",
+        "start_at": "2026-12-22T18:43:00Z",
+        "direction": "both",
+        "max_depth": 3,
+        "component_id": "tracking_mart"
+      },
+      "started_at": "2026-12-27 20:16:58.540848+00:00",
+      "finished_at": "2026-12-27 20:16:58.552902+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 1,
+      "duration_ms": 12,
+      "query_template_id": "get_dependencies/v2",
+      "response_sha256": "9495373ff578206475993905948eb9a4a1bc268f6a5ef6a818868dd132537f07"
+    },
+    {
+      "call_id": "daa5f390-b615-4375-86b7-46c7a2b1c1a0",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "seq": 3,
+      "tool_name": "get_pipeline_runs",
+      "arguments": {
+        "limit": 4,
+        "end_at": "2026-12-22T18:44:30Z",
+        "status": null,
+        "start_at": "2026-12-22T18:43:00Z",
+        "component_id": "normalize_transform"
+      },
+      "started_at": "2026-12-27 20:16:58.568519+00:00",
+      "finished_at": "2026-12-27 20:16:58.579787+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 11,
+      "query_template_id": "get_pipeline_runs/v2",
+      "response_sha256": "dfcc80291a9b33f63de1d14b982546fd6f2aa156d66e183cac26031823900689"
+    },
+    {
+      "call_id": "c002f554-e016-47f9-9f32-c49040d1f985",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "seq": 4,
+      "tool_name": "compare_counts",
+      "arguments": {
+        "limit": 4,
+        "end_at": "2026-12-22T18:44:30Z",
+        "stage_a": "eligible",
+        "stage_b": "normalized",
+        "start_at": "2026-12-22T18:43:00Z",
+        "component_id": "normalize_transform"
+      },
+      "started_at": "2026-12-27 20:16:58.594956+00:00",
+      "finished_at": "2026-12-27 20:16:58.842018+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 247,
+      "query_template_id": "compare_counts/v2",
+      "response_sha256": "0bd58cbd1d8a0f9edfad1349f1a1ec6dbb12ba22a62d7dd49b0be8a5d1d5f148"
+    },
+    {
+      "call_id": "e0f2092f-f14e-491b-a0e5-b1a455c6dcf8",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "seq": 5,
+      "tool_name": "get_quality",
+      "arguments": {
+        "limit": 6,
+        "end_at": "2026-12-22T18:44:30Z",
+        "group_by": "rule",
+        "start_at": "2026-12-22T18:44:00Z",
+        "rule_codes": [
+          "contract",
+          "duplicate",
+          "sequence"
+        ],
+        "component_id": "normalize_transform"
+      },
+      "started_at": "2026-12-27 20:16:58.859965+00:00",
+      "finished_at": "2026-12-27 20:16:58.877565+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 3,
+      "duration_ms": 17,
+      "query_template_id": "get_quality/v3",
+      "response_sha256": "372d00476bf1deeb5c5519330fc608eec6219640a4a1a11b7f8d1f37e85a9d65"
+    },
+    {
+      "call_id": "c6e3f51b-b95a-4904-878a-c063403ca882",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "seq": 6,
+      "tool_name": "get_changes",
+      "arguments": {
+        "limit": 4,
+        "end_at": "2026-12-22T18:44:30Z",
+        "start_at": "2026-12-22T18:38:00Z",
+        "component_id": "normalize_transform",
+        "artifact_kind": null
+      },
+      "started_at": "2026-12-27 20:16:58.895147+00:00",
+      "finished_at": "2026-12-27 20:16:58.909362+00:00",
+      "status": "ok",
+      "error_code": null,
+      "row_count": 1,
+      "duration_ms": 14,
+      "query_template_id": "get_changes/v2",
+      "response_sha256": "5454fffefc02afc711560832e2bc281fdee80ea423c3406db01a661af7e8571b"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "0acc250a-f946-40b6-a7a5-8a5a8196b3f4",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "call_id": "ce6ff345-ae79-44c7-8a58-b23a319ca446",
+      "fact_kind": "get_metrics",
+      "source_system": "LogiFlow",
+      "source_run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+      "component_id": "tracking_mart",
+      "window_start": "2026-12-22 18:43:00+00:00",
+      "window_end": "2026-12-22 18:44:30+00:00",
+      "retrieved_at": "2026-12-27 20:16:58.524224+00:00",
+      "as_of": "2026-12-27 20:16:58.108854+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.pipeline_runs",
+            "observe.source_events",
+            "observe.validation_results",
+            "observe.normalized_events",
+            "observe.source_requests",
+            "observe.window_stats"
+          ],
+          "end_at": "2026-12-22T18:44:30Z",
+          "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+          "start_at": "2026-12-22T18:43:00Z",
+          "cutoff_at": "2026-12-27T20:16:58.108854Z",
+          "predicates": {
+            "limit": 8,
+            "end_at": "2026-12-22T18:44:30Z",
+            "start_at": "2026-12-22T18:43:00Z",
+            "bucket_size": 30,
+            "component_id": "tracking_mart",
+            "metric_names": [
+              "completeness_ratio"
+            ]
+          },
+          "record_ids": [
+            "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+            "eb8b013e-ecdd-5f79-b38b-b27edc264bef",
+            "34c05325-ea50-5619-916c-f65d75d04113"
+          ],
+          "component_id": "tracking_mart",
+          "query_template_id": "get_metrics/v3"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:16:58.108854Z",
+        "error": null,
+        "facts": [
+          {
+            "end": "2026-12-22T18:44:30Z",
+            "kind": "metric",
+            "name": "completeness_ratio",
+            "unit": "ratio",
+            "start": "2026-12-22T18:44:00Z",
+            "value": 0.6666666666666666,
+            "missing": null,
+            "complete": true,
+            "component": "tracking_mart",
+            "metric_id": "6455e551-904f-5b7a-b40a-e8b298accb37",
+            "numerator": 60.0,
+            "denominator": 90.0,
+            "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+          },
+          {
+            "end": "2026-12-22T18:44:00Z",
+            "kind": "metric",
+            "name": "completeness_ratio",
+            "unit": "ratio",
+            "start": "2026-12-22T18:43:30Z",
+            "value": 0.6666666666666666,
+            "missing": null,
+            "complete": true,
+            "component": "tracking_mart",
+            "metric_id": "5b683a77-09e2-581c-a288-8047635fdb0d",
+            "numerator": 60.0,
+            "denominator": 90.0,
+            "pipeline_run_id": "eb8b013e-ecdd-5f79-b38b-b27edc264bef"
+          },
+          {
+            "end": "2026-12-22T18:43:30Z",
+            "kind": "metric",
+            "name": "completeness_ratio",
+            "unit": "ratio",
+            "start": "2026-12-22T18:43:00Z",
+            "value": 1.0,
+            "missing": null,
+            "complete": true,
+            "component": "tracking_mart",
+            "metric_id": "75a9dc84-65a5-5c83-b637-e96fc60d8e84",
+            "numerator": 90.0,
+            "denominator": 90.0,
+            "pipeline_run_id": "34c05325-ea50-5619-916c-f65d75d04113"
+          }
+        ],
+        "status": "ok",
+        "call_id": "ce6ff345-ae79-44c7-8a58-b23a319ca446",
+        "coverage": {
+          "recovery": "narrow_time_and_metric_names",
+          "strategy": "affected_preceding_spread_v1",
+          "matched_facts": 3,
+          "omitted_facts": 0,
+          "affected_complete": true,
+          "preceding_complete": true
+        },
+        "row_count": 3,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.pipeline_runs",
+              "observe.source_events",
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.source_requests",
+              "observe.window_stats"
+            ],
+            "end_at": "2026-12-22T18:44:30Z",
+            "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+            "start_at": "2026-12-22T18:43:00Z",
+            "cutoff_at": "2026-12-27T20:16:58.108854Z",
+            "predicates": {
+              "limit": 8,
+              "end_at": "2026-12-22T18:44:30Z",
+              "start_at": "2026-12-22T18:43:00Z",
+              "bucket_size": 30,
+              "component_id": "tracking_mart",
+              "metric_names": [
+                "completeness_ratio"
+              ]
+            },
+            "record_ids": [
+              "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+              "eb8b013e-ecdd-5f79-b38b-b27edc264bef",
+              "34c05325-ea50-5619-916c-f65d75d04113"
+            ],
+            "component_id": "tracking_mart",
+            "query_template_id": "get_metrics/v3"
+          }
+        ],
+        "evidence_ids": [
+          "0acc250a-f946-40b6-a7a5-8a5a8196b3f4"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "86f34858a558e311e6adb735eb88d000a6ed57477f2eb060c216f4abfd29975e",
+      "source_group": "downstream",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    },
+    {
+      "evidence_id": "597ddac7-9aee-465b-85a0-a84768798dc0",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "call_id": "13cce221-a1ac-4b8d-ba71-ba65599d96b8",
+      "fact_kind": "get_dependencies",
+      "source_system": "LogiFlow",
+      "source_run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+      "component_id": "tracking_mart",
+      "window_start": "2026-12-22 18:43:00+00:00",
+      "window_end": "2026-12-22 18:44:30+00:00",
+      "retrieved_at": "2026-12-27 20:16:58.553455+00:00",
+      "as_of": "2026-12-27 20:16:58.108854+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.edges"
+          ],
+          "end_at": "2026-12-22T18:44:30Z",
+          "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+          "start_at": "2026-12-22T18:43:00Z",
+          "cutoff_at": "2026-12-27T20:16:58.108854Z",
+          "predicates": {
+            "limit": 4,
+            "end_at": "2026-12-22T18:44:30Z",
+            "start_at": "2026-12-22T18:43:00Z",
+            "direction": "both",
+            "max_depth": 3,
+            "component_id": "tracking_mart"
+          },
+          "record_ids": [
+            "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+            "020c0812-a9f1-53f8-a400-1654c49b6f84",
+            "5dc20077-0e1e-5ede-beec-65de5232542d"
+          ],
+          "component_id": "tracking_mart",
+          "query_template_id": "get_dependencies/v2"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:16:58.108854Z",
+        "error": null,
+        "facts": [
+          {
+            "kind": "dependency",
+            "edges": [
+              {
+                "edge_id": "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+                "relation": "feeds",
+                "valid_to": null,
+                "valid_from": "2020-01-01T00:00:00Z",
+                "upstream_id": "normalize_transform",
+                "downstream_id": "tracking_mart"
+              },
+              {
+                "edge_id": "020c0812-a9f1-53f8-a400-1654c49b6f84",
+                "relation": "feeds",
+                "valid_to": null,
+                "valid_from": "2020-01-01T00:00:00Z",
+                "upstream_id": "contract_validate",
+                "downstream_id": "normalize_transform"
+              },
+              {
+                "edge_id": "5dc20077-0e1e-5ede-beec-65de5232542d",
+                "relation": "feeds",
+                "valid_to": null,
+                "valid_from": "2020-01-01T00:00:00Z",
+                "upstream_id": "raw_ingest",
+                "downstream_id": "contract_validate"
+              }
+            ],
+            "nodes": [
+              "contract_validate",
+              "normalize_transform",
+              "raw_ingest",
+              "tracking_mart"
+            ],
+            "path_candidates": [
+              [
+                "tracking_mart"
+              ],
+              [
+                "tracking_mart",
+                "normalize_transform"
+              ],
+              [
+                "tracking_mart",
+                "normalize_transform",
+                "contract_validate"
+              ],
+              [
+                "tracking_mart",
+                "normalize_transform",
+                "contract_validate",
+                "raw_ingest"
+              ]
+            ]
+          }
+        ],
+        "status": "ok",
+        "call_id": "13cce221-a1ac-4b8d-ba71-ba65599d96b8",
+        "coverage": null,
+        "row_count": 1,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.edges"
+            ],
+            "end_at": "2026-12-22T18:44:30Z",
+            "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+            "start_at": "2026-12-22T18:43:00Z",
+            "cutoff_at": "2026-12-27T20:16:58.108854Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-22T18:44:30Z",
+              "start_at": "2026-12-22T18:43:00Z",
+              "direction": "both",
+              "max_depth": 3,
+              "component_id": "tracking_mart"
+            },
+            "record_ids": [
+              "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+              "020c0812-a9f1-53f8-a400-1654c49b6f84",
+              "5dc20077-0e1e-5ede-beec-65de5232542d"
+            ],
+            "component_id": "tracking_mart",
+            "query_template_id": "get_dependencies/v2"
+          }
+        ],
+        "evidence_ids": [
+          "597ddac7-9aee-465b-85a0-a84768798dc0"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "9495373ff578206475993905948eb9a4a1bc268f6a5ef6a818868dd132537f07",
+      "source_group": "dependency",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    },
+    {
+      "evidence_id": "d2239c29-e680-4014-b72f-79693f003a42",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "call_id": "daa5f390-b615-4375-86b7-46c7a2b1c1a0",
+      "fact_kind": "get_pipeline_runs",
+      "source_system": "LogiFlow",
+      "source_run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+      "component_id": "normalize_transform",
+      "window_start": "2026-12-22 18:43:00+00:00",
+      "window_end": "2026-12-22 18:44:30+00:00",
+      "retrieved_at": "2026-12-27 20:16:58.580046+00:00",
+      "as_of": "2026-12-27 20:16:58.108854+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.pipeline_runs"
+          ],
+          "end_at": "2026-12-22T18:44:30Z",
+          "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+          "start_at": "2026-12-22T18:43:00Z",
+          "cutoff_at": "2026-12-27T20:16:58.108854Z",
+          "predicates": {
+            "limit": 4,
+            "end_at": "2026-12-22T18:44:30Z",
+            "status": null,
+            "start_at": "2026-12-22T18:43:00Z",
+            "component_id": "normalize_transform"
+          },
+          "record_ids": [
+            "34c05325-ea50-5619-916c-f65d75d04113",
+            "eb8b013e-ecdd-5f79-b38b-b27edc264bef",
+            "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+          ],
+          "component_id": "normalize_transform",
+          "query_template_id": "get_pipeline_runs/v2"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:16:58.108854Z",
+        "error": null,
+        "facts": [
+          {
+            "kind": "run",
+            "status": "succeeded",
+            "bucket_end": "2026-12-22T18:43:30Z",
+            "artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7",
+            "duration_ms": 2407,
+            "input_count": 165,
+            "bucket_start": "2026-12-22T18:43:00Z",
+            "component_id": "normalize_transform",
+            "output_count": 90,
+            "backlog_count": 0,
+            "rejected_count": 0,
+            "duplicate_count": 75,
+            "pipeline_run_id": "34c05325-ea50-5619-916c-f65d75d04113"
+          },
+          {
+            "kind": "run",
+            "status": "partial",
+            "bucket_end": "2026-12-22T18:44:00Z",
+            "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+            "duration_ms": 2661,
+            "input_count": 180,
+            "bucket_start": "2026-12-22T18:43:30Z",
+            "component_id": "normalize_transform",
+            "output_count": 60,
+            "backlog_count": 0,
+            "rejected_count": 0,
+            "duplicate_count": 60,
+            "pipeline_run_id": "eb8b013e-ecdd-5f79-b38b-b27edc264bef"
+          },
+          {
+            "kind": "run",
+            "status": "partial",
+            "bucket_end": "2026-12-22T18:44:30Z",
+            "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+            "duration_ms": 2688,
+            "input_count": 180,
+            "bucket_start": "2026-12-22T18:44:00Z",
+            "component_id": "normalize_transform",
+            "output_count": 60,
+            "backlog_count": 0,
+            "rejected_count": 0,
+            "duplicate_count": 60,
+            "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+          }
+        ],
+        "status": "ok",
+        "call_id": "daa5f390-b615-4375-86b7-46c7a2b1c1a0",
+        "coverage": null,
+        "row_count": 3,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-22T18:44:30Z",
+            "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+            "start_at": "2026-12-22T18:43:00Z",
+            "cutoff_at": "2026-12-27T20:16:58.108854Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-22T18:44:30Z",
+              "status": null,
+              "start_at": "2026-12-22T18:43:00Z",
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "34c05325-ea50-5619-916c-f65d75d04113",
+              "eb8b013e-ecdd-5f79-b38b-b27edc264bef",
+              "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_pipeline_runs/v2"
+          }
+        ],
+        "evidence_ids": [
+          "d2239c29-e680-4014-b72f-79693f003a42"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "dfcc80291a9b33f63de1d14b982546fd6f2aa156d66e183cac26031823900689",
+      "source_group": "run_quality",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    },
+    {
+      "evidence_id": "e0907c0f-6380-4af0-9f05-d18e1692965a",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "call_id": "c002f554-e016-47f9-9f32-c49040d1f985",
+      "fact_kind": "compare_counts",
+      "source_system": "LogiFlow",
+      "source_run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+      "component_id": "normalize_transform",
+      "window_start": "2026-12-22 18:43:00+00:00",
+      "window_end": "2026-12-22 18:44:30+00:00",
+      "retrieved_at": "2026-12-27 20:16:58.842464+00:00",
+      "as_of": "2026-12-27 20:16:58.108854+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.source_events",
+            "observe.validation_results",
+            "observe.normalized_events",
+            "observe.window_stats",
+            "observe.pipeline_runs"
+          ],
+          "end_at": "2026-12-22T18:44:30Z",
+          "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+          "start_at": "2026-12-22T18:43:00Z",
+          "cutoff_at": "2026-12-27T20:16:58.108854Z",
+          "predicates": {
+            "limit": 4,
+            "end_at": "2026-12-22T18:44:30Z",
+            "stage_a": "eligible",
+            "stage_b": "normalized",
+            "start_at": "2026-12-22T18:43:00Z",
+            "component_id": "normalize_transform"
+          },
+          "record_ids": [
+            "34c05325-ea50-5619-916c-f65d75d04113",
+            "eb8b013e-ecdd-5f79-b38b-b27edc264bef",
+            "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+          ],
+          "component_id": "normalize_transform",
+          "query_template_id": "compare_counts/v2"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:16:58.108854Z",
+        "error": null,
+        "facts": [
+          {
+            "kind": "count",
+            "delta": 0,
+            "backlog_count": 0,
+            "accepted_count": 165,
+            "distinct_count": 90,
+            "rejected_count": 0,
+            "upstream_count": 90,
+            "duplicate_count": 75,
+            "pipeline_run_id": "34c05325-ea50-5619-916c-f65d75d04113",
+            "downstream_count": 90,
+            "reported_window_output": 90,
+            "expected_reconciliation": true,
+            "filtered_or_unemitted_count": 0
+          },
+          {
+            "kind": "count",
+            "delta": -30,
+            "backlog_count": 0,
+            "accepted_count": 180,
+            "distinct_count": 60,
+            "rejected_count": 0,
+            "upstream_count": 90,
+            "duplicate_count": 90,
+            "pipeline_run_id": "eb8b013e-ecdd-5f79-b38b-b27edc264bef",
+            "downstream_count": 60,
+            "reported_window_output": 60,
+            "expected_reconciliation": true,
+            "filtered_or_unemitted_count": 30
+          },
+          {
+            "kind": "count",
+            "delta": -30,
+            "backlog_count": 0,
+            "accepted_count": 180,
+            "distinct_count": 60,
+            "rejected_count": 0,
+            "upstream_count": 90,
+            "duplicate_count": 90,
+            "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+            "downstream_count": 60,
+            "reported_window_output": 60,
+            "expected_reconciliation": true,
+            "filtered_or_unemitted_count": 30
+          }
+        ],
+        "status": "ok",
+        "call_id": "c002f554-e016-47f9-9f32-c49040d1f985",
+        "coverage": null,
+        "row_count": 3,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.source_events",
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.window_stats",
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-22T18:44:30Z",
+            "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+            "start_at": "2026-12-22T18:43:00Z",
+            "cutoff_at": "2026-12-27T20:16:58.108854Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-22T18:44:30Z",
+              "stage_a": "eligible",
+              "stage_b": "normalized",
+              "start_at": "2026-12-22T18:43:00Z",
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "34c05325-ea50-5619-916c-f65d75d04113",
+              "eb8b013e-ecdd-5f79-b38b-b27edc264bef",
+              "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "compare_counts/v2"
+          }
+        ],
+        "evidence_ids": [
+          "e0907c0f-6380-4af0-9f05-d18e1692965a"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "0bd58cbd1d8a0f9edfad1349f1a1ec6dbb12ba22a62d7dd49b0be8a5d1d5f148",
+      "source_group": "count_reconciliation",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    },
+    {
+      "evidence_id": "6aa05f54-27fd-46a8-9e0f-181818aba0df",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "call_id": "e0f2092f-f14e-491b-a0e5-b1a455c6dcf8",
+      "fact_kind": "get_quality",
+      "source_system": "LogiFlow",
+      "source_run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+      "component_id": "normalize_transform",
+      "window_start": "2026-12-22 18:44:00+00:00",
+      "window_end": "2026-12-22 18:44:30+00:00",
+      "retrieved_at": "2026-12-27 20:16:58.877866+00:00",
+      "as_of": "2026-12-27 20:16:58.108854+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.validation_results",
+            "observe.normalized_events",
+            "observe.source_events",
+            "observe.pipeline_runs"
+          ],
+          "end_at": "2026-12-22T18:44:30Z",
+          "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+          "start_at": "2026-12-22T18:44:00Z",
+          "cutoff_at": "2026-12-27T20:16:58.108854Z",
+          "predicates": {
+            "limit": 6,
+            "end_at": "2026-12-22T18:44:30Z",
+            "group_by": "rule",
+            "start_at": "2026-12-22T18:44:00Z",
+            "rule_codes": [
+              "contract",
+              "duplicate",
+              "sequence"
+            ],
+            "component_id": "normalize_transform"
+          },
+          "record_ids": [
+            "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+          ],
+          "component_id": "normalize_transform",
+          "query_template_id": "get_quality/v3"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:16:58.108854Z",
+        "error": null,
+        "facts": [
+          {
+            "kind": "quality",
+            "group": "contract",
+            "ratio": 0.0,
+            "total": 180,
+            "rule_code": "contract",
+            "sample_ids": [],
+            "violations": 0,
+            "component_id": "contract_validate",
+            "detail_codes": [],
+            "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+            "first_violation_at": null
+          },
+          {
+            "kind": "quality",
+            "group": "duplicate",
+            "ratio": 0.5,
+            "total": 180,
+            "rule_code": "duplicate",
+            "sample_ids": [],
+            "violations": 90,
+            "component_id": "raw_ingest",
+            "detail_codes": [],
+            "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+            "first_violation_at": "2026-12-22T18:44:01Z"
+          },
+          {
+            "kind": "quality",
+            "group": "sequence",
+            "ratio": 0.0,
+            "total": 30,
+            "rule_code": "sequence",
+            "sample_ids": [],
+            "violations": 0,
+            "component_id": "tracking_mart",
+            "detail_codes": [],
+            "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+            "first_violation_at": null
+          }
+        ],
+        "status": "ok",
+        "call_id": "e0f2092f-f14e-491b-a0e5-b1a455c6dcf8",
+        "coverage": null,
+        "row_count": 3,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.validation_results",
+              "observe.normalized_events",
+              "observe.source_events",
+              "observe.pipeline_runs"
+            ],
+            "end_at": "2026-12-22T18:44:30Z",
+            "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+            "start_at": "2026-12-22T18:44:00Z",
+            "cutoff_at": "2026-12-27T20:16:58.108854Z",
+            "predicates": {
+              "limit": 6,
+              "end_at": "2026-12-22T18:44:30Z",
+              "group_by": "rule",
+              "start_at": "2026-12-22T18:44:00Z",
+              "rule_codes": [
+                "contract",
+                "duplicate",
+                "sequence"
+              ],
+              "component_id": "normalize_transform"
+            },
+            "record_ids": [
+              "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_quality/v3"
+          }
+        ],
+        "evidence_ids": [
+          "6aa05f54-27fd-46a8-9e0f-181818aba0df"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "372d00476bf1deeb5c5519330fc608eec6219640a4a1a11b7f8d1f37e85a9d65",
+      "source_group": "run_quality",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    },
+    {
+      "evidence_id": "8e44a56f-beaa-4de3-ba6a-8107ef384158",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "call_id": "c6e3f51b-b95a-4904-878a-c063403ca882",
+      "fact_kind": "get_changes",
+      "source_system": "LogiFlow",
+      "source_run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+      "component_id": "normalize_transform",
+      "window_start": "2026-12-22 18:38:00+00:00",
+      "window_end": "2026-12-22 18:44:30+00:00",
+      "retrieved_at": "2026-12-27 20:16:58.909683+00:00",
+      "as_of": "2026-12-27 20:16:58.108854+00:00",
+      "record_refs": [
+        {
+          "views": [
+            "observe.changes",
+            "observe.artifacts"
+          ],
+          "end_at": "2026-12-22T18:44:30Z",
+          "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+          "start_at": "2026-12-22T18:38:00Z",
+          "cutoff_at": "2026-12-27T20:16:58.108854Z",
+          "predicates": {
+            "limit": 4,
+            "end_at": "2026-12-22T18:44:30Z",
+            "start_at": "2026-12-22T18:38:00Z",
+            "component_id": "normalize_transform",
+            "artifact_kind": null
+          },
+          "record_ids": [
+            "4df2ef06-ea84-58b8-a5da-b2a3b21fd8c8"
+          ],
+          "component_id": "normalize_transform",
+          "query_template_id": "get_changes/v2"
+        }
+      ],
+      "facts": {
+        "as_of": "2026-12-27T20:16:58.108854Z",
+        "error": null,
+        "facts": [
+          {
+            "kind": "change",
+            "sha256": "7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f",
+            "version": "v2",
+            "change_id": "4df2ef06-ea84-58b8-a5da-b2a3b21fd8c8",
+            "truncated": false,
+            "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+            "component_id": "normalize_transform",
+            "effective_at": "2026-12-22T18:43:30Z",
+            "sanitized_diff": "WHERE r.payload->>'status' <> 'delivered'",
+            "previous_sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+            "previous_manifest": "WHERE TRUE",
+            "previous_artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7"
+          }
+        ],
+        "status": "ok",
+        "call_id": "c6e3f51b-b95a-4904-878a-c063403ca882",
+        "coverage": null,
+        "row_count": 1,
+        "truncated": false,
+        "source_refs": [
+          {
+            "views": [
+              "observe.changes",
+              "observe.artifacts"
+            ],
+            "end_at": "2026-12-22T18:44:30Z",
+            "run_id": "9fe62230-1444-5ff7-83c9-dcb0c15fa972",
+            "start_at": "2026-12-22T18:38:00Z",
+            "cutoff_at": "2026-12-27T20:16:58.108854Z",
+            "predicates": {
+              "limit": 4,
+              "end_at": "2026-12-22T18:44:30Z",
+              "start_at": "2026-12-22T18:38:00Z",
+              "component_id": "normalize_transform",
+              "artifact_kind": null
+            },
+            "record_ids": [
+              "4df2ef06-ea84-58b8-a5da-b2a3b21fd8c8"
+            ],
+            "component_id": "normalize_transform",
+            "query_template_id": "get_changes/v2"
+          }
+        ],
+        "evidence_ids": [
+          "8e44a56f-beaa-4de3-ba6a-8107ef384158"
+        ],
+        "schema_version": "1",
+        "security_flags": []
+      },
+      "result_hash": "5454fffefc02afc711560832e2bc281fdee80ea423c3406db01a661af7e8571b",
+      "source_group": "changes",
+      "validity": "valid",
+      "completeness": "complete",
+      "sanitized_excerpt": null,
+      "truncated": false
+    }
+  ],
+  "provider": [
+    {
+      "request_id": "24b2a873-5394-4723-a7d6-6213c14ab2cc",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "requested_at": "2026-12-27 20:16:59.148511+00:00",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "input_reserved": 4393,
+      "output_reserved": 3607,
+      "purpose": "investigation",
+      "provider_mode": "live",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+      "provider_id": "groq",
+      "usage_kind": "measured",
+      "recommendation_attempt": null,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4395,
+      "output_tokens": 1987,
+      "thinking_tokens": 1761,
+      "cached_tokens": null,
+      "total_tokens": 6382,
+      "cost_in_usd_ticks": null,
+      "estimated_cost_usd": "0.000000",
+      "cost_source": "free_tier",
+      "safe_response": {
+        "stage": "synthesis",
+        "finish_reason": "STOP",
+        "text_received": true,
+        "function_calls": [],
+        "rate_limit_headers": {
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-reset-tokens": "36.525s",
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-reset-requests": "28m48s",
+          "x-ratelimit-remaining-tokens": "3130",
+          "x-ratelimit-remaining-requests": "98"
+        }
+      }
+    },
+    {
+      "request_id": "a184d239-d07c-4d1e-bdfe-a9046e7421d6",
+      "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+      "requested_at": "2026-12-27 20:17:59.212807+00:00",
+      "model_id": "openai/gpt-oss-120b",
+      "operation": "generate",
+      "input_reserved": 4674,
+      "output_reserved": 3326,
+      "purpose": "investigation",
+      "provider_mode": "live",
+      "execution_class": "owner_development",
+      "credential_profile": "default",
+      "provider_scope": "groq-org/org_01m3d4s898epes8g4hehr0vemf",
+      "provider_id": "groq",
+      "usage_kind": "measured",
+      "recommendation_attempt": null,
+      "status": "ok",
+      "error_code": null,
+      "input_tokens": 4589,
+      "output_tokens": 2233,
+      "thinking_tokens": 1879,
+      "cached_tokens": 4096,
+      "total_tokens": 6822,
+      "cost_in_usd_ticks": null,
+      "estimated_cost_usd": "0.000000",
+      "cost_source": "free_tier",
+      "safe_response": {
+        "stage": "synthesis",
+        "finish_reason": "STOP",
+        "text_received": true,
+        "function_calls": [],
+        "rate_limit_headers": {
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-reset-tokens": "38.355s",
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-reset-requests": "43m12s",
+          "x-ratelimit-remaining-tokens": "2886",
+          "x-ratelimit-remaining-requests": "97"
+        }
+      }
+    }
+  ],
+  "provider_accounting": {
+    "requested_provider": "groq",
+    "actual_provider": "groq",
+    "actual_model_id": "openai/gpt-oss-120b",
+    "fallback_enabled": false,
+    "fallback_provider": null,
+    "provider_transitions": [],
+    "provider_policy_version": "dual-provider-v1",
+    "usage_by_provider": {
+      "groq": {
+        "provider_id": "groq",
+        "models": [
+          "openai/gpt-oss-120b"
+        ],
+        "requests": 2,
+        "ok_requests": 2,
+        "error_requests": 0,
+        "measured_requests": 2,
+        "estimated_requests": 0,
+        "unknown_requests": 0,
+        "input_tokens": 8984,
+        "output_tokens": 4220,
+        "reasoning_tokens": 3640,
+        "cached_tokens": 4096,
+        "total_tokens": 13204,
+        "cost_in_usd_ticks": null,
+        "estimated_cost_usd": 0.0,
+        "cost_sources": [
+          "free_tier"
+        ]
+      }
+    }
+  },
+  "model_diagnostics": [
+    {
+      "audit_id": 833,
+      "occurred_at": "2026-12-27 20:17:02.512802+00:00",
+      "target": "24b2a873-5394-4723-a7d6-6213c14ab2cc",
+      "outcome": "rejected",
+      "details": {
+        "errors": [
+          {
+            "code": "unbound_causal_origin",
+            "path": [
+              "hypotheses",
+              "leading",
+              "component"
+            ],
+            "category": "diagnostic_reference",
+            "expected": "Correct this selection using the same fact's choices/times. Graph edges supply no run status or diagnostic time. A binding error does not establish missing evidence. Preserve supported claims. Abstain only when the required observation is genuinely unavailable, then use hypotheses null and explicit missing_evidence."
+          }
+        ],
+        "policy": {
+          "version": "diagnostic-references-v18",
+          "prompt_sha256": "83341668225d54555919bf4cc8f5fcb9f59b1ee469e06e7e6f4b7337f7fe91a4",
+          "schema_sha256": "50fa538f00cca2c706b149cec2426ee1aad5bea2198d3f84e5ab5651e471b3c2",
+          "contracts_sha256": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+          "implementation_sha256": "33f7c6832664e11dbbcc5075a0af9ac5616dc9faef5ba5e6df8f057f414430f1"
+        },
+        "catalog": [
+          {
+            "ref": 0,
+            "fact": {
+              "end": "2026-12-22T18:44:30Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-22T18:44:00Z",
+              "value": 0.6666666666666666,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "6455e551-904f-5b7a-b40a-e8b298accb37",
+              "numerator": 60.0,
+              "denominator": 90.0,
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+            },
+            "owner": "tracking_mart",
+            "capture": "ce6ff345-ae79-44c7-8a58-b23a319ca446",
+            "complete": true,
+            "evidence_id": "0acc250a-f946-40b6-a7a5-8a5a8196b3f4",
+            "observation_key": "metric:4a43c738fed82aac8221b8e6aed68cd12083d3e78cf6f85d6ca574dc43bd7e14"
+          },
+          {
+            "ref": 1,
+            "fact": {
+              "end": "2026-12-22T18:44:00Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-22T18:43:30Z",
+              "value": 0.6666666666666666,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "5b683a77-09e2-581c-a288-8047635fdb0d",
+              "numerator": 60.0,
+              "denominator": 90.0,
+              "pipeline_run_id": "eb8b013e-ecdd-5f79-b38b-b27edc264bef"
+            },
+            "owner": "tracking_mart",
+            "capture": "ce6ff345-ae79-44c7-8a58-b23a319ca446",
+            "complete": true,
+            "evidence_id": "0acc250a-f946-40b6-a7a5-8a5a8196b3f4",
+            "observation_key": "metric:63031c9501a3e3853fffb85c4e19b6568ff47230b5a4e9a00a0120c4132f4c78"
+          },
+          {
+            "ref": 2,
+            "fact": {
+              "end": "2026-12-22T18:43:30Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-22T18:43:00Z",
+              "value": 1.0,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "75a9dc84-65a5-5c83-b637-e96fc60d8e84",
+              "numerator": 90.0,
+              "denominator": 90.0,
+              "pipeline_run_id": "34c05325-ea50-5619-916c-f65d75d04113"
+            },
+            "owner": "tracking_mart",
+            "capture": "ce6ff345-ae79-44c7-8a58-b23a319ca446",
+            "complete": true,
+            "evidence_id": "0acc250a-f946-40b6-a7a5-8a5a8196b3f4",
+            "observation_key": "metric:42c42329f15af37e3a8d900f92410588aa0958e0c98802fbaaac724ae8aee9d6"
+          },
+          {
+            "ref": 3,
+            "fact": {
+              "kind": "edge",
+              "edge_id": "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+              "relation": "feeds",
+              "valid_to": null,
+              "valid_from": "2020-01-01T00:00:00Z",
+              "upstream_id": "normalize_transform",
+              "downstream_id": "tracking_mart"
+            },
+            "owner": null,
+            "capture": "13cce221-a1ac-4b8d-ba71-ba65599d96b8",
+            "complete": true,
+            "evidence_id": "597ddac7-9aee-465b-85a0-a84768798dc0",
+            "observation_key": "edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          },
+          {
+            "ref": 4,
+            "fact": {
+              "kind": "edge",
+              "edge_id": "020c0812-a9f1-53f8-a400-1654c49b6f84",
+              "relation": "feeds",
+              "valid_to": null,
+              "valid_from": "2020-01-01T00:00:00Z",
+              "upstream_id": "contract_validate",
+              "downstream_id": "normalize_transform"
+            },
+            "owner": null,
+            "capture": "13cce221-a1ac-4b8d-ba71-ba65599d96b8",
+            "complete": true,
+            "evidence_id": "597ddac7-9aee-465b-85a0-a84768798dc0",
+            "observation_key": "edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb"
+          },
+          {
+            "ref": 5,
+            "fact": {
+              "kind": "edge",
+              "edge_id": "5dc20077-0e1e-5ede-beec-65de5232542d",
+              "relation": "feeds",
+              "valid_to": null,
+              "valid_from": "2020-01-01T00:00:00Z",
+              "upstream_id": "raw_ingest",
+              "downstream_id": "contract_validate"
+            },
+            "owner": null,
+            "capture": "13cce221-a1ac-4b8d-ba71-ba65599d96b8",
+            "complete": true,
+            "evidence_id": "597ddac7-9aee-465b-85a0-a84768798dc0",
+            "observation_key": "edge:08a3c941e9fc5e68c17a10ae4c2d2e4f8070460a63128e073dfa97eeed9de68f"
+          },
+          {
+            "ref": 6,
+            "fact": {
+              "kind": "run",
+              "status": "succeeded",
+              "bucket_end": "2026-12-22T18:43:30Z",
+              "artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7",
+              "duration_ms": 2407,
+              "input_count": 165,
+              "bucket_start": "2026-12-22T18:43:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 90,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 75,
+              "pipeline_run_id": "34c05325-ea50-5619-916c-f65d75d04113"
+            },
+            "owner": "normalize_transform",
+            "capture": "daa5f390-b615-4375-86b7-46c7a2b1c1a0",
+            "complete": true,
+            "evidence_id": "d2239c29-e680-4014-b72f-79693f003a42",
+            "observation_key": "run:349f9821b9b4750ae242fefa369ca93b0cc6eb7579ae58041e842aa935be737c"
+          },
+          {
+            "ref": 7,
+            "fact": {
+              "kind": "run",
+              "status": "partial",
+              "bucket_end": "2026-12-22T18:44:00Z",
+              "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+              "duration_ms": 2661,
+              "input_count": 180,
+              "bucket_start": "2026-12-22T18:43:30Z",
+              "component_id": "normalize_transform",
+              "output_count": 60,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 60,
+              "pipeline_run_id": "eb8b013e-ecdd-5f79-b38b-b27edc264bef"
+            },
+            "owner": "normalize_transform",
+            "capture": "daa5f390-b615-4375-86b7-46c7a2b1c1a0",
+            "complete": true,
+            "evidence_id": "d2239c29-e680-4014-b72f-79693f003a42",
+            "observation_key": "run:cc4cb12267263c167fead0f2aef8579c1f8925e552cb2b8e344842229700853c"
+          },
+          {
+            "ref": 8,
+            "fact": {
+              "kind": "run",
+              "status": "partial",
+              "bucket_end": "2026-12-22T18:44:30Z",
+              "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+              "duration_ms": 2688,
+              "input_count": 180,
+              "bucket_start": "2026-12-22T18:44:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 60,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 60,
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+            },
+            "owner": "normalize_transform",
+            "capture": "daa5f390-b615-4375-86b7-46c7a2b1c1a0",
+            "complete": true,
+            "evidence_id": "d2239c29-e680-4014-b72f-79693f003a42",
+            "observation_key": "run:650ea1df8b9fb4622677e14e74b81e6d24bd60c3b7d86950cafaa2681d5e0d82"
+          },
+          {
+            "ref": 9,
+            "fact": {
+              "kind": "count",
+              "delta": 0,
+              "backlog_count": 0,
+              "accepted_count": 165,
+              "distinct_count": 90,
+              "rejected_count": 0,
+              "upstream_count": 90,
+              "duplicate_count": 75,
+              "pipeline_run_id": "34c05325-ea50-5619-916c-f65d75d04113",
+              "downstream_count": 90,
+              "reported_window_output": 90,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 0
+            },
+            "owner": "normalize_transform",
+            "capture": "c002f554-e016-47f9-9f32-c49040d1f985",
+            "complete": true,
+            "evidence_id": "e0907c0f-6380-4af0-9f05-d18e1692965a",
+            "observation_key": "count:7b759e340868ed1e4186333e4133bb1316aa1c09186ee0004bd0d52381d5d0c3"
+          },
+          {
+            "ref": 10,
+            "fact": {
+              "kind": "count",
+              "delta": -30,
+              "backlog_count": 0,
+              "accepted_count": 180,
+              "distinct_count": 60,
+              "rejected_count": 0,
+              "upstream_count": 90,
+              "duplicate_count": 90,
+              "pipeline_run_id": "eb8b013e-ecdd-5f79-b38b-b27edc264bef",
+              "downstream_count": 60,
+              "reported_window_output": 60,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 30
+            },
+            "owner": "normalize_transform",
+            "capture": "c002f554-e016-47f9-9f32-c49040d1f985",
+            "complete": true,
+            "evidence_id": "e0907c0f-6380-4af0-9f05-d18e1692965a",
+            "observation_key": "count:d2369a2e3c716934e7661446f98cbff4abc8e157afbc2e1b0afa4a626d684615"
+          },
+          {
+            "ref": 11,
+            "fact": {
+              "kind": "count",
+              "delta": -30,
+              "backlog_count": 0,
+              "accepted_count": 180,
+              "distinct_count": 60,
+              "rejected_count": 0,
+              "upstream_count": 90,
+              "duplicate_count": 90,
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+              "downstream_count": 60,
+              "reported_window_output": 60,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 30
+            },
+            "owner": "normalize_transform",
+            "capture": "c002f554-e016-47f9-9f32-c49040d1f985",
+            "complete": true,
+            "evidence_id": "e0907c0f-6380-4af0-9f05-d18e1692965a",
+            "observation_key": "count:f5e51c97b0c934adf4840188a480443027ce1ff850cac1fb856921beccda5db1"
+          },
+          {
+            "ref": 12,
+            "fact": {
+              "kind": "quality",
+              "group": "contract",
+              "ratio": 0.0,
+              "total": 180,
+              "rule_code": "contract",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "contract_validate",
+              "detail_codes": [],
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+              "first_violation_at": null
+            },
+            "owner": "contract_validate",
+            "capture": "e0f2092f-f14e-491b-a0e5-b1a455c6dcf8",
+            "complete": true,
+            "evidence_id": "6aa05f54-27fd-46a8-9e0f-181818aba0df",
+            "observation_key": "quality:f7bc01978a00ee142295c97c5de2e3b3ea4b053e6a9593c621637bd4dc25950a"
+          },
+          {
+            "ref": 13,
+            "fact": {
+              "kind": "quality",
+              "group": "duplicate",
+              "ratio": 0.5,
+              "total": 180,
+              "rule_code": "duplicate",
+              "sample_ids": [],
+              "violations": 90,
+              "component_id": "raw_ingest",
+              "detail_codes": [],
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+              "first_violation_at": "2026-12-22T18:44:01Z"
+            },
+            "owner": "raw_ingest",
+            "capture": "e0f2092f-f14e-491b-a0e5-b1a455c6dcf8",
+            "complete": true,
+            "evidence_id": "6aa05f54-27fd-46a8-9e0f-181818aba0df",
+            "observation_key": "quality:729b90e1f700b2ef789ca153d924d2aa2057639b21eba12b1a23c7cd62297bea"
+          },
+          {
+            "ref": 14,
+            "fact": {
+              "kind": "quality",
+              "group": "sequence",
+              "ratio": 0.0,
+              "total": 30,
+              "rule_code": "sequence",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "tracking_mart",
+              "detail_codes": [],
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+              "first_violation_at": null
+            },
+            "owner": "tracking_mart",
+            "capture": "e0f2092f-f14e-491b-a0e5-b1a455c6dcf8",
+            "complete": true,
+            "evidence_id": "6aa05f54-27fd-46a8-9e0f-181818aba0df",
+            "observation_key": "quality:6e5a3f8422e3f345469b6b98cb3d33c52efa8a4c968301d9bac8a4f157322d27"
+          },
+          {
+            "ref": 15,
+            "fact": {
+              "kind": "change",
+              "sha256": "7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f",
+              "version": "v2",
+              "change_id": "4df2ef06-ea84-58b8-a5da-b2a3b21fd8c8",
+              "truncated": false,
+              "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+              "component_id": "normalize_transform",
+              "effective_at": "2026-12-22T18:43:30Z",
+              "sanitized_diff": "WHERE r.payload->>'status' <> 'delivered'",
+              "previous_sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+              "previous_manifest": "WHERE TRUE",
+              "previous_artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7"
+            },
+            "owner": "normalize_transform",
+            "capture": "c6e3f51b-b95a-4904-878a-c063403ca882",
+            "complete": true,
+            "evidence_id": "8e44a56f-beaa-4de3-ba6a-8107ef384158",
+            "observation_key": "change:aa9652880a77dc5fe48851dee3da8ba8a1731d6a73ebd8391ff46e153b19710f"
+          }
+        ],
+        "model_text": "{\"depends_on_edges\":[3,4,5],\"hypotheses\":{\"leading\":{\"claims\":{\"alternative\":null,\"change\":\"o34\",\"impact\":\"o72\",\"mechanism\":\"o67\",\"symptom\":null,\"temporal\":\"p5\"},\"component\":\"tracking_mart\",\"mechanism\":\"duplication\",\"missing\":[],\"reason\":\"Duplicate count increase (o34) aligns with completeness ratio drop (o72) in the signal window.\",\"status\":\"candidate\"},\"rival\":{\"claims\":{\"alternative\":null,\"change\":\"o38\",\"impact\":\"o72\",\"mechanism\":\"o38\",\"symptom\":null,\"temporal\":\"p6\"},\"component\":\"normalize_transform\",\"mechanism\":\"filtering\",\"missing\":[],\"reason\":\"Partial run status (o38) may have filtered records, reducing completeness.\",\"status\":\"insufficient\"}},\"limitations\":\"Only aggregate counts are available; cannot trace individual record loss.\",\"missing_evidence\":[],\"outcome\":\"candidate\",\"summary\":\"Duplication appears to be the primary cause of the observed completeness drop, with filtering as a less supported alternative.\"}",
+        "request_id": "24b2a873-5394-4723-a7d6-6213c14ab2cc",
+        "model_output": {
+          "outcome": "candidate",
+          "summary": "Duplication appears to be the primary cause of the observed completeness drop, with filtering as a less supported alternative.",
+          "hypotheses": {
+            "rival": {
+              "claims": {
+                "change": "o38",
+                "impact": "o72",
+                "symptom": null,
+                "temporal": "p6",
+                "mechanism": "o38",
+                "alternative": null
+              },
+              "reason": "Partial run status (o38) may have filtered records, reducing completeness.",
+              "status": "insufficient",
+              "missing": [],
+              "component": "normalize_transform",
+              "mechanism": "filtering"
+            },
+            "leading": {
+              "claims": {
+                "change": "o34",
+                "impact": "o72",
+                "symptom": null,
+                "temporal": "p5",
+                "mechanism": "o67",
+                "alternative": null
+              },
+              "reason": "Duplicate count increase (o34) aligns with completeness ratio drop (o72) in the signal window.",
+              "status": "candidate",
+              "missing": [],
+              "component": "tracking_mart",
+              "mechanism": "duplication"
+            }
+          },
+          "limitations": "Only aggregate counts are available; cannot trace individual record loss.",
+          "depends_on_edges": [
+            3,
+            4,
+            5
+          ],
+          "missing_evidence": []
+        },
+        "sanitization": "recursive_secret_and_pii_mask_v1",
+        "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+        "translated_draft": null,
+        "provenance_sha256": "5276fbd0d80283acb4e1699d83db6bec3484a480ac68ec4f03fae8b0842e2671",
+        "observation_bindings": {
+          "o0": {
+            "fact": 0,
+            "test": "observed",
+            "field": "value"
+          },
+          "o1": {
+            "fact": 0,
+            "test": "above_baseline",
+            "field": "value"
+          },
+          "o2": {
+            "fact": 0,
+            "test": "below_baseline",
+            "field": "value"
+          },
+          "o3": {
+            "fact": 0,
+            "test": "above_threshold",
+            "field": "value"
+          },
+          "o4": {
+            "fact": 0,
+            "test": "below_threshold",
+            "field": "value"
+          },
+          "o7": {
+            "fact": 1,
+            "test": "observed",
+            "field": "value"
+          },
+          "o8": {
+            "fact": 1,
+            "test": "above_threshold",
+            "field": "value"
+          },
+          "o9": {
+            "fact": 1,
+            "test": "below_threshold",
+            "field": "value"
+          },
+          "t0": {
+            "fact": 0,
+            "test": "time",
+            "field": "start"
+          },
+          "t1": {
+            "fact": 0,
+            "test": "time",
+            "field": "end"
+          },
+          "t2": {
+            "fact": 1,
+            "test": "time",
+            "field": "start"
+          },
+          "t3": {
+            "fact": 1,
+            "test": "time",
+            "field": "end"
+          },
+          "t4": {
+            "fact": 2,
+            "test": "time",
+            "field": "start"
+          },
+          "t5": {
+            "fact": 2,
+            "test": "time",
+            "field": "end"
+          },
+          "t6": {
+            "fact": 6,
+            "test": "time",
+            "field": "bucket_start"
+          },
+          "t7": {
+            "fact": 6,
+            "test": "time",
+            "field": "bucket_end"
+          },
+          "t8": {
+            "fact": 7,
+            "test": "time",
+            "field": "bucket_start"
+          },
+          "t9": {
+            "fact": 7,
+            "test": "time",
+            "field": "bucket_end"
+          },
+          "o12": {
+            "fact": 2,
+            "test": "observed",
+            "field": "value"
+          },
+          "o13": {
+            "fact": 2,
+            "test": "above_threshold",
+            "field": "value"
+          },
+          "o14": {
+            "fact": 2,
+            "test": "below_threshold",
+            "field": "value"
+          },
+          "o17": {
+            "fact": 6,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o18": {
+            "fact": 6,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o19": {
+            "fact": 6,
+            "test": "observed",
+            "field": "input_count"
+          },
+          "o20": {
+            "fact": 6,
+            "test": "observed",
+            "field": "output_count"
+          },
+          "o21": {
+            "fact": 6,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o22": {
+            "fact": 6,
+            "test": "observed",
+            "field": "status"
+          },
+          "o25": {
+            "fact": 7,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o26": {
+            "fact": 7,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o27": {
+            "fact": 7,
+            "test": "observed",
+            "field": "input_count"
+          },
+          "o28": {
+            "fact": 7,
+            "test": "observed",
+            "field": "output_count"
+          },
+          "o29": {
+            "fact": 7,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o30": {
+            "fact": 7,
+            "test": "observed",
+            "field": "status"
+          },
+          "o33": {
+            "fact": 8,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o34": {
+            "fact": 8,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o35": {
+            "fact": 8,
+            "test": "observed",
+            "field": "input_count"
+          },
+          "o36": {
+            "fact": 8,
+            "test": "observed",
+            "field": "output_count"
+          },
+          "o37": {
+            "fact": 8,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o38": {
+            "fact": 8,
+            "test": "observed",
+            "field": "status"
+          },
+          "o41": {
+            "fact": 9,
+            "test": "observed",
+            "field": "accepted_count"
+          },
+          "o42": {
+            "fact": 9,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o43": {
+            "fact": 9,
+            "test": "observed",
+            "field": "distinct_count"
+          },
+          "o44": {
+            "fact": 9,
+            "test": "observed",
+            "field": "downstream_count"
+          },
+          "o45": {
+            "fact": 9,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o46": {
+            "fact": 9,
+            "test": "observed",
+            "field": "filtered_or_unemitted_count"
+          },
+          "o47": {
+            "fact": 9,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o48": {
+            "fact": 9,
+            "test": "observed",
+            "field": "reported_window_output"
+          },
+          "o49": {
+            "fact": 9,
+            "test": "observed",
+            "field": "upstream_count"
+          },
+          "o50": {
+            "fact": 9,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o51": {
+            "fact": 9,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o52": {
+            "fact": 10,
+            "test": "observed",
+            "field": "accepted_count"
+          },
+          "o53": {
+            "fact": 10,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o54": {
+            "fact": 10,
+            "test": "observed",
+            "field": "distinct_count"
+          },
+          "o55": {
+            "fact": 10,
+            "test": "observed",
+            "field": "downstream_count"
+          },
+          "o56": {
+            "fact": 10,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o57": {
+            "fact": 10,
+            "test": "observed",
+            "field": "filtered_or_unemitted_count"
+          },
+          "o58": {
+            "fact": 10,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o59": {
+            "fact": 10,
+            "test": "observed",
+            "field": "reported_window_output"
+          },
+          "o60": {
+            "fact": 10,
+            "test": "observed",
+            "field": "upstream_count"
+          },
+          "o61": {
+            "fact": 10,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o62": {
+            "fact": 10,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o63": {
+            "fact": 11,
+            "test": "observed",
+            "field": "accepted_count"
+          },
+          "o64": {
+            "fact": 11,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o65": {
+            "fact": 11,
+            "test": "observed",
+            "field": "distinct_count"
+          },
+          "o66": {
+            "fact": 11,
+            "test": "observed",
+            "field": "downstream_count"
+          },
+          "o67": {
+            "fact": 11,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o68": {
+            "fact": 11,
+            "test": "observed",
+            "field": "filtered_or_unemitted_count"
+          },
+          "o69": {
+            "fact": 11,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o70": {
+            "fact": 11,
+            "test": "observed",
+            "field": "reported_window_output"
+          },
+          "o71": {
+            "fact": 11,
+            "test": "observed",
+            "field": "upstream_count"
+          },
+          "o72": {
+            "fact": 11,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o73": {
+            "fact": 11,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o74": {
+            "fact": 12,
+            "test": "observed",
+            "field": "total"
+          },
+          "o75": {
+            "fact": 12,
+            "test": "observed",
+            "field": "violations"
+          },
+          "o76": {
+            "fact": 12,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o77": {
+            "fact": 12,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o78": {
+            "fact": 13,
+            "test": "observed",
+            "field": "total"
+          },
+          "o79": {
+            "fact": 13,
+            "test": "observed",
+            "field": "violations"
+          },
+          "o80": {
+            "fact": 13,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o81": {
+            "fact": 13,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o83": {
+            "fact": 14,
+            "test": "observed",
+            "field": "total"
+          },
+          "o84": {
+            "fact": 14,
+            "test": "observed",
+            "field": "violations"
+          },
+          "o85": {
+            "fact": 14,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o86": {
+            "fact": 14,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o87": {
+            "fact": 15,
+            "test": "observed",
+            "field": "artifact_id"
+          },
+          "o88": {
+            "fact": 15,
+            "test": "observed",
+            "field": "effective_at"
+          },
+          "o89": {
+            "fact": 15,
+            "test": "observed",
+            "field": "previous_artifact_id"
+          },
+          "o90": {
+            "fact": 15,
+            "test": "observed",
+            "field": "sanitized_diff"
+          },
+          "o91": {
+            "fact": 15,
+            "test": "observed",
+            "field": "sha256"
+          },
+          "o92": {
+            "fact": 15,
+            "test": "observed",
+            "field": "version"
+          },
+          "t10": {
+            "fact": 8,
+            "test": "time",
+            "field": "bucket_start"
+          },
+          "t11": {
+            "fact": 8,
+            "test": "time",
+            "field": "bucket_end"
+          },
+          "t12": {
+            "fact": 13,
+            "test": "time",
+            "field": "first_violation_at"
+          },
+          "t13": {
+            "fact": 15,
+            "test": "time",
+            "field": "effective_at"
+          }
+        },
+        "original_text_sha256": "eded2f692943a0d2e27b6d448c8a7077be25365ece83293dbce83ea24d10f5cb",
+        "model_text_is_verbatim": true,
+        "translated_draft_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      }
+    },
+    {
+      "audit_id": 834,
+      "occurred_at": "2026-12-27 20:18:02.973490+00:00",
+      "target": "a184d239-d07c-4d1e-bdfe-a9046e7421d6",
+      "outcome": "rejected",
+      "details": {
+        "errors": [
+          {
+            "code": "unbound_causal_origin",
+            "path": [
+              "hypotheses",
+              "rival",
+              "component"
+            ],
+            "category": "diagnostic_reference",
+            "expected": "Correct this selection using the same fact's choices/times. Graph edges supply no run status or diagnostic time. A binding error does not establish missing evidence. Preserve supported claims. Abstain only when the required observation is genuinely unavailable, then use hypotheses null and explicit missing_evidence."
+          }
+        ],
+        "policy": {
+          "version": "diagnostic-references-v18",
+          "prompt_sha256": "83341668225d54555919bf4cc8f5fcb9f59b1ee469e06e7e6f4b7337f7fe91a4",
+          "schema_sha256": "50fa538f00cca2c706b149cec2426ee1aad5bea2198d3f84e5ab5651e471b3c2",
+          "contracts_sha256": "037039d3e35cd2668701c95b6d024fac0fa536e4598566e985643b007c7fcafa",
+          "implementation_sha256": "33f7c6832664e11dbbcc5075a0af9ac5616dc9faef5ba5e6df8f057f414430f1"
+        },
+        "catalog": [
+          {
+            "ref": 0,
+            "fact": {
+              "end": "2026-12-22T18:44:30Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-22T18:44:00Z",
+              "value": 0.6666666666666666,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "6455e551-904f-5b7a-b40a-e8b298accb37",
+              "numerator": 60.0,
+              "denominator": 90.0,
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+            },
+            "owner": "tracking_mart",
+            "capture": "ce6ff345-ae79-44c7-8a58-b23a319ca446",
+            "complete": true,
+            "evidence_id": "0acc250a-f946-40b6-a7a5-8a5a8196b3f4",
+            "observation_key": "metric:4a43c738fed82aac8221b8e6aed68cd12083d3e78cf6f85d6ca574dc43bd7e14"
+          },
+          {
+            "ref": 1,
+            "fact": {
+              "end": "2026-12-22T18:44:00Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-22T18:43:30Z",
+              "value": 0.6666666666666666,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "5b683a77-09e2-581c-a288-8047635fdb0d",
+              "numerator": 60.0,
+              "denominator": 90.0,
+              "pipeline_run_id": "eb8b013e-ecdd-5f79-b38b-b27edc264bef"
+            },
+            "owner": "tracking_mart",
+            "capture": "ce6ff345-ae79-44c7-8a58-b23a319ca446",
+            "complete": true,
+            "evidence_id": "0acc250a-f946-40b6-a7a5-8a5a8196b3f4",
+            "observation_key": "metric:63031c9501a3e3853fffb85c4e19b6568ff47230b5a4e9a00a0120c4132f4c78"
+          },
+          {
+            "ref": 2,
+            "fact": {
+              "end": "2026-12-22T18:43:30Z",
+              "kind": "metric",
+              "name": "completeness_ratio",
+              "unit": "ratio",
+              "start": "2026-12-22T18:43:00Z",
+              "value": 1.0,
+              "missing": null,
+              "complete": true,
+              "component": "tracking_mart",
+              "metric_id": "75a9dc84-65a5-5c83-b637-e96fc60d8e84",
+              "numerator": 90.0,
+              "denominator": 90.0,
+              "pipeline_run_id": "34c05325-ea50-5619-916c-f65d75d04113"
+            },
+            "owner": "tracking_mart",
+            "capture": "ce6ff345-ae79-44c7-8a58-b23a319ca446",
+            "complete": true,
+            "evidence_id": "0acc250a-f946-40b6-a7a5-8a5a8196b3f4",
+            "observation_key": "metric:42c42329f15af37e3a8d900f92410588aa0958e0c98802fbaaac724ae8aee9d6"
+          },
+          {
+            "ref": 3,
+            "fact": {
+              "kind": "edge",
+              "edge_id": "acd8ff31-3280-5905-a2e3-7663fd1216ef",
+              "relation": "feeds",
+              "valid_to": null,
+              "valid_from": "2020-01-01T00:00:00Z",
+              "upstream_id": "normalize_transform",
+              "downstream_id": "tracking_mart"
+            },
+            "owner": null,
+            "capture": "13cce221-a1ac-4b8d-ba71-ba65599d96b8",
+            "complete": true,
+            "evidence_id": "597ddac7-9aee-465b-85a0-a84768798dc0",
+            "observation_key": "edge:e84bfde238d179b79d30f50faeaf9e64285072ddfcdbe7255e047235321240c5"
+          },
+          {
+            "ref": 4,
+            "fact": {
+              "kind": "edge",
+              "edge_id": "020c0812-a9f1-53f8-a400-1654c49b6f84",
+              "relation": "feeds",
+              "valid_to": null,
+              "valid_from": "2020-01-01T00:00:00Z",
+              "upstream_id": "contract_validate",
+              "downstream_id": "normalize_transform"
+            },
+            "owner": null,
+            "capture": "13cce221-a1ac-4b8d-ba71-ba65599d96b8",
+            "complete": true,
+            "evidence_id": "597ddac7-9aee-465b-85a0-a84768798dc0",
+            "observation_key": "edge:8d1a02b361d959de07b1cc281d619e34bafc98b4bf3abc02efe380da3b42a2eb"
+          },
+          {
+            "ref": 5,
+            "fact": {
+              "kind": "edge",
+              "edge_id": "5dc20077-0e1e-5ede-beec-65de5232542d",
+              "relation": "feeds",
+              "valid_to": null,
+              "valid_from": "2020-01-01T00:00:00Z",
+              "upstream_id": "raw_ingest",
+              "downstream_id": "contract_validate"
+            },
+            "owner": null,
+            "capture": "13cce221-a1ac-4b8d-ba71-ba65599d96b8",
+            "complete": true,
+            "evidence_id": "597ddac7-9aee-465b-85a0-a84768798dc0",
+            "observation_key": "edge:08a3c941e9fc5e68c17a10ae4c2d2e4f8070460a63128e073dfa97eeed9de68f"
+          },
+          {
+            "ref": 6,
+            "fact": {
+              "kind": "run",
+              "status": "succeeded",
+              "bucket_end": "2026-12-22T18:43:30Z",
+              "artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7",
+              "duration_ms": 2407,
+              "input_count": 165,
+              "bucket_start": "2026-12-22T18:43:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 90,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 75,
+              "pipeline_run_id": "34c05325-ea50-5619-916c-f65d75d04113"
+            },
+            "owner": "normalize_transform",
+            "capture": "daa5f390-b615-4375-86b7-46c7a2b1c1a0",
+            "complete": true,
+            "evidence_id": "d2239c29-e680-4014-b72f-79693f003a42",
+            "observation_key": "run:349f9821b9b4750ae242fefa369ca93b0cc6eb7579ae58041e842aa935be737c"
+          },
+          {
+            "ref": 7,
+            "fact": {
+              "kind": "run",
+              "status": "partial",
+              "bucket_end": "2026-12-22T18:44:00Z",
+              "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+              "duration_ms": 2661,
+              "input_count": 180,
+              "bucket_start": "2026-12-22T18:43:30Z",
+              "component_id": "normalize_transform",
+              "output_count": 60,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 60,
+              "pipeline_run_id": "eb8b013e-ecdd-5f79-b38b-b27edc264bef"
+            },
+            "owner": "normalize_transform",
+            "capture": "daa5f390-b615-4375-86b7-46c7a2b1c1a0",
+            "complete": true,
+            "evidence_id": "d2239c29-e680-4014-b72f-79693f003a42",
+            "observation_key": "run:cc4cb12267263c167fead0f2aef8579c1f8925e552cb2b8e344842229700853c"
+          },
+          {
+            "ref": 8,
+            "fact": {
+              "kind": "run",
+              "status": "partial",
+              "bucket_end": "2026-12-22T18:44:30Z",
+              "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+              "duration_ms": 2688,
+              "input_count": 180,
+              "bucket_start": "2026-12-22T18:44:00Z",
+              "component_id": "normalize_transform",
+              "output_count": 60,
+              "backlog_count": 0,
+              "rejected_count": 0,
+              "duplicate_count": 60,
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c"
+            },
+            "owner": "normalize_transform",
+            "capture": "daa5f390-b615-4375-86b7-46c7a2b1c1a0",
+            "complete": true,
+            "evidence_id": "d2239c29-e680-4014-b72f-79693f003a42",
+            "observation_key": "run:650ea1df8b9fb4622677e14e74b81e6d24bd60c3b7d86950cafaa2681d5e0d82"
+          },
+          {
+            "ref": 9,
+            "fact": {
+              "kind": "count",
+              "delta": 0,
+              "backlog_count": 0,
+              "accepted_count": 165,
+              "distinct_count": 90,
+              "rejected_count": 0,
+              "upstream_count": 90,
+              "duplicate_count": 75,
+              "pipeline_run_id": "34c05325-ea50-5619-916c-f65d75d04113",
+              "downstream_count": 90,
+              "reported_window_output": 90,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 0
+            },
+            "owner": "normalize_transform",
+            "capture": "c002f554-e016-47f9-9f32-c49040d1f985",
+            "complete": true,
+            "evidence_id": "e0907c0f-6380-4af0-9f05-d18e1692965a",
+            "observation_key": "count:7b759e340868ed1e4186333e4133bb1316aa1c09186ee0004bd0d52381d5d0c3"
+          },
+          {
+            "ref": 10,
+            "fact": {
+              "kind": "count",
+              "delta": -30,
+              "backlog_count": 0,
+              "accepted_count": 180,
+              "distinct_count": 60,
+              "rejected_count": 0,
+              "upstream_count": 90,
+              "duplicate_count": 90,
+              "pipeline_run_id": "eb8b013e-ecdd-5f79-b38b-b27edc264bef",
+              "downstream_count": 60,
+              "reported_window_output": 60,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 30
+            },
+            "owner": "normalize_transform",
+            "capture": "c002f554-e016-47f9-9f32-c49040d1f985",
+            "complete": true,
+            "evidence_id": "e0907c0f-6380-4af0-9f05-d18e1692965a",
+            "observation_key": "count:d2369a2e3c716934e7661446f98cbff4abc8e157afbc2e1b0afa4a626d684615"
+          },
+          {
+            "ref": 11,
+            "fact": {
+              "kind": "count",
+              "delta": -30,
+              "backlog_count": 0,
+              "accepted_count": 180,
+              "distinct_count": 60,
+              "rejected_count": 0,
+              "upstream_count": 90,
+              "duplicate_count": 90,
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+              "downstream_count": 60,
+              "reported_window_output": 60,
+              "expected_reconciliation": true,
+              "filtered_or_unemitted_count": 30
+            },
+            "owner": "normalize_transform",
+            "capture": "c002f554-e016-47f9-9f32-c49040d1f985",
+            "complete": true,
+            "evidence_id": "e0907c0f-6380-4af0-9f05-d18e1692965a",
+            "observation_key": "count:f5e51c97b0c934adf4840188a480443027ce1ff850cac1fb856921beccda5db1"
+          },
+          {
+            "ref": 12,
+            "fact": {
+              "kind": "quality",
+              "group": "contract",
+              "ratio": 0.0,
+              "total": 180,
+              "rule_code": "contract",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "contract_validate",
+              "detail_codes": [],
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+              "first_violation_at": null
+            },
+            "owner": "contract_validate",
+            "capture": "e0f2092f-f14e-491b-a0e5-b1a455c6dcf8",
+            "complete": true,
+            "evidence_id": "6aa05f54-27fd-46a8-9e0f-181818aba0df",
+            "observation_key": "quality:f7bc01978a00ee142295c97c5de2e3b3ea4b053e6a9593c621637bd4dc25950a"
+          },
+          {
+            "ref": 13,
+            "fact": {
+              "kind": "quality",
+              "group": "duplicate",
+              "ratio": 0.5,
+              "total": 180,
+              "rule_code": "duplicate",
+              "sample_ids": [],
+              "violations": 90,
+              "component_id": "raw_ingest",
+              "detail_codes": [],
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+              "first_violation_at": "2026-12-22T18:44:01Z"
+            },
+            "owner": "raw_ingest",
+            "capture": "e0f2092f-f14e-491b-a0e5-b1a455c6dcf8",
+            "complete": true,
+            "evidence_id": "6aa05f54-27fd-46a8-9e0f-181818aba0df",
+            "observation_key": "quality:729b90e1f700b2ef789ca153d924d2aa2057639b21eba12b1a23c7cd62297bea"
+          },
+          {
+            "ref": 14,
+            "fact": {
+              "kind": "quality",
+              "group": "sequence",
+              "ratio": 0.0,
+              "total": 30,
+              "rule_code": "sequence",
+              "sample_ids": [],
+              "violations": 0,
+              "component_id": "tracking_mart",
+              "detail_codes": [],
+              "pipeline_run_id": "5df20f01-eec2-5fa7-8ff3-44f8e71c658c",
+              "first_violation_at": null
+            },
+            "owner": "tracking_mart",
+            "capture": "e0f2092f-f14e-491b-a0e5-b1a455c6dcf8",
+            "complete": true,
+            "evidence_id": "6aa05f54-27fd-46a8-9e0f-181818aba0df",
+            "observation_key": "quality:6e5a3f8422e3f345469b6b98cb3d33c52efa8a4c968301d9bac8a4f157322d27"
+          },
+          {
+            "ref": 15,
+            "fact": {
+              "kind": "change",
+              "sha256": "7fc2be6b1ce6468709425bfc50ddff568ce0889738b92058ce47eaec525c211f",
+              "version": "v2",
+              "change_id": "4df2ef06-ea84-58b8-a5da-b2a3b21fd8c8",
+              "truncated": false,
+              "artifact_id": "f369e911-db9b-50ce-8cc4-55bdd4776695",
+              "component_id": "normalize_transform",
+              "effective_at": "2026-12-22T18:43:30Z",
+              "sanitized_diff": "WHERE r.payload->>'status' <> 'delivered'",
+              "previous_sha256": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+              "previous_manifest": "WHERE TRUE",
+              "previous_artifact_id": "4355f3f7-8f9c-5e87-8113-3b811e9738a7"
+            },
+            "owner": "normalize_transform",
+            "capture": "c6e3f51b-b95a-4904-878a-c063403ca882",
+            "complete": true,
+            "evidence_id": "8e44a56f-beaa-4de3-ba6a-8107ef384158",
+            "observation_key": "change:aa9652880a77dc5fe48851dee3da8ba8a1731d6a73ebd8391ff46e153b19710f"
+          }
+        ],
+        "model_text": "{\n  \"depends_on_edges\": [3, 4, 5],\n  \"hypotheses\": {\n    \"leading\": {\n      \"claims\": {\n        \"alternative\": null,\n        \"change\": \"o68\",\n        \"impact\": \"o72\",\n        \"mechanism\": null,\n        \"symptom\": null,\n        \"temporal\": \"p5\"\n      },\n      \"component\": \"normalize_transform\",\n      \"mechanism\": \"filtering\",\n      \"missing\": [],\n      \"reason\": \"Filtered eligible records (o68) reduced the completeness ratio (o72) after the bucket end (p5).\",\n      \"status\": \"candidate\"\n    },\n    \"rival\": {\n      \"claims\": {\n        \"alternative\": null,\n        \"change\": \"o34\",\n        \"impact\": \"o72\",\n        \"mechanism\": null,\n        \"symptom\": null,\n        \"temporal\": \"p6\"\n      },\n      \"component\": \"tracking_mart\",\n      \"mechanism\": \"duplication\",\n      \"missing\": [],\n      \"reason\": \"High duplicate count (o34) may also explain the drop in ratio (o72) observed at bucket end (p6).\",\n      \"status\": \"insufficient\"\n    }\n  },\n  \"limitations\": \"Only a single signal window is observed, limiting ability to confirm temporal trends.\",\n  \"missing_evidence\": [],\n  \"outcome\": \"candidate\",\n  \"summary\": \"The completeness ratio fell from 1.0 to 0.667 due to filtered eligible records (o68) after the bucket end, with duplication (o34) as an alternative explanation.\"\n}",
+        "request_id": "a184d239-d07c-4d1e-bdfe-a9046e7421d6",
+        "model_output": {
+          "outcome": "candidate",
+          "summary": "The completeness ratio fell from 1.0 to 0.667 due to filtered eligible records (o68) after the bucket end, with duplication (o34) as an alternative explanation.",
+          "hypotheses": {
+            "rival": {
+              "claims": {
+                "change": "o34",
+                "impact": "o72",
+                "symptom": null,
+                "temporal": "p6",
+                "mechanism": null,
+                "alternative": null
+              },
+              "reason": "High duplicate count (o34) may also explain the drop in ratio (o72) observed at bucket end (p6).",
+              "status": "insufficient",
+              "missing": [],
+              "component": "tracking_mart",
+              "mechanism": "duplication"
+            },
+            "leading": {
+              "claims": {
+                "change": "o68",
+                "impact": "o72",
+                "symptom": null,
+                "temporal": "p5",
+                "mechanism": null,
+                "alternative": null
+              },
+              "reason": "Filtered eligible records (o68) reduced the completeness ratio (o72) after the bucket end (p5).",
+              "status": "candidate",
+              "missing": [],
+              "component": "normalize_transform",
+              "mechanism": "filtering"
+            }
+          },
+          "limitations": "Only a single signal window is observed, limiting ability to confirm temporal trends.",
+          "depends_on_edges": [
+            3,
+            4,
+            5
+          ],
+          "missing_evidence": []
+        },
+        "sanitization": "recursive_secret_and_pii_mask_v1",
+        "investigation_id": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+        "translated_draft": null,
+        "provenance_sha256": "767db220b7290beeffea3708efe2922793076c2cd9b6b09707fe86714147992e",
+        "observation_bindings": {
+          "o0": {
+            "fact": 0,
+            "test": "observed",
+            "field": "value"
+          },
+          "o1": {
+            "fact": 0,
+            "test": "above_baseline",
+            "field": "value"
+          },
+          "o2": {
+            "fact": 0,
+            "test": "below_baseline",
+            "field": "value"
+          },
+          "o3": {
+            "fact": 0,
+            "test": "above_threshold",
+            "field": "value"
+          },
+          "o4": {
+            "fact": 0,
+            "test": "below_threshold",
+            "field": "value"
+          },
+          "o7": {
+            "fact": 1,
+            "test": "observed",
+            "field": "value"
+          },
+          "o8": {
+            "fact": 1,
+            "test": "above_threshold",
+            "field": "value"
+          },
+          "o9": {
+            "fact": 1,
+            "test": "below_threshold",
+            "field": "value"
+          },
+          "t0": {
+            "fact": 0,
+            "test": "time",
+            "field": "start"
+          },
+          "t1": {
+            "fact": 0,
+            "test": "time",
+            "field": "end"
+          },
+          "t2": {
+            "fact": 1,
+            "test": "time",
+            "field": "start"
+          },
+          "t3": {
+            "fact": 1,
+            "test": "time",
+            "field": "end"
+          },
+          "t4": {
+            "fact": 2,
+            "test": "time",
+            "field": "start"
+          },
+          "t5": {
+            "fact": 2,
+            "test": "time",
+            "field": "end"
+          },
+          "t6": {
+            "fact": 6,
+            "test": "time",
+            "field": "bucket_start"
+          },
+          "t7": {
+            "fact": 6,
+            "test": "time",
+            "field": "bucket_end"
+          },
+          "t8": {
+            "fact": 7,
+            "test": "time",
+            "field": "bucket_start"
+          },
+          "t9": {
+            "fact": 7,
+            "test": "time",
+            "field": "bucket_end"
+          },
+          "o12": {
+            "fact": 2,
+            "test": "observed",
+            "field": "value"
+          },
+          "o13": {
+            "fact": 2,
+            "test": "above_threshold",
+            "field": "value"
+          },
+          "o14": {
+            "fact": 2,
+            "test": "below_threshold",
+            "field": "value"
+          },
+          "o17": {
+            "fact": 6,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o18": {
+            "fact": 6,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o19": {
+            "fact": 6,
+            "test": "observed",
+            "field": "input_count"
+          },
+          "o20": {
+            "fact": 6,
+            "test": "observed",
+            "field": "output_count"
+          },
+          "o21": {
+            "fact": 6,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o22": {
+            "fact": 6,
+            "test": "observed",
+            "field": "status"
+          },
+          "o25": {
+            "fact": 7,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o26": {
+            "fact": 7,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o27": {
+            "fact": 7,
+            "test": "observed",
+            "field": "input_count"
+          },
+          "o28": {
+            "fact": 7,
+            "test": "observed",
+            "field": "output_count"
+          },
+          "o29": {
+            "fact": 7,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o30": {
+            "fact": 7,
+            "test": "observed",
+            "field": "status"
+          },
+          "o33": {
+            "fact": 8,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o34": {
+            "fact": 8,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o35": {
+            "fact": 8,
+            "test": "observed",
+            "field": "input_count"
+          },
+          "o36": {
+            "fact": 8,
+            "test": "observed",
+            "field": "output_count"
+          },
+          "o37": {
+            "fact": 8,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o38": {
+            "fact": 8,
+            "test": "observed",
+            "field": "status"
+          },
+          "o41": {
+            "fact": 9,
+            "test": "observed",
+            "field": "accepted_count"
+          },
+          "o42": {
+            "fact": 9,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o43": {
+            "fact": 9,
+            "test": "observed",
+            "field": "distinct_count"
+          },
+          "o44": {
+            "fact": 9,
+            "test": "observed",
+            "field": "downstream_count"
+          },
+          "o45": {
+            "fact": 9,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o46": {
+            "fact": 9,
+            "test": "observed",
+            "field": "filtered_or_unemitted_count"
+          },
+          "o47": {
+            "fact": 9,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o48": {
+            "fact": 9,
+            "test": "observed",
+            "field": "reported_window_output"
+          },
+          "o49": {
+            "fact": 9,
+            "test": "observed",
+            "field": "upstream_count"
+          },
+          "o50": {
+            "fact": 9,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o51": {
+            "fact": 9,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o52": {
+            "fact": 10,
+            "test": "observed",
+            "field": "accepted_count"
+          },
+          "o53": {
+            "fact": 10,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o54": {
+            "fact": 10,
+            "test": "observed",
+            "field": "distinct_count"
+          },
+          "o55": {
+            "fact": 10,
+            "test": "observed",
+            "field": "downstream_count"
+          },
+          "o56": {
+            "fact": 10,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o57": {
+            "fact": 10,
+            "test": "observed",
+            "field": "filtered_or_unemitted_count"
+          },
+          "o58": {
+            "fact": 10,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o59": {
+            "fact": 10,
+            "test": "observed",
+            "field": "reported_window_output"
+          },
+          "o60": {
+            "fact": 10,
+            "test": "observed",
+            "field": "upstream_count"
+          },
+          "o61": {
+            "fact": 10,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o62": {
+            "fact": 10,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o63": {
+            "fact": 11,
+            "test": "observed",
+            "field": "accepted_count"
+          },
+          "o64": {
+            "fact": 11,
+            "test": "observed",
+            "field": "backlog_count"
+          },
+          "o65": {
+            "fact": 11,
+            "test": "observed",
+            "field": "distinct_count"
+          },
+          "o66": {
+            "fact": 11,
+            "test": "observed",
+            "field": "downstream_count"
+          },
+          "o67": {
+            "fact": 11,
+            "test": "observed",
+            "field": "duplicate_count"
+          },
+          "o68": {
+            "fact": 11,
+            "test": "observed",
+            "field": "filtered_or_unemitted_count"
+          },
+          "o69": {
+            "fact": 11,
+            "test": "observed",
+            "field": "rejected_count"
+          },
+          "o70": {
+            "fact": 11,
+            "test": "observed",
+            "field": "reported_window_output"
+          },
+          "o71": {
+            "fact": 11,
+            "test": "observed",
+            "field": "upstream_count"
+          },
+          "o72": {
+            "fact": 11,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o73": {
+            "fact": 11,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o74": {
+            "fact": 12,
+            "test": "observed",
+            "field": "total"
+          },
+          "o75": {
+            "fact": 12,
+            "test": "observed",
+            "field": "violations"
+          },
+          "o76": {
+            "fact": 12,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o77": {
+            "fact": 12,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o78": {
+            "fact": 13,
+            "test": "observed",
+            "field": "total"
+          },
+          "o79": {
+            "fact": 13,
+            "test": "observed",
+            "field": "violations"
+          },
+          "o80": {
+            "fact": 13,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o81": {
+            "fact": 13,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o83": {
+            "fact": 14,
+            "test": "observed",
+            "field": "total"
+          },
+          "o84": {
+            "fact": 14,
+            "test": "observed",
+            "field": "violations"
+          },
+          "o85": {
+            "fact": 14,
+            "test": "ratio",
+            "field": "ratio"
+          },
+          "o86": {
+            "fact": 14,
+            "test": "delta",
+            "field": "delta"
+          },
+          "o87": {
+            "fact": 15,
+            "test": "observed",
+            "field": "artifact_id"
+          },
+          "o88": {
+            "fact": 15,
+            "test": "observed",
+            "field": "effective_at"
+          },
+          "o89": {
+            "fact": 15,
+            "test": "observed",
+            "field": "previous_artifact_id"
+          },
+          "o90": {
+            "fact": 15,
+            "test": "observed",
+            "field": "sanitized_diff"
+          },
+          "o91": {
+            "fact": 15,
+            "test": "observed",
+            "field": "sha256"
+          },
+          "o92": {
+            "fact": 15,
+            "test": "observed",
+            "field": "version"
+          },
+          "t10": {
+            "fact": 8,
+            "test": "time",
+            "field": "bucket_start"
+          },
+          "t11": {
+            "fact": 8,
+            "test": "time",
+            "field": "bucket_end"
+          },
+          "t12": {
+            "fact": 13,
+            "test": "time",
+            "field": "first_violation_at"
+          },
+          "t13": {
+            "fact": 15,
+            "test": "time",
+            "field": "effective_at"
+          }
+        },
+        "original_text_sha256": "ff432ed117c0136bd1024dcc5539798811e62a92dbd369728028443ee12e2765",
+        "model_text_is_verbatim": true,
+        "translated_draft_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      }
+    }
+  ]
+}

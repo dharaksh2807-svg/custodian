@@ -1,0 +1,138 @@
+{
+  "hosted": {
+    "investigations": {
+      "original_rows": 16,
+      "current_rows": 20,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "6deab5052a59101835ae4ce21eb245de5f5bc7dac8ae9e609ca075cb380a68ff"
+    },
+    "investigation_drafts": {
+      "original_rows": 10,
+      "current_rows": 12,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "7dacfdbc2241475aa4a61743ae550e198d4b11a0d8fcac28fe0de60a3f0ff148"
+    },
+    "diagnoses": {
+      "original_rows": 0,
+      "current_rows": 0,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification_results": {
+      "original_rows": 8,
+      "current_rows": 10,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "1a92c7d7cfef7779ed61e2e4881a30be1be52206e31e521259763a52249640ef"
+    },
+    "evidence": {
+      "original_rows": 56,
+      "current_rows": 68,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "b6aac06e13e95bb8d43274e69c0a39c2fae57aa5073dfbe867f6c424a28b6f2e"
+    },
+    "tool_calls": {
+      "original_rows": 56,
+      "current_rows": 68,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "dc47f6d85e390cc52b85787abf46a06c6c5e721478c75d115faa57590e9f099e"
+    },
+    "imported_investigations": {
+      "original_rows": 6,
+      "current_rows": 8,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "1248a7b86275806614370ec02b31dcb14683bfcc155d53fdf98538d6dc028dd7"
+    },
+    "recommendations": {
+      "original_rows": 1,
+      "current_rows": 3,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "ef4ad2b5ddd47bf1607c9ea82c37831e67ff36a8bc41a38734c6785c3a1a9443"
+    },
+    "remediation_assessments": {
+      "original_rows": 1,
+      "current_rows": 3,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "dcb712ecef681201869541d470a62d6783b6bafbe88272f0e486e9407cacc355"
+    },
+    "approval_packages": {
+      "original_rows": 1,
+      "current_rows": 3,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "a45e9ab823d76748e7eb85120fa1bdcfa543586eaf58b0c31d1992855f793621"
+    },
+    "approval_decisions": {
+      "original_rows": 2,
+      "current_rows": 2,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "af30b390d6780b5ee8f0a22e70a87c5537a8bf3b63c1afc7f103d42a0339aa5c"
+    }
+  },
+  "local": {
+    "investigations": {
+      "original_rows": 124,
+      "current_rows": 128,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "de166f9e3871ba431ce0be49249ddd684d45817395ef345880aa5031d2888a78"
+    },
+    "investigation_drafts": {
+      "original_rows": 75,
+      "current_rows": 79,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "9fbaeea3e42dbd83c110b0cee838ac87bccd681341601ecff9f2899c48a41ef7"
+    },
+    "diagnoses": {
+      "original_rows": 0,
+      "current_rows": 0,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification_results": {
+      "original_rows": 53,
+      "current_rows": 57,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "912cb3d957b4104a34cc1f3f2ef031a22a2619bd2cfbb027dee3e1219b57f351"
+    },
+    "evidence": {
+      "original_rows": 499,
+      "current_rows": 524,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "3bd3c9c325d9696ac322fb3499a93c4fbbd4c41fa8d0b320ff25463bbb3bfe65"
+    },
+    "tool_calls": {
+      "original_rows": 501,
+      "current_rows": 526,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "ed70d819f63d3cfd8dca4e4f50e4881c5269c34348e3a5a9779b904241738bef"
+    },
+    "imported_investigations": {
+      "original_rows": 46,
+      "current_rows": 46,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "9a0b8252702ded82deb49eabc83408b24361005590da361cdf52dbd84aca2bb0"
+    },
+    "recommendations": {
+      "original_rows": 34,
+      "current_rows": 34,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "ccf2cb34dbc94bc1cbe4b3cfa0ee61e305866c93ae673f9e22be8e418f6b287a"
+    },
+    "remediation_assessments": {
+      "original_rows": 26,
+      "current_rows": 26,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "56deb277fb994ac0f2bc4e98964d8731ce116cf08f5582ec8581cfd333849b25"
+    },
+    "approval_packages": {
+      "original_rows": 25,
+      "current_rows": 25,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "f4d958ed027c3a538889696599a0b835696da100a20e9c88eaee625fd4f4df0d"
+    },
+    "approval_decisions": {
+      "original_rows": 18,
+      "current_rows": 18,
+      "missing_or_modified_original_rows": 0,
+      "original_sha256": "b34d4041217ce7dd9395836f8b7b704ea1e98d3ea735ad517fb5c2b687ebd4a2"
+    }
+  }
+}
