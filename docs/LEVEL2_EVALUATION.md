@@ -39,3 +39,7 @@ The new Groq native filtering, duplication and mapping regressions remain inconc
 ## R4 integrated freeze
 
 Runtime 79939d1 passes all seven CI jobs and the complete 316-test PostgreSQL suite. R1–R3 controlled recovery, mapping and two-cause workflows integrate with recommendation, assessment and immutable approval. Fresh hosted checks verify runtime identity, access and historical evidence integrity. No new provider-backed outcome or independent evaluation case is executed in R4. Genuine mapping, multi-root and cross-provider recovery acceptance remains open. Source storage backpressure prevents fresh live intake. [Measured release and limitations](FINAL_RELIABILITY_SPRINT_REPORT.md).
+
+## Final operational Level 2 qualification
+
+A genuine hosted public-sample Gemini RCA is completed with a Groq-backed recommendation, conditional assessment and immutable not_applied package. The verified quorum correction preserves requirement 3 against observed value 1. The workflow reuses the pre-reset RCA and adds two genuine post-reset recommendation generations. It is a revealed public-source demonstration with zero independent evaluation credit. Mapping and concurrent diagnosis retain their earlier genuine qualification limitations. [Latest measured results](FINAL_RELIABILITY_SPRINT_REPORT.md).

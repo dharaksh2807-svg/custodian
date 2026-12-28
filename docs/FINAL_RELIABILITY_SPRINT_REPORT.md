@@ -1,5 +1,22 @@
 # Final hackathon reliability sprint
 
+## Final operational qualification — 28 December 2026
+
+The frozen runtime `79939d1` now completes a genuine hosted Level 2 workflow. Public sample `4c5a088c-e45d-4394-9bf2-dbf9775e296d` has a Gemini-backed host-verified quorum diagnosis, a Groq-backed grounded recommendation, conditional engineering assessment and immutable package `68dd5858-9755-4f34-b54a-d9b96e23f7ec`. The package hash is `f03daf208fb9413d018ee0609066a84b9a333e0915db9f2d8dea09811b07baa3`. Review is pending and status remains `not_applied`. The selected correction changes observed quorum 1 toward authoritative requirement 3, with source-review, capacity, validation and compliant-rollback prerequisites. The complete workflow spans the Pacific daily reset and reuses its genuine RCA.
+
+The RCA took 64.729 seconds, three tools and two Gemini operations, including HTTP 503 recovery. The successful response reports 1,806 tokens, while failed-response usage remains unknown. Recommendation generation took 63.336 seconds and two Groq operations, including one host-feedback repair, with 8,861 measured tokens. The combined measured workflow total is 10,667 tokens plus the unknown failed response. No general accuracy rate or independent evaluation credit is inferred.
+
+The existing 500 MB volume is preserved. A reversible simulator configuration adjustment raises only its operating ceiling from 300,000,000 to 306,000,000 bytes. The 67,108,864-byte reserve, historical data, row/age limits and rollback configuration remain intact. At admission, physical free space of 84,869,120 bytes supported the maximum additional source allocation of 5,986,753 bytes while retaining 78,882,367 physical bytes. Subsequent checks confirm continuous source growth and readiness. This finite headroom bounds the demo window and must be rechecked before judging. No paid capacity or data deletion is used.
+
+After the configured reset, one Gemini preflight timed out. A single local default-profile Groq probe succeeded, reported 99 requests remaining and used 90 tokens. Hosted qualification then used the already authorized default Groq profile, with local dispatch paused. Existing hosted lifetime usage is 12/16, leaving four operations. Combined current-day Groq use is three operations and 8,951 tokens. There are 94 provider requests outside three protected requests, but hosted lifetime admission limits effective access to four operations. The hosted TPD ceiling of 175,910 subtracts the local probe and full 24,000-token demo provision, leaving 167,049 development tokens after the recommendation. Gemini has 14 application operations outside reserves, with generation availability unestablished after its timeout. Zero protected demonstrations are spent.
+
+All production readiness checks pass after the storage adjustment. Public sample discovery, authenticated package JSON/Markdown exports, canonical package integrity and the historical recording remain accessible. API configuration deployment `75570200-753b-43ce-b7fa-4828d9cf22a4` retains the frozen runtime and selects Groq. No diagnostic code changes or additional regression suite are introduced.
+
+An optional mapping fixture initially supplied incomplete simulator controls and was rejected. The prior healthy control state was restored through the existing simulator workflow, and readiness rechecked. This capture produced zero mapping provider dispatch and zero new mapping acceptance. Genuine mapping and concurrent-fault qualification remain open. Four hosted operations are retained for judge access instead of spending their remaining recovery headroom. The original R1–R4 limitations and cohort scores remain recorded below.
+
+[Credential-free genuine Level 2 package](../submission/evidence/reliability-sprint/final-level2-package.md) · [Projected RCA, tools, recommendation, assessment and package](../submission/evidence/reliability-sprint/final-level2-qualification.json)
+
+
 ## R4 final integrated release and freeze — 28 December 2026
 
 Runtime `79939d1593f40e87e6ba8e1a047fa2ff2b4027de` is deployed through the existing Railway workflow. All seven exact-runtime CI jobs pass. R4 adds one release-blocking correction in `backend/pyproject.toml` so shared R3 test helpers load through the repository's ordinary pytest entry point. Development is frozen at this runtime with PARTIAL qualification.

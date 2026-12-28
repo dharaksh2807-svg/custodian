@@ -1,5 +1,13 @@
 # Custodian Level 2 submission
 
+## Latest genuine hosted Level 2 workflow
+
+The frozen runtime completes the public-sample RCA, grounded quorum recommendation, conditional assessment and immutable approval package. Review is pending and status remains `not_applied`. [Human-readable package](../evidence/reliability-sprint/final-level2-package.md) · [JSON evidence and trace](../evidence/reliability-sprint/final-level2-qualification.json).
+
+Production readiness passes after a reversible storage-ceiling adjustment within the existing volume. Four hosted Groq operations remain. Storage and quota are finite, so check readiness before starting a judge workflow. [Exact capacity and limitations](../../docs/FINAL_RELIABILITY_SPRINT_REPORT.md).
+
+The later dated sections below preserve R4 checkpoint balances.
+
 ## Judge walkthrough
 
 1. Read the [updated design](../../docs/LEVEL2_DESIGN.md), the preserved [original four-page design baseline](../../output/pdf/LEVEL2_DESIGN.pdf), [evaluation summary](../../docs/LEVEL2_EVALUATION.md) and [usage declaration](../../docs/LEVEL2_USAGE.md).
@@ -11,7 +19,7 @@
 
 The native actual human requests further investigation. Every proposal, package and decision remains not_applied. Approval never triggers remediation. Shared credentials establish capability possession and provide no individual-engineer identity assurance.
 
-## Current limitations
+## R4 checkpoint limitations
 
 R4 deploys the R1–R3 implementation with all seven runtime CI jobs passing. Fresh hosted history, package integrity, operator access and source read-only checks pass. Readiness returns 503 because the existing volume has reached guarded source headroom. Fresh mapping, multi-root and cross-provider model qualification remain gated by provider admission. Controlled integrated workflows pass. Development is frozen with PARTIAL qualification. [Final integrated report](../../docs/FINAL_RELIABILITY_SPRINT_REPORT.md)
 

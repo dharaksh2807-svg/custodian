@@ -45,3 +45,7 @@ Combined daily Groq usage is 34/100 operations and 167,449/200,000 conservative 
 ## R1–R4 final release accounting
 
 R1 adds one genuine Groq operation with 5,219 reported tokens, 4,557 input and 662 output. R3 and R4 add zero external provider operations and zero paid expenditure. Controlled fixture counters are excluded from actual usage. Hosted provider request/result table hashes remain unchanged across R4 deployment. Coding-assistant usage remains outside Custodian ledgers. [R1 measurements](R1_R2_RELIABILITY_REPORT.md), [R3 measurements](R3_CONCURRENT_DIAGNOSIS_REPORT.md) and [R4 release evidence](FINAL_RELIABILITY_SPRINT_REPORT.md).
+
+## Final post-reset operational qualification
+
+One Gemini availability probe timed out and reserves 26,000 tokens with actual usage unknown. One local Groq capacity probe used 90 tokens. Two hosted Groq recommendation generations used 8,861 tokens. These four new external operations cost USD 0.00 where the free-tier estimate is recorded. No paid service or protected demo operation is used. The completed workflow also reuses the previously declared two-operation Gemini RCA, whose successful response reports 1,806 tokens. The model-reported reasoning tokens are included once in output totals. [Final evidence](FINAL_RELIABILITY_SPRINT_REPORT.md).

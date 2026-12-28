@@ -1132,5 +1132,62 @@
       "Privately supply scoped judge access if needed.",
       "Authorize a storage retention/capacity decision and obtain fresh provider admission before expecting new live incidents."
     ]
+  },
+  "final_operational_qualification": {
+    "recorded_at": "2026-12-28",
+    "runtime": "79939d1593f40e87e6ba8e1a047fa2ff2b4027de",
+    "storage_ceiling_before": 300000000,
+    "storage_ceiling_after": 306000000,
+    "reserve_bytes_unchanged": 67108864,
+    "storage_final": "Filesystem     1B-blocks      Used Available Use% Mounted on\n/dev/zd15712   454299648 362508288  81727488  82% /var/lib/postgresql/data\n pg_database_size |              max              | count \n------------------+-------------------------------+-------\n        235370175 | 2026-12-28 08:10:03.686924+00 |  4696\n(1 row)\n\n",
+    "simulator_control_restored": {
+      "control_file_exists": false,
+      "control": {
+        "transform": "v1",
+        "contract": "1",
+        "volume": 1,
+        "capacity": 0,
+        "duplicates": false
+      },
+      "source_max_storage_bytes": 306000000
+    },
+    "simulator_deployment": "e577fa3f-7895-4496-81c6-929400305226",
+    "api_configuration_deployment": "75570200-753b-43ce-b7fa-4828d9cf22a4",
+    "default_provider": "groq",
+    "hosted_operation_limit": 16,
+    "hosted_lifetime_used": 12,
+    "hosted_operations_remaining": 4,
+    "groq_combined_current_day_operations": 3,
+    "groq_measured_tokens": 8951,
+    "groq_daily_cap": 100,
+    "groq_remaining_requests_outside_three_demos": 94,
+    "groq_token_provision_for_three_demos": 24000,
+    "groq_development_token_headroom": 167049,
+    "gemini_current_day_operations": 1,
+    "gemini_preflight": "ReadTimeout; no repeated attempt",
+    "gemini_unknown_usage_conservative_tokens": 26000,
+    "gemini_production_available": 14,
+    "gemini_generation_availability": "not established after reset",
+    "protected_demo_operations_spent": 0,
+    "paid_expenditure": 0,
+    "genuine_job": "4c5a088c-e45d-4394-9bf2-dbf9775e296d",
+    "genuine_package": "68dd5858-9755-4f34-b54a-d9b96e23f7ec",
+    "package_sha256": "f03daf208fb9413d018ee0609066a84b9a333e0915db9f2d8dea09811b07baa3",
+    "rca_seconds": 64.729,
+    "rca_operations": 2,
+    "rca_measured_tokens": 1806,
+    "recommendation_seconds": 63.336,
+    "recommendation_operations": 2,
+    "recommendation_measured_tokens": 8861,
+    "engineering_readiness": "conditional",
+    "review": "pending",
+    "status": "not_applied",
+    "mapping_and_concurrent": "No new genuine acceptance. Optional mapping fixture rejected incomplete control, restored original healthy controls; no mapping provider dispatch. Remaining four hosted operations retained for judges.",
+    "diagnostic_code_changed": false,
+    "new_independent_credit": 0,
+    "public_artifacts": [
+      "submission/evidence/reliability-sprint/final-level2-qualification.json",
+      "submission/evidence/reliability-sprint/final-level2-package.md"
+    ]
   }
 }

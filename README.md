@@ -2,6 +2,8 @@
 
 Evidence-grounded incident investigation and inert remediation review for synthetic data pipelines.
 
+A [new genuine hosted Level 2 workflow](submission/evidence/reliability-sprint/final-level2-package.md) completes RCA, recommendation, conditional assessment and immutable approval on frozen runtime **79939d1**. Readiness is healthy after a reversible storage configuration adjustment. Four hosted Groq operations remain. [Current capacity and finite storage limits](docs/FINAL_RELIABILITY_SPRINT_REPORT.md).
+
 ## Level 2 judge entry point
 
 1. [Read the four-page design](output/pdf/LEVEL2_DESIGN.pdf).
@@ -11,7 +13,7 @@ Evidence-grounded incident investigation and inert remediation review for synthe
 
 The complete deployed demonstration uses copied genuine historical execution. Its actual human decision requests further investigation. Every proposal and decision remains **not_applied**. Approval grants no remediation-execution authority.
 
-The [R4 integrated release and freeze report](docs/FINAL_RELIABILITY_SPRINT_REPORT.md) records all seven passing runtime CI jobs, 316 PostgreSQL tests and fresh hosted checks. Hosted historical review is accessible. Fresh source intake is blocked by storage headroom, and fresh provider-backed qualification remains gated.
+The [R4 integrated release and freeze report](docs/FINAL_RELIABILITY_SPRINT_REPORT.md) records all seven passing runtime CI jobs, 316 PostgreSQL tests and fresh hosted checks. Current hosted review and the new genuine Level 2 package are accessible. Source intake is restored within the existing volume. Current finite capacity is recorded in the final operational qualification section.
 
 ## Qualification and access
 
