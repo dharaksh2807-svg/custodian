@@ -188,7 +188,10 @@ async def test_reference_contract_persistence_and_independent_verification(
         settings, job, ReferenceModel("limitations" if repair == "limitations" else repair is True)
     )
     result = meta.export(job)
-    assert result["investigation"]["state"] == "diagnosed", result["trace"][-3:]
+    assert result["investigation"]["state"] == "diagnosed", {
+        "termination": result["investigation"]["termination_code"],
+        "trace": [row["safe_payload"] for row in result["trace"][-3:]],
+    }
     verification = result["verification"][-1]["result"]
     assert verification["report"]["confidence"]["score"] == 100
     assert verification["report"]["root_cause"]["component_id"] == "source_api"

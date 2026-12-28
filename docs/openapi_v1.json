@@ -226,6 +226,20 @@
               "title": "Component Id",
               "type": "string"
             },
+            "confidence_score": {
+              "anyOf": [
+                {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Confidence Score"
+            },
             "mechanism_code": {
               "title": "Mechanism Code",
               "type": "string"
@@ -233,6 +247,19 @@
             "statement": {
               "title": "Statement",
               "type": "string"
+            },
+            "symptom_metric_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Symptom Metric Id"
             }
           },
           "required": [
@@ -326,6 +353,14 @@
       "additionalProperties": false,
       "description": "Host-produced validated final investigation report (Blueprint \u00a7G5).",
       "properties": {
+        "additional_root_causes": {
+          "items": {
+            "$ref": "#/$defs/RootCauseClaim"
+          },
+          "maxItems": 1,
+          "title": "Additional Root Causes",
+          "type": "array"
+        },
         "alternatives": {
           "items": {
             "$ref": "#/$defs/AlternativeHypothesis"
@@ -342,6 +377,16 @@
         },
         "confidence": {
           "$ref": "#/$defs/ConfidenceSummary"
+        },
+        "diagnosis_scope": {
+          "default": "trigger_only",
+          "enum": [
+            "trigger_only",
+            "partial",
+            "captured_anomalies_accounted"
+          ],
+          "title": "Diagnosis Scope",
+          "type": "string"
         },
         "domain": {
           "$ref": "#/$defs/FailureDomain"
@@ -374,6 +419,14 @@
         },
         "outcome": {
           "$ref": "#/$defs/DiagnosisOutcome"
+        },
+        "residual_anomalies": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Residual Anomalies",
+          "type": "array"
         },
         "root_cause": {
           "anyOf": [
@@ -1807,6 +1860,29 @@
           "title": "CheckState",
           "type": "string"
         },
+        "ComponentIntervention": {
+          "additionalProperties": false,
+          "properties": {
+            "intervention": {
+              "maxLength": 1800,
+              "minLength": 1,
+              "title": "Intervention",
+              "type": "string"
+            },
+            "target_id": {
+              "maxLength": 400,
+              "minLength": 1,
+              "title": "Target Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "target_id",
+            "intervention"
+          ],
+          "title": "ComponentIntervention",
+          "type": "object"
+        },
         "ConfidenceBand": {
           "enum": [
             "low",
@@ -1900,6 +1976,14 @@
           "additionalProperties": false,
           "description": "Host-produced validated final investigation report (Blueprint \u00a7G5).",
           "properties": {
+            "additional_root_causes": {
+              "items": {
+                "$ref": "#/components/schemas/RootCauseClaim"
+              },
+              "maxItems": 1,
+              "title": "Additional Root Causes",
+              "type": "array"
+            },
             "alternatives": {
               "items": {
                 "$ref": "#/components/schemas/AlternativeHypothesis"
@@ -1916,6 +2000,16 @@
             },
             "confidence": {
               "$ref": "#/components/schemas/ConfidenceSummary"
+            },
+            "diagnosis_scope": {
+              "default": "trigger_only",
+              "enum": [
+                "trigger_only",
+                "partial",
+                "captured_anomalies_accounted"
+              ],
+              "title": "Diagnosis Scope",
+              "type": "string"
             },
             "domain": {
               "$ref": "#/components/schemas/FailureDomain"
@@ -1948,6 +2042,14 @@
             },
             "outcome": {
               "$ref": "#/components/schemas/DiagnosisOutcome"
+            },
+            "residual_anomalies": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Residual Anomalies",
+              "type": "array"
             },
             "root_cause": {
               "anyOf": [
@@ -3231,6 +3333,14 @@
         "RCASummary": {
           "additionalProperties": false,
           "properties": {
+            "additional_root_causes": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Additional Root Causes",
+              "type": "array"
+            },
             "authority": {
               "const": "selected_host_verification",
               "default": "selected_host_verification",
@@ -3264,6 +3374,11 @@
               "title": "Confidence",
               "type": "object"
             },
+            "diagnosis_scope": {
+              "default": "trigger_only",
+              "title": "Diagnosis Scope",
+              "type": "string"
+            },
             "evidence_refs": {
               "items": {
                 "type": "string"
@@ -3276,6 +3391,14 @@
                 "type": "string"
               },
               "title": "Limitations",
+              "type": "array"
+            },
+            "residual_anomalies": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Residual Anomalies",
               "type": "array"
             },
             "root_cause": {
@@ -3615,6 +3738,14 @@
               "minLength": 1,
               "title": "Causal Explanation",
               "type": "string"
+            },
+            "component_interventions": {
+              "items": {
+                "$ref": "#/components/schemas/ComponentIntervention"
+              },
+              "maxItems": 2,
+              "title": "Component Interventions",
+              "type": "array"
             },
             "disposition": {
               "enum": [
@@ -4125,6 +4256,19 @@
               "title": "Component Id",
               "type": "string"
             },
+            "confidence_score": {
+              "anyOf": [
+                {
+                  "maximum": 100.0,
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Confidence Score"
+            },
             "mechanism_code": {
               "title": "Mechanism Code",
               "type": "string"
@@ -4132,6 +4276,18 @@
             "statement": {
               "title": "Statement",
               "type": "string"
+            },
+            "symptom_metric_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symptom Metric Id"
             }
           },
           "required": [

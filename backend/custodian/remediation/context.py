@@ -115,14 +115,17 @@ def load_native_context(
         )
         for key in sorted(keys)
     ]
-    root = report.root_cause
-    if root and not set(map(str, root.claim_ids)) <= {c["claim_id"] for c in verified}:
-        raise InvestigationError("root_claim_binding")
+    roots = [*([report.root_cause] if report.root_cause else []), *report.additional_root_causes]
+    for root in roots:
+        if not set(map(str, root.claim_ids)) <= {c["claim_id"] for c in verified}:
+            raise InvestigationError("root_claim_binding")
     diagnosis = mask(report.model_dump(mode="json"))
-    if root and root.mechanism_code == "mapping":
+    comparisons: list[dict[str, Any]] = []
+    for root in roots:
+        if root.mechanism_code != "mapping":
+            continue
         from custodian.evidence.mapping import valid_mapping
 
-        comparisons: list[dict[str, Any]] = []
         for item in list(evidence):
             fact = item.value
             if fact.get("kind") != "mapping" or fact.get("component_id") != root.component_id:
@@ -169,6 +172,7 @@ def load_native_context(
                         **refs,
                     )
                 )
+    if comparisons:
         diagnosis["mechanism_comparisons"] = comparisons
     # Historical verification hashes include a then-running job projection. Keep that
     # hash in policy and bind this terminal capture separately, without rewriting it.
@@ -187,7 +191,11 @@ def load_native_context(
         outcome=report.outcome.value,
         diagnosis=diagnosis,
         evidence=evidence,
-        targets=component_targets(root.component_id if root else None, evidence, version),
+        targets=[
+            target
+            for component in sorted({root.component_id for root in roots})
+            for target in component_targets(component, evidence, version)
+        ],
         impact=mask(operational_context(snapshot)),
         limitations=report.limitations,
     )

@@ -363,6 +363,8 @@ class CandidateAssessment:
 class CausalEvaluation:
     candidates: tuple[CandidateAssessment, ...]
     selection: Selection
+    additional_selections: tuple[Selection, ...] = ()
+    residuals: tuple[dict[str, Any], ...] = ()
 
 
 def assess_candidate(
@@ -371,8 +373,9 @@ def assess_candidate(
     observations: tuple[Observation, ...],
     draft: Draft,
     check: Callable[[], None],
+    signal_override: dict[str, Any] | None = None,
 ) -> CandidateAssessment:
-    signal = snapshot.data.get("signal", {})
+    signal = signal_override or snapshot.data.get("signal", {})
     check()
     claims = []
     for claim in candidate.claims:
@@ -398,7 +401,12 @@ def assess_candidate(
         # proves the residual filtering loss cannot be explained by duplicate intake.
         duplicate_accounted = control(affected, counts, "duplicate", zero=False)
         negative = negative and bool(duplicate_zero or (proof and duplicate_accounted))
-    if candidate.mechanism_code in ("throttling", "dependency_failure", "mapping"):
+    if candidate.mechanism_code == "mapping":
+        # Mapping populations are emitted unique events. Independently matched raw
+        # repeats cannot explain incorrect values in that separate population.
+        duplicate_accounted = control(affected, counts, "duplicate", zero=False)
+        negative = negative and bool(duplicate_zero or (proof and duplicate_accounted))
+    if candidate.mechanism_code in ("throttling", "dependency_failure"):
         negative = negative and bool(duplicate_zero)
     negative = negative and bool(counts) and all(c.fact["backlog_count"] == 0 for c in counts)
     contradiction_keys = (
@@ -613,11 +621,66 @@ def assess_draft(
 
     observations = snapshot.observations
     evaluations = tuple(
-        assess_candidate(c, snapshot, observations, draft, check_work) for c in draft.candidates
+        assess_candidate(c, snapshot, observations, draft, check_work)
+        for c in draft.candidates
+        if c.symptom_metric_id is None
     )
     checked = {e.key for e in evaluations if e.proof_keys or e.assessment.decisive_contradiction}
     final = tuple(
         replace(e, assessment=replace(e.assessment, alternative_checked=bool(checked - {e.key})))
         for e in evaluations
     )
-    return CausalEvaluation(final, select_candidate(tuple(e.assessment for e in final), policy))
+    primary = select_candidate(tuple(e.assessment for e in final), policy)
+    from custodian.evidence.concurrent import anomaly_signals, residual_populations
+
+    signals = anomaly_signals(snapshot)
+    additional, selections = [], []
+    trigger = snapshot.data.get("signal", {}).get("metric_source_ids", {}).get("metric_id")
+    seen = {
+        (c.component_id, c.mechanism_code)
+        for c in draft.candidates
+        if c.candidate_key == primary.selected_key
+    }
+    for candidate in draft.candidates:
+        if candidate.symptom_metric_id is None:
+            continue
+        signal = signals.get(str(candidate.symptom_metric_id))
+        # Every extra cause needs a different measured effect, its own complete
+        # causal gates, and a contest against the other proposals in that scope.
+        valid = (
+            signal is not None
+            and str(candidate.symptom_metric_id) != trigger
+            and (candidate.component_id, candidate.mechanism_code) not in seen
+        )
+        scoped = tuple(
+            assess_candidate(c, snapshot, observations, draft, check_work, signal)
+            for c in draft.candidates
+        )
+        checked = {e.key for e in scoped if e.proof_keys or e.assessment.decisive_contradiction}
+        scoped = tuple(
+            replace(
+                e,
+                assessment=replace(
+                    e.assessment,
+                    alternative_checked=bool(checked - {e.key}),
+                    symptom=e.assessment.symptom and valid,
+                ),
+            )
+            for e in scoped
+        )
+        selection = select_candidate(tuple(e.assessment for e in scoped), policy)
+        # A competing candidate winning here does not grant it a second diagnosis.
+        if selection.selected_key != candidate.candidate_key:
+            selection = replace(selection, selected_key=None)
+        selections.append(selection)
+        additional.append(next(e for e in scoped if e.key == candidate.candidate_key))
+        if selection.selected_key:
+            seen.add((candidate.component_id, candidate.mechanism_code))
+    covered = {trigger} if primary.selected_key else set()
+    covered.update(
+        str(c.symptom_metric_id)
+        for c in draft.candidates
+        if any(s.selected_key == c.candidate_key for s in selections)
+    )
+    residuals = residual_populations(snapshot, signals, covered)
+    return CausalEvaluation((*final, *additional), primary, tuple(selections), tuple(residuals))

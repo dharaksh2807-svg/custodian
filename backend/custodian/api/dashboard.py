@@ -958,6 +958,15 @@ def readable_report(investigation_id: UUID, settings: SettingsDep) -> str:
         f"Confidence {report.confidence.score}/100 ({report.confidence.kind})",
         cause.statement if cause else "No selected verified root cause.",
         f"Component {cause.component_id}" if cause else "",
+        f"Diagnosis scope {report.diagnosis_scope}",
+        *[
+            f"Additional cause {root.component_id}: {root.statement}"
+            for root in report.additional_root_causes
+        ],
+        *[
+            f"Unresolved anomaly {row.get('metric_name')}: {row.get('reason')}"
+            for row in report.residual_anomalies
+        ],
         "",
         "Approval boundary — advisory analysis ends here. No remediation was applied.",
         "",

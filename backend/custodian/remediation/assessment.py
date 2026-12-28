@@ -525,6 +525,16 @@ def assess(recommendation: Recommendation, context: RecommendationContext) -> As
     impact = assess_impact(context, evidence, targets if actionable else set())
     unknowns = []
     findings = []
+    for index, residual in enumerate(context.diagnosis.get("residual_anomalies", [])):
+        unknowns.append(
+            Finding(
+                code=f"residual_anomaly_{index}",
+                authority="missing_evidence",
+                description=f"Unresolved captured anomaly {residual.get('metric_name')}. "
+                "Investigate independently and validate its population "
+                "before claiming full recovery.",
+            )
+        )
     for item in evidence:
         value = fact(item)
         if kind(item) == "change" and value.get("sanitized_diff"):

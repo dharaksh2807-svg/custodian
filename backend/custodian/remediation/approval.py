@@ -191,6 +191,9 @@ def build_package(
         incident=incident,
         rca=RCASummary(
             root_cause=diagnosis.get("root_cause"),
+            additional_root_causes=diagnosis.get("additional_root_causes", []),
+            residual_anomalies=diagnosis.get("residual_anomalies", []),
+            diagnosis_scope=diagnosis.get("diagnosis_scope", "trigger_only"),
             confidence=diagnosis.get("confidence", {}),
             causal_chain=diagnosis.get("causal_chain", []),
             competing_hypotheses=hypotheses,
@@ -265,6 +268,9 @@ def readable(export: dict[str, Any]) -> str:
         f"Components {text(', '.join(package.incident.components))}",
         f"Abnormal signal {text(signal_summary)}",
         f"Selected RCA {text(package.rca.root_cause)}",
+        f"Additional supported causes {text(package.rca.additional_root_causes)}",
+        f"Diagnosis scope {text(package.rca.diagnosis_scope)}",
+        f"Unresolved anomalies {text(package.rca.residual_anomalies)}",
         f"Confidence score {text(package.rca.confidence.get('score'))}, "
         f"kind {text(package.rca.confidence.get('kind'))}, "
         f"band {text(package.rca.confidence.get('band'))}.",

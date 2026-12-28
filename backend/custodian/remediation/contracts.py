@@ -52,6 +52,11 @@ class ProposedPatch(Contract):
     after: str = Field(min_length=1, max_length=65536)
 
 
+class ComponentIntervention(Contract):
+    target_id: str = Field(min_length=1, max_length=400)
+    intervention: str = Field(min_length=1, max_length=1800)
+
+
 class RecommendationDraft(Contract):
     disposition: Disposition
     category: Literal[
@@ -81,6 +86,10 @@ class RecommendationDraft(Contract):
     validation: list[str] = Field(max_length=12)
     rollback: list[str] = Field(max_length=8)
     patch: ProposedPatch | None = None
+    # Omit absent additive fields so historical recommendation digests round-trip.
+    component_interventions: list[ComponentIntervention] = Field(
+        default_factory=list, max_length=2, exclude_if=lambda value: not value
+    )
 
 
 class Recommendation(Contract):

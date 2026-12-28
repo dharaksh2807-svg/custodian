@@ -138,6 +138,8 @@ def role_selections(proposal, catalog, context):
     observations = catalog.observations(context)
     chronology = catalog.chronologies(context)
     for hypothesis in value["hypotheses"].values():
+        if hypothesis is None:
+            continue
         hypothesis["component"] = catalog.resolve(hypothesis.pop("origin"))["owner"]
         for role, selections in hypothesis["claims"].items():
             refs = []
@@ -209,6 +211,8 @@ def test_scalar_role_choices_keep_claim_cardinality_within_the_host_budget():
     proposal, catalog, context, snapshot = interface_case()
     wire = role_selections(proposal, catalog, context)
     for hypothesis in wire["hypotheses"].values():
+        if hypothesis is None:
+            continue
         hypothesis["claims"] = {
             role: refs[0] if refs else None for role, refs in hypothesis["claims"].items()
         }
@@ -344,6 +348,8 @@ def test_repair_packet_omits_empty_groups_and_preserves_every_selection():
     repair = json.loads(packet(context, captures, "", errors, proposal.hypotheses))
 
     for name, hypothesis in previous.items():
+        if hypothesis is None:
+            continue
         selected = repair["previous_model_hypotheses_untrusted"][name]
         expected = {
             kind: [

@@ -57,6 +57,8 @@ def verification_policy() -> dict[str, Any]:
         historical_ambiguity="unverified",
         partial_absence="unverified",
         confidence_kind="uncalibrated_heuristic",
+        concurrent_policy="separate-measured-effects-v1",
+        concurrent_limit=1,
         signal_arithmetic="detector_json_with_postgres_numeric_projection",
         implementation_sha256={
             name: hashlib.sha256((Path(__file__).parent / f"{name}.py").read_bytes()).hexdigest()
@@ -68,6 +70,7 @@ def verification_policy() -> dict[str, Any]:
                 "report",
                 "contracts",
                 "mapping",
+                "concurrent",
             )
         },
         input_contracts_sha256={
@@ -140,8 +143,19 @@ def verify_draft(
     evaluation = assess_draft(draft, snapshot, policy, check)
     check()
     selection = evaluation.selection
-    selected = next((c for c in evaluation.candidates if c.key == selection.selected_key), None)
-    scores = {s.key: s for s in selection.candidates}
+    selections = (selection, *evaluation.additional_selections)
+    selected_keys = [s.selected_key for s in selections if s.selected_key is not None]
+    selected = next(
+        (c for key in selected_keys for c in evaluation.candidates if c.key == key), None
+    )
+    scores = {
+        score.key: score
+        for s in selections
+        for score in s.candidates
+        if score.key == s.selected_key
+    }
+    if not selected:
+        scores = {s.key: s for s in selection.candidates}
     top = scores[selected.key] if selected else next(iter(selection.candidates), None)
     observations = []
     claims = []
@@ -178,7 +192,7 @@ def verify_draft(
             )
             observations.append(dict(claim_id=identifier, evidence_ids=observation.evidence_ids))
             contradiction.append(identifier)
-        if candidate is not selected:
+        if candidate.key not in selected_keys:
             alternatives.append(
                 dict(
                     hypothesis_id=uuid5(
@@ -209,6 +223,7 @@ def verify_draft(
     )
     if not selected:
         missing.append(selection.reason)
+    missing.extend("residual/" + r["metric_name"] + "/" + r["reason"] for r in evaluation.residuals)
     job, signal = data["job"], data["signal"]
     domain = signal.get("basis", {}).get("domain", "unknown")
     if domain not in (
@@ -222,39 +237,54 @@ def verify_draft(
         "unknown",
     ):
         domain = "unknown"
-    root = None
+    roots = []
     chain = []
-    if selected:
-        proposed = next(c for c in draft.candidates if c.candidate_key == selected.key)
+    for key in selected_keys:
+        qualified = next(c for c in evaluation.candidates if c.key == key)
+        proposed = next(c for c in draft.candidates if c.candidate_key == key)
+        symptom_id = proposed.symptom_metric_id or signal.get("metric_source_ids", {}).get(
+            "metric_id"
+        )
         root = dict(
             component_id=proposed.component_id,
             mechanism_code=proposed.mechanism_code,
-            statement=selected.statement,
+            statement=qualified.statement,
+            symptom_metric_id=symptom_id,
+            confidence_score=scores[key].score,
             claim_ids=[
-                claim_id(snapshot, selected.key, i)
-                for i, c in enumerate(selected.claims)
+                claim_id(snapshot, key, i)
+                for i, c in enumerate(qualified.claims)
                 if c.state == "verified"
             ],
+        )
+        roots.append(root)
+        effect_component = next(
+            (
+                o.fact["component"]
+                for o in snapshot.observations
+                if o.fact["kind"] == "metric" and o.fact["metric_id"] == str(symptom_id)
+            ),
+            signal["component_id"],
         )
         path = directed_path(
             snapshot.observations,
             proposed.component_id,
-            signal["component_id"],
+            effect_component,
             signal["window_start"],
         )
-        for key in path:
-            if key == "self":
+        for edge_key in path:
+            if edge_key == "self":
                 continue
-            observation = by_key[key]
+            observation = by_key[edge_key]
             fact = observation.fact
             identifier = uuid5(
-                NAMESPACE_URL, f"{snapshot.scope.investigation_id}/host/{observation.key}"
+                NAMESPACE_URL, f"{snapshot.scope.investigation_id}/host/{key}/{observation.key}"
             )
             observations.append(dict(claim_id=identifier, evidence_ids=observation.evidence_ids))
             claims.append(
                 dict(
                     claim_id=str(identifier),
-                    candidate_key=selected.key,
+                    candidate_key=key,
                     state="verified",
                     reason="time_valid_directed_edge",
                     statement="Observed directed dependency.",
@@ -288,7 +318,12 @@ def verify_draft(
             outcome="diagnosed" if selected else "inconclusive",
             domain=domain,
             severity=signal["severity"],
-            root_cause=root,
+            root_cause=roots[0] if roots else None,
+            additional_root_causes=roots[1:],
+            residual_anomalies=list(evaluation.residuals),
+            diagnosis_scope="partial"
+            if evaluation.residuals or not selected
+            else "captured_anomalies_accounted",
             causal_chain=chain,
             alternatives=alternatives,
             confidence=dict(
@@ -296,7 +331,9 @@ def verify_draft(
                 band=band,
                 kind="heuristic",
                 breakdown=dict(
-                    selection=selection.reason, candidates=[asdict(s) for s in selection.candidates]
+                    selection=selection.reason,
+                    candidates=[asdict(s) for s in selection.candidates],
+                    additional_selections=[asdict(s) for s in evaluation.additional_selections],
                 ),
                 explanation=(
                     "Host-qualified evidence-strength heuristic. "

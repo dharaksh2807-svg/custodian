@@ -1,0 +1,458 @@
+{
+  "schema_version": "custodian-r3-checkpoint-1",
+  "recorded_at": "2026-12-28T00:06:29.141573+00:00",
+  "parent_commit": "4ab93fb69c7c9b9a1ea430ef9d4aa07eeff1ee91",
+  "disposition": "PARTIAL: controlled native multi-root workflows qualified; autonomous genuine-provider correctness unqualified.",
+  "policy": {
+    "investigation": "investigation-v38",
+    "diagnostic": "diagnostic-references-v21",
+    "collection": "hybrid-v8",
+    "remediation": "remediation-v11",
+    "scoring_changes": false,
+    "maximum_selected_causes": 2
+  },
+  "previous_genuine": {
+    "job": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+    "outcome": "inconclusive",
+    "termination": "invalid_draft",
+    "rejections": [
+      "leading unbound_causal_origin",
+      "rival unbound_causal_origin"
+    ],
+    "wall_seconds": 65.943,
+    "tools": 6,
+    "operations": 2,
+    "input_tokens": 8984,
+    "output_tokens": 4220,
+    "total_tokens": 13204
+  },
+  "retained_source_controlled": {
+    "kind": "controlled_provider_real_retained_source",
+    "job": "2f6eec92-f39f-4d2e-9c49-9a61d5ff0245",
+    "original": "c4295ec1-b46b-4232-b223-50c4ef2ca3a1",
+    "original_sha256": "6c682a3554821c2f59206e9a1e2e3913c9dbe52195103795e090ced7bfbd3d6c",
+    "original_unchanged": true,
+    "wall_seconds": 6.853605044998403,
+    "provider_turns": 2,
+    "external_operations": 0,
+    "actual_tokens": null,
+    "tool_count": 7,
+    "outcome": "diagnosed",
+    "root": {
+      "claim_ids": [
+        "4717bc2a-1224-40f8-a6e4-b9593efb6f35",
+        "33530efe-9613-4f52-aaed-350556b3ca32",
+        "99a0c5cc-146d-4714-aae1-186fb5329f91",
+        "f53d717c-9f1f-4a2f-b87c-84111062ef28",
+        "54e12c41-820e-453c-9df8-ba7c3409041c"
+      ],
+      "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+      "component_id": "normalize_transform",
+      "mechanism_code": "filtering",
+      "confidence_score": 100,
+      "symptom_metric_id": "6455e551-904f-5b7a-b40a-e8b298accb37"
+    },
+    "additional": [
+      {
+        "claim_ids": [
+          "b4e1a0fe-ba95-4ee6-ae75-fab396a8e492",
+          "91f4f9e6-f8aa-4519-80e5-6480f64bdb2f",
+          "6d41ed49-7c95-4d58-8c8d-df7c7dc88512",
+          "5a24158b-cd97-4b9b-b56c-4b45d420395d"
+        ],
+        "statement": "raw_ingest has observed support for duplication. Causal explanation is inferred.",
+        "component_id": "raw_ingest",
+        "mechanism_code": "duplication",
+        "confidence_score": 100,
+        "symptom_metric_id": "5e8c8908-168e-5b7e-8708-b66eec722507"
+      }
+    ],
+    "residuals": [],
+    "scope": "captured_anomalies_accounted",
+    "recommendation": "recommend",
+    "package": "f6e49f60-6324-41bf-a4a5-969cde260555",
+    "package_sha256": "fb0edca82610e4ab3b45e9f6386fd60db60cf77635ee82567e42ae9bc7ceb6d5",
+    "status": "not_applied",
+    "review": "pending"
+  },
+  "isolated_postgres_controlled": [
+    {
+      "kind": "controlled_provider_isolated_postgres",
+      "mapping": false,
+      "fail_second": false,
+      "initial_complete": false,
+      "investigation_seconds": 0.6171203749981942,
+      "tool_calls": 7,
+      "scripted_investigation_turns": 2,
+      "external_operations": 0,
+      "actual_tokens": null,
+      "roots": [
+        {
+          "claim_ids": [
+            "4c8ddb01-96fd-4c02-ad78-87c400b0ab64",
+            "4a0dd7b8-aae1-4f3f-826c-59cd90265414",
+            "5ef15639-ac21-4d59-9f96-fcc81cc091b3",
+            "41fabed0-91ce-4e82-a985-8ce707a44bf4",
+            "e158b11c-f278-45e0-a171-e343cab44ce1"
+          ],
+          "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+          "component_id": "normalize_transform",
+          "mechanism_code": "filtering",
+          "confidence_score": 100,
+          "symptom_metric_id": "8a5c9a51-ddf5-5933-9621-42d2985c5dae"
+        },
+        {
+          "claim_ids": [
+            "9feb547c-be45-4acd-99c4-35e414220c29",
+            "67657d8f-e6e5-45cd-a249-de87f27ab4fe",
+            "76877b30-3393-458d-b810-59f62413c5e7",
+            "ea28d4b8-f5fe-4b7e-b77e-2912574c1582"
+          ],
+          "statement": "raw_ingest has observed support for duplication. Causal explanation is inferred.",
+          "component_id": "raw_ingest",
+          "mechanism_code": "duplication",
+          "confidence_score": 100,
+          "symptom_metric_id": "d079b3b9-9343-5ec6-8c3e-12e1d063642a"
+        }
+      ],
+      "scope": "captured_anomalies_accounted",
+      "recommendation_and_package_seconds": 0.11233116700168466,
+      "recommendation": "recommend",
+      "component_interventions": [
+        {
+          "target_id": "component:normalize_transform",
+          "intervention": "Remove only the captured unintended exclusion after reviewing the complete source; preserve validation and deduplication."
+        },
+        {
+          "target_id": "component:raw_ingest",
+          "intervention": "Review duplicate input production and correct repeated emission before intake; preserve the existing deduplication guard. Confirm event identities before replay."
+        }
+      ],
+      "engineering_readiness": "conditional",
+      "scripted_recommendation_turns": 1,
+      "package_sha256": "4630125eea9fc433083be287d3348b43a7ece5589271c4fc10a8a30505a9ab2d",
+      "status": "not_applied"
+    },
+    {
+      "kind": "controlled_provider_isolated_postgres",
+      "mapping": true,
+      "fail_second": false,
+      "initial_complete": false,
+      "investigation_seconds": 0.7641029590013204,
+      "tool_calls": 7,
+      "scripted_investigation_turns": 2,
+      "external_operations": 0,
+      "actual_tokens": null,
+      "roots": [
+        {
+          "claim_ids": [
+            "f9d10152-a0d7-40ae-8846-1143e86b8a7c",
+            "6a9d2021-b1d5-469f-aeda-584295c37683",
+            "e631ee07-b421-4447-bccb-b147b3ddf158",
+            "323f70d4-ab73-4786-bb58-e043709d6fae",
+            "f4ab7358-284d-480e-8286-47f9d67f4744"
+          ],
+          "statement": "normalize_transform has observed support for mapping. Causal explanation is inferred.",
+          "component_id": "normalize_transform",
+          "mechanism_code": "mapping",
+          "confidence_score": 100,
+          "symptom_metric_id": "4b5cee69-3988-510e-881a-c8ca285adb5f"
+        },
+        {
+          "claim_ids": [
+            "cfa99d39-adb4-4472-9211-5b71e6bdcc27",
+            "13404adb-e017-4bbc-968e-3a46787d24e4",
+            "eba5de03-6ce7-4fb6-8cfa-e7785ad8d225",
+            "5ccf7fe8-8b73-46c2-8156-1d0a1cd2e75a"
+          ],
+          "statement": "raw_ingest has observed support for duplication. Causal explanation is inferred.",
+          "component_id": "raw_ingest",
+          "mechanism_code": "duplication",
+          "confidence_score": 100,
+          "symptom_metric_id": "6396847a-c4cc-5b9b-8966-e0480c8e351f"
+        }
+      ],
+      "scope": "captured_anomalies_accounted",
+      "recommendation_and_package_seconds": 0.11362350000126753,
+      "recommendation": "recommend",
+      "component_interventions": [
+        {
+          "target_id": "component:normalize_transform",
+          "intervention": "Set the actual producer value to the required value for tracking_status_mapping.created at normalize_transform. Predicate equal, authoritative requirement \"created\", observed violating value \"delivered\". The proposed actual value is \"created\". Preserve the authoritative requirement and unrelated guards. Review the current full source before implementation. This proposal is not_applied. Set the actual producer value to the required value for tracking_status_mapping.delivered at normalize_transform. Predicate equal, authoritative requirement \"delivered\", observed violating value \"created\". The proposed actual value is \"delivered\". Preserve the authoritative requirement and unrelated guards. Review the current full source before implementation. This proposal is not_applied."
+        },
+        {
+          "target_id": "component:raw_ingest",
+          "intervention": "Review duplicate input production and correct repeated emission before intake; preserve the existing deduplication guard. Confirm event identities before replay."
+        }
+      ],
+      "engineering_readiness": "conditional",
+      "scripted_recommendation_turns": 1,
+      "package_sha256": "49a77e3427453b84898aefe8de9312be667e9d249e7aefa2488fae0709a04c41",
+      "status": "not_applied"
+    },
+    {
+      "kind": "controlled_provider_isolated_postgres",
+      "mapping": false,
+      "fail_second": "provider",
+      "initial_complete": false,
+      "investigation_seconds": 0.45230383399757557,
+      "tool_calls": 7,
+      "scripted_investigation_turns": 2,
+      "external_operations": 0,
+      "actual_tokens": null,
+      "roots": [
+        {
+          "claim_ids": [
+            "082b4f0e-b5ca-45f5-a489-a52e859aa928",
+            "8dbb0c3f-89bf-4a45-8108-be78b1c1a690",
+            "7a744947-b8f3-4b05-9ee2-e22f28180648",
+            "7947d7db-8efa-4a9e-a0db-96333069208e",
+            "589ba550-94dc-4755-9281-82a2a9c0b438"
+          ],
+          "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+          "component_id": "normalize_transform",
+          "mechanism_code": "filtering",
+          "confidence_score": 100,
+          "symptom_metric_id": "8a5c9a51-ddf5-5933-9621-42d2985c5dae"
+        }
+      ],
+      "scope": "partial"
+    },
+    {
+      "kind": "controlled_provider_isolated_postgres",
+      "mapping": false,
+      "fail_second": "abstain",
+      "initial_complete": false,
+      "investigation_seconds": 0.44551666600091266,
+      "tool_calls": 7,
+      "scripted_investigation_turns": 2,
+      "external_operations": 0,
+      "actual_tokens": null,
+      "roots": [
+        {
+          "claim_ids": [
+            "6493b155-dcc6-46ba-a8d6-b625a30de765",
+            "f422d83e-19ba-4300-ad27-e14f7ae4e55e",
+            "5c7c8cf5-7e87-4994-a63b-6b7b4c417901",
+            "fd060cdc-ebe0-4254-9b58-213bd0e0b847",
+            "d3346363-da5a-4249-96f6-c85626c966e6"
+          ],
+          "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+          "component_id": "normalize_transform",
+          "mechanism_code": "filtering",
+          "confidence_score": 100,
+          "symptom_metric_id": "8a5c9a51-ddf5-5933-9621-42d2985c5dae"
+        }
+      ],
+      "scope": "partial"
+    },
+    {
+      "kind": "controlled_provider_isolated_postgres",
+      "mapping": false,
+      "fail_second": "replace",
+      "initial_complete": false,
+      "investigation_seconds": 0.5739528750018508,
+      "tool_calls": 7,
+      "scripted_investigation_turns": 2,
+      "external_operations": 0,
+      "actual_tokens": null,
+      "roots": [
+        {
+          "claim_ids": [
+            "3c3b12c1-1829-423c-b20e-615312b2f227",
+            "222c39b3-7856-4ba8-9d82-4eb5993497f7",
+            "f19ae61a-9c34-4c4c-8b23-f71124f5ecfa",
+            "d1051d5f-b961-4137-bbb5-dd0a494bf416",
+            "35e0d34c-8424-47f9-8d98-a9b63cc3e1b4"
+          ],
+          "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+          "component_id": "normalize_transform",
+          "mechanism_code": "filtering",
+          "confidence_score": 100,
+          "symptom_metric_id": "8a5c9a51-ddf5-5933-9621-42d2985c5dae"
+        }
+      ],
+      "scope": "partial"
+    },
+    {
+      "kind": "controlled_provider_isolated_postgres",
+      "mapping": false,
+      "fail_second": false,
+      "initial_complete": true,
+      "investigation_seconds": 0.5320022919986513,
+      "tool_calls": 7,
+      "scripted_investigation_turns": 1,
+      "external_operations": 0,
+      "actual_tokens": null,
+      "roots": [
+        {
+          "claim_ids": [
+            "d66c067f-a329-4f5b-b48c-b76fadc17369",
+            "989d3d74-86d5-4e91-9d3f-e535c762a9a4",
+            "2914d1d3-c700-4d64-9057-65c0bf11b7e7",
+            "f0bb4d30-2374-4fcf-b291-faa7e22aaee6",
+            "31be4000-2f31-4751-b92b-02b0077d9dea"
+          ],
+          "statement": "normalize_transform has observed support for filtering. Causal explanation is inferred.",
+          "component_id": "normalize_transform",
+          "mechanism_code": "filtering",
+          "confidence_score": 100,
+          "symptom_metric_id": "8a5c9a51-ddf5-5933-9621-42d2985c5dae"
+        },
+        {
+          "claim_ids": [
+            "ad6191b9-e582-4cf9-8ae8-cf662f54cf43",
+            "6e18884a-17e7-4b16-a432-1ea9e0b2e676",
+            "7877900f-7c2d-4cd5-83dc-34d1d947d882",
+            "714f6f8f-eab8-4e07-846b-d4e3a8cac7a1"
+          ],
+          "statement": "raw_ingest has observed support for duplication. Causal explanation is inferred.",
+          "component_id": "raw_ingest",
+          "mechanism_code": "duplication",
+          "confidence_score": 100,
+          "symptom_metric_id": "d079b3b9-9343-5ec6-8c3e-12e1d063642a"
+        }
+      ],
+      "scope": "captured_anomalies_accounted",
+      "recommendation_and_package_seconds": 0.1107942090020515,
+      "recommendation": "recommend",
+      "component_interventions": [
+        {
+          "target_id": "component:normalize_transform",
+          "intervention": "Remove only the captured unintended exclusion after reviewing the complete source; preserve validation and deduplication."
+        },
+        {
+          "target_id": "component:raw_ingest",
+          "intervention": "Review duplicate input production and correct repeated emission before intake; preserve the existing deduplication guard. Confirm event identities before replay."
+        }
+      ],
+      "engineering_readiness": "conditional",
+      "scripted_recommendation_turns": 1,
+      "package_sha256": "11ec858e1353eb06c212113b7362c1e1b80a2f2efaf6423bad29a9d8e6d82a09",
+      "status": "not_applied"
+    }
+  ],
+  "usage": {
+    "external_operations": 0,
+    "paid_expenditure_usd": 0,
+    "demonstration_operations": 0,
+    "measured_provider_tokens": null,
+    "fixture_token_counters": "synthetic; excluded from measured usage",
+    "independent_evaluation_credit": 0
+  },
+  "read_only_capacity_recheck": {
+    "groq": {
+      "spent": 31,
+      "tpd": 168295,
+      "demo_spent": 0,
+      "available": 62,
+      "provider_daily_used": 35,
+      "capacity_snapshot_current": true,
+      "machine_verification_remaining": 0
+    },
+    "gemini": {
+      "spent": 2,
+      "tpd": 12000,
+      "demo_spent": 0,
+      "available": 0,
+      "provider_daily_used": 2,
+      "capacity_snapshot_current": false,
+      "machine_verification_remaining": 0
+    }
+  },
+  "combined_groq_capacity": {
+    "requests": 35,
+    "conservative_tokens": 172668,
+    "protected_token_reserve": 24000,
+    "development_tokens_remaining": 3332,
+    "fresh_hosted_ledger_access": false
+  },
+  "verification": {
+    "backend_security_tests": 713,
+    "backend_security_seconds": 5.22,
+    "postgres_tests": 80,
+    "postgres_deselected": 236,
+    "postgres_seconds": 146.22,
+    "ruff": "passed",
+    "mypy_source_files": 84,
+    "api_contract_drift": "passed",
+    "secret_scan": "passed",
+    "whitespace": "passed",
+    "integrated_r4": "not executed"
+  },
+  "correction_evidence": {
+    "initial_postgres": {
+      "passed": 76,
+      "failed": 4,
+      "reasons": [
+        "three single-fault repair requests exceeded context budget because population data was repeated",
+        "outdated hybrid-v7 assertion"
+      ]
+    },
+    "fix": "project population joins only when an additional anomaly is possible; retain all captured facts and original context ceiling; update version assertion",
+    "focused_repair_tests": 5
+  },
+  "retained_attempts_preserved": [
+    {
+      "job": "88c4aafe-beb1-4fee-b27b-e31a1c999fc1",
+      "outcome": "inconclusive",
+      "termination": "context_budget",
+      "scripted_turns": 0,
+      "external_operations": 0
+    },
+    {
+      "job": "8ee2fb4e-ebd4-4442-b71a-6f3259dabf01",
+      "outcome": "failed",
+      "termination": "verification_failed",
+      "cause": "mounted verifier source changed during execution; successful replay froze code",
+      "scripted_turns": 2,
+      "external_operations": 0
+    }
+  ],
+  "artifacts": {
+    ".local/r3/retained-export.json": "89176186e9cfdc1903874b9d68947e8c079b9e2c439f1cf1a45dce0e1d551b1c",
+    ".local/r3/retained-package.json": "62e68740c87f24917ce4418129759e24c91ae8c0cd254968f0d319a8463bb15f",
+    ".local/r3/postgres-final.log": "4bd3406c6aa44655cfea7b6ae02df060da544f52e118ad4758e6291b8f5d0b89",
+    ".local/r3/unit-final.log": "4545e833ad1c2e465fac09f9745f9825d6a95f308a7942db6f23eda65956e0e8"
+  },
+  "source_sha256": {
+    "backend/custodian/agent/contracts.py": "890175cd46d255948b33ce26ef7aaedad6c94b017de9187056d6c50adece9e27",
+    "backend/custodian/agent/diagnostic.py": "1bad0b1e94b0c56cfc23d5aa4eb3398e9f39ab572516dd41de8f32aa99fd6b3b",
+    "backend/custodian/agent/framework.py": "a2788b34f04c4bc5883066ada4da2510a577a9673f04ca68f99f73566a2af9e9",
+    "backend/custodian/agent/loop.py": "e5956c5649b0ff95ba7db245c24ac301d63691fd37c01da97b31f75fd59d0609",
+    "backend/custodian/agent/prompts.py": "24a74c727f2307de264ee4a73e067d8384a20b0879aba48b5732c44bcb78b123",
+    "backend/custodian/api/dashboard.py": "9823d9dffc34f4bb81da52a35a113606037aabb3eda75636eca64629e410d256",
+    "backend/custodian/api/schemas.py": "17b93b635eb44eeb233aa3ce1fa6265020ea174bfcf70b152b71ddb0dcd57018",
+    "backend/custodian/evidence/causal.py": "97f2bb874c0447183876df520e0e7a14081df4dc2993ff4ece8677a5a158a6d2",
+    "backend/custodian/evidence/concurrent.py": "913156c97d05133b570549c24a92b75bcbf2397ef94b26cefd437ce7852ebc03",
+    "backend/custodian/evidence/report.py": "3613cc6fc323f75d06d14dbdf3fad5810882904e845273d04a77b95f5f81b58e",
+    "backend/custodian/remediation/approval.py": "5ee27e82717783fbad41596995d5572f1a2f7f821cfa55c0bb8ac3acaf603cc8",
+    "backend/custodian/remediation/approval_contracts.py": "24bf698d14ebfaa79727009bb37b5512f134a5cacfedeb1bc2b23d22f6bddf5d",
+    "backend/custodian/remediation/assessment.py": "10a92dc5c4dcba8c4c571b9166f05ea1ff8dba24bece23866e676ef3585c855e",
+    "backend/custodian/remediation/context.py": "6031fce63d56954f363f95d2d36438b30db09c8d1778f32ed182e5da82d44929",
+    "backend/custodian/remediation/contracts.py": "f8459bfb31e44b67ca3bdcf664553eca9a21e9115253f46e04f448449e3883e1",
+    "backend/custodian/remediation/engine.py": "59c37ac1d661556d549a79a3be1e5ffbb6587537957249644f408e0d807e14fe",
+    "backend/tests/concurrent_helpers.py": "702c6f1228e2c7fa09f48f84e3b2570aaeb8d72cae7084b4e22e8be2f9a44b85",
+    "backend/tests/integration/test_concurrent_workflow.py": "9dda1900b00a91e2543ba19198f42b52313066a016ab55d930771c6f6fd1ebdc",
+    "backend/tests/integration/test_diagnostic_persistence.py": "b2bb0e1ee2d4418f702c26963627963784760e521e9decdd0d7097e3c41126de",
+    "backend/tests/integration/test_hybrid.py": "243d501c6ff5e14efc6c282c2095e0ee9e0176a9f8e68e99d1bbdff222c162dd",
+    "backend/tests/unit/test_concurrent_diagnosis.py": "dda354087bd0e8db5cf60a331e91a45ee698dafcb64c430f3353c8fea4a593f3",
+    "backend/tests/unit/test_diagnostic_interface.py": "81df2282eb97d32ac1155159f4d03f613caa8af0be258c914128f7988835cc5a",
+    "backend/tests/unit/test_phase05d_recovery.py": "6bc131e296f2ee555b2b5a6e798ebd23a658870ec88ba304caa5e95727bb5fc1",
+    "backend/tests/unit/test_remediation.py": "ad8f604ecf1be4f75b98d9853b8dbaa8235bee33a8ab009a820e087b766bba4d"
+  },
+  "limitations": [
+    "Controlled selections are test oracles, never runtime inference. No genuine or independent accuracy credit.",
+    "Observed raw repeats are localized to intake; an upstream code defect and duplicate emitted output are not established.",
+    "Maximum two causes; other mechanisms/effects remain explicitly unsupported or partial.",
+    "Existing imported investigation contract is unchanged.",
+    "Handled review failures preserve a completed partial draft; process crash/cancellation and absolute deadline retain established limits.",
+    "Exact current source, event eligibility/membership and safe replay need human engineering review.",
+    "R4, deployment, push and actual human decisions are unexecuted."
+  ],
+  "retained_replay_frozen_code_sha256": {
+    "custodian/agent/loop.py": "2adb689baa91ee509e0b74f4f0df067ad5408b57ca54d3cd4059fa14fffbc3f9",
+    "custodian/agent/diagnostic.py": "6352c35b0b9c9070b74384db013551590d17837af9b6b592bcfadd85e9336eac",
+    "custodian/remediation/engine.py": "730962cddcc165936945c14d6bea20865b879ab885d131c29b4d91c4597f83c3"
+  }
+}

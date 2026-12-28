@@ -32,6 +32,7 @@ from custodian.agent.framework import (
     initial_requests,
     next_requests,
     playbook,
+    primary_ready,
     readiness,
     request_key,
     validate_policy,
@@ -527,6 +528,8 @@ class InvestigationLoop:
         policy = job["context"].get("investigation_policy")
         host_queries: set[str] = set()
         complete_counts: dict[str, int] = {}
+        retained_partial: tuple[dict[str, Any], list[dict[str, Any]]] | None = None
+        retained_causes: set[tuple[str, str, str]] = set()
         counter = (
             getattr(active_provider, "count_tokens", None)
             if active_provider.mode == "live"
@@ -709,7 +712,7 @@ class InvestigationLoop:
                 # synthesis and its counted repair when a counter is available.
                 final_reserve = 4 if counter else 2
                 reason = synthesis_reason(
-                    ready=readiness(job["context"], captures).ready
+                    ready=primary_ready(job["context"], readiness(job["context"], captures))
                     if policy is not None
                     else synthesizing,
                     remaining_requests=remaining_requests,
@@ -735,10 +738,14 @@ class InvestigationLoop:
                             "playbook": playbook(job["context"], captures),
                         },
                     )
-                    if reason and not decision.ready:
+                    if reason and not primary_ready(job["context"], decision):
                         raise BudgetStop("framework_evidence_incomplete")
-                    if decision.ready:
-                        reason = "host_coverage_ready"
+                    if primary_ready(job["context"], decision):
+                        reason = (
+                            "host_coverage_ready"
+                            if decision.ready
+                            else "host_primary_coverage_ready"
+                        )
                 final = reason is not None
                 self.meta.trace(
                     identity,
@@ -1273,6 +1280,89 @@ class InvestigationLoop:
                         [],
                         bindings=catalog.observations(job["context"]),
                     )
+                if retained_partial is not None and draft.outcome == "inconclusive":
+                    await self.complete(
+                        identity, "draft_complete", "retained_partial_diagnosis", *retained_partial
+                    )
+                    return
+                if policy is not None and draft.outcome == "candidate":
+                    from custodian.evidence.causal import assess_draft
+                    from custodian.evidence.ledger import load_snapshot
+
+                    with self.meta.connect() as conn:
+                        captured = load_snapshot(identity, conn)
+                    check_deadline = min(deadline, time.monotonic() + 3)
+
+                    def check_residual_deadline(check_deadline: float = check_deadline) -> None:
+                        if time.monotonic() >= check_deadline:
+                            raise BudgetStop("residual_verification_deadline")
+
+                    checked = assess_draft(draft, captured, check=check_residual_deadline)
+                    supported = checked.selection.selected_key is not None or any(
+                        s.selected_key is not None for s in checked.additional_selections
+                    )
+                    selected_keys = {
+                        s.selected_key
+                        for s in (checked.selection, *checked.additional_selections)
+                        if s.selected_key is not None
+                    }
+                    qualified_causes: set[tuple[str, str, str]] = {
+                        (
+                            c.component_id,
+                            c.mechanism_code,
+                            str(
+                                c.symptom_metric_id
+                                or job["context"]["signal"]["metric_source_ids"].get("metric_id")
+                            ),
+                        )
+                        for c in draft.candidates
+                        if c.candidate_key in selected_keys
+                    }
+                    self.meta.trace(
+                        identity,
+                        "residual_assessment",
+                        {
+                            "supported": supported,
+                            "residuals": list(checked.residuals),
+                            "repair_used": repair_used,
+                        },
+                    )
+                    if retained_partial is not None and not retained_causes <= qualified_causes:
+                        await self.complete(
+                            identity,
+                            "draft_complete",
+                            "retained_partial_diagnosis",
+                            *retained_partial,
+                        )
+                        return
+                    if (
+                        supported
+                        and any(
+                            r["reason"] == "unexplained_measured_anomaly" for r in checked.residuals
+                        )
+                        and not repair_used
+                        and deadline - time.monotonic() > provider_timeout + 5
+                    ):
+                        retained_partial = (draft.model_dump(mode="json"), claims)
+                        retained_causes = qualified_causes
+                        repair_used = True
+                        repair_errors = [
+                            issue(
+                                "causal_residual",
+                                "unexplained_captured_anomaly",
+                                ["hypotheses"],
+                                "Preserve supported selections. Independently assess residual "
+                                + ", ".join(sorted({r["metric_name"] for r in checked.residuals}))
+                                + ". Use coexisting only with its own complete causal support. "
+                                "Otherwise retain the partial conclusion "
+                                "and explicit missing evidence.",
+                            )
+                        ]
+                        if reference_contract:
+                            from custodian.agent.diagnostic import repair_hypotheses
+
+                            previous_hypotheses = repair_hypotheses(turn.text)
+                        continue
                 state = "draft_complete" if draft.outcome == "candidate" else "inconclusive"
                 await self.guarded(
                     self.complete(
@@ -1287,6 +1377,11 @@ class InvestigationLoop:
             raise
         except BudgetStop as error:
             self.meta.trace(identity, "budget_or_provider_stop", {"code": error.code})
+            if retained_partial is not None and error.code != "cancelled":
+                await self.complete(
+                    identity, "draft_complete", "retained_partial_diagnosis", *retained_partial
+                )
+                return
             terminal_draft = None
             if policy is not None:
                 terminal_draft = inconclusive(error.code).model_dump(mode="json")

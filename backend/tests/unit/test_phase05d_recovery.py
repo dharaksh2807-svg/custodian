@@ -158,6 +158,8 @@ def test_native_short_selections_compile_to_identical_verified_claims():
     choices = catalog.observations(context)
     payload = proposal.model_dump(mode="json")
     for hypothesis in payload["hypotheses"].values():
+        if hypothesis is None:
+            continue
         for kind, claims in hypothesis["claims"].items():
             for claim in claims:
                 if kind == "temporal":

@@ -64,6 +64,15 @@ class IncidentContext(Contract):
 class RCASummary(Contract):
     authority: Literal["selected_host_verification"] = "selected_host_verification"
     root_cause: dict[str, Any] | None
+    additional_root_causes: list[dict[str, Any]] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
+    residual_anomalies: list[dict[str, Any]] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
+    diagnosis_scope: str = Field(
+        default="trigger_only", exclude_if=lambda value: value == "trigger_only"
+    )
     confidence: dict[str, Any]
     causal_chain: list[dict[str, Any]]
     competing_hypotheses: list[dict[str, Any]]

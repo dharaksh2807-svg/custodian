@@ -73,13 +73,32 @@ def test_specific_proposal_grounded_in_captured_target() -> None:
     assert '"model_proposal"' in build_packet(context())
 
 
+def test_concurrent_recommendation_cannot_silently_omit_a_verified_cause():
+    source = context().model_copy(
+        update={
+            "diagnosis": {
+                "root_cause": {"component_id": "transform"},
+                "additional_root_causes": [{"component_id": "ingest"}],
+                "residual_anomalies": [{"metric_name": "unresolved"}],
+                "diagnosis_scope": "partial",
+            }
+        }
+    )
+    with pytest.raises(ValueError, match="incomplete_cause_coverage"):
+        validate_draft(source, draft())
+    packet = json.loads(build_packet(source, select_interventions=True))
+    assert packet["source"]["diagnosis"]["additional_root_causes"]
+    assert "intervention_ids" in packet["output_contract"]["schema"]["properties"]
+
+
 def test_model_evidence_labels_are_short_literal_and_resolve_to_original_capture() -> None:
     source = context()
     packet = json.loads(build_packet(source))
     assert packet["source"]["evidence"][0]["ref"] == "R1"
     assert packet["source"]["targets"][0]["evidence_refs"] == ["R1"]
     assert packet["output_contract"]["schema"]["properties"]["evidence_refs"]["items"] == {
-        "type": "string", "enum": ["R1"]
+        "type": "string",
+        "enum": ["R1"],
     }
     selected = draft().model_copy(update={"evidence_refs": ["R1"]})
     resolved = validate_draft(source, selected)

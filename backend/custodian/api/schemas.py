@@ -336,6 +336,8 @@ class RootCauseClaim(StrictModel):
     mechanism_code: str
     statement: str
     claim_ids: list[UUID] = Field(min_length=1)
+    symptom_metric_id: UUID | None = None
+    confidence_score: int | None = Field(default=None, ge=0, le=100)
 
 
 class CausalChainStep(StrictModel):
@@ -377,6 +379,11 @@ class DiagnosisReport(StrictModel):
     domain: FailureDomain
     severity: Severity
     root_cause: RootCauseClaim | None = None
+    additional_root_causes: list[RootCauseClaim] = Field(default_factory=list, max_length=1)
+    residual_anomalies: list[dict[str, Any]] = Field(default_factory=list)
+    diagnosis_scope: Literal["trigger_only", "partial", "captured_anomalies_accounted"] = (
+        "trigger_only"
+    )
     causal_chain: list[CausalChainStep] = Field(default_factory=list)
     alternatives: list[AlternativeHypothesis] = Field(default_factory=list)
     confidence: ConfidenceSummary

@@ -42,7 +42,7 @@ CONTRACT_REVISION_DOMAINS = ("contract", "source")
 
 def policy_snapshot() -> dict[str, Any]:
     policy = {
-        "version": "hybrid-v7",
+        "version": "hybrid-v8",
         "count_reuse": "same_investigation_exact_complete_request_sha256",
         "initial_call_limit": 6,
         "targeted_call_limit": 2,
@@ -128,6 +128,18 @@ class Readiness:
     limitations: tuple[str, ...] = ()
 
 
+def primary_ready(context: dict[str, Any], decision: Readiness) -> bool:
+    """After bounded collection, missing secondary evidence permits a partial draft.
+
+    Every original primary coverage requirement still applies. The independent
+    verifier must qualify any proposed cause; missing residuals stay explicit.
+    """
+    secondary = {"residual_metrics"}
+    if context["signal"]["metric_name"] != "invalid_sequence_rate":
+        secondary.add("expected_mapping")
+    return not (set(decision.missing) - secondary)
+
+
 def related_components(context: dict[str, Any], captures: list[ToolResponse]) -> set[str]:
     start = datetime.fromisoformat(context["signal"]["window_start"])
     edges = [
@@ -148,6 +160,29 @@ def related_components(context: dict[str, Any], captures: list[ToolResponse]) ->
             for n in (edge.upstream_id, edge.downstream_id)
         }
     return connected
+
+
+def residual_metrics(context: dict[str, Any], captures: list[ToolResponse]) -> set[str]:
+    """Observed population differences needing measurement, never inferred root causes."""
+    pipeline = context["signal"].get("metric_source_ids", {}).get("pipeline_run_id")
+    names = set()
+    for response in captures:
+        if response.status != "ok" or response.truncated:
+            continue
+        for fact in response.facts:
+            if pipeline is None or str(getattr(fact, "pipeline_run_id", None)) != str(pipeline):
+                continue
+            if isinstance(fact, CountFact) and fact.expected_reconciliation:
+                for field, metric in (
+                    ("duplicate_count", "duplicate_rate"),
+                    ("rejected_count", "rejection_rate"),
+                    ("filtered_or_unemitted_count", "completeness_ratio"),
+                ):
+                    if getattr(fact, field) > 0:
+                        names.add(metric)
+            if isinstance(fact, QualityFact) and fact.rule_code == "sequence" and fact.violations:
+                names.add("invalid_sequence_rate")
+    return names
 
 
 def readiness(context: dict[str, Any], captures: list[ToolResponse]) -> Readiness:
@@ -242,6 +277,19 @@ def readiness(context: dict[str, Any], captures: list[ToolResponse]) -> Readines
         "revisions": bool(revision_targets) and revision_targets <= revision_queries,
         "mechanism": bool(mechanism),
     }
+    residual = residual_metrics(context, captures)
+    present = {
+        f.name
+        for f in complete
+        if isinstance(f, MetricFact)
+        and f.complete
+        and f.value is not None
+        and f.start == start
+        and f.end == end
+        and str(f.pipeline_run_id)
+        == str(signal.get("metric_source_ids", {}).get("pipeline_run_id"))
+    }
+    observed["residual_metrics"] = residual <= present
     affected_metrics = {"output_count", "completeness_ratio", "rejection_rate"}
     if signal["metric_name"] == "invalid_sequence_rate":
         affected_metrics.add("invalid_sequence_rate")
@@ -292,7 +340,7 @@ def readiness(context: dict[str, Any], captures: list[ToolResponse]) -> Readines
             and f.previous_manifest
             for f in complete
         )
-    if signal["metric_name"] == "invalid_sequence_rate":
+    if "invalid_sequence_rate" in residual or signal["metric_name"] == "invalid_sequence_rate":
         observed["expected_mapping"] = any(
             isinstance(f, MappingFact)
             and f.bucket_start == start
@@ -330,6 +378,26 @@ def next_requests(
     ]
     name = playbook(context, captures)
     candidates = []
+    if "residual_metrics" in missing:
+        present = {
+            f.name
+            for r in captures
+            if r.status == "ok" and not r.truncated
+            for f in r.facts
+            if isinstance(f, MetricFact)
+            and f.complete
+            and f.value is not None
+            and str(f.pipeline_run_id)
+            == str(context["signal"].get("metric_source_ids", {}).get("pipeline_run_id"))
+            and f.start.isoformat() == context["signal"]["window_start"]
+            and f.end.isoformat() == context["signal"]["window_end"]
+        }
+        for metric in sorted(residual_metrics(context, captures) - present):
+            owner = context.get("metric_catalog", {}).get(metric, [None])[0]
+            if owner in connected:
+                candidates.append(
+                    query(context, "get_metrics", owner, metric_names=[metric], affected_only=True)
+                )
     if "symptom" in missing or "baseline" in missing:
         candidates.extend(initial_requests(context)[:1])
     if "topology" in missing:
@@ -423,6 +491,7 @@ def collection_context(context: dict[str, Any], captures: list[ToolResponse]) ->
     return context | {
         "host_collection": {
             "ready_for_draft": decision.ready,
+            "ready_for_partial_draft": primary_ready(context, decision),
             "missing": decision.missing,
             "limitations": decision.limitations,
             "playbook": playbook(context, captures),

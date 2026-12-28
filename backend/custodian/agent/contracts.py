@@ -78,6 +78,7 @@ class Candidate(Contract):
     status: Literal["candidate", "contradicted", "insufficient"]
     claims: list[Claim] = Field(min_length=1, max_length=8)
     missing_items: list[Text] = Field(max_length=6)
+    symptom_metric_id: UUID | None = None
 
 
 class CausalEdge(Contract):
@@ -108,6 +109,8 @@ class Draft(Contract):
         keys = [c.candidate_key for c in self.candidates]
         if len(keys) != len(set(keys)):
             raise ValueError("duplicate_candidate_key")
+        if any(c.symptom_metric_id is not None for c in self.candidates[:2]):
+            raise ValueError("coexisting_position")
         if self.outcome == "candidate":
             if len(self.candidates) < 2 or self.candidates[0].status != "candidate":
                 raise ValueError("leading_and_alternative_required")
@@ -115,6 +118,12 @@ class Draft(Contract):
             if not {"symptom", "mechanism", "impact"} <= kinds:
                 raise ValueError("incomplete_claims")
             for alternative in self.candidates[1:]:
+                if alternative.symptom_metric_id is not None:
+                    if not {"symptom", "mechanism", "impact"} <= {
+                        c.kind for c in alternative.claims if c.relation == "supports"
+                    }:
+                        raise ValueError("incomplete_claims")
+                    continue
                 if not any(c.kind == "alternative" for c in alternative.claims):
                     raise ValueError("incomplete_alternative")
                 if alternative.status == "insufficient" and not alternative.missing_items:
@@ -222,6 +231,7 @@ class DiagnosticHypothesis(Contract):
 class DiagnosticHypotheses(Contract):
     leading: DiagnosticHypothesis
     rival: DiagnosticHypothesis
+    coexisting: DiagnosticHypothesis | None = None
 
 
 class DiagnosticProposal(Contract):

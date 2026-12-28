@@ -25,7 +25,7 @@ from custodian.agent.tools import canonical
 from custodian.evidence.ledger import observation_key, utc
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v20"
+VERSION = "diagnostic-references-v21"
 TIME_FIELD_ORDER = (
     "start",
     "bucket_start",
@@ -286,6 +286,8 @@ def packet(
     if isinstance(previous_hypotheses, DiagnosticHypotheses):
         prior_selections = previous_hypotheses.model_dump(mode="json")
         for hypothesis in prior_selections.values():
+            if hypothesis is None:
+                continue
             hypothesis.pop("reason")
             hypothesis.pop("missing")
             hypothesis["claims"] = {
@@ -338,6 +340,7 @@ def packet(
                 None,
             ),
             "fact_catalog": view,
+            "residual_populations": catalog.populations(context),
             **(
                 {"mapping_comparisons": catalog.mapping_comparisons(context)}
                 if any(row["fact"]["kind"] == "mapping" for row in catalog.data)
@@ -405,7 +408,7 @@ def repair_hypotheses(raw: str) -> dict[str, Any] | None:
     if not isinstance(hypotheses, dict):
         return None
     result = {}
-    for side in ("leading", "rival"):
+    for side in ("leading", "rival", "coexisting"):
         hypothesis = hypotheses.get(side)
         if not isinstance(hypothesis, dict):
             continue
@@ -654,6 +657,46 @@ class FactCatalog:
                 ]
             )
         )
+
+    def populations(self, context: dict[str, Any]) -> list[dict[str, Any]]:
+        """Expose each reconciliation's own grain and bindings without selecting a cause."""
+        from custodian.agent.framework import residual_metrics
+
+        if not context.get("signal", {}).get("metric_name"):
+            return []
+        # The full fact catalog always remains available. Repeat the population
+        # joins only for a possible co-fault, preserving single-cause repair headroom.
+        if not (
+            residual_metrics(context, list(self.captures.values()))
+            - {context["signal"]["metric_name"]}
+        ):
+            return []
+        pipeline = context.get("signal", {}).get("metric_source_ids", {}).get("pipeline_run_id")
+        choices = self.scoped_observations(context)
+        return [
+            {
+                "count_fact": row["ref"],
+                "population": {
+                    key: self.captures[row["capture"]].source_refs[0].predicates[key]
+                    for key in ("stage_a", "stage_b")
+                },
+                "values": {
+                    key: value
+                    for key, value in row["fact"].items()
+                    if key.endswith("_count")
+                    or key in ("expected_reconciliation", "reported_window_output")
+                },
+                "observation_refs": {
+                    v["field"]: ref
+                    for ref, v in choices.items()
+                    if v["fact"] == row["ref"] and v["test"] == "observed"
+                },
+            }
+            for row in self.data
+            if row["fact"]["kind"] == "count"
+            and row["complete"]
+            and row["fact"]["pipeline_run_id"] == pipeline
+        ]
 
     def mapping_comparisons(self, context: dict[str, Any]) -> list[dict[str, Any]]:
         """Pair captured values without choosing a hypothesis or assigning causal weight."""
@@ -980,26 +1023,29 @@ def translate(proposal: DiagnosticProposal, catalog: FactCatalog, context: dict[
         if proposal.hypotheses is not None
         else []
     )
+    if proposal.hypotheses is not None and proposal.hypotheses.coexisting is not None:
+        proposals.append(proposal.hypotheses.coexisting)
     for index, proposed in enumerate(proposals):
+        side = ("leading", "rival", "coexisting")[index]
         origin = catalog.resolve(proposed.origin)
         claims, selected_facts = [], set()
         for kind, selections in proposed.claims.model_dump().items():
             for selection_index, selected in enumerate(selections):
                 path: list[str | int] = [
                     "hypotheses",
-                    "leading" if index == 0 else "rival",
+                    side,
                     "claims",
                     kind,
                     selection_index,
                 ]
                 if kind == "temporal":
                     cause, effect = selected["cause"], selected["effect"]
-                    for side, ref in (("cause", cause), ("effect", effect)):
+                    for time_side, ref in (("cause", cause), ("effect", effect)):
                         if (
                             dict(fact=ref["fact"], field=ref["time"], test="time")
                             not in choices.values()
                         ):
-                            raise reject("explicit_time_pair_required", [*path, side])
+                            raise reject("explicit_time_pair_required", [*path, time_side])
                     values = dict(
                         fact=cause["fact"],
                         field=cause["time"],
@@ -1024,8 +1070,20 @@ def translate(proposal: DiagnosticProposal, catalog: FactCatalog, context: dict[
         if origin["owner"] is None or proposed.origin not in selected_facts:
             raise reject(
                 "unbound_causal_origin",
-                ["hypotheses", "leading" if index == 0 else "rival", "origin"],
+                ["hypotheses", side, "origin"],
             )
+        symptom_id = None
+        if side == "coexisting":
+            symptoms = {
+                str(claim["object"]["record_id"])
+                for claim in claims
+                if claim["kind"] == "symptom"
+                and claim["predicate"] in ("metric_gt", "metric_lt")
+                and claim["relation"] == "supports"
+            }
+            if len(symptoms) != 1:
+                raise reject("coexisting_symptom_required", ["hypotheses", side, "claims"])
+            symptom_id = symptoms.pop()
         candidates.append(
             {
                 "candidate_key": f"h{index + 1}",
@@ -1035,6 +1093,7 @@ def translate(proposal: DiagnosticProposal, catalog: FactCatalog, context: dict[
                 "status": proposed.status,
                 "missing_items": proposed.missing,
                 "claims": claims,
+                "symptom_metric_id": symptom_id,
             }
         )
     edges = []
