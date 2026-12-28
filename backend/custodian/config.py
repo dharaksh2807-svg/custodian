@@ -40,6 +40,13 @@ class Settings(BaseSettings):
 
     portable_import_token: SecretStr | None = None
 
+    # Match the simulator's operating bounds for honest read-only status reporting.
+    sim_generation_enabled: bool = True
+    source_max_rows: int = Field(default=2_000_000, ge=1, le=2_000_000)
+    source_max_storage_bytes: int = Field(
+        default=4_000_000_000, gt=64 * 1024 * 1024, le=4_000_000_000
+    )
+
     # Database connection boundaries (never pass writer DSN to API)
     custodian_meta_dsn: SecretStr | None = None
     logiflow_reader_dsn: SecretStr | None = None

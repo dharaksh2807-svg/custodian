@@ -50,6 +50,7 @@ class SimulatorSettings(BaseSettings):
     sim_anchor_utc: datetime = Field(default_factory=lambda: datetime.now(UTC))
     sim_tick_sec: int = Field(default=5, ge=1, le=30)
     sim_batch_sec: int = Field(default=30, ge=5, le=300)
+    sim_generation_enabled: bool = True
     source_retention_hours: int = Field(default=168, ge=1, le=168)
     source_max_rows: int = Field(default=2_000_000, ge=1, le=2_000_000)
     source_max_storage_bytes: int = Field(
@@ -847,6 +848,31 @@ class Simulator:
             (datetime.now(UTC), self.run),
         )
 
+    def serve(self, halted: Event) -> None:
+        """Hold automatic generation without seeding or changing retained source rows."""
+        initialized = False
+        previous = None
+        try:
+            while not halted.is_set():
+                started = time.monotonic()
+                event = "generation_held"
+                if self.settings.sim_generation_enabled:
+                    try:
+                        if not initialized:
+                            self.seed()
+                            initialized = True
+                            self.seed_history()
+                        event = "tick_completed" if self.tick() else "source_backpressure"
+                    except StorageBackpressure:
+                        event = "source_backpressure"
+                if event == "tick_completed" or event != previous:
+                    print(json.dumps({"event": event}), flush=True)
+                previous = event
+                halted.wait(max(0, self.settings.sim_tick_sec - (time.monotonic() - started)))
+        finally:
+            if initialized:
+                self.stop()
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -882,28 +908,20 @@ def main() -> None:
     signal.signal(signal.SIGTERM, lambda *_: halted.set())
     signal.signal(signal.SIGINT, lambda *_: halted.set())
     try:
-        simulator.seed()
-        if args.command == "seed":
-            simulator.seed_history()
-        elif args.command == "step":
-            for _ in range(args.ticks):
-                if not simulator.tick():
-                    break
+        if args.command == "run":
+            simulator.serve(halted)
         else:
-            simulator.seed_history()
-            while not halted.is_set():
-                started = time.monotonic()
-                try:
-                    ingested = simulator.tick()
-                except StorageBackpressure:
-                    ingested = False
-                print(
-                    json.dumps({"event": "tick_completed" if ingested else "source_backpressure"}),
-                    flush=True,
-                )
-                halted.wait(max(0, settings.sim_tick_sec - (time.monotonic() - started)))
+            try:
+                simulator.seed()
+                if args.command == "seed":
+                    simulator.seed_history()
+                else:
+                    for _ in range(args.ticks):
+                        if not simulator.tick():
+                            break
+            finally:
+                simulator.stop()
     finally:
-        simulator.stop()
         simulator.close()
 
 

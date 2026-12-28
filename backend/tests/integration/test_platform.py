@@ -7,6 +7,7 @@ import os
 import shutil
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from threading import Event, Timer
 from typing import Any
 
 import psycopg
@@ -255,6 +256,76 @@ def test_storage_limit_backpressure_preserves_progress(sim: Simulator) -> None:
     assert not sim.tick()
     assert sim.next_tick() == 2
     assert rows("SELECT * FROM observe.source_events ORDER BY intake_id") == before
+
+
+@pytest.mark.parametrize("generation_enabled", [False, True])
+def test_service_preserves_source_when_generation_is_held(
+    sim: Simulator, generation_enabled: bool
+) -> None:
+    ticks(sim, 2)
+    sim.settings.sim_generation_enabled = generation_enabled
+    if generation_enabled:
+        size = sim.conn.execute("SELECT pg_database_size(current_database()) AS n").fetchone()
+        sim.settings.source_max_storage_bytes = size["n"] + 64 * 1024 * 1024
+    before = rows("SELECT * FROM observe.source_events ORDER BY intake_id")
+    halted = Event()
+    timer = Timer(0.1, halted.set)
+    timer.start()
+    try:
+        sim.serve(halted)
+    finally:
+        timer.cancel()
+    assert rows("SELECT * FROM observe.source_events ORDER BY intake_id") == before
+    assert sim.next_tick() == 2
+
+
+def test_automatic_generation_resumes_through_normal_service_entry(sim: Simulator) -> None:
+    sim.seed_history()
+    halted = Event()
+    timer = Timer(0.5, halted.set)
+    timer.start()
+    try:
+        sim.serve(halted)
+    finally:
+        timer.cancel()
+    assert sim.next_tick() == 74
+    assert len(rows("SELECT * FROM observe.source_events")) == 1110
+
+
+def test_dashboard_reports_configured_source_operating_bounds(sim: Simulator) -> None:
+    from custodian.config import Settings
+    from custodian.main import create_app
+    from fastapi.testclient import TestClient
+
+    ticks(sim, 7)
+    client = TestClient(create_app(Settings(
+        app_env="test",
+        logiflow_reader_dsn=dsn("custodian_reader"),
+        custodian_meta_dsn=dsn("custodian_meta", "custodian"),
+        source_max_storage_bytes=306000000,
+        source_max_rows=150000,
+    )))
+    response = client.get("/api/v1/platform")
+    assert response.status_code == 200
+    assert response.json()["storage_ceiling_bytes"] == 306000000
+    assert response.json()["row_ceiling"] == 150000
+
+
+def test_held_simulator_health_still_requires_database(
+    sim: Simulator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from logiflow.health import main as health
+
+    monkeypatch.setenv("LOGIFLOW_WRITER_DSN", dsn("logiflow_writer"))
+    monkeypatch.setenv("SIM_GENERATION_ENABLED", "false")
+    health()
+    monkeypatch.setenv("SIM_GENERATION_ENABLED", "true")
+    with pytest.raises(SystemExit):
+        health()
+    monkeypatch.setenv("SIM_GENERATION_ENABLED", "false")
+    monkeypatch.setenv("LOGIFLOW_WRITER_DSN", "host=127.0.0.1 port=1 connect_timeout=1")
+    with pytest.raises(psycopg.OperationalError):
+        health()
 
 
 @pytest.mark.parametrize(

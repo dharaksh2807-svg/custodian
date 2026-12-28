@@ -23,10 +23,8 @@ from custodian.monitor.service import safe_json
 router = APIRouter(prefix="/api/v1", tags=["dashboard"])
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
-# Approved operational ceilings from LogiFlow simulator defaults (read-only display constants).
-SOURCE_STORAGE_CEILING_BYTES = 4_000_000_000
+# Fixed reserve and retention bound shared with the simulator.
 SOURCE_STORAGE_RESERVE_BYTES = 64 * 1024 * 1024
-SOURCE_ROW_CEILING = 2_000_000
 SOURCE_RETENTION_HOURS_LIMIT = 168
 
 TOOL_SUMMARIES: dict[str, str] = {
@@ -508,7 +506,7 @@ def platform(settings: SettingsDep) -> dict[str, Any]:
                     "run_first_bucket": run_bounds["first_bucket"] if run_bounds else None,
                     "total_windows": run_bounds["total_windows"] if run_bounds else 0,
                     "processed_row_count": run_bounds["processed_rows"] if run_bounds else 0,
-                    "row_ceiling": SOURCE_ROW_CEILING,
+                    "row_ceiling": settings.source_max_rows,
                     "latest_window": latest,
                     "freshness_seconds": lag,
                     "event_freshness_seconds": freshness_sec,
@@ -516,7 +514,7 @@ def platform(settings: SettingsDep) -> dict[str, Any]:
                     "dependencies": edges,
                     "components": component_summaries,
                     "source_storage_bytes": source_bytes["bytes"],
-                    "storage_ceiling_bytes": SOURCE_STORAGE_CEILING_BYTES,
+                    "storage_ceiling_bytes": settings.source_max_storage_bytes,
                     "storage_reserve_bytes": SOURCE_STORAGE_RESERVE_BYTES,
                     "retention_hours_limit": SOURCE_RETENTION_HOURS_LIMIT,
                     "monitor": meta_overview,
@@ -694,10 +692,10 @@ def platform_history(
                     "logical_age_hours": round(logical_age_hours, 2),
                     "retention_hours_limit": SOURCE_RETENTION_HOURS_LIMIT,
                     "source_storage_bytes": source_bytes["bytes"],
-                    "storage_ceiling_bytes": SOURCE_STORAGE_CEILING_BYTES,
+                    "storage_ceiling_bytes": settings.source_max_storage_bytes,
                     "storage_reserve_bytes": SOURCE_STORAGE_RESERVE_BYTES,
                     "processed_row_count": latest_run["processed_rows"],
-                    "row_ceiling": SOURCE_ROW_CEILING,
+                    "row_ceiling": settings.source_max_rows,
                     "windows": series,
                     "as_of": now,
                 }
@@ -802,9 +800,9 @@ def data_sources(settings: SettingsDep) -> dict[str, Any]:
                 "retention_hours_limit": SOURCE_RETENTION_HOURS_LIMIT,
                 "total_windows": latest["total_windows"] if latest else 0,
                 "processed_row_count": latest["processed_rows"] if latest else 0,
-                "row_ceiling": SOURCE_ROW_CEILING,
+                "row_ceiling": settings.source_max_rows,
                 "source_storage_bytes": source_bytes["bytes"] if source_bytes else None,
-                "storage_ceiling_bytes": SOURCE_STORAGE_CEILING_BYTES,
+                "storage_ceiling_bytes": settings.source_max_storage_bytes,
                 "storage_reserve_bytes": SOURCE_STORAGE_RESERVE_BYTES,
                 "views": grants,
                 "components": components,

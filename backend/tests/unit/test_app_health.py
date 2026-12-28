@@ -5,6 +5,7 @@ from __future__ import annotations
 from uuid import UUID
 
 import pytest
+from custodian.api.schemas import CheckState
 from custodian.config import Settings
 from custodian.main import create_app
 from fastapi.testclient import TestClient
@@ -65,6 +66,31 @@ def test_ready_reports_unconfigured_live_provider_key() -> None:
     assert response.status_code == 503
     payload = response.json()
     assert payload["checks"]["provider_config"] == "unconfigured"
+
+
+@pytest.mark.parametrize("scope,http_status", [("full", 503), ("judge", 200)])
+@pytest.mark.parametrize("pipeline_state", [CheckState.OK, CheckState.UNAVAILABLE])
+def test_judge_readiness_survives_source_backpressure(
+    monkeypatch: pytest.MonkeyPatch, scope: str, http_status: int, pipeline_state: CheckState
+) -> None:
+    monkeypatch.setattr("custodian.api.routes._probe_postgres", lambda *args: CheckState.OK)
+    monkeypatch.setattr(
+        "custodian.api.routes._probe_pipeline",
+        lambda *args: (pipeline_state, pipeline_state),
+    )
+    app = create_app(Settings(app_env="test", sim_generation_enabled=False))
+    response = TestClient(app).get(f"/api/v1/ready?scope={scope}")
+    assert response.status_code == http_status
+    payload = response.json()
+    assert payload["scope"] == scope
+    assert payload["source_generation_enabled"] is False
+    assert payload["checks"]["source_freshness"] == pipeline_state
+
+
+def test_judge_readiness_requires_metadata() -> None:
+    app = create_app(Settings(app_env="test", custodian_meta_dsn=None))
+    response = TestClient(app).get("/api/v1/ready?scope=judge")
+    assert response.status_code == 503
 
 
 @pytest.mark.unit

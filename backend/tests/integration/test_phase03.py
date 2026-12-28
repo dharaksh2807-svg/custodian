@@ -32,6 +32,33 @@ def settings() -> Settings:
     )
 
 
+def test_idle_poll_avoids_metadata_rewrites_and_retains_staleness(sim: Simulator) -> None:
+    ticks(sim, 13)
+    poll(settings())
+
+    def saved() -> dict[str, Any]:
+        with psycopg.connect(dsn(database="custodian"), row_factory=dict_row) as conn:
+            return conn.execute(
+                "SELECT xmin::text AS version,* FROM app.monitor_state WHERE run_id=%s",
+                (sim.run,),
+            ).fetchone()
+
+    before = saved()
+    assert poll(settings())["windows"] == 0
+    assert saved() == before
+    with psycopg.connect(dsn(), autocommit=True) as conn:
+        conn.execute(
+            "UPDATE data.pipeline_runs SET started_at=started_at-interval '3 minutes',"
+            "finished_at=finished_at-interval '3 minutes'"
+        )
+    poll(settings())
+    stale = saved()
+    assert stale["state"]["source_status"] == "stale"
+    assert stale["version"] != before["version"]
+    poll(settings())
+    assert saved() == stale
+
+
 def job(run: UUID) -> UUID:
     investigation, signal, incident = uuid4(), uuid4(), uuid4()
     with psycopg.connect(dsn(database="custodian")) as conn:

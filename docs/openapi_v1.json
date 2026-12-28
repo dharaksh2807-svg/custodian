@@ -3543,6 +3543,20 @@
               "title": "Provider Model",
               "type": "string"
             },
+            "scope": {
+              "default": "full",
+              "enum": [
+                "full",
+                "judge"
+              ],
+              "title": "Scope",
+              "type": "string"
+            },
+            "source_generation_enabled": {
+              "default": true,
+              "title": "Source Generation Enabled",
+              "type": "boolean"
+            },
             "status": {
               "$ref": "#/components/schemas/ReadyStatus"
             }
@@ -7528,6 +7542,22 @@
         "get": {
           "description": "Report actual dependency readiness without faking unimplemented features.",
           "operationId": "get_ready_api_v1_ready_get",
+          "parameters": [
+            {
+              "in": "query",
+              "name": "scope",
+              "required": false,
+              "schema": {
+                "default": "full",
+                "enum": [
+                  "full",
+                  "judge"
+                ],
+                "title": "Scope",
+                "type": "string"
+              }
+            }
+          ],
           "responses": {
             "200": {
               "content": {
@@ -7538,9 +7568,19 @@
                 }
               },
               "description": "Successful Response"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              },
+              "description": "Validation Error"
             }
           },
-          "summary": "Dependency readiness check (reports honest Phase 01 state)",
+          "summary": "Dependency readiness with separate full-system and judge scopes",
           "tags": [
             "foundation"
           ]

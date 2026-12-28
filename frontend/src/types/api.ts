@@ -33,6 +33,8 @@ export interface ReadinessChecks {
 
 export interface ReadyResponse {
   status: ReadyStatus;
+  scope?: "full" | "judge";
+  source_generation_enabled?: boolean;
   checks: ReadinessChecks;
   provider_mode: ProviderMode;
   provider_model: string;

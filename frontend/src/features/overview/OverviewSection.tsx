@@ -559,6 +559,12 @@ export function OverviewSection({
               </StatusMark>
             </div>
 
+            {ready.source_generation_enabled === false && (
+              <p className="border-b border-[#EAEEF2] bg-amber-50 px-5 py-3 text-sm text-amber-900">
+                Automatic source generation is held to preserve storage and evidence.
+                Live freshness is paused. Historical review and imported workspaces remain available.
+              </p>
+            )}
             <dl className="grid grid-cols-3 divide-x divide-[#EAEEF2] border-b border-[#EAEEF2] bg-[#F8FAFB] text-[12.5px]">
               <div className="px-4 py-3">
                 <dt className="text-[#5A6A79]">API</dt>

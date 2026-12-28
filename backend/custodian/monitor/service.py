@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from copy import deepcopy
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -101,7 +102,7 @@ def poll(settings: Settings) -> dict[str, Any]:
                 saved = meta.execute(
                     "SELECT * FROM app.monitor_state WHERE monitor_id=%s", (key,)
                 ).fetchone()
-                state = saved["state"] if saved else {}
+                state = deepcopy(saved["state"]) if saved else {}
                 config = CONFIG | {
                     "windows": settings.detect_window_count,
                     "z": settings.detect_mad_z,
@@ -318,6 +319,8 @@ def poll(settings: Settings) -> dict[str, Any]:
                 state["source_status"] = (
                     "stale" if now - run["latest"] > timedelta(seconds=90) else "live"
                 )
+                if saved and saved["cursor_at"] == start and saved["state"] == state:
+                    continue
                 meta.execute(
                     """INSERT INTO app.monitor_state VALUES(%s,%s,%s,%s,%s)
                     ON CONFLICT(monitor_id) DO UPDATE SET cursor_at=excluded.cursor_at,

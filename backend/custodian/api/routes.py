@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import psycopg
@@ -117,11 +117,12 @@ async def get_health(settings: SettingsDep) -> HealthResponse:
 @router.get(
     "/ready",
     response_model=ReadyResponse,
-    summary="Dependency readiness check (reports honest Phase 01 state)",
+    summary="Dependency readiness with separate full-system and judge scopes",
 )
 async def get_ready(
     response: Response,
     settings: SettingsDep,
+    scope: Literal["full", "judge"] = "full",
 ) -> ReadyResponse:
     """Report actual dependency readiness without faking unimplemented features."""
     meta_dsn = (
@@ -146,15 +147,20 @@ async def get_ready(
         and provider_config == CheckState.OK
         and simulator == CheckState.OK
         and freshness == CheckState.OK
+        and settings.sim_generation_enabled
     )
 
-    # In Phase 01, do not report ready if metadata/source DBs are unavailable or unconfigured.
+    # Historical review and imported workspaces use metadata independently of live intake.
+    if scope == "judge":
+        ready = metadata_db == CheckState.OK
     overall = ReadyStatus.READY if ready else ReadyStatus.DEGRADED
     if not ready:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
 
     return ReadyResponse(
         status=overall,
+        scope=scope,
+        source_generation_enabled=settings.sim_generation_enabled,
         checks=ReadinessChecks(
             metadata_db=metadata_db,
             source_db=source_db,

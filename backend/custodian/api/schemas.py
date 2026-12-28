@@ -195,6 +195,8 @@ class ReadinessChecks(StrictModel):
 
 class ReadyResponse(StrictModel):
     status: ReadyStatus
+    scope: Literal["full", "judge"] = "full"
+    source_generation_enabled: bool = True
     checks: ReadinessChecks
     provider_mode: ProviderMode
     provider_model: str
