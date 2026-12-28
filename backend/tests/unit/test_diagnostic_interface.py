@@ -217,8 +217,11 @@ def test_scalar_role_choices_keep_claim_cardinality_within_the_host_budget():
             role: refs[0] if refs else None for role, refs in hypothesis["claims"].items()
         }
     schema = model_schema(catalog, context, compact_selections=True)
-    for role in schema["$defs"]["DiagnosticClaims"]["properties"].values():
-        assert role["anyOf"][1] == {"type": "null"}
+    for role in schema["$defs"]["DiagnosticPrimaryClaims"]["properties"].values():
+        if "anyOf" in role:
+            assert role["anyOf"][1] == {"type": "null"}
+        else:
+            assert "$ref" in role
         assert "items" not in role
     parsed = parse_proposal(json.dumps(wire), catalog, context)
     compiled = translate(parsed, catalog, context)
@@ -249,9 +252,14 @@ def test_role_selection_schema_removes_redundant_origin_and_per_claim_joins():
     schema = model_schema(catalog, context, compact_selections=True)
     hypothesis = schema["$defs"]["DiagnosticHypothesis"]
     assert "origin" not in hypothesis["properties"]
-    assert "normalize_transform" in hypothesis["properties"]["component"]["enum"]
-    claims = schema["$defs"]["DiagnosticClaims"]["properties"]
-    assert claims["mechanism"]["anyOf"][0]["$ref"] == "#/$defs/DiagnosticObservationChoice"
+    assert "component" not in hypothesis["properties"]
+    assert "cause" in hypothesis["properties"]
+    assert any(
+        value.startswith("filtering:normalize_transform:")
+        for value in schema["$defs"]["DiagnosticCauseChoice"]["enum"]
+    )
+    claims = schema["$defs"]["DiagnosticPrimaryClaims"]["properties"]
+    assert "mechanism" not in claims
     assert claims["temporal"]["anyOf"][0]["$ref"] == "#/$defs/DiagnosticChronologyChoice"
 
 

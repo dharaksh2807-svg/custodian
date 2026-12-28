@@ -5,7 +5,7 @@ import json
 from custodian.agent.diagnostic import FactCatalog
 
 
-def controlled_proposal(context, captures, mapping=False, second=True):
+def controlled_proposal(context, captures, mapping=False, second=True, *, cause_bindings=False):
     """Test oracle only. Production must select these references autonomously."""
     from custodian.agent.diagnostic import parse_proposal, translate
 
@@ -89,4 +89,18 @@ def controlled_proposal(context, captures, mapping=False, second=True):
         missing_evidence=["Duplicate producer source revision is unavailable."],
         limitations="Controlled fixture, zero independent or genuine-model credit.",
     )
+    if cause_bindings:
+        for side, candidate in wire["hypotheses"].items():
+            if candidate is None:
+                continue
+            code, owner = candidate.pop("mechanism"), candidate.pop("component")
+            ref = candidate["claims"].pop("mechanism") or candidate["claims"]["alternative"]
+            candidate["cause"] = f"{code}:{owner}:{ref}"
+            if side == "rival":
+                candidate["missing"] = ""
+            else:
+                candidate.pop("status")
+                candidate.pop("missing")
+                candidate["claims"].pop("alternative")
+        return wire
     return translate(parse_proposal(json.dumps(wire), catalog, context), catalog, context)

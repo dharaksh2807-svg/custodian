@@ -69,6 +69,8 @@ async def test_concurrent_residual_review_and_immutable_package(
     job = meta.enqueue(incident, uuid4())
 
     class Proposal(Scripted):
+        diagnostic_contract = not fail_second
+
         async def generate(self, *args, **kwargs):
             self.turns += 1
             if fail_second == "provider" and self.turns == 2:
@@ -87,13 +89,14 @@ async def test_concurrent_residual_review_and_immutable_package(
                 captures,
                 mapping,
                 second=initial_complete or self.turns > 1,
+                cause_bindings=not fail_second,
             )
             if fail_second == "replace" and self.turns == 2:
                 # A qualified second cause cannot erase the already-supported first.
                 draft.candidates[0].mechanism_code = "dependency_failure"
             return ProviderTurn(
                 content={},
-                text=draft.model_dump_json(),
+                text=json.dumps(draft) if isinstance(draft, dict) else draft.model_dump_json(),
                 usage=dict(input_tokens=100, output_tokens=200, total_tokens=300),
             )
 
@@ -205,6 +208,9 @@ async def test_concurrent_residual_review_and_immutable_package(
     assessment = AssessmentStore(settings).generate(
         recommendation.recommendation_id, job, "operator"
     )
+    if mapping:
+        assert "tracking_status_mapping." in assessment.rollback.procedure[0]
+        assert "Never restore a captured violating state" in assessment.rollback.procedure[1]
     store = ApprovalStore(settings)
     package = store.create(
         CreatePackage(

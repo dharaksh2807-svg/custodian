@@ -2,6 +2,7 @@
 
 import hashlib
 from datetime import UTC, datetime
+from typing import Any
 from uuid import uuid4
 
 from custodian.evidence.ledger import digest
@@ -24,8 +25,9 @@ from custodian.remediation.assessment_impact import (
     kind,
 )
 from custodian.remediation.contracts import EvidenceItem, Recommendation, RecommendationContext
+from custodian.remediation.semantics import corrections, rollback_plan
 
-POLICY_VERSION = "engineering-assessment-1"
+POLICY_VERSION = "engineering-assessment-2"
 
 
 def verify_binding(recommendation: Recommendation, context: RecommendationContext) -> None:
@@ -358,6 +360,7 @@ def rollback_assessment(
     recommendation: Recommendation,
     evidence: list[EvidenceItem],
     actionable: bool,
+    required_actions: list[dict[str, Any]] | None = None,
 ) -> RollbackAssessment:
     proposal = recommendation.model_proposal
     artifacts = []
@@ -399,6 +402,7 @@ def rollback_assessment(
                 )
             )
     disposition = "not_applicable"
+    procedure = []
     if actionable:
         disposition = (
             "captured_identified"
@@ -408,6 +412,18 @@ def rollback_assessment(
             else "conceptual_requires_information"
             if proposal and proposal.rollback
             else "unavailable_or_potentially_irreversible"
+        )
+        procedure = (
+            rollback_plan(required_actions, "review_compliant_preimage")
+            if required_actions
+            else [
+                "If the responsible engineer authorizes restoration, restore only the "
+                "reviewed pre-change artifact using their established procedure."
+            ]
+        )
+        procedure.append(
+            "Separately reconcile data emitted during the change. Reverting selection "
+            "does not remove duplicates or restore lost records."
         )
     return RollbackAssessment(
         disposition=disposition,
@@ -425,18 +441,7 @@ def rollback_assessment(
         ]
         if actionable
         else [],
-        procedure=[
-            (
-                "If the responsible engineer authorizes restoration, restore only the "
-                "reviewed pre-change artifact using their established procedure."
-            ),
-            (
-                "Separately reconcile data emitted during the change. Reverting selection "
-                "does not remove duplicates or restore lost records."
-            ),
-        ]
-        if actionable
-        else [],
+        procedure=procedure,
         trigger=(
             "Any failed agreed validation, new quality violation or consumer regression "
             "requires engineer review of restoration."
@@ -646,7 +651,16 @@ def assess(recommendation: Recommendation, context: RecommendationContext) -> As
             ]
         )
     risks = risk_findings(recommendation, evidence) if actionable else []
-    rollback = rollback_assessment(recommendation, evidence, actionable)
+    required_actions = (
+        [
+            action
+            for target in recommendation.targets
+            for action in corrections(context, target.identity)
+        ]
+        if actionable
+        else []
+    )
+    rollback = rollback_assessment(recommendation, evidence, actionable, required_actions)
     alternatives = []
     if actionable and proposal:
         alternatives = [

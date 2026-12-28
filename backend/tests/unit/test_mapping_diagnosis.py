@@ -66,10 +66,11 @@ def test_native_role_schema_keeps_mechanism_and_impact_separate_from_signal():
     captures, context = captured_mapping()
     catalog = FactCatalog(captures)
     schema = model_schema(catalog, context, compact_selections=True)
-    roles = schema["$defs"]["DiagnosticClaims"]["properties"]
+    roles = schema["$defs"]["DiagnosticPrimaryClaims"]["properties"]
     domains = {
-        role: set(schema["$defs"][value["anyOf"][0]["$ref"].split("/")[-1]]["enum"])
+        role: set(schema["$defs"][reference["$ref"].split("/")[-1]]["enum"])
         for role, value in roles.items()
+        for reference in [value["anyOf"][0] if "anyOf" in value else value]
         if role != "temporal"
     }
     observations = catalog.scoped_observations(context)
@@ -79,8 +80,7 @@ def test_native_role_schema_keeps_mechanism_and_impact_separate_from_signal():
     )
     assert not domains["symptom"] & domains["impact"]
     assert any(
-        catalog.resolve(observations[ref]["fact"])["fact"]["kind"] == "mapping"
-        for ref in domains["mechanism"]
+        choice["mechanism"] == "mapping" for choice in catalog.cause_choices(context).values()
     )
 
 

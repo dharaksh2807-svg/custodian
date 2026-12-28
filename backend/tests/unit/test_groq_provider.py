@@ -514,8 +514,9 @@ def test_native_wire_and_host_preserve_exact_membership_checks():
         wire["$defs"]["DiagnosticObservationChoice"]["enum"]
         == host_schema["$defs"]["DiagnosticObservationChoice"]["enum"]
     )
-    assert "component" in wire["$defs"]["DiagnosticHypothesis"]["required"]
-    assert wire["$defs"]["DiagnosticHypothesis"]["properties"]["mechanism"]["enum"]
+    assert "cause" in wire["$defs"]["DiagnosticHypothesis"]["required"]
+    assert wire["$defs"]["DiagnosticCauseChoice"]["enum"]
+    assert wire["$defs"]["DiagnosticHypothesis"]["properties"]["missing"]["type"] == "string"
     assert json.loads(body["messages"][-1]["content"])["string_values"] == {}
     bad = proposal.model_dump(mode="json")
     selection = bad["hypotheses"]["leading"]["claims"]["symptom"][0]
@@ -578,7 +579,7 @@ def test_nullable_reference_choices_use_a_single_primitive_schema_for_groq():
         response_format="json_schema",
     )
     schema = body["response_format"]["json_schema"]["schema"]
-    claims = schema["$defs"]["DiagnosticClaims"]["properties"]
+    claims = schema["$defs"]["DiagnosticPrimaryClaims"]["properties"]
     for role, choice in claims.items():
         name = {
             "temporal": "DiagnosticChronologyChoice",
@@ -586,8 +587,11 @@ def test_nullable_reference_choices_use_a_single_primitive_schema_for_groq():
             "impact": "DiagnosticImpactChoice",
             "change": "DiagnosticChangeChoice",
         }.get(role, "DiagnosticObservationChoice")
-        assert choice == {
-            "type": ["string", "null"],
-            "enum": [*schema["$defs"][name]["enum"], None],
-        }
+        if role in ("symptom", "impact"):
+            assert choice == {"$ref": "#/$defs/" + name}
+        else:
+            assert choice == {
+                "type": ["string", "null"],
+                "enum": [*schema["$defs"][name]["enum"], None],
+            }
     assert "anyOf" in schema["properties"]["hypotheses"]

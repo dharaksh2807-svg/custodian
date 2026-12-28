@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import re
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +26,7 @@ from custodian.agent.tools import canonical
 from custodian.evidence.ledger import observation_key, utc
 from custodian.evidence.validator import COUNT_FIELDS, IDENTITIES, TIME_FIELDS
 
-VERSION = "diagnostic-references-v21"
+VERSION = "diagnostic-references-v22"
 TIME_FIELD_ORDER = (
     "start",
     "bucket_start",
@@ -197,7 +198,6 @@ def model_schema(
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 600,
-                "description": "State one honest limitation of these captured observations.",
             }
             observations = [
                 ref
@@ -242,13 +242,48 @@ def model_schema(
                     claims[role]["anyOf"][0] = {"$ref": "#/$defs/" + name}
             hypothesis = schema["$defs"]["DiagnosticHypothesis"]
             hypothesis["properties"].pop("origin")
-            owners = sorted({row["owner"] for row in catalog.data if row["owner"]})
-            hypothesis["properties"]["component"] = {
-                "type": "string",
-                **({"enum": owners} if owners else {}),
-            }
             hypothesis["required"].remove("origin")
-            hypothesis["required"].append("component")
+            causes = catalog.cause_choices(context or {})
+            schema["$defs"]["DiagnosticCauseChoice"] = {
+                "type": "string",
+                **({"enum": list(causes)} if causes else {}),
+            }
+            hypothesis["properties"].pop("mechanism")
+            hypothesis["required"].remove("mechanism")
+            hypothesis["properties"]["cause"] = {"$ref": "#/$defs/DiagnosticCauseChoice"}
+            hypothesis["required"].append("cause")
+            claims.pop("mechanism")
+            schema["$defs"]["DiagnosticPrimaryClaims"] = deepcopy(
+                schema["$defs"]["DiagnosticClaims"]
+            )
+            primary_claims = schema["$defs"]["DiagnosticPrimaryClaims"]
+            primary_claims["required"].remove("mechanism")
+            primary_claims["properties"].pop("alternative")
+            primary_claims["required"].remove("alternative")
+            for role in ("symptom", "impact"):
+                primary_claims["properties"][role] = claims[role]["anyOf"][0]
+            schema["$defs"]["DiagnosticClaims"]["required"].remove("mechanism")
+            schema["$defs"]["DiagnosticRivalClaims"] = deepcopy(schema["$defs"]["DiagnosticClaims"])
+            schema["$defs"]["DiagnosticRivalClaims"]["properties"]["alternative"] = claims[
+                "alternative"
+            ]["anyOf"][0]
+            primary = deepcopy(hypothesis)
+            primary["properties"]["claims"] = {"$ref": "#/$defs/DiagnosticPrimaryClaims"}
+            for field in ("status", "missing"):
+                primary["properties"].pop(field)
+                primary["required"].remove(field)
+            schema["$defs"]["DiagnosticPrimaryHypothesis"] = primary
+            hypothesis["properties"]["claims"] = {"$ref": "#/$defs/DiagnosticRivalClaims"}
+            hypothesis["properties"]["missing"] = {"type": "string", "maxLength": 600}
+            schema["$defs"].pop("DiagnosticClaims")
+            sides = schema["$defs"]["DiagnosticHypotheses"]["properties"]
+            sides["leading"] = {"$ref": "#/$defs/DiagnosticPrimaryHypothesis"}
+            sides["rival"] = {"$ref": "#/$defs/DiagnosticHypothesis"}
+            sides["coexisting"] = {"anyOf": [sides["leading"], {"type": "null"}]}
+            if not causes:
+                schema["properties"]["hypotheses"] = {"type": "null"}
+                schema["properties"]["outcome"]["enum"] = ["inconclusive"]
+                schema["properties"]["missing_evidence"]["minItems"] = 1
             for name in ("DiagnosticSelection", "DiagnosticTemporal", "DiagnosticTimeReference"):
                 schema["$defs"].pop(name)
     return schema
@@ -414,9 +449,11 @@ def repair_hypotheses(raw: str) -> dict[str, Any] | None:
             continue
         retained = {
             key: hypothesis[key]
-            for key in ("origin", "component", "mechanism", "status")
+            for key in ("origin", "component", "mechanism", "cause", "status")
             if key in hypothesis
         }
+        if "cause" in hypothesis and isinstance(hypothesis.get("missing"), str):
+            retained["missing"] = hypothesis["missing"]
         claims = hypothesis.get("claims")
         if isinstance(claims, dict):
             retained["claims"] = {}
@@ -470,6 +507,7 @@ def expand_selections(payload: Any, catalog: FactCatalog, context: dict[str, Any
     choices = catalog.observations(context)
     scoped_choices = catalog.scoped_observations(context)
     chronology = catalog.chronologies(context)
+    causes = catalog.cause_choices(context)
 
     def resolve(ref: str, path: list[str | int], *, temporal: bool) -> dict[str, Any]:
         value = choices.get(ref)
@@ -480,6 +518,29 @@ def expand_selections(payload: Any, catalog: FactCatalog, context: dict[str, Any
     for hypothesis_name, hypothesis in payload["hypotheses"].items():
         if not isinstance(hypothesis, dict) or not isinstance(hypothesis.get("claims"), dict):
             continue
+        if "cause" in hypothesis:
+            path = ["hypotheses", hypothesis_name, "cause"]
+            reference = hypothesis.pop("cause")
+            if not isinstance(reference, str) or reference not in causes:
+                raise reject("unknown_cause_reference", path)
+            if any(key in hypothesis for key in ("component", "origin", "mechanism")) or (
+                "mechanism" in hypothesis["claims"]
+            ):
+                raise reject("ambiguous_cause_selection", path)
+            binding = causes[reference]
+            hypothesis.update(component=binding["component"], mechanism=binding["mechanism"])
+            hypothesis["claims"]["mechanism"] = binding["observation"]
+            if hypothesis_name in ("leading", "coexisting"):
+                hypothesis.setdefault("status", "candidate")
+                hypothesis.setdefault("missing", [])
+                hypothesis["claims"].setdefault("alternative", None)
+            if isinstance(hypothesis.get("missing"), str):
+                missing = hypothesis["missing"].strip()
+                if not missing and hypothesis.get("status") == "insufficient":
+                    raise reject(
+                        "missing_rival_evidence", ["hypotheses", hypothesis_name, "missing"]
+                    )
+                hypothesis["missing"] = [missing] if missing else []
         for kind, selections in hypothesis["claims"].items():
             scalar_role = selections is None or isinstance(selections, str)
             if scalar_role:
@@ -892,6 +953,37 @@ class FactCatalog:
             if pipeline is None
             or self.resolve(choice["fact"])["fact"].get("pipeline_run_id") in (None, pipeline)
         }
+
+    def cause_choices(self, context: dict[str, Any]) -> dict[str, dict[str, str]]:
+        """Couple a proposed mechanism to its observed field and captured owner, not a verdict."""
+        result = {}
+        for ref, choice in self.scoped_observations(context).items():
+            row = self.resolve(choice["fact"])
+            fact, field = row["fact"], choice["field"]
+            code = None
+            if fact["kind"] == "count" and field in ("filtered_or_unemitted_count", "delta"):
+                code = "filtering"
+            elif fact["kind"] == "mapping" and field == "mismatch_count":
+                code = "mapping"
+            elif fact["kind"] == "contract" and field == "mismatch_count":
+                code = "contract_mismatch"
+            elif fact["kind"] == "quality" and field == "violations":
+                code = {"duplicate": "duplication", "contract": "contract_mismatch"}.get(
+                    fact["rule_code"]
+                )
+            elif fact["kind"] == "run" and field == "status":
+                code = "dependency_failure"
+            elif (
+                fact["kind"] == "metric" and fact["name"] == "source_429_rate" and field == "value"
+            ):
+                code = "throttling"
+            if code and row["owner"] and choice["test"] != "time":
+                result[f"{code}:{row['owner']}:{ref}"] = {
+                    "mechanism": code,
+                    "component": row["owner"],
+                    "observation": ref,
+                }
+        return result
 
     def operand(self, row: dict[str, Any], field: str) -> dict[str, Any]:
         fact = row["fact"]

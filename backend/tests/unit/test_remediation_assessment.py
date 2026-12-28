@@ -301,6 +301,41 @@ def test_captured_snapshot_rollback_identifies_content_without_recovery_guarante
     assert any("untested" in text for text in result.rollback.residual_risks)
 
 
+def test_rollback_assessment_preserves_verified_required_actual_constraints() -> None:
+    from custodian.remediation.assessment import rollback_assessment
+    from custodian.remediation.semantics import rollback_plan
+
+    recommendation, context = retained()
+    actions = [{"attribute": "replica_quorum", "predicate": "equal", "required": {"value": 3}}]
+    result = rollback_assessment(recommendation, context.evidence, True, actions)
+    assert result.procedure[:2] == rollback_plan(actions, "review_compliant_preimage")
+    assert "replica_quorum" in result.procedure[0]
+    assert "requirement 3" in result.procedure[0]
+    assert "Never restore a captured violating state" in result.procedure[1]
+
+
+@pytest.mark.parametrize("predicate,required,actual", [("equal", 3, 1), ("at_most", 8, 16)])
+def test_assessment_normal_entry_preserves_compliant_rollback(predicate, required, actual):
+    from test_phase05g_semantics import bound_context
+
+    recommendation, _ = retained()
+    context = bound_context(predicate, required, actual)
+    proposal = recommendation.model_proposal.model_copy(
+        update={
+            "target_ids": [context.targets[0].id],
+            "evidence_refs": [e.ref for e in context.evidence],
+        }
+    )
+    result = assess(
+        bind(recommendation, context).model_copy(update={"model_proposal": proposal}), context
+    )
+    assert (
+        f"bound_value must satisfy {predicate} against the unchanged requirement {required}"
+        in result.rollback.procedure[0]
+    )
+    assert "Never restore a captured violating state" in result.rollback.procedure[1]
+
+
 def test_operational_evidence_has_separate_source_namespace() -> None:
     _, context = retained()
     extra = [e for e in assessment_evidence(context) if e not in context.evidence]
