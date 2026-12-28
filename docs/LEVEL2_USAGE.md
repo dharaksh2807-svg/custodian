@@ -41,3 +41,7 @@ The fresh public investigation and actionable recommendation use two Gemini oper
 Combined daily Groq usage is 34/100 operations and 167,449/200,000 conservative tokens. After three protected requests and the 24,000-token demo provision, 63 requests and 8,551 development tokens remain. Hosted lifetime usage is 10/16 and opt-in is false. Combined daily Gemini usage is 13/20, leaving four accounted operations outside demonstrations. The latest two generations returned HTTP 503. Native automatic dispatch stays paused, and further sprint calls stop at this checkpoint. Three demonstrations remain protected and unspent.
 
 [New request inventory and exact reservations](../submission/evidence/reliability-sprint/usage-ledger.json) and [sprint outcomes, scope and limits](FINAL_RELIABILITY_SPRINT_REPORT.md)
+
+## R1–R4 final release accounting
+
+R1 adds one genuine Groq operation with 5,219 reported tokens, 4,557 input and 662 output. R3 and R4 add zero external provider operations and zero paid expenditure. Controlled fixture counters are excluded from actual usage. Hosted provider request/result table hashes remain unchanged across R4 deployment. Coding-assistant usage remains outside Custodian ledgers. [R1 measurements](R1_R2_RELIABILITY_REPORT.md), [R3 measurements](R3_CONCURRENT_DIAGNOSIS_REPORT.md) and [R4 release evidence](FINAL_RELIABILITY_SPRINT_REPORT.md).

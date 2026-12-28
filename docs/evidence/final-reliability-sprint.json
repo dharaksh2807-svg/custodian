@@ -788,5 +788,349 @@
     "task_ssh_key_files": "four removed",
     "isolated_restore_container": "removed after successful restore verification",
     "private_backups": "preserved"
+  },
+  "r4_final_release": {
+    "recorded_at": "2026-12-28",
+    "runtime_commit": "79939d1593f40e87e6ba8e1a047fa2ff2b4027de",
+    "runtime_ci": "https://github.com/dharaksh2807-svg/custodian/actions/runs/52224687573",
+    "runtime_ci_all_seven": "success",
+    "api_deployment": "17c6845f-c73f-44d8-8635-176a63ed14e3",
+    "migration_deployment": "9dd3bbbe-1c27-476d-a92e-95cfd8f97905",
+    "health": {
+      "status": "ok",
+      "version": "0.1.0",
+      "commit": "79939d1593f40e87e6ba8e1a047fa2ff2b4027de",
+      "phase": "phase-01"
+    },
+    "readiness": {
+      "status": "degraded",
+      "checks": {
+        "metadata_db": "ok",
+        "source_db": "ok",
+        "source_freshness": "unavailable",
+        "provider_config": "ok",
+        "simulator": "unavailable"
+      },
+      "provider_mode": "live",
+      "provider_model": "gemini-helium",
+      "daily_request_cap": 18,
+      "implemented_features": [
+        "health_endpoint",
+        "readiness_endpoint",
+        "typed_configuration",
+        "api_v1_contracts",
+        "provider_interface_and_mock",
+        "structured_logging_and_errors",
+        "logiflow_database_migrations_phase_02",
+        "synthetic_event_simulator_phase_02",
+        "anomaly_detector_and_tools_phase_03",
+        "autonomous_investigation_agent_phase_04",
+        "evidence_verifier_and_confidence_phase_05",
+        "investigation_dashboard_phase_06",
+        "level2_remediation_recommendations",
+        "level2_engineering_assessment",
+        "level2_approval_packages_and_review",
+        "level2_dashboard_integration"
+      ],
+      "pending_features": [
+        "genuine_t02_integrated_acceptance",
+        "genuine_imported_review_qualification",
+        "individual_engineer_identity_provider",
+        "independent_level2_evaluation"
+      ],
+      "as_of": "2026-12-28T04:48:42.216708Z"
+    },
+    "browser": {
+      "url": "https://custodian-production-aa92298d.up.railway.app/?investigation=c7f455af-1d29-4775-94ec-9b5f99a39733&tab=remediation",
+      "title": "Custodian \u2014 Incident Intelligence",
+      "body_nonempty": true,
+      "page_errors": [],
+      "rendered_characters": 2727
+    },
+    "hosted_smoke": {
+      "kind": "fresh_hosted_controlled_and_retained_capture_smoke",
+      "diagnostic": "diagnostic-references-v21",
+      "framework": "hybrid-v8",
+      "controlled_retry_after": true,
+      "coexisting_contract": true,
+      "report_contract": true,
+      "retained_capture_anomalies": {
+        "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77": {
+          "metric_name": "completeness_ratio",
+          "component_id": "tracking_mart",
+          "window_start": "2026-12-24T13:55:00Z",
+          "window_end": "2026-12-24T13:56:00Z",
+          "observed": 0.6666666666666666,
+          "observed_storage_projection": 0.6666666666666666,
+          "basis": {
+            "observed": 0.6666666666666666,
+            "config": {
+              "completeness": 0.9,
+              "count_fraction": 0.1,
+              "count_scale": 3,
+              "freshness_s": 60,
+              "freshness_scale_s": 5,
+              "invalid_sequence_rate": 0.05,
+              "latency_scale_ms": 5000,
+              "minimum_denominator": 20,
+              "persistence": 2,
+              "rate": 0.1,
+              "rate_delta": 0.05,
+              "rate_scale": 0.02,
+              "rearm": 2,
+              "version": "g2-v1",
+              "windows": 12,
+              "z": 4.0
+            }
+          },
+          "metric_source_ids": {
+            "metric_id": "e041bd8a-fe47-5cd6-b34e-9b6ceb95fc77",
+            "pipeline_run_id": "0158f6b1-b423-51b6-8683-2d8619fc4a08"
+          }
+        }
+      },
+      "mapping_projection_available": true,
+      "external_provider_operations": 0,
+      "live_accuracy_credit": 0,
+      "source_sha256": {
+        "agent/diagnostic.py": "1bad0b1e94b0c56cfc23d5aa4eb3398e9f39ab572516dd41de8f32aa99fd6b3b",
+        "agent/recovery.py": "27cbe01d51d07520cda342beb09532e97b1ee1a1fee71cd99c7d517c7a9f272f",
+        "agent/loop.py": "e5956c5649b0ff95ba7db245c24ac301d63691fd37c01da97b31f75fd59d0609",
+        "evidence/concurrent.py": "913156c97d05133b570549c24a92b75bcbf2397ef94b26cefd437ce7852ebc03",
+        "remediation/engine.py": "59c37ac1d661556d549a79a3be1e5ffbb6587537957249644f408e0d807e14fe"
+      }
+    },
+    "history_before": {
+      "investigations": {
+        "count": 20,
+        "sha256": "26670f8f11446dcec7a94030d11cf949514933e4989ca368185cd1cbcb9d5c3d"
+      },
+      "evidence": {
+        "count": 68,
+        "sha256": "f7a74afa6618eddf63cb9b3b1e1ef55584b715e216274c24ec6d31d939bc79cc"
+      },
+      "tool_calls": {
+        "count": 68,
+        "sha256": "809f30d72ffd266e16e7ad99fd5c295ac76ea50b21dcd926047f2867e2598f9d"
+      },
+      "verification_results": {
+        "count": 10,
+        "sha256": "2d3e5b733386d5d69bef27a568b8675085855fce344d5694e4603821b1f74784"
+      },
+      "recommendations": {
+        "count": 3,
+        "sha256": "cdb7ed9f6908b8fabe1d272046b67e84f9eede0c810acee6df88ac7e73a17e11"
+      },
+      "remediation_assessments": {
+        "count": 3,
+        "sha256": "858fc340fd87c2e3b033708f8ed9f22dbaf60f9705287531219e3b488533b389"
+      },
+      "approval_packages": {
+        "count": 3,
+        "sha256": "2fd7638fb964054ed798b09e5c4ff1c02ba9f439764855d422ebc0ff2c64de8b"
+      },
+      "approval_decisions": {
+        "count": 2,
+        "sha256": "12db41c4219a89ae0c02a86da9484bf6f6bafe30e16d03ea6e074273a26c100d"
+      },
+      "provider_requests": {
+        "count": 49,
+        "sha256": "3df897c5e3faa4fbdd4f1ed26928763cefb727954a8aa4feaf5e1a3199591aef"
+      },
+      "provider_results": {
+        "count": 49,
+        "sha256": "e1b7440b53e9476f6e8b212029ce49ea25b531cdf68359edaee34e635f8aef02"
+      }
+    },
+    "history_after": {
+      "investigations": {
+        "count": 20,
+        "sha256": "26670f8f11446dcec7a94030d11cf949514933e4989ca368185cd1cbcb9d5c3d"
+      },
+      "evidence": {
+        "count": 68,
+        "sha256": "f7a74afa6618eddf63cb9b3b1e1ef55584b715e216274c24ec6d31d939bc79cc"
+      },
+      "tool_calls": {
+        "count": 68,
+        "sha256": "809f30d72ffd266e16e7ad99fd5c295ac76ea50b21dcd926047f2867e2598f9d"
+      },
+      "verification_results": {
+        "count": 10,
+        "sha256": "2d3e5b733386d5d69bef27a568b8675085855fce344d5694e4603821b1f74784"
+      },
+      "recommendations": {
+        "count": 3,
+        "sha256": "cdb7ed9f6908b8fabe1d272046b67e84f9eede0c810acee6df88ac7e73a17e11"
+      },
+      "remediation_assessments": {
+        "count": 3,
+        "sha256": "858fc340fd87c2e3b033708f8ed9f22dbaf60f9705287531219e3b488533b389"
+      },
+      "approval_packages": {
+        "count": 3,
+        "sha256": "2fd7638fb964054ed798b09e5c4ff1c02ba9f439764855d422ebc0ff2c64de8b"
+      },
+      "approval_decisions": {
+        "count": 2,
+        "sha256": "12db41c4219a89ae0c02a86da9484bf6f6bafe30e16d03ea6e074273a26c100d"
+      },
+      "provider_requests": {
+        "count": 49,
+        "sha256": "3df897c5e3faa4fbdd4f1ed26928763cefb727954a8aa4feaf5e1a3199591aef"
+      },
+      "provider_results": {
+        "count": 49,
+        "sha256": "e1b7440b53e9476f6e8b212029ce49ea25b531cdf68359edaee34e635f8aef02"
+      }
+    },
+    "history_unchanged": true,
+    "hosted_access": {
+      "packages": [
+        {
+          "id": "46c06773-3040-4996-9539-059b0e86ebf9",
+          "status": "not_applied",
+          "hash_valid": true,
+          "decisions": 2
+        },
+        {
+          "id": "89217c46-5e13-4555-8abb-b9b5a6a9bc60",
+          "error": "InvestigationError"
+        },
+        {
+          "id": "ee683889-a727-4582-b737-7022d7740055",
+          "status": "not_applied",
+          "hash_valid": true,
+          "decisions": 0
+        }
+      ],
+      "http": {
+        "/": 200,
+        "/api/v1/health": 200,
+        "/api/v1/ready": 503,
+        "/api/v1/judge/workspace": 200
+      },
+      "anonymous_native_recommendations": 403,
+      "authenticated_native_recommendations": 200,
+      "source_roles": {
+        "raw_readable": 0,
+        "writable": 0
+      }
+    },
+    "postgres": {
+      "platform": {
+        "passed": 141,
+        "seconds": 111.79
+      },
+      "investigations": {
+        "passed": 130,
+        "seconds": 273.28
+      },
+      "quota": {
+        "passed": 45,
+        "seconds": 187.0
+      }
+    },
+    "unit_security": 713,
+    "frontend": 22,
+    "playwright_passed": 3,
+    "playwright_skipped": 3,
+    "new_external_provider_operations": 0,
+    "actual_new_provider_tokens": null,
+    "independent_credit": 0,
+    "capacity": [
+      "{\"spent\": 11, \"demo_spent\": 0, \"tpd\": 125710, \"provider_daily_used\": 11, \"available\": 4, \"capacity_snapshot_current\": false, \"machine_verification_remaining\": 0}",
+      "[{\"provider_id\": \"gemini\", \"operations\": 38}, {\"provider_id\": \"groq\", \"operations\": 11}]"
+    ],
+    "storage": {
+      "source_bytes": 232912575,
+      "operating_ceiling": 300000000,
+      "reserve_bytes": 67108864,
+      "physical_available_bytes": 68128768,
+      "fresh_intake": "blocked"
+    },
+    "rollback": {
+      "commit": "82652f83ebee6532f0b805ac3e8acc56d8ac86d2",
+      "tag": "r4-rollback-82652f8",
+      "deployment": "1f3366cc-d57b-4b57-8f9c-7cb33ee45294",
+      "fresh_private_backups_sha256": [
+        "5da5c3c1cdd13218f771cf8f835c74c4044435b4d0518e780ad1e1e7385db542  .local/r4/custodian-before.dump",
+        "a1acd6b084b293193e6bd2f78a98ae82459e9cccde9fd96a7d7e69a3110dbe72  .local/r4/logiflow-before.dump",
+        "40da206eab995913539b43a9057ec724b8cf57ed0cac37eaea670cded5a57453  .local/r4/globals-before.sql"
+      ],
+      "historical_isolated_restore_reused": true,
+      "new_restore_exercise": false
+    },
+    "anonymous_artifacts": [
+      {
+        "file": "README.md",
+        "bytes": 3985,
+        "sha256": "9ed77f4f6bdc07b71596ddf6853c206c42d0462dbf619e27ba2344c681b2e24b",
+        "anonymous_access": true
+      },
+      {
+        "file": "output/pdf/LEVEL2_DESIGN.pdf",
+        "bytes": 10269,
+        "sha256": "06cd00321d9fa6818e512a831a9c6d908d5f7db5d2a4d31d98c103b0fc9fd861",
+        "anonymous_access": true
+      },
+      {
+        "file": "submission/evidence/level2-release/retained-genuine-workflow.webm",
+        "bytes": 4793556,
+        "sha256": "d15a853abcc721d9ca5d89c9fd6f9aa7c3596ea3fc2aa21d0efb1f82cc8c85b5",
+        "anonymous_access": true
+      },
+      {
+        "file": "submission/evidence/level2-release/approval-package.json",
+        "bytes": 126168,
+        "sha256": "95d3fa875bfd51036e4db94e6ae323cfdc0e335b19431b635912d416ef75fd2f",
+        "anonymous_access": true
+      },
+      {
+        "file": "submission/evidence/level2-release/approval-package.md",
+        "bytes": 46739,
+        "sha256": "8f899b80dfd409cd5e131cfef559dbb7cbabac6faa0523ee77066fa84ca83b6c",
+        "anonymous_access": true
+      },
+      {
+        "file": "submission/level2/imported/approval-package.json",
+        "bytes": 45713,
+        "sha256": "1509b6cc25d2dd615313bdb9fc8f1238926605a5b53e3099d40f59389ff7aa1a",
+        "anonymous_access": true
+      },
+      {
+        "file": "submission/level2/imported/approval-package.md",
+        "bytes": 22545,
+        "sha256": "0683581fd53b202816cb03128c3055f68baa74c558dc8e8cb98778e56b4db841",
+        "anonymous_access": true
+      },
+      {
+        "file": "submission/level2/imported/trace.json",
+        "bytes": 30311,
+        "sha256": "7c53516808b7e6be515eebc346ec96f7c1f4ce203a1541835416fdc99d7a4680",
+        "anonymous_access": true
+      },
+      {
+        "file": "docs/LEVEL2_USAGE.md",
+        "bytes": 6699,
+        "sha256": "3df0c037e7169d29e4c414fb5811a8deafdfdd5abb7dd3d07284bb3638889819",
+        "anonymous_access": true
+      },
+      {
+        "file": "docs/R3_CONCURRENT_DIAGNOSIS_REPORT.md",
+        "bytes": 10483,
+        "sha256": "df75e89a8692807e6bb9ae6b66572621fadccb8c707382cbab98250ef0187850",
+        "anonymous_access": true
+      }
+    ],
+    "design_pages": 4,
+    "local_unsplit_failure": "199 passed then checkpointer killed by SIGKILL, 117 downstream setup errors; full 316 pass in existing CI groups",
+    "verdict": "PARTIAL qualification; hosted archive review accessible; fresh live demonstration not ready; development frozen",
+    "owner_actions": [
+      "Confirm final portal fields and presentation/video URLs against 29 December 2026 23:59 IST deadline.",
+      "Review submission and licensing, then submit as owner.",
+      "Privately supply scoped judge access if needed.",
+      "Authorize a storage retention/capacity decision and obtain fresh provider admission before expecting new live incidents."
+    ]
   }
 }

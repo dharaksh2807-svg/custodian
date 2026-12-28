@@ -6,10 +6,12 @@ Evidence-grounded incident investigation and inert remediation review for synthe
 
 1. [Read the four-page design](output/pdf/LEVEL2_DESIGN.pdf).
 2. [Follow the judge walkthrough and artifact index](submission/level2/README.md) for genuine native and imported approval packages, sanitized traces, actual human decisions and the existing recorded deployed workflow.
-3. [Open the deployed dashboard](https://custodian-production-aa92298d.up.railway.app). Validated runtime **653964a** supports evidence-backed RCA, remediation recommendations, risk/impact assessment, validation/rollback plans, immutable approval packages and authenticated human decisions.
+3. [Open the deployed dashboard](https://custodian-production-aa92298d.up.railway.app). Validated runtime **79939d1** supports evidence-backed RCA, remediation recommendations, risk/impact assessment, validation/rollback plans, immutable approval packages and authenticated human decisions.
 4. Review the [evaluation summary](docs/LEVEL2_EVALUATION.md) and [consolidated usage declaration](docs/LEVEL2_USAGE.md).
 
 The complete deployed demonstration uses copied genuine historical execution. Its actual human decision requests further investigation. Every proposal and decision remains **not_applied**. Approval grants no remediation-execution authority.
+
+The [R4 integrated release and freeze report](docs/FINAL_RELIABILITY_SPRINT_REPORT.md) records all seven passing runtime CI jobs, 316 PostgreSQL tests and fresh hosted checks. Hosted historical review is accessible. Fresh source intake is blocked by storage headroom, and fresh provider-backed qualification remains gated.
 
 ## Qualification and access
 
@@ -33,6 +35,6 @@ python3 scripts/setup_local.py
 
 Fresh setup uses explicitly labeled mock mode without provider credentials. [Environment setup](docs/ENVIRONMENT_SETUP.md) covers local prerequisites and role isolation. [Portable incident contract](docs/PORTABLE_EVIDENCE.md) describes custom evidence bundles.
 
-[Deployment and rollback report](docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md) records passing runtime CI, health/readiness, isolated database restore and exercised application rollback. Submission evidence baseline is **80a031f**. [Current main CI](https://github.com/dharaksh2807-svg/custodian/actions/workflows/ci.yml) tracks later documentation commits.
+[Deployment and rollback report](docs/LEVEL2_FINAL_DEPLOYMENT_REPORT.md) records passing runtime CI, health/readiness, isolated database restore and exercised application rollback. R4 release evidence records runtime **79939d1**. [Current main CI](https://github.com/dharaksh2807-svg/custodian/actions/workflows/ci.yml) tracks later documentation commits.
 
 [Historical evidence](submission/evidence/README.md), [Level 1 reading room](submission/evidence/judge-gallery/README.md), [authoritative blueprint](docs/PHASE_00_MASTER_TECHNICAL_BLUEPRINT.md) and [third-party notices](docs/THIRD_PARTY_NOTICES.md) retain their original scope. The presentation and video are maintained separately. Portal submission remains an owner action.

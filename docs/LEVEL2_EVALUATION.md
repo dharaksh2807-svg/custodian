@@ -35,3 +35,7 @@ Fresh hosted public `35153ff4-80b7-4fe3-9d28-57ee3b4295ff` passes evidence-backe
 The new Groq native filtering, duplication and mapping regressions remain inconclusive. Their new interface reduces structural joins but supplies no concurrent-fault or mapping acceptance. Original failed hosted drafts remain preserved. Native/public confidence values are uncalibrated evidence-strength heuristics. The original Phase 05C 0/6, Phase 05F 5/5 outcome and 1/3 semantic recommendation results above remain distinct and unchanged. Independent slots remain 14/14 used.
 
 [Full results, usage, semantic review and preserved failures](FINAL_RELIABILITY_SPRINT_REPORT.md)
+
+## R4 integrated freeze
+
+Runtime 79939d1 passes all seven CI jobs and the complete 316-test PostgreSQL suite. R1–R3 controlled recovery, mapping and two-cause workflows integrate with recommendation, assessment and immutable approval. Fresh hosted checks verify runtime identity, access and historical evidence integrity. No new provider-backed outcome or independent evaluation case is executed in R4. Genuine mapping, multi-root and cross-provider recovery acceptance remains open. Source storage backpressure prevents fresh live intake. [Measured release and limitations](FINAL_RELIABILITY_SPRINT_REPORT.md).
