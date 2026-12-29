@@ -28,6 +28,40 @@ Custodian turns an abnormal data-platform signal into an evidence-backed root-ca
 
 ## From abnormal signal to engineering decision
 
+### End-to-end workflow
+
+```mermaid
+flowchart TD
+    A["Synthetic data platform"] --> B["Statistical anomaly detector"]
+    X["Imported incident evidence"] --> C["Bounded AI investigation"]
+    B --> C
+    C <-->|"Read-only evidence tools"| D["Captured operational evidence"]
+    C --> E{"Host causal verification"}
+    E -->|"Insufficient evidence"| F["Abstain / request more evidence"]
+    E -->|"Supported diagnosis"| G["Root cause and supporting citations"]
+    G --> H["Remediation recommendation"]
+    H --> I{"Recommendation supported?"}
+    I -->|"No"| F
+    I -->|"Yes"| J["Engineering assessment"]
+    J --> K["Risks, impact, validation, rollback"]
+    K --> L["Immutable approval package"]
+    L --> M{"Human review"}
+    M -->|"Approve"| N["Record approval"]
+    M -->|"Reject"| O["Record rejection"]
+    M -->|"Request investigation"| P["Record further-investigation decision"]
+    N --> Q["not_applied — no execution"]
+    O --> Q
+    P --> Q
+    classDef source fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef verify fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef review fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class A,X,B,D source
+    class E,I,F verify
+    class L,M,N,O,P,Q review
+```
+
+Level 1 covers detection, investigation and evidence-backed diagnosis. Level 2 adds recommendation, engineering assessment and human review. Unsupported diagnoses or recommendations can abstain rather than fabricate a corrective action.
+
 | Stage | Capability |
 | --- | --- |
 | Observe and detect | Monitor 14 operational metrics using statistical baselines and durable incident records. |
@@ -55,7 +89,76 @@ The native showcase also retains a genuine historical human decision requesting 
 
 ## Architecture and security
 
-React / TypeScript / Vite · FastAPI / Pydantic · PostgreSQL 18 · Google Gen AI SDK · bounded Groq adapter.
+### System architecture and trust boundaries
+
+```mermaid
+flowchart TB
+    SIM["LogiFlow synthetic simulator"] -->|"Source writes"| RAW
+
+    subgraph SRC["Source database — logiflow"]
+        RAW["Operational data tables"] --> VIEWS["Curated observe.* views"]
+    end
+
+    subgraph APP["Custodian application — FastAPI"]
+        DET["Anomaly detector"]
+        TOOLS["Bounded SELECT tools"]
+        AGENT["Investigation agent"]
+        HOST["Deterministic host verifier"]
+        REC["Recommendation and engineering assessment"]
+        REVIEW["Approval and export API"]
+        IMP["Authorized incident import"]
+        DET --> AGENT
+        AGENT <-->|"Typed tool requests and evidence"| TOOLS
+        AGENT --> HOST
+        HOST -->|"Supported diagnosis"| REC
+        REC --> REVIEW
+        IMP --> AGENT
+    end
+
+    VIEWS -->|"Read-only metrics"| DET
+    VIEWS -->|"Dedicated reader role"| TOOLS
+    AGENT <-->|"Bounded inference"| LLM["Gemini / Groq"]
+    REC <-->|"Bounded inference"| LLM
+
+    subgraph META["Separate database — custodian"]
+        STATE["Signals, incidents, evidence and traces"]
+        PKG["Frozen packages and append-only decisions"]
+    end
+    DET --> STATE
+    AGENT --> STATE
+    REVIEW <-->|"Metadata reads and permitted inserts"| PKG
+
+    UI["React dashboard / authorized reviewer"] <-->|"Application API"| REVIEW
+    UI <-->|"Incident and investigation API"| APP
+    UI -->|"Structured evidence"| IMP
+
+    classDef source fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef verify fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef review fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class RAW,VIEWS,SIM source
+    class HOST,TOOLS verify
+    class REVIEW,PKG,UI review
+```
+
+**Trust boundary:** Only the simulator writes operational source records. Custodian reads the curated source views and writes its own metadata in a separate database. Model outputs do not grant database privileges or remediation execution authority. Diagram represents the implemented architecture; hosted automatic generation is currently paused as explained below.
+
+### Technology stack
+
+| Layer | Technology | Purpose |
+| --- | --- | --- |
+| Frontend | React, TypeScript, Vite | Dashboard, incident exploration, evidence and review interfaces |
+| Backend | Python, FastAPI, Pydantic | Typed APIs, orchestration, validation and security contracts |
+| Data platform | PostgreSQL 18, LogiFlow simulator | Synthetic operational pipelines, curated read-only source views |
+| Application persistence | PostgreSQL 18, separate Custodian database | Incidents, evidence, recommendations and append-only review history |
+| Detection | Median/MAD statistical baselines | Operational anomaly signals |
+| AI inference | Google Gemini via Google Gen AI SDK; Groq adapter | Bounded investigation and recommendation generation |
+| Evidence verification | Deterministic Python checks, SHA-256 | Grounded claims, immutable evidence and package integrity |
+| Local infrastructure | Docker Compose | Reproducible application, simulator and database setup |
+| Hosted infrastructure | Railway | Hosted API, dashboard and simulator |
+| CI and testing | GitHub Actions, pytest, Playwright | Backend, database/security and browser verification |
+| API documentation | OpenAPI | Machine-readable API contracts |
+
+### Security controls
 
 - **Source isolation:** A dedicated reader role accesses curated `observe.*` views through parameterized SELECT tools and read-only transactions. Simulator writes and Custodian metadata writes are separated.
 - **Evidence integrity:** Captured evidence, host verification, frozen recommendations and SHA-256-bound approval packages support traceable decisions.
